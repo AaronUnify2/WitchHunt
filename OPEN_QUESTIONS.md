@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**The storm shelter's arrival (Dec 1, late):** your picks (camera six's view, one climbing out of the sigil, Earl a red cap unnamed, Wyatt's line kept). My calls are #891-894 below. Try it from PLAYTEST round 112.
+
 **Clearing checkpoints, and the generator on the ride home (Dec 1, night):** your picks (the run's save too; a boss's cutscene plays again; silent; the call on the ride home). My calls are #884-890 below. Try them from PLAYTEST round 111.
 
 **The witch raises the Pile (Dec 1, evening):** your picks (seen waiting from the road, a giant sigil, gone before the fight, one line from Wyatt). My calls are #877-883 below. Try it from PLAYTEST round 110.
@@ -84,6 +86,15 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## The storm shelter's arrival (Dec 1, late)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 891 | **Camera six's view.** (Your pick.) | The sweep opens on exactly Night 1's camera (camera six's lens, the hatch about 16 m off) and edges in for 3.4 s. Not from behind the post: from there the camera's box was a black slab in the corner (its red light faces the other way). | `sweep.shelter` camera keys 0-1 |
+| 892 | **The one that climbs out.** (Your pick.) | 4.6 s in, one of the dead climbs out right by the sigil (within 0.5 m), whatever the horde's count; it joins the horde round the hatch. | `StormShelter.riseNow`; the sweep's `stormShelter:riseNow` |
+| 893 | **Earl, a red cap.** (Your pick: unnamed.) | Looking down on the hatch on his anchor (the ground behind the crowd: against the bright sky everyone went black). His cap is a clearer dull red now (0x7a2216, was 0x4a1a14), since Ellen knows him by it. | `sweep.shelter` keys 4-5; `config.zombies.texture.looks.earl.hair` |
+| 894 | **Its length.** | About 13 s (was 7); Wyatt's line at 9.2 s, as it pulls back out. | `sweep.shelter` |
 
 ## Clearing checkpoints, and the generator on the ride home (Dec 1, night)
 

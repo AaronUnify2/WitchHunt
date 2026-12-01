@@ -1844,7 +1844,7 @@ export const config = {
         earl: {
           shirt: [0x3e3220],
           trousers: [0x1c2638],
-          hair: [0x4a1a14],
+          hair: [0x7a2216], // his trucker cap (Dec 1: a clearer red, was 0x4a1a14: it went black in the shade, and Ellen knows him by it)
           skin: [0x6a665a],
           longSleeves: 1,
           plaid: 0,

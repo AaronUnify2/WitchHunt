@@ -121,6 +121,8 @@ export class StormShelter {
         if (sigil?.firstSigil) this.sigilDugUp();
       }),
       this.bus.on('stormShelter:goDown', () => this.goDown()),
+      // Dec 1 (Aaron: one climbs out of the sigil in the arrival sweep): sweep.shelter calls for it.
+      this.bus.on('stormShelter:riseNow', () => this.riseNow()),
       this.bus.on('stormShelter:goUp', () => this.goUp()),
 
     ];
@@ -428,6 +430,18 @@ export class StormShelter {
     this.dialogue?.play('shelter.dug.ellen');
   }
 
+  // Dec 1: one of the dead climbs out of the sigil now, right by it (sweep.shelter), whatever the horde's count.
+  riseNow() {
+    if (this.sigilDug || !this.enemies) return;
+    const s = this.sigil();
+    if (!s) return;
+    const out = [];
+    this.enemies.spawnPlanned({ type: 'single', count: 1 }, s.x, s.z, { ringMin: 0.2, ringMax: 0.5, mix: { citizen: 1 }, mode: 'linger', linger: { ...this.hatchAt, r: this.data.lingerRadius }, rise: true, out });
+    for (const z of out) z.authored = 'stormShelter';
+    this.horde.push(...out);
+    this.bus.emit('stormShelter:risen');
+  }
+
   // ---- the arrival --------------------------------------------------------------------------------------
 
   // Coming in from home's side (the spur's in front of the clearing), or
@@ -445,7 +459,11 @@ export class StormShelter {
     const plough = () => {
       if (this.player.riding) this.dialogue?.play('shelter.plough');
     };
-    if (!this.cutscenes?.active && this.cutscenes?.play('sweep.shelter', { anchors: { stormShelter: frameAnchor(this.frame) }, onDone: plough })) return;
+    // Dec 1: the sweep also frames Earl at his hatch (his own anchor, facing as the shelter's frame) and the sigil.
+    const fa = frameAnchor(this.frame);
+    const earlAt = this.earl ? { x: this.earl.x, z: this.earl.z } : (this.hatchAt ?? fa);
+    const anchors = { stormShelter: fa, earl: { x: earlAt.x, z: earlAt.z, yaw: fa.yaw } };
+    if (!this.cutscenes?.active && this.cutscenes?.play('sweep.shelter', { anchors, onDone: plough })) return;
     this.dialogue?.play('shelter.arrive');
     plough();
   }

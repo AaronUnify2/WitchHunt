@@ -911,6 +911,12 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 112: the storm shelter's arrival (Dec 1, the plan you picked from).** Day 2, after Earl's note sends you to the shelter: walk up the track. About 13 s. OPEN_QUESTIONS #891-894.
+- [ ] **Camera six's view by day:** it opens on the same frame as Night 1's clip: the hatch, the dead standing where she knelt. Do you recognise it?
+- [ ] **One climbs out of the sigil:** the crane over them to the glow by the hatch, and one of the dead clawing up out of it.
+- [ ] **Earl:** looking down on the hatch, a red cap among them. Does the red read? Do you clock it before Ellen names him later?
+- [ ] **Wyatt's line** as it pulls back: "Earl hid it well, Dad. Didn't matter. Look at them, all over the hatch."
+
 **Round 111: clearing checkpoints, and the generator on the ride home (Dec 1, your asks).** OPEN_QUESTIONS #884-890.
 - [ ] **Walk into any clearing** (the gas station, the shelter, the farm...). Nothing shows (your pick). Then die there: the death screen says **A: try again from the gas station** (or wherever), and A puts you back where you came in, facing in, with the time of day as it was then.
 - [ ] **Continue:** close the browser in a clearing and Continue: you're back at its edge.
