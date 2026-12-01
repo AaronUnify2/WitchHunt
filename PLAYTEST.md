@@ -909,6 +909,7 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **The far walls:** the hall's far end, its window wall and ceiling should all draw now (no open night sky). Walking from the workshop into the hangar the view opens out over about half a second: any pop?
 - [ ] **The quad:** dark shell, green neon, a green glow on the deck under it, as outdoors. Boosting, the neon blazes and the flame shows. Right colours now?
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
+- [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
 ## 1. The main menu
 
