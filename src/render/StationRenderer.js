@@ -146,7 +146,18 @@ export class StationRenderer {
       parts.push(this.box(0.08, 0.08, 1.45, c.x + sx * 1.6, fy + 0.86, dz + 0.78, k.trim));
       parts.push(this.box(0.06, 0.06, 1.45, c.x + sx * 1.6, fy + 0.45, dz + 0.78, k.trim));
     }
-    for (let y = 0.28; y < H - 0.1; y += 0.28) parts.push(this.box(c.halfW * 2 - 0.3, 0.025, 0.02, c.x, fy + y, dz + 0.12, k.woodDark));
+    // Dec 1 (Aaron's play-test: the boards ran across the open doorway): each board only along the wall, cut round
+    // the front door (its full height) and the two windows either side of it (1.1 wide, 1.3-2.1 m up, x +-3.2).
+    const fd = c.frontDoor.width / 2;
+    const win = (y) => y > 1.27 && y < 2.12;
+    for (let y = 0.28; y < H - 0.1; y += 0.28) {
+      const cuts = [[-fd, fd], ...(win(y) ? [[-3.75, -2.65], [2.65, 3.75]] : [])].sort((a, b) => a[0] - b[0]);
+      let from = -c.halfW + 0.15;
+      for (const [a, b] of [...cuts, [c.halfW - 0.15, c.halfW - 0.15]]) {
+        if (a - from > 0.05) parts.push(this.box(a - from, 0.025, 0.02, c.x + (from + a) / 2, fy + y, dz + 0.12, k.woodDark));
+        from = Math.max(from, b);
+      }
+    }
     // Walls: each wall piece as a plank box, a little thicker than its collider.
     for (const w of c.walls) parts.push(this.wallBox(w, fy, H, k.wood));
     // Gable roof: two sloping slabs from the long walls up to the ridge (east-west).
