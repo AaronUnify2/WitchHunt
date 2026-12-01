@@ -108,6 +108,11 @@ export class Atmosphere {
   // After sky.update() (the mist's colour and strength are fresh).
   // flashlight: the player's Flashlight.
   update(dt, camera, sky, flashlight) {
+    this.updateInner(dt, camera, sky, flashlight);
+    if (this.noShafts) this.shafts.mesh.visible = false; // Dec 1 (Game: the infrared trail cam's look)
+  }
+
+  updateInner(dt, camera, sky, flashlight) {
     // Session 10b: through the heat scope there's no mist, no particles, no beams.
     // Session 21: nor inside an interior (world/Interiors.js).
     if (this.thermal || this.inside) {

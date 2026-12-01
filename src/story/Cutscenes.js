@@ -289,6 +289,11 @@ export class Cutscenes {
 
   // A CCTV feed runs at a low frame rate: true on frames that keep the last picture.
   holdFrame(dt) {
+    // Dec 1: a skip holds the picture whatever the frame rate.
+    if (this.current?.skipLeft > 0) {
+      this.current.skipLeft -= dt;
+      return true;
+    }
     const fps = this.current?.data.fps;
     if (!fps) return false;
     this.frameTimer += dt;
@@ -472,7 +477,8 @@ export class Cutscenes {
         break;
       case 'move':
         // Session 15b: to a point in another anchor's frame if the event names one.
-        if (actor) actor.move = { from: { ...actor.pos }, to: this.at(e.anchor ?? actor.anchor, e.to), t: 0, seconds: e.seconds ?? 1 };
+        // Dec 1: lift: its height above the ground eases too (the dirt heaving), where a move's usually snaps to the end's.
+        if (actor) actor.move = { from: { ...actor.pos }, to: this.at(e.anchor ?? actor.anchor, e.to), t: 0, seconds: e.seconds ?? 1, lift: Boolean(e.lift) };
         break;
       case 'pose':
         if (actor) {
@@ -502,6 +508,16 @@ export class Cutscenes {
       case 'freeze':
         cur.freezeLeft = e.seconds ?? 0.3;
         if (e.glitch) this.postFX.glitch(e.glitch, cur.freezeLeft + 0.1);
+        break;
+      // Dec 1 (Night 1's trail cam): a motion-triggered camera between its bursts: the picture held while time
+      // runs on, so whatever moved is somewhere new when it fires again (unlike freeze, which stops time).
+      case 'skip':
+        cur.skipLeft = e.seconds ?? 0.4;
+        break;
+      // Dec 1: light from below on the witch (a sigil's green): amount at the ground, fading out `height` metres
+      // up, eased to over `seconds`.
+      case 'underlight':
+        actor?.model?.underlight?.(e);
         break;
       case 'smear':
         if (actor) {
@@ -762,9 +778,18 @@ export class Cutscenes {
     if (spec.tone) r.material.color.lerp(new THREE.Color(this.cc.witchToneColor ?? 0x8a8a80), spec.tone);
     const w = { x: 0, y: 0, z: 0, facing: 0, state: 'roaming', tier: 'near', moved: 0, action: null, actionProgress: 0, struck: false, flinch: 0, wc: this.cfg.witch, deathTimer: 0, spot: null, plantProgress: 0, riseProgress: 1 };
     let planting = 0;
+    // Dec 1: her underlight, eased (see the 'underlight' event).
+    const under = { from: 0, to: 0, now: 0, t: 0, seconds: 0, color: 0x5ae860, top: 1.6 };
     return {
       mesh,
+      underlight: (e) => Object.assign(under, { from: under.now, to: e.amount ?? 1, t: 0, seconds: e.seconds ?? 0, color: e.color ?? under.color, top: e.height ?? under.top }),
       animate: (dt, a) => {
+        if (under.to > 0 || under.now > 0) {
+          under.t += dt;
+          const k = under.seconds > 0 ? Math.min(1, under.t / under.seconds) : 1;
+          under.now = under.from + (under.to - under.from) * k * k * (3 - 2 * k);
+          r.setUnderlight(under.color, under.now, mesh.position.y, under.top);
+        }
         const kneel = a.pose === 'kneel' || a.pose === 'down';
         // Nov 24 (the camcorder's tape): her swipe (arms up, then slashed down, at the tape's speed) and her
         // summoning (arms flung up, head back), as the game's attack poses, timed on the pose.
@@ -878,7 +903,9 @@ export class Cutscenes {
         const k = Math.min(1, a.move.t / a.move.seconds);
         const { from, to } = a.move;
         a.pos = { x: from.x + (to.x - from.x) * k, y: 0, z: from.z + (to.z - from.z) * k };
-        a.pos.y = this.world.ground.heightAt(a.pos.x, a.pos.z) + (to.y - this.world.ground.heightAt(to.x, to.z));
+        const toOff = to.y - this.world.ground.heightAt(to.x, to.z);
+        const off = a.move.lift ? from.y - this.world.ground.heightAt(from.x, from.z) + (toOff - (from.y - this.world.ground.heightAt(from.x, from.z))) * k * k * (3 - 2 * k) : toOff;
+        a.pos.y = this.world.ground.heightAt(a.pos.x, a.pos.z) + off;
         // Face the way it's going (the models face +z, as in the game; Aaron, Session 14: the witch walked backwards).
         if (Math.hypot(to.x - from.x, to.z - from.z) > 0.01) m.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
         a.walk += dt * 9;
@@ -1034,8 +1061,17 @@ export function buildActor(spec, cc) {
       for (const s of [-1, 1]) g.add(box(0.07, h, 0.07, (s * w) / 2, 0, -d / 2, 0x3a2e20));
       break;
     }
+    case 'mound': {
+      // Dec 1: a low hump of dirt (size: its radius), for the ground heaving; sunk to start with, raised by a move.
+      const r = spec.size ?? 0.8;
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: spec.color ?? 0x3a3428 }));
+      mesh.scale.y = 0.32;
+      g.add(mesh);
+      break;
+    }
     case 'eyes': {
       for (const s of [-1, 1]) g.add(box(0.09, 0.06, 0.03, s * 0.14, 0, 0, spec.color ?? 0xff2010, true));
+      g.scale.setScalar(spec.size ?? 1); // Dec 1: bigger, for eye-shine far off on a trail cam
       break;
     }
     case 'smoke': {

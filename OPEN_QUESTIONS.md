@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**Night 1's trail cam, rebuilt (Dec 1):** the plan you picked from (a hint of Earl only; the stutter with her flits; near-silent; the heave, Wyatt's line, the green light on her, the infrared look). My calls are #868-876 below. Try it from PLAYTEST round 108.
+
 **Day 3's tunnel and the Pile, the story changes, the spiked ram (Nov 25-26; written up Dec 1):** built from your play-through notes outside the handover schedule and not logged at the time. My calls are #854-867 below; the beat is DESIGN "Day 3: the Laurel Gap tunnel and the Pile". The overnight concept art (Nov 25) has its own record in MORNING.md ("Not matched, and why").
 
 **Your play-test notes and the Suno sound (from Nov 23):** each note built as it came (Day 2's dawn back to the Screamer; checkpoints; the mutant's punches no longer blow the pumps); my calls are from #784 below.
@@ -78,6 +80,20 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## Night 1's trail cam, rebuilt (Dec 1)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 868 | **She plants where Earl's tape has her.** | The old clip planted about 9 m short of the real sigil. Now she kneels at the hatch's sigil spot, the same as on camera four, and the world's sigil (planted just before) stays hidden while the clip plays (`veilSigils`), so hers is the one seen going in. | `clip.night1`; `data/stormShelter.json` `sigil` |
+| 869 | **The hint of Earl.** (Your pick: a hint only.) | She stands, stares at the lens for 0.7 s, then snaps round toward where Earl walks in on his tape (camera four's frame, 13, -5), holds 1.2 s and flits off that way. Earl is never in it: he's 20-30 m out, past the lamp's reach. | `clip.night1` (the `face` at 11.1 s) |
+| 870 | **Wyatt's line.** (Your pick.) | "What's she looking at?" (a draft), just after the snap. The family's other lines are unchanged. | `day1.18b` in `data/dialogue.json` |
+| 871 | **The stutter.** (Your pick: stutter plus flits.) | Five held pictures (`skip`: time runs on underneath) of 0.35-0.7 s: her arrival, the halfway jump, one while she plants, her exit, and two as the camera times out. Her flits (afterimages, dimmer than the camcorder's) are kept for the moves it does show. | `skip` events; `smear` |
+| 872 | **How she's seen.** (Your pick: the green light on her.) | Near-black (`tone` 0.06). On the way in, eye-shine (two pale points, `eyes` actor, size 1.8); at the hatch, the sigil's green lights her from below (`underlight`: 75%, fading out 1.4 m up; 90% as it flares). | `clip.night1` actors `her`, `eyes`; `WitchRenderer.setUnderlight` |
+| 873 | **The infrared look, every trail cam.** (Your pick.) | Grey (no green tint); greens weighted pale; the lamp's hot spot low in the middle; highlights roll off; only strong greens keep colour (the sigil, her underlight); the moonlight shafts hidden under it. Earl's tape, the sightings and the fifth sigil get it too: she's pale on Earl's tape (closer, toned lighter) and near-black on camera six. Say if they should match. | `config.postFX.looks.trailcam` (`ir`, `keep`, `flash`, `flashY`, `noShafts`) |
+| 874 | **Near-silent.** (Your pick.) | Her dashes are gone: the camera's trigger click on each burst, and a low feed hiss under the family's voices. Both synthesised placeholders (files welcome: `camTrigger`, `feedHiss`). | `audio/Sfx.js`; `docs/AUDIO_CUES.md` |
+| 875 | **The heave.** (Your pick.) | 16.4 s in: a dark hump of dirt rises 0.3 m in front of the sigil's glow (a little dirt sprays) and settles; it sets up the dead holding the hatch on Day 2. | `clip.night1` actor `heave` (kind `mound`; a `move` with `lift`) |
+| 876 | **Its length.** | 19.8 s (was 14), still before the family's talk and the fade to dawn. | `clip.night1` `duration` |
 
 ## Day 3's tunnel and the Pile, the story changes, the spiked ram (Nov 25-26; written up Dec 1)
 

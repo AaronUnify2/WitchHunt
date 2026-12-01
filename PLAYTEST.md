@@ -905,6 +905,14 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Falls:** back at the last checkpoint gate on the quad, boost full. Too punishing, too forgiving?
 - [ ] **The feel:** normal gravity, how the quad lands, how much it steers in the air (30%). Too long overall (about 450 m)? Which bits are fun, which are a chore?
 
+**Round 108: Night 1's trail cam, rebuilt (Dec 1, the plan you picked from).** Play Night 1 (New Run, or Skip intro then the debug menu's night), or watch it from the monitors later. About 20 s, camera six at the storm shelter. OPEN_QUESTIONS #868-876.
+- [ ] **The infrared look** (your pick; every trail cam now, Earl's tape and the sightings too): grey, not green; the IR lamp's hot spot low in the middle, falling off to dark; the moonlight shafts gone. Does it read as a trail cam? Too dark on the tablet?
+- [ ] **The stutter:** a motion-triggered camera. The picture holds between its bursts, so she's somewhere new each time it fires: two points of eye-shine at the treeline, then halfway, then a flit to the hatch. Too slow, too fast?
+- [ ] **Her shape:** near-black now, seen by her eye-shine on the way in and by **the sigil's green lighting her from below** as she plants. Is she seen enough?
+- [ ] **The hint of Earl:** she stands, stares at the lens (eye-shine), then **snaps round toward the trees** where Earl walks in on his tape, holds, and flits off that way. Wyatt: "What's she looking at?" Does Earl's tape on Day 2 now land as the answer?
+- [ ] **Near-silent:** only the trigger's click and the feed's hiss under the family's voices (placeholders: `camTrigger`, `feedHiss`). Too quiet after the camcorder?
+- [ ] **The heave:** at the end the dirt by the hatch humps up once across the glow, then the camera times out to black. Seen? Too subtle?
+
 ## 1. The main menu
 
 - [ ] The title sits over a slow, grey CCTV feed of the woods from the station gate: STATION CAM 01, REC blinking, panning slowly.

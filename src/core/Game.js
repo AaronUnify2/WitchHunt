@@ -2249,6 +2249,9 @@ export class Game {
     this.sky.update(dt, hour, camera);
     this.updateThermal();
     this.atmosphere.setViewport(this.renderer.canvas.height, camera.fov);
+    // Dec 1: a camera look can leave the moonlight shafts out (an infrared trail cam doesn't see them: noShafts).
+    const lookName = this.renderer.postFX?.lookName;
+    this.atmosphere.noShafts = Boolean(lookName && this.cfg.postFX.looks[lookName]?.noShafts);
     this.atmosphere.update(dt, camera, this.sky, this.flashlight);
     this.renderer.postFX.setTime(hour, this.sky.blood); // Session 10: the colour grade
     const view = this.atmosphere.viewDistance(this.presetDrawDistance, this.sky.fog.far);
@@ -2344,6 +2347,8 @@ export class Game {
     // Session 15b: on the quad bike the gun's slung (no firing, no charges, no digging), and the witch is faster.
     const riding = Boolean(this.player.riding);
     this.combat.update(dt, riding ? this.lockedInput : input, playing, daylight, locked || riding);
+    // Dec 1: a clip that plants its own sigil (clip.night1's veilSigils) hides the world's while it plays.
+    this.director.renderer.veiled = Boolean(this.cutscenes.current?.data?.veilSigils);
     this.director.update(dt, riding ? this.lockedInput : controls, playing, this.clock.phase, this.player.camera.position, daylight);
     this.witch.speedScale = riding ? (this.player.riding.qc?.witchSpeedScale ?? this.cfg.quad.witchSpeedScale) : 1;
     // Session 22: no witch in Demo mode (she stays in her hut, far off).

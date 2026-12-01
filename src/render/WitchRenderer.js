@@ -72,12 +72,17 @@ export class WitchRenderer {
     // The rags' flutter: sway (metres), trail (metres back), rate.
     // Round 2: uBone: the colour of what's bone and twig on her (aBone: how much; the rest is her shadow).
     this.clothUniforms = { uTime: { value: 0 }, uCloth: { value: new THREE.Vector3() }, uBone: { value: new THREE.Color(c.bone ?? 0x24211b) } };
+    // Dec 1 (Night 1's trail cam: a sigil's green lighting her from below): off (amount 0) everywhere else.
+    this.underUniforms = { uUnder: { value: new THREE.Color(0x000000) }, uUnderAmt: { value: 0 }, uUnderGround: { value: 0 }, uUnderTop: { value: 1.6 } };
     this.material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, this.clothUniforms);
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${CLOTH_PARS}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${CLOTH_VERTEX}`);
+      Object.assign(shader.uniforms, this.clothUniforms, this.underUniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\n${CLOTH_PARS}\nvarying float vUnderY;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${CLOTH_VERTEX}`)
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvUnderY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 uBone;\nvarying float vBone;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, max( uBone, diffuseColor.rgb ), vBone );');
+        .replace('#include <common>', '#include <common>\nuniform vec3 uBone;\nvarying float vBone;\nuniform vec3 uUnder;\nuniform float uUnderAmt;\nuniform float uUnderGround;\nuniform float uUnderTop;\nvarying float vUnderY;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, max( uBone, diffuseColor.rgb ), vBone );\ndiffuseColor.rgb = mix( diffuseColor.rgb, uUnder, uUnderAmt * ( 1.0 - smoothstep( 0.0, uUnderTop, vUnderY - uUnderGround ) ) );');
     };
     this.material.customProgramCacheKey = () => 'witch-rags';
 
@@ -790,6 +795,16 @@ export class WitchRenderer {
   setThermal(on, brightness = 1) {
     if (on) this.material.color.setScalar(brightness);
     else this.material.color.set(this.cfg.shadow);
+  }
+
+  // Dec 1: light from below in `color` (a sigil's glow): amount 0..1 at the ground, fading out by `top` metres
+  // above `groundY` (world). Amount 0 turns it off.
+  setUnderlight(color, amount, groundY = 0, top = 1.6) {
+    const u = this.underUniforms;
+    if (color !== undefined && color !== null) u.uUnder.value.setHex(color);
+    u.uUnderAmt.value = Math.max(0, Math.min(1, amount));
+    u.uUnderGround.value = groundY;
+    u.uUnderTop.value = top;
   }
 
   dispose() {

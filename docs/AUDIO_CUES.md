@@ -148,6 +148,11 @@ In order of use (if the credits run out partway, the top ones matter most):
 **Already in from before and used on the tape:** `kill` (bodies dropping), `rise` (the dead getting up),
 `windGust`, `witchSummon` (still synthesised: a file named `witchSummon.mp3` would replace it).
 
+**Night 1's trail cam (Dec 1): near-silent by Aaron's pick.** Two synthesised placeholders a file can replace:
+`camTrigger.mp3` (a trail camera's relay click as it fires, with the IR lamp's faint high whine; one-shot, under half a
+second) and `feedHiss.mp3` (a quiet, steady hiss of a camera feed patched over a radio; a **loop**, add it to
+`config.sfx.loops`). Prompts to follow with the next batch.
+
 **The Pile (Day 3's tunnel, Nov 25): no sounds of its own yet.** It borrows `mutantRoar` (coming up, its leap,
 its death), `mutantGroan`, `breach` (heaving, blasts), `ropeSnap` (tendrils), `bodyThud` (bodies landing),
 `camperScream` (bodies torn off), `cleanse` (its death), `screamer` (its shriek), `fenceHit` and `helmetPing`. Its own

@@ -517,6 +517,29 @@ const STAND_IN = { mutantRoar: 'mutantGroan', bodyThud: 'maulThud', witchDash: '
 
 // Nov 2026: held sounds (Sfx.loop) when there's no file: (s, dest) -> stop(atTime).
 const HELD = {
+  // Dec 1: a trail cam's feed patched through over the radio: a low, steady hiss (Night 1's camera six).
+  feedHiss(s, dest) {
+    const ctx = s.ctx;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = s.noise;
+    src.loop = true;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2400;
+    band.Q.value = 0.6;
+    const level = ctx.createGain();
+    level.gain.setValueAtTime(0, t);
+    level.gain.linearRampToValueAtTime(0.05, t + 0.15);
+    src.connect(band).connect(level).connect(dest);
+    src.start(t);
+    return (at) => {
+      const when = Math.max(at ?? ctx.currentTime, ctx.currentTime);
+      level.gain.setValueAtTime(level.gain.value, when);
+      level.gain.linearRampToValueAtTime(0, when + 0.2);
+      src.stop(when + 0.25);
+    };
+  },
   // Nov 24: the campers' fire on the camcorder: a soft roar and crackle. Placeholder for sfx/campFire.mp3.
   campFire(s, dest) {
     const ctx = s.ctx;
@@ -1069,6 +1092,12 @@ const RECIPES = {
     const o = s.out(pos?.x, pos?.z, 1);
     s.noiseBurst(o, { seconds: 0.16, type: 'highpass', freq: 2000, endFreq: 5200, gain: 0.55, attack: 0.004 });
     s.noiseBurst(o, { seconds: 0.22, type: 'lowpass', freq: 700, endFreq: 180, gain: 0.5, attack: 0.01 });
+  },
+  // Dec 1 (Night 1's trail cam, near-silent): the camera's trigger, a dry relay click and the IR lamp's faint whine.
+  camTrigger(s) {
+    const o = s.out(undefined, undefined, 0.5);
+    s.noiseBurst(o, { seconds: 0.03, type: 'highpass', freq: 3200, endFreq: 2600, gain: 0.35, attack: 0.001 });
+    s.tone(o, { seconds: 0.22, wave: 'sine', freq: 7800, endFreq: 7400, gain: 0.025, attack: 0.02 });
   },
   // the camcorder thrown: a clatter and two thumps on the ground.
   camTumble(s) {

@@ -125,6 +125,13 @@ const LookShader = {
     uSway: { value: 0 },
     uMilDots: { value: 0 },
     uEdgeDark: { value: 0 },
+    // Dec 1 (Aaron: the infrared look for the trail cams): uIr weights the grey toward green, so leaves and grass
+    // come up pale and her black stays black; uKeep lets strongly coloured things (a sigil's green, her eyes) keep
+    // some colour in the grey; uFlash is the IR lamp's hot spot, low in the middle of the picture (uFlashY).
+    uIr: { value: 0 },
+    uKeep: { value: 0 },
+    uFlash: { value: 0 },
+    uFlashY: { value: -0.12 },
     uAspect: { value: 1 },
     uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 768) },
   },
@@ -153,6 +160,10 @@ const LookShader = {
     uniform float uSway;
     uniform float uMilDots;
     uniform float uEdgeDark;
+    uniform float uIr;
+    uniform float uKeep;
+    uniform float uFlash;
+    uniform float uFlashY;
     uniform float uAspect;
     uniform vec2 uTexel;
     varying vec2 vUv;
@@ -191,8 +202,16 @@ const LookShader = {
         col = mix(col, blur, soft);
       }
       col *= uGain;
+      // Dec 1: the IR lamp's hot spot, brightest low in the middle, falling off toward the edges.
+      col *= 1.0 + uFlash * (1.0 - smoothstep(0.0, 0.62, length(vec2(c.x * 1.4, c.y - uFlashY))));
+      // ...and in infrared the highlights roll off rather than clip, so a glow keeps its colour.
+      col = mix(col, 1.0 - exp(-col * 1.3), uIr);
       float l = dot(col, LUMA);
-      col = mix(vec3(l), col, uSaturation) * uTint;
+      l = mix(l, dot(col, vec3(0.3, 0.95, 0.45)), uIr);
+      // Kept colour: only what's plainly green (a sigil, her magic), never the night's blue.
+      float green = col.g - max(col.r, col.b);
+      float sat = clamp(uSaturation + uKeep * smoothstep(0.06, 0.28, green), 0.0, 1.0);
+      col = mix(vec3(l), col, sat) * mix(uTint, vec3(1.0), sat * uKeep);
       // Session 19: highlights blown out (a camcorder's, a trail cam's IR glare).
       col += vec3(max(l - uBlowAt, 0.0) * uBlow);
       col = (col - 0.5) * uContrast + 0.5;
@@ -304,6 +323,10 @@ export class PostFX {
     u.uSway.value = k.sway ?? 0;
     u.uMilDots.value = k.milDots ?? 0;
     u.uEdgeDark.value = k.edgeDark ?? 0;
+    u.uIr.value = k.ir ?? 0;
+    u.uKeep.value = k.keep ?? 0;
+    u.uFlash.value = k.flash ?? 0;
+    u.uFlashY.value = k.flashY ?? -0.12;
     this.dropout = k.dropout ?? 0;
   }
 

@@ -82,7 +82,7 @@ export class SigilRenderer {
     const halo = (c.haloNight + (c.haloDay - c.haloNight) * daylight) * pulse;
     for (const [sigil, item] of this.items) {
       const d = Math.hypot(sigil.x - cameraPosition.x, sigil.z - cameraPosition.z);
-      const near = d <= drawDistance;
+      const near = d <= drawDistance && !this.veiled; // Dec 1: veiled while a clip shows its own (veilSigils)
       item.mesh.visible = near;
       item.halo.visible = near;
       const fade = Math.min(1, Math.max(0, (d - c.haloFadeNear) / (c.haloFadeFar - c.haloFadeNear)));
