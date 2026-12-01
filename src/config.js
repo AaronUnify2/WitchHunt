@@ -6015,7 +6015,11 @@ export const config = {
   // Nov 26 (Aaron: Wyatt's line about the tunnel ran over the Pile's cutscene): talkAt: metres from the barrier that
   // Wyatt and Ellen talk about the caved-in tunnel, far enough out to be done before he's at seeAt (the cutscene,
   // which cuts them off if they're still talking: on the quad, say).
-  tunnel: { call: { after: 8 }, talkAt: 130, seeAt: 30, pileOut: 9 }, // pileOut: metres south of the barrier the Pile comes up
+  // Dec 1 (Aaron: the witch waiting at the tunnel): witch: where she stands (outFromFace metres south of the portal's
+  // face, dx off the road's line, lift off the ground: on the rubble's spill, about 14.2 m north of the Pile's spot in
+  // pile.emerge's frame: keep the two together), and lineAt: metres from her that Wyatt sees her (55: in the morning fog
+  // she's a silhouette in the arch from about 50 m).
+  tunnel: { call: { after: 8 }, talkAt: 130, seeAt: 30, pileOut: 9, witch: { outFromFace: 0.7, dx: 0, lift: 0.3, lineAt: 55 } }, // pileOut: metres south of the barrier the Pile comes up
   // Nov 25 (Aaron): the Pile, Day 3's fight at the tunnel (ai/Pile.js; render/PileRenderer.js). A first pass, to tune
   // in play. bodies: its size at the start (Aaron: 30); magic: its real health (charges and seams only).
   pile: {

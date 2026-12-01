@@ -171,7 +171,7 @@ function makeEarthTexture(c, rng) {
 }
 
 // The glyph as an emissive map: white lines on black (black doesn't glow).
-function makeGlyphTexture(c, rng) {
+export function makeGlyphTexture(c, rng) {
   const size = c.textureSize;
   const { canvas, ctx } = canvas2d(size);
   ctx.fillStyle = '#000';

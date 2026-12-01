@@ -911,6 +911,13 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 110: the witch raises the Pile (Dec 1, your ask and picks).** Debug menu, Start from: **Day 3: the Pile at the tunnel (boss fight)** (you're 40 m short of the barrier: back off down the road first to see her from further out), or play into Day 3. OPEN_QUESTIONS #877-883.
+- [ ] **Waiting:** from the road she stands on the rubble in the tunnel's arch, behind the barrier, her back to you, not moving. Can you pick her out in the fog? From how far?
+- [ ] **Wyatt** (within about 55 m, after his line about the rock): "Dad, wait. On the rocks, by the tunnel. It's her."
+- [ ] **Shoot at her:** the cutscene starts at once (she can't be fought there).
+- [ ] **The cutscene** (about 15 s): she turns round to you; rises with her arms flung up, green under her; **her sigil burns into the road** from the middle out; tendrils burst up through it; the Pile heaves up out of it; she's gone; the eye; the caption. Does the sigil read as her magic? Too long?
+- [ ] **The ranger station's door:** the planks on the front wall stop at the doorway and the windows now.
+
 **Round 109: Night 1's trail cam, rebuilt (Dec 1, the plan you picked from).** Play Night 1 (New Run, or Skip intro then the debug menu's night), or watch it from the monitors later. About 20 s, camera six at the storm shelter. OPEN_QUESTIONS #868-876.
 - [ ] **The infrared look** (your pick; every trail cam now, Earl's tape and the sightings too): grey, not green; the IR lamp's hot spot low in the middle, falling off to dark; the moonlight shafts gone. Does it read as a trail cam? Too dark on the tablet?
 - [ ] **The stutter:** a motion-triggered camera. The picture holds between its bursts, so she's somewhere new each time it fires: two points of eye-shine at the treeline, then halfway, then a flit to the hatch. Too slow, too fast?

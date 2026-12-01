@@ -323,7 +323,7 @@ describe("the Pile's cutscene", () => {
   it('plays the first time Tom sees the tunnel; the Pile waits under the rubble and fights when it ends', async () => {
     const cut = list((await import('../src/data/cutscenes.json')).default).find((c) => c.id === 'pile.emerge');
     expect(cut.duration).toBeGreaterThan(8);
-    expect(cut.duration).toBeLessThan(11);
+    expect(cut.duration).toBeLessThan(16); // Dec 1 (Aaron: the witch raises it first): about 15 s, was about 9
     const events = cut.tracks.filter((t) => t.do === 'emit').map((t) => t.event);
     expect(events).toEqual(['pile:burst', 'pile:heave', 'pile:eye']);
     expect(cut.tracks.find((t) => t.do === 'caption')).toMatchObject({ text: 'The Laurel Gap Tunnel', sub: 'Day 3' });

@@ -95,7 +95,7 @@ export function cutsceneLength(cs) {
 }
 
 const STYLES = ['cctv', 'firstPerson', 'sweep', 'black'];
-const EVENTS = ['line', 'text', 'move', 'pose', 'show', 'hide', 'flare', 'glitch', 'fade', 'emit', 'lookAt', 'shake', 'osd', 'sfx', 'fly', 'beam', 'trail', 'explode', 'caption', 'portal', 'music', 'face', 'spray', 'freeze', 'smear', 'skip', 'underlight']; // Dec 1: skip, underlight (Night 1's trail cam); Nov 24: face, spray, freeze, smear (the camcorder's tape); Nov 2026: portal (the cold open's); Session 17: fly, beam, trail and explode, things in the sky; Nov 16: caption (the trailer's)
+const EVENTS = ['line', 'text', 'move', 'pose', 'show', 'hide', 'flare', 'glitch', 'fade', 'emit', 'lookAt', 'shake', 'osd', 'sfx', 'fly', 'beam', 'trail', 'explode', 'caption', 'portal', 'music', 'face', 'spray', 'freeze', 'smear', 'skip', 'underlight', 'burn']; // Dec 1: skip, underlight (Night 1's trail cam), burn (the tunnel's sigil); Nov 24: face, spray, freeze, smear (the camcorder's tape); Nov 2026: portal (the cold open's); Session 17: fly, beam, trail and explode, things in the sky; Nov 16: caption (the trailer's)
 
 // Checks the cutscenes file: unique ids, known styles, looks and events,
 // lines that exist, actors that exist. Returns a list of problems.

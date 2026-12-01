@@ -34,6 +34,8 @@ import { ZOMBIE_FRAMES } from '../ai/Zombie.js';
 import { buildSkyActor, flightAt, SkyFx } from './cutsceneFlight.js';
 import { buildPortal } from '../render/portalFx.js';
 import { Smear } from './cutsceneSmear.js';
+import { makeGlyphTexture } from '../render/SigilRenderer.js';
+import { Rng } from '../core/Rng.js';
 
 // Nov 25: poses that walk in their own way, so a moving actor isn't switched to the plain walk.
 const OWN_GAIT = new Set(['dead', 'shamble', 'lope']);
@@ -519,6 +521,10 @@ export class Cutscenes {
       case 'underlight':
         actor?.model?.underlight?.(e);
         break;
+      // Dec 1 (the Laurel Gap tunnel): a sigil actor burning in from its middle out (to 1), or fading (to 0, its glow).
+      case 'burn':
+        if (actor?.sigil) actor.burn = { from: actor.sigil.reveal, fromGlow: actor.sigil.glow, to: e.to ?? 1, glow: e.glow ?? (e.to === 0 ? 0 : 1), t: 0, seconds: e.seconds ?? 1 };
+        break;
       case 'smear':
         if (actor) {
           actor.smearFx ??= new Smear(this.scene, actor.mesh, { ...this.cc.smear, ...(e.color !== undefined ? { color: e.color } : {}), ...(e.opacity !== undefined ? { opacity: e.opacity } : {}) });
@@ -712,7 +718,9 @@ export class Cutscenes {
   // from the anchor's facing), size, color, hidden }.
   makeActor(spec) {
     const model = spec.kind === 'figure' ? this.makeModel(spec) : null; // Session 13
-    const mesh = model ? model.mesh : (buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
+    // Dec 1: the witch's sigil, huge, burned into the ground ('burn' reveals it from the middle out).
+    const sigil = spec.kind === 'sigil' ? buildSigil(spec, this.cfg.sigils.look) : null;
+    const mesh = model ? model.mesh : (sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
     const anchor = this.anchor(spec.anchor);
     mesh.position.set(pos.x, pos.y, pos.z);
@@ -738,6 +746,8 @@ export class Cutscenes {
       move: null,
       flare: null,
       portal: mesh.userData.portal ?? null, // Nov 2026: a portal's state ('portal' events)
+      sigil, // Dec 1: a sigil's reveal ('burn' events)
+      burn: null,
       walk: 0,
       // The camera's light on it: lit materials glow k of their own colour,
       // plus a little grey, so a dark figure still shows as a silhouette.
@@ -910,6 +920,13 @@ export class Cutscenes {
         if (Math.hypot(to.x - from.x, to.z - from.z) > 0.01) m.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
         a.walk += dt * 9;
         if (k >= 1) a.move = null;
+      }
+      if (a.burn && a.sigil) {
+        a.burn.t += dt;
+        const k = Math.min(1, a.burn.t / Math.max(0.01, a.burn.seconds));
+        const e = k * k * (3 - 2 * k);
+        a.sigil.set(a.burn.to > 0 ? a.burn.from + (a.burn.to - a.burn.from) * e : a.sigil.reveal, a.burn.fromGlow + (a.burn.glow - a.burn.fromGlow) * e);
+        if (k >= 1) a.burn = null;
       }
       // Poses: kneel (planting), down (fallen), stand.
       const want = a.pose === 'kneel' ? 1 : a.pose === 'down' ? 2 : 0;
@@ -1094,6 +1111,45 @@ export function buildActor(spec, cc) {
       break;
   }
   return g;
+}
+
+// Dec 1: a sigil actor: the game's glyph (render/SigilRenderer.js) on a flat plane `size` metres in radius, additive
+// green, revealed from its middle out with a hot rim racing ahead of the lines. { mesh, reveal, glow, set(reveal, glow) }.
+function buildSigil(spec, look) {
+  const r = spec.size ?? 4;
+  const map = makeGlyphTexture({ ...look, textureSize: 512, glyphRadius: look.earthRadius * 0.98 }, new Rng(spec.seed ?? 1903));
+  const uniforms = { uReveal: { value: 0 }, uGlow: { value: 0 }, uRim: { value: new THREE.Color(spec.rim ?? 0xd8ffb0) } };
+  const material = new THREE.MeshBasicMaterial({ map, color: spec.color ?? look.glowColor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uReveal;\nuniform float uGlow;\nuniform vec3 uRim;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        float sd = length( vMapUv - 0.5 ) * 2.0;
+        float shown = 1.0 - smoothstep( uReveal - 0.04, uReveal, sd );
+        float rim = ( 1.0 - smoothstep( 0.0, 0.07, abs( sd - uReveal ) ) ) * step( uReveal, 0.999 ) * step( 0.001, uReveal );
+        diffuseColor.rgb = diffuseColor.rgb * shown * uGlow * 1.6 + uRim * rim * uGlow * ( 0.35 + sampledDiffuseColor.r );`,
+      );
+  };
+  material.customProgramCacheKey = () => 'cutscene-sigil';
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), material);
+  mesh.position.y = 0.06;
+  const g = new THREE.Group();
+  g.add(mesh);
+  const sigil = {
+    mesh: g,
+    reveal: 0,
+    glow: 0,
+    set(reveal, glow) {
+      sigil.reveal = reveal;
+      sigil.glow = glow;
+      uniforms.uReveal.value = reveal * 1.05;
+      uniforms.uGlow.value = glow;
+    },
+  };
+  return sigil;
 }
 
 // A soft puff for the smoke actor (made once).

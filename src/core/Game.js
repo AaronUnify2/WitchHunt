@@ -97,6 +97,7 @@ import { FamilyPlot } from '../encounters/FamilyPlot.js'; // Nov 24: the Pruitts
 import { Tunnel } from '../encounters/Tunnel.js';
 import { Pile } from '../ai/Pile.js';
 import { PileRenderer } from '../render/PileRenderer.js';
+import { WitchRenderer } from '../render/WitchRenderer.js'; // Dec 1: the witch waiting at the tunnel
 import { FamilyStations } from '../story/FamilyStations.js';
 import { FogFunnel } from '../story/FogFunnel.js';
 import { JunieTaken } from '../encounters/JunieTaken.js';
@@ -788,7 +789,22 @@ export class Game {
       makeView: (pile) => new PileRenderer(pile, { scene: this.scene, zombieCfg: this.cfg.zombies, share: this.combat.zombieRenderer, ground: this.world.ground, camera: () => this.player.position }),
     });
     this.tunnel = new Tunnel(this.cfg, this.bus); // Nov 25 (Aaron): Day 3, the caved-in tunnel on the road north
-    this.tunnel.init({ world: this.world, player: this.player, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, demo: this.demo, pile: this.pile });
+    this.tunnel.init({
+      world: this.world, player: this.player, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, demo: this.demo, pile: this.pile,
+      weapons: this.combat.weapons,
+      // Dec 1: the witch waiting on the tunnel's rubble (her own renderer: the game's witch is in her hut by day).
+      makeWitch: () => {
+        const r = new WitchRenderer(this.cfg.witch.look, this.rng.fork('tunnel-witch'));
+        r.init(this.scene);
+        const w = { x: 0, y: 0, z: 0, facing: 0, state: 'roaming', tier: 'near', moved: 0, flinch: 0, wc: this.cfg.witch, deathTimer: 0, riseProgress: 1 };
+        let shown = false;
+        return {
+          place: (x, y, z, facing) => { Object.assign(w, { x, y, z, facing }); shown = true; },
+          hide: () => { shown = false; r.root.visible = false; },
+          update: (dt) => { if (shown) r.update(w, dt, this.player.camera.position, this.drawDistance); },
+        };
+      },
+    });
     this.familyPlot = new FamilyPlot(this.cfg, this.bus); // Nov 24 (Aaron): the headstones, the dead oak, the Hanged
     this.familyPlot.init(this.scene, { world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, rng: this.rng.fork('familyPlot'), cutscenes: this.cutscenes, demo: this.demo, notify, drawDistance: () => this.drawDistance });
     this.vehicles.busy?.push(this.farm.hud);

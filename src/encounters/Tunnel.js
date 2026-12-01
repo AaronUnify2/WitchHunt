@@ -16,6 +16,11 @@
 //     generator start up across the valley (farm.call.wyatt, then Ellen: farmCall). If the tunnel isn't done by
 //     then, the day waits there for him (PruittFarm.updateClock).
 //
+// Dec 1 (Aaron: the witch waiting at the tunnel, raising the Pile with her magic): from the call until the cutscene she
+// stands on the rubble spilling out of the arch, her back to the road, still (makeWitch: the view; config.tunnel.witch).
+// Wyatt sees her (tunnel.witch.wyatt) once his piece about the rock is said. A shot at her brings the cutscene on early
+// (she can't be fought here); in it she turns, burns her sigil into the road and raises the Pile, and is gone.
+//
 // Saved through its story flags (data/progress.json): tunnelCall, tunnelSeen, tunnelCleared. Off in Demo mode.
 //
 // Events: 'tunnel:call', 'tunnel:seen'.
@@ -31,9 +36,14 @@ export class Tunnel {
     this.bus = bus;
   }
 
-  // ctx: { world, player, progress, dialogue, subtitles, cutscenes, clock, demo, pile (ai/Pile.js) }.
+  // ctx: { world, player, progress, dialogue, subtitles, cutscenes, clock, demo, pile (ai/Pile.js),
+  // makeWitch? () => { place(x, y, z, facing), hide(), update(dt) }, weapons? (extraTargets) }.
   init(ctx) {
     Object.assign(this, ctx);
+    // Dec 1: the waiting witch, a target only so a shot can bring the cutscene on.
+    this.witchView = this.makeWitch?.() ?? null;
+    this.witchTarget = { alive: true, targetable: false, hitRadius: 0.45, height: 2.3, headBottom: 1.95, headRadius: 0.2, facing: Math.PI, x: 0, y: 0, z: 0, noAssist: true, takeHit: () => { this.provoked = true; return false; } };
+    this.weapons?.extraTargets?.push(this.witchTarget);
     this.unsub = [
       this.bus?.on?.('pile:dead', () => this.set('tunnelCleared')),
       this.bus?.on?.('player:respawned', () => this.pile?.stop?.()), // a retry: it comes up whole again
@@ -44,6 +54,9 @@ export class Tunnel {
   reset() {
     this.callT = 0;
     this.talkPlayed = false;
+    this.witchSaid = false;
+    this.provoked = false;
+    this.hideWitch();
     this.pile?.stop?.();
   }
 
@@ -78,6 +91,7 @@ export class Tunnel {
       return;
     }
     if (!this.has('tunnelSeen')) {
+      this.updateWitch(dt);
       this.updateTalk();
       this.updateSee();
     }
@@ -127,12 +141,46 @@ export class Tunnel {
     this.dialogue?.play('tunnel.seen.wyatt');
   }
 
-  // 2: the barrier in sight.
+  // Dec 1: where she waits: on the rubble spilling out of the arch, just in front of the portal's face.
+  witchSpot() {
+    const b = this.barrier;
+    const portal = this.world?.map?.roadNorth?.portal;
+    const w = this.tc.witch ?? {};
+    if (!b || !portal) return null;
+    const x = b.x + (w.dx ?? 0);
+    const z = portal.face + (w.outFromFace ?? 0.7);
+    return { x, z, y: (this.world.ground?.heightAt?.(x, z) ?? 0) + (w.lift ?? 0.3) };
+  }
+
+  // Dec 1: the waiting witch, from the call till the cutscene (never after it's been seen).
+  updateWitch(dt) {
+    const at = this.has('pileSeen') ? null : this.witchSpot();
+    if (!at || !this.witchView) return this.hideWitch();
+    this.witchView.place(at.x, at.y, at.z, Math.PI); // her back to the road, facing the tunnel (north)
+    this.witchView.update(dt);
+    Object.assign(this.witchTarget, { x: at.x, y: at.y, z: at.z, targetable: true });
+    // Wyatt sees her, once his piece about the rock is done.
+    const p = this.player?.position;
+    const lineAt = this.tc.witch?.lineAt ?? 90;
+    if (!this.witchSaid && this.talked && p && Math.hypot(p.x - at.x, p.z - at.z) <= lineAt && !this.subtitles?.busy && !this.cutscenes?.active) {
+      this.witchSaid = true;
+      this.dialogue?.play('tunnel.witch.wyatt');
+    }
+  }
+
+  hideWitch() {
+    this.witchView?.hide();
+    if (this.witchTarget) this.witchTarget.targetable = false;
+  }
+
+  // 2: the barrier in sight (Dec 1: or a shot at the witch waiting there).
   updateSee() {
     const b = this.barrier;
     const p = this.player?.position;
     if (!b || !p) return;
-    if (Math.hypot(p.x - b.x, p.z - b.z) > this.tc.seeAt) return;
+    if (Math.hypot(p.x - b.x, p.z - b.z) > this.tc.seeAt && !this.provoked) return;
+    this.provoked = false;
+    this.hideWitch(); // the cutscene's own witch takes over
     this.set('tunnelSeen');
     this.bus.emit('tunnel:seen', { x: b.x, z: b.z });
     // Nov 25 (Aaron): the first time, its cutscene (pile.emerge): the tunnel, the tendrils, the heave, an eye.
@@ -142,7 +190,9 @@ export class Tunnel {
       // still talking (on the quad, say), so nothing runs over it.
       this.subtitles?.clear?.();
       this.pile.start(at.x, at.z, 0, { intro: true });
-      if (this.cutscenes.play?.('pile.emerge', { anchors: { pile: { x: at.x, z: at.z, yaw: 0 } }, onDone: () => this.pile.beginFight() })) {
+      // Dec 1: and where the witch waits (pile.emerge's 'witch'), the road's line if the portal's missing.
+      const ws = this.witchSpot() ?? { x: at.x, z: at.z - 14.2 };
+      if (this.cutscenes.play?.('pile.emerge', { anchors: { pile: { x: at.x, z: at.z, yaw: 0 }, witch: { x: ws.x, z: ws.z, yaw: 0 } }, onDone: () => this.pile.beginFight() })) {
         this.set('pileSeen');
         return;
       }
@@ -162,6 +212,8 @@ export class Tunnel {
 
   dispose() {
     for (const off of this.unsub ?? []) off?.();
+    const i = this.weapons?.extraTargets?.indexOf(this.witchTarget) ?? -1;
+    if (i >= 0) this.weapons.extraTargets.splice(i, 1);
   }
 
   // ---- debug ----------------------------------------------------------------------------------

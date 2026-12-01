@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**The witch raises the Pile (Dec 1, evening):** your picks (seen waiting from the road, a giant sigil, gone before the fight, one line from Wyatt). My calls are #877-883 below. Try it from PLAYTEST round 110.
+
 **Night 1's trail cam, rebuilt (Dec 1):** the plan you picked from (a hint of Earl only; the stutter with her flits; near-silent; the heave, Wyatt's line, the green light on her, the infrared look). My calls are #868-876 below. Try it from PLAYTEST round 109.
 
 **Day 3's tunnel and the Pile, the story changes, the spiked ram (Nov 25-26; written up Dec 1):** built from your play-through notes outside the handover schedule and not logged at the time. My calls are #854-867 below; the beat is DESIGN "Day 3: the Laurel Gap tunnel and the Pile". The overnight concept art (Nov 25) has its own record in MORNING.md ("Not matched, and why").
@@ -80,6 +82,18 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## The witch raises the Pile (Dec 1, evening)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 877 | **Where she waits.** | On the rubble spilling out of the tunnel's arch, 0.7 m in front of the portal's face, 0.3 m up, behind the army's barrier (Tom can't reach her), her back to the road. About 14 m beyond where the Pile comes up, so it rises between her and Tom. | `config.tunnel.witch`; `Tunnel.witchSpot` (and `pile.emerge`'s `witch` anchor) |
+| 878 | **When she's there.** | From Ellen's call until the cutscene; never again once it's been seen (a retry or a load brings the Pile up without her). Off in Demo mode. | `Tunnel.updateWitch` |
+| 879 | **How far she's seen.** | In the morning fog she's a silhouette in the arch from about 50 m; nothing is done to make her show further. Say if she should be seen from further down the road (a lighter tone, or her eyes glowing). | the fog; `makeWitch` in `core/Game.js` |
+| 880 | **Wyatt's line.** (Your pick.) | "Dad, wait. On the rocks, by the tunnel. It's her." (a draft), within 55 m of her and only after his line about the fresh rock and Ellen's, so they never talk over each other. On a fast quad ride the cutscene can come first and it isn't said. | `tunnel.witch.wyatt`; `config.tunnel.witch.lineAt` |
+| 881 | **Shooting at her.** | A target that can't be hurt: a hit brings the cutscene on at once, wherever Tom is (the Pile then fights from its spot). | `Tunnel.witchTarget` |
+| 882 | **The sigil.** (Your pick: a giant sigil.) | The game's own glyph (rings, a seven-pointed star, runes), 4.6 m across the road where the Pile comes up, additive green, burning in from its middle out over 2.2 s with a pale hot rim; it dies under the heap as the Pile rises. | `pile.emerge` actor `sigil` (kind `sigil`, `burn` events); `buildSigil` in `story/Cutscenes.js` |
+| 883 | **Its length and her exit.** (Your pick: gone before the fight.) | About 15 s (was 9.4). She's hidden while the camera's low on the sigil, so when it pulls back she's no longer on the rubble: no flit shown. | `pile.emerge` |
 
 ## Night 1's trail cam, rebuilt (Dec 1)
 
