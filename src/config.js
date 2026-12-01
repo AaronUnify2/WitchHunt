@@ -4823,6 +4823,11 @@ export const config = {
     beamRange: 2.2, // metres from the beam's middle on the ground: "step into the light"
     interactRange: 1.6,
     light: { ambientDay: 2.7, ambientNight: 2.7, ambientColor: 0x90a8b6, fogColor: 0x070d10, fogNear: 22, fogFar: 100 }, // Nov 26: steel-teal, after the new core-hall picture (was violet)
+    // Dec 1 (Aaron: the runway's hall didn't fully draw, its far walls were open night sky): in the hangar and the
+    // runway's hall (and on the quad) the view reaches across the whole hall (it's ~200 m by ~190 m): the camera's
+    // far plane (metres; the world's draw distance outside is left alone) and the fog stretched to match, eased in
+    // over about `ease` seconds so stepping into the hangar doesn't pop.
+    hallView: { far: 330, fogNear: 45, fogFar: 310, ease: 0.6 },
     // Nov 26 (Aaron: "make this whole dungeon a gravity limited tower climb"; world/mothershipTower.js): low gravity
     // aboard. A jump goes about 3.2 m up and hangs about 2.5 s (on the ground: 0.8 m, 0.7 s). In the air he
     // steers only a little (airAccel) and never faster sideways than airSpeed, so a sprint-jump can't skip the climb.

@@ -905,7 +905,13 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Falls:** back at the last checkpoint gate on the quad, boost full. Too punishing, too forgiving?
 - [ ] **The feel:** normal gravity, how the quad lands, how much it steers in the air (30%). Too long overall (about 450 m)? Which bits are fun, which are a chore?
 
-**Round 108: Night 1's trail cam, rebuilt (Dec 1, the plan you picked from).** Play Night 1 (New Run, or Skip intro then the debug menu's night), or watch it from the monitors later. About 20 s, camera six at the storm shelter. OPEN_QUESTIONS #868-876.
+**Round 108: the runway's hall in full view, the quad's colours aboard (Dec 1, your notes).** Debug menu, Story: **The mothership: ride the runway from start**.
+- [ ] **The far walls:** the hall's far end, its window wall and ceiling should all draw now (no open night sky). Walking from the workshop into the hangar the view opens out over about half a second: any pop?
+- [ ] **The quad:** dark shell, green neon, a green glow on the deck under it, as outdoors. Boosting, the neon blazes and the flame shows. Right colours now?
+- [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
+- [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
+
+**Round 109: Night 1's trail cam, rebuilt (Dec 1, the plan you picked from).** Play Night 1 (New Run, or Skip intro then the debug menu's night), or watch it from the monitors later. About 20 s, camera six at the storm shelter. OPEN_QUESTIONS #868-876.
 - [ ] **The infrared look** (your pick; every trail cam now, Earl's tape and the sightings too): grey, not green; the IR lamp's hot spot low in the middle, falling off to dark; the moonlight shafts gone. Does it read as a trail cam? Too dark on the tablet?
 - [ ] **The stutter:** a motion-triggered camera. The picture holds between its bursts, so she's somewhere new each time it fires: two points of eye-shine at the treeline, then halfway, then a flit to the hatch. Too slow, too fast?
 - [ ] **Her shape:** near-black now, seen by her eye-shine on the way in and by **the sigil's green lighting her from below** as she plants. Is she seen enough?

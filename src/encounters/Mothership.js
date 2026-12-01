@@ -163,6 +163,17 @@ class ShipRide {
     return this.q?.speed ?? 0;
   }
 
+  // Game.update holds a ridden vehicle still through a cutscene that freezes the world (`riding.speed = 0`); with
+  // only the getter that threw.
+  set speed(v) {
+    if (!this.q) return;
+    this.q.speed = v;
+    if (v === 0) {
+      this.q.vx = 0;
+      this.q.vz = 0;
+    }
+  }
+
   // On, at the lift: it lowers first (seconds), then he drives. Or straight onto a checkpoint (the debug menu's).
   start(atCheckpoint = null) {
     const s = this.ship;
@@ -308,6 +319,20 @@ class ShipRide {
     // nose up as it climbs off a ramp, down as it falls
     const pitch = q.onGround ? 0 : Math.max(-0.5, Math.min(0.4, q.vy * 0.05));
     qs.root.rotation.set(pitch, q.heading, 0, 'YXZ');
+    this.glow(dt);
+  }
+
+  // The neon, the boost's flame, the underglow: as the alien quad's outdoors (world/AlienQuad.js glow()).
+  glow(dt) {
+    const qs = this.ship.quadShow;
+    if (!qs) return;
+    this.time = (this.time ?? 0) + dt;
+    const q = this.q;
+    this.boostFx = (this.boostFx ?? 0) + ((q.boosting ? 1 : 0) - (this.boostFx ?? 0)) * Math.min(1, dt * 6);
+    qs.setGlow(this.time, { riding: this.riding, boost: this.boostFx, boostMeter: q.meter });
+    const lamp = this.ship.quadGlow;
+    const u = this.ship.cfg.alienQuad.underglow;
+    if (lamp) lamp.intensity = u.intensity * (this.riding ? 1 + this.boostFx * 1.5 : 0.4) * (0.85 + 0.15 * Math.sin(this.time * 3));
   }
 
   eject() {
@@ -352,7 +377,12 @@ export class Mothership {
       this.combat?.weapons?.extraTargets?.push(g.target);
       return g;
     });
+    // The long view across the runway's hall (config.mothership.hallView): 0 in the tower, 1 in the hangar and the
+    // hall, eased; the light it hands the sky is the ship's own with its fog stretched by it.
+    this.hallK = 0;
+    this.hallLight = { ...this.sc.light };
     if (this.ready) {
+      const ship = this;
       this.interiors.define({
         id: ID,
         name: 'The mothership',
@@ -362,7 +392,10 @@ export class Mothership {
         platform: (floorY) => this.platformAt(floorY),
         spawn: () => ({ ...this.toWorld(SHIP_PLACES.pad.x, SHIP_PLACES.pad.z), yaw: Math.PI }),
         exit: () => ({ x: this.beamAt.x + 2.4, z: this.beamAt.z, yaw: 0 }),
-        light: this.sc.light,
+        get light() {
+          return ship.hallK > 0 ? ship.hallLight : ship.sc.light;
+        },
+        far: () => (this.hallK > 0 ? this.sc.hallView.far : 0),
         onEnter: () => this.onEnter(),
         onLeave: () => this.onLeave(),
       });
@@ -496,14 +529,14 @@ export class Mothership {
       const at = this.toWorld(SHIP_PLACES.quad.x, SHIP_PLACES.quad.z);
       this.quadShow.root.position.set(at.x, floorY + TOP + LIFT_UP, at.z);
       this.quadShow.root.rotation.y = -Math.PI / 2;
-      // Lit by the workshop's glow (no lights are added aboard): a faint cast of its own so it reads on the lift.
-      this.quadShow.root.traverse((o) => {
-        if (o.material?.emissive && !o.material.userData.shipLit) {
-          o.material = o.material.clone();
-          o.material.emissive.lerp(new THREE.Color(this.sc.look.glow.cyanDim), 0.35);
-          o.material.userData.shipLit = true;
-        }
-      });
+      // Dec 1 (Aaron: aboard it looked as if it had lost its colours): its own underglow, as outdoors (the green pool
+      // under it, the light up its sides), in place of the cyan cast every material had (that washed it one flat
+      // teal). Its neon pulses as outdoors too (ShipRide.glow).
+      const u = this.cfg.alienQuad.underglow;
+      this.quadGlow = new THREE.PointLight(u.color, u.intensity * 0.4, u.distance, 2);
+      this.quadGlow.castShadow = false;
+      this.quadGlow.position.set(0, 0.25, 0);
+      this.quadShow.root.add(this.quadGlow);
       scene.add(this.quadShow.root);
     }
     for (const g of this.greys) g.target.targetable = g.alive;
@@ -521,8 +554,11 @@ export class Mothership {
         this.model = null;
         this.renderer?.dispose();
         this.renderer = null;
-        this.quadShow?.root.removeFromParent();
+        this.quadShow?.dispose();
         this.quadShow = null;
+        this.quadGlow?.dispose();
+        this.quadGlow = null;
+        this.hallK = 0;
         for (const g of this.greys) g.target.targetable = false;
       },
     };
@@ -632,6 +668,7 @@ export class Mothership {
       this.model.update(dt, this.player.camera);
       this.renderer.update(this.greys.map((g) => g.look), dt);
       this.updateTold();
+      this.updateHallView(dt);
       // Off the runway's track on foot (it's no place to walk): back at the hangar's end.
       if (!this.ride.riding) {
         const t = this.tom();
@@ -650,6 +687,20 @@ export class Mothership {
     if (done && best?.act) best.act();
     this.hud.prompt = best ? (this.hold.active && best.busy ? best.busy : best.prompt) : '';
     this.hud.progress = this.hold.key !== null ? this.hold.progress : 0;
+  }
+
+  // Dec 1 (Aaron: the hall's far walls were open night sky): in the hangar and the runway's hall, or on the quad, the
+  // camera sees across the whole hall and the fog stretches with it (the interior's `far` and `light` read hallK).
+  updateHallView(dt) {
+    const hv = this.sc.hallView;
+    const z = zoneAt(this.tom());
+    const want = this.ride.riding || z === 'runway' || z === 'hangar' ? 1 : 0;
+    const k = this.hallK + Math.sign(want - this.hallK) * Math.min(Math.abs(want - this.hallK), dt / hv.ease);
+    this.hallK = k < 0.001 ? 0 : k;
+    const e = this.hallK * this.hallK * (3 - 2 * this.hallK);
+    const L = this.sc.light;
+    this.hallLight.fogNear = L.fogNear + (hv.fogNear - L.fogNear) * e;
+    this.hallLight.fogFar = L.fogFar + (hv.fogFar - L.fogFar) * e;
   }
 
   // The first sight of the lounge's windows, of the workshop.

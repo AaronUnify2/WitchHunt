@@ -2,7 +2,7 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
-**Night 1's trail cam, rebuilt (Dec 1):** the plan you picked from (a hint of Earl only; the stutter with her flits; near-silent; the heave, Wyatt's line, the green light on her, the infrared look). My calls are #868-876 below. Try it from PLAYTEST round 108.
+**Night 1's trail cam, rebuilt (Dec 1):** the plan you picked from (a hint of Earl only; the stutter with her flits; near-silent; the heave, Wyatt's line, the green light on her, the infrared look). My calls are #868-876 below. Try it from PLAYTEST round 109.
 
 **Day 3's tunnel and the Pile, the story changes, the spiked ram (Nov 25-26; written up Dec 1):** built from your play-through notes outside the handover schedule and not logged at the time. My calls are #854-867 below; the beat is DESIGN "Day 3: the Laurel Gap tunnel and the Pile". The overnight concept art (Nov 25) has its own record in MORNING.md ("Not matched, and why").
 

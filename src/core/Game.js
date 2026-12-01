@@ -2256,6 +2256,10 @@ export class Game {
     this.renderer.postFX.setTime(hour, this.sky.blood); // Session 10: the colour grade
     const view = this.atmosphere.viewDistance(this.presetDrawDistance, this.sky.fog.far);
     if (view !== this.drawDistance) this.setViewDistance(view);
+    // Dec 1: an interior with a long view (the mothership's runway hall) takes the camera's far plane past the draw
+    // distance; the world's draw distance outside is left alone.
+    const far = Math.max(this.drawDistance + this.cfg.render.farMargin, indoors?.far?.() ?? 0);
+    if (this.player.camera.far !== far) this.player.setFar(far);
     this.world.update(dt, camera.position);
     this.hut.update(dt, camera.position, this.drawDistance);
     this.crashSite.update(camera.position, this.drawDistance);
@@ -2383,22 +2387,26 @@ export class Game {
     this.outpost.update(dt, controls, playing && first, !locked && !busy && !this.player.riding);
     const story = first && !this.demo.active; // Session 22: Demo mode has no story
     if (story) this.firstDay.update(dt, playing);
+    // Dec 1 (Aaron: the railway cutting's sweep played near the end of the mothership's runway): the places out on
+    // the map trigger by distance on the ground, and an interior sits right under its entrance (the ship's runway
+    // reaches ~250 m from it), so inside one they hold still.
+    const outdoors = playing && this.combat.alive && !this.interiors.inside;
     if (story) this.witchEscape.update(dt, playing && this.combat.alive);
     if (story) this.homeStop.update(dt, playing && this.combat.alive);
     if (first) this.roadNorth.update(dt, playing && this.combat.alive);
     if (first) this.flyer.update(dt, playing && this.combat.alive); // Session 22: the flyer spike
     if (first && !this.demo.active) this.deepForest.update(dt, playing && this.combat.alive); // Round 2: moths in the deep forest
     if (first && !this.demo.active) this.moths.update(dt, playing && this.combat.alive); // Session 25: the giant moths
-    if (first) this.plane.update(dt, controls, playing && this.combat.alive, !locked && !this.player.riding); // Session 25: the crashed plane
-    if (first) this.farm.update(dt, controls, playing && this.combat.alive, !locked && !this.player.riding); // Round 2: the Pruitt farm
-    if (first) this.familyPlot.update(dt, playing && this.combat.alive); // Nov 24: the Hanged
+    if (first) this.plane.update(dt, controls, outdoors, !locked && !this.player.riding); // Session 25: the crashed plane
+    if (first) this.farm.update(dt, controls, outdoors, !locked && !this.player.riding); // Round 2: the Pruitt farm
+    if (first) this.familyPlot.update(dt, outdoors); // Nov 24: the Hanged
     if (first) this.tunnel.update(dt, playing && this.combat.alive); // Nov 25: Day 3's tunnel
     if (first) this.pile.update(dt, playing && this.combat.alive); // and its Pile
     if (first) this.stations.update(dt); // Round 2, step 5
     if (first && playing) this.funnel.update(dt); // Round 2, step 6
     if (first) this.comms.update(); // Session 26: the radio's reach
     if (story) this.junieTaken.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Session 26
-    if (story) this.church.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding);
+    if (story) this.church.update(dt, controls, outdoors, !locked && !busy && !this.player.riding);
     if (story) this.stairs.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding);
     if (story) this.cordonDozer.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.bugZapper.update(dt, controls, playing && this.combat.alive, !locked && !busy);
@@ -2410,10 +2418,10 @@ export class Game {
     if (story) this.mothership.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.carArmory.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.uteChase.update(dt, controls, playing && this.combat.alive, !locked && !busy);
-    if (story) this.milo.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Milo's barn
-    if (story) this.cutting.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Session 27: the railway cutting
-    if (story) this.sawmill.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Session 28: the sawmill
-    if (story) this.holler.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Session 29: the moonshiners' holler
+    if (story) this.milo.update(dt, controls, outdoors, !locked && !busy && !this.player.riding); // Milo's barn
+    if (story) this.cutting.update(dt, controls, outdoors, !locked && !busy && !this.player.riding); // Session 27: the railway cutting
+    if (story) this.sawmill.update(dt, controls, outdoors, !locked && !busy && !this.player.riding); // Session 28: the sawmill
+    if (story) this.holler.update(dt, controls, outdoors, !locked && !busy && !this.player.riding); // Session 29: the moonshiners' holler
     if (story) this.mineshaft.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Session 30: the abandoned mineshaft
   }
 

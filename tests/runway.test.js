@@ -108,3 +108,20 @@ describe('the runway', () => {
     expect(drive({ from: fin, useBoost: false }).fell).toBe(true);
   });
 });
+
+// Dec 1 (Aaron: the hall didn't fully draw, its far walls were open night sky): the camera's long view in the
+// hangar and the hall (config.mothership.hallView) reaches across the whole hall, and the fog ends before the
+// camera's cut-off so nothing pops out of the dark at its edge.
+describe('the hall in view', () => {
+  const hv = config.mothership.hallView;
+  const h = RW.hall;
+  it('the camera sees from corner to corner, floor to ceiling', () => {
+    const across = Math.hypot(h.x1 - h.x0, h.z1 - h.z0, h.ceil - h.floor);
+    expect(hv.far).toBeGreaterThan(across);
+  });
+  it('the fog closes in before the far plane', () => {
+    expect(hv.fogFar).toBeLessThan(hv.far);
+    expect(hv.fogNear).toBeLessThan(hv.fogFar);
+    expect(hv.fogFar).toBeGreaterThan(config.mothership.light.fogFar);
+  });
+});
