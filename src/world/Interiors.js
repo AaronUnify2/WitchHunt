@@ -29,7 +29,9 @@
 //     platform(floorY): the walkable floor (a room platform: Player keepInRoom),
 //     spawn(floorY): { x, z, yaw, pitch } where Tom stands on arriving,
 //     exit(): { x, z, yaw } outside, where leaving puts him,
-//     light: { ambientDay, ambientNight, ambientColor, fogColor, fogNear, fogFar },
+//     light: { ambientDay, ambientNight, ambientColor, fogColor, fogNear, fogFar } (read every frame: a getter
+//       can change it),
+//     far?(): metres: the camera's far plane while inside, past the draw distance (a big space; 0: the usual),
 //     onEnter?(), onLeave?() }
 //
 // Events: 'interior:entered' { id }, 'interior:left' { id }.

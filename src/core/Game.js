@@ -2253,6 +2253,10 @@ export class Game {
     this.renderer.postFX.setTime(hour, this.sky.blood); // Session 10: the colour grade
     const view = this.atmosphere.viewDistance(this.presetDrawDistance, this.sky.fog.far);
     if (view !== this.drawDistance) this.setViewDistance(view);
+    // Dec 1: an interior with a long view (the mothership's runway hall) takes the camera's far plane past the draw
+    // distance; the world's draw distance outside is left alone.
+    const far = Math.max(this.drawDistance + this.cfg.render.farMargin, indoors?.far?.() ?? 0);
+    if (this.player.camera.far !== far) this.player.setFar(far);
     this.world.update(dt, camera.position);
     this.hut.update(dt, camera.position, this.drawDistance);
     this.crashSite.update(camera.position, this.drawDistance);

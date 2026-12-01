@@ -15,7 +15,9 @@
 - **Debug:** Story, "The mothership: go up", and "The mothership: put me on" each deck and room.
 - **Wall details are data too** (`details` in the layout: `hatch`, `junction`, `vent`, `sealed`, `pipe`, `sparks`), drawn by `drawDetail`; junctions and sparks are spark emitters (`buildSparks`), and the model calls `onSpark(p)` on each burst (the encounter plays `shipSpark` near Tom).
 
-**The quad's escape down the runway (Nov 26, latest; Aaron will play-test and iterate on it):** `buildRunway` in `world/mothershipTower.js` lays the track like a turtle (deck, ramp, slope, gap, turn, checkpoint) and builds the hall round it; change the course there (the bot test, `tests/runway.test.js`, tells you if it's still beatable, needs the boost where it should, and doesn't cross itself). The ride is `ShipRide` in `encounters/Mothership.js` on the pure `stepRide` (`encounters/shipRide.js`); debug: "The mothership: ride the runway from" each checkpoint. The runway is gravity zone `runway` (normal gravity). PLAYTEST round 107, OPEN_QUESTIONS #846-853.
+**Aaron's notes on the runway (Dec 1, latest):** the hall's far walls were open night sky (the camera's far plane was the draw distance + 20 m) and the quad aboard looked colourless (a cyan emissive on every material). Now `config.mothership.hallView` gives the hangar and hall a 330 m far plane and longer fog, eased by `Mothership.updateHallView` (`hallK`); the interior def's `light` is a getter and its new `far()` is read in `Game.update` after the draw distance (camera only: the world's draw distance is untouched). The quad aboard has its own underglow `PointLight` (`quadGlow`) and `ShipRide.glow` animates its neon. `ShipRide` has a `speed` setter (Game zeroes `riding.speed` in a freezing cutscene). PLAYTEST round 108.
+
+**The quad's escape down the runway (Nov 26; Aaron will play-test and iterate on it):** `buildRunway` in `world/mothershipTower.js` lays the track like a turtle (deck, ramp, slope, gap, turn, checkpoint) and builds the hall round it; change the course there (the bot test, `tests/runway.test.js`, tells you if it's still beatable, needs the boost where it should, and doesn't cross itself). The ride is `ShipRide` in `encounters/Mothership.js` on the pure `stepRide` (`encounters/shipRide.js`); debug: "The mothership: ride the runway from" each checkpoint. The runway is gravity zone `runway` (normal gravity). PLAYTEST round 107, OPEN_QUESTIONS #846-853.
 
 **The core hall after Aaron's new picture (Nov 26):** `docs/concept-art/mothership-core-hall-2.jpg` is the reference now (the spider on its reactor is for a later session, Aaron's call). **Pillars, ribs and pipes on the walls come from the layout** (`hullPillars`, `wallRibs`, `hullPipes`), cut round `clearZones` (every detail with a `CLEAR` size, every wall light, every opening): add a new wall detail kind to `CLEAR` or pillars will cross it. The reactor's plasma is a `ShaderMaterial` (`plasmaMaterial`: uniforms `time`, `power`); the decks' grating is a code-made `DataTexture` on its own mesh (`grateM`). PLAYTEST round 106, OPEN_QUESTIONS #839-845.
 
@@ -25,7 +27,7 @@
 
 **What the next session does:** ask Aaron for his notes on the climb (rule 10). Then the story beats aboard, with him. Left for the design session: docs/MOTHERSHIP_PLAN.md "Left for the design session".
 
-**Logging:** PLAYTEST rounds 103-107, OPEN_QUESTIONS #812-853. Next numbers: OPEN_QUESTIONS #854, PLAYTEST round 108.
+**Logging:** PLAYTEST rounds 103-107, OPEN_QUESTIONS #812-853. Next numbers: OPEN_QUESTIONS #854, PLAYTEST round 109.
 
 ## Before that: Aaron's gas station notes, debug spawns, Bigfoot carved, the camcorder's tape rebuilt (Nov 24)
 

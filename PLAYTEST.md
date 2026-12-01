@@ -905,6 +905,11 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Falls:** back at the last checkpoint gate on the quad, boost full. Too punishing, too forgiving?
 - [ ] **The feel:** normal gravity, how the quad lands, how much it steers in the air (30%). Too long overall (about 450 m)? Which bits are fun, which are a chore?
 
+**Round 108: the runway's hall in full view, the quad's colours aboard (Dec 1, your notes).** Debug menu, Story: **The mothership: ride the runway from start**.
+- [ ] **The far walls:** the hall's far end, its window wall and ceiling should all draw now (no open night sky). Walking from the workshop into the hangar the view opens out over about half a second: any pop?
+- [ ] **The quad:** dark shell, green neon, a green glow on the deck under it, as outdoors. Boosting, the neon blazes and the flame shows. Right colours now?
+- [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
+
 ## 1. The main menu
 
 - [ ] The title sits over a slow, grey CCTV feed of the woods from the station gate: STATION CAM 01, REC blinking, panning slowly.
