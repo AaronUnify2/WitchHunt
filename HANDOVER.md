@@ -1,6 +1,34 @@
 # Handover
 
-## Newest: the mothership as a low-gravity tower climb (Nov 26)
+## Newest: back on the handover schedule (Dec 1)
+
+**Where things stand:** on `main` (and `ccr-047469b2-w4q0hx`). **1655 tests pass** and the build is clean. Nov 25-26 were spent outside the schedule (Aaron's play-through notes, Day 3's tunnel and the Pile, the concept art, the mothership tower and runway). Dec 1 caught up the write-up and set the schedule back on its track. No game code changed on Dec 1.
+
+**The schedule (from the Nov 24 handover), and where each step is:**
+1. **Aaron's notes first** (rule 10): **skipped for now, Aaron's call (Dec 1).** PLAYTEST rounds 85-107 are all open; don't push him through them. Take notes when he offers them. The camcorder tape has changed since round 85 (its new ending, round 87), so ask about the tape as it is now.
+2. **Suno test 3** (`docs/AUDIO_CUES.md`): **not uploaded yet** (nothing new in `public/audio` since Nov 23). When the files arrive: pull, check each (sets split cleanly, else `config.sfx.slices`; loops; levels in `config.sfx.fileGain`), then write the next batch (guns and hits, the gas station's own sounds, Earl's scanner voice). The Pile has no sounds of its own (AUDIO_CUES lists what it borrows; OPEN_QUESTIONS #864): ask whether it joins a batch.
+3. **The next opening cutscenes:** **this is the next piece of work.** No doc said which; on Dec 1 the Part One cutscenes were surveyed against DESIGN and Aaron gets this shortlist to pick from (**plan with him before building**: draft, critique, revise, his questions, as docs/CAMCORDER_PLAN.md was):
+   - **`clip.night1`** (Night 1, camera six, 14 s): the only Part One cutscene still `placeholder: true`. It plays right after the camcorder tape and could use the tape's tools (flits, smear, her face). Check it against the Nov 25 story (the campers as Hanged, Earl alone).
+   - **`sweep.shelter`** (7 s, one line, unchanged since Session 16): the oldest, shortest sweep in the opening group (the Nov 24 sweeps run 12-14 s). DESIGN wants the horde standing on the hatch; Earl's new note (gone up to get the shelter ready) makes finding him held at his own hatch a moment.
+   - **`sweep.outpostEast`** (7 s, no events, no line): DESIGN's reveal (the outpost's overrun) is now said at the tunnel on Day 3 (`tunnel.seen.ellen`), so Night 3's arrival needs a new idea.
+   - **`campsite.horde`** (7.4 s, Nov 16): since the campground went quiet (Nov 25) it's the player's first sight of the dead; its `_note` still describes the old battery trigger.
+   - **`opening.wake`** (6 s: a fade and one line): DESIGN's opening wants Ellen at the radio with emergency broadcasts crackling; the opening has about 48 s of its minute left. (Or: a camera-seven clip for Night 2 at the family plot, now generic `clip.sighting`.)
+   - Small fix on the way: `sweep.plot`'s note says three dead; there are four Hanged since Nov 25. Check the fourth is in frame.
+4. **Parked (Aaron, Dec 1):** the mothership and the runway (Nov 26 section below), until his notes on the climb and the ride come in.
+
+**Nov 25, caught up (what's new to know):**
+- **Day 3 is the tunnel, not a fade** (`encounters/Tunnel.js`, `config.tunnel`; flags `tunnelCall`, `tunnelSeen`, `pileSeen`, `tunnelCleared`). Ellen's call 8 s into the dawn after Night 2; the talk 130 m out; the Pile's cutscene (`pile.emerge`) within 30 m of the army's barrier; then the day runs on to the Pruitts' generator call (`PruittFarm.updateCall`), and the clock holds short of dusk until the tunnel's done (`PruittFarm.updateClock`). `fade.afternoon` is no longer used.
+- **The Pile** (`ai/Pile.js`, pure of three.js; `render/PileRenderer.js` via `makeView`; `config.pile`): bodies (size and stage) and magic (health; charges and eyes only). Events `pile:emerge`, `pile:fight`, `pile:charge`, `pile:blast`, `pile:shed`, `pile:reclaimed`, `pile:cut`, `pile:attack`, `pile:dead` (Tunnel sets `tunnelCleared` on it). Its fallen are ordinary EnemyManager zombies (at most `maxLoose`). Its targets go in `weapons.extraTargets`. A respawn stops it; it comes up whole, without the cutscene (`pileSeen`). Tuned twice to Aaron's play (OPEN_QUESTIONS #857, #861): **he found it first too easy, then unbeatable**, so move its numbers in small steps.
+- **Story changes** (all drafts): campground quiet on Day 1 (`campsite.json` `fireGroup.off`); the horde starts on the tape (`wave.startsOn: "tape"`); the tape ends with the campers as four Hanged; `Cutscenes` `OWN_GAIT` keeps `dead`/`shamble`/`lope` poses while an actor moves; four Hanged at the plot (`hangedD`); Earl alone at the shelter, the kids with Marcy.
+- **The spiked ram** (`world/Quad.js`; flags `ramPart`, `quadRam`; `config.quad.ram.spiked`, `ramFitSeconds`; `data/holler.json` `jaws`).
+- **Debug:** Start from "Day 3: the Pile at the tunnel (boss fight)" (`startAtPile`); Story, "Day 3: the Pile at the tunnel (fight it now)" and "Day 3: back from the tunnel, late afternoon".
+- **The record:** DESIGN "Day 3: the Laurel Gap tunnel and the Pile"; STATUS's entries marked "written up Dec 1"; OPEN_QUESTIONS #854-867; PLAYTEST rounds 86-95; MORNING's top section for the concept art.
+
+**Lesson for off-schedule work:** Nov 25 shipped about 25 commits with only PLAYTEST rounds. However a session starts, write STATUS, DESIGN, OPEN_QUESTIONS and this file's top section before it ends.
+
+**Logging:** next numbers OPEN_QUESTIONS #868, PLAYTEST round 108.
+
+## Before that: the mothership as a low-gravity tower climb (Nov 26)
 
 **Where things stand:** on `main` (and `ccr-a731960e-o2vv56`). **1644 tests pass** and the build is clean. A second pass followed (Aaron's picks: picture 1's detail in the wells, the saucer recoloured to match; PLAYTEST round 104, OPEN_QUESTIONS #833-837). Aaron sent four concept pictures for the mothership (`docs/concept-art/mothership-corridor.jpg`, `-core-hall`, `-lounge`, `-workshop`) and answered questions one picture at a time; the plan and his answers are docs/MOTHERSHIP_PLAN.md. **He said the story beats come after the dungeon's settled:** the lines aboard are placeholders. **Waiting on:** his climb of it (PLAYTEST round 103).
 
@@ -604,12 +632,12 @@ DESIGN.md "the 1903 railway line" says the south is "more open and less structur
 - **From the Nov 8 design** (DESIGN.md "Open questions"): the endgame's design; Milo's killdozer part; the heat-scope rifle's spot; the four named-only optional encounters.
 - **From before:** #257-281, #225-256, #213-224, #185-197, #171-184, #161-170, #155-160, #143, #136-137, #140-141.
 
-## Session kickoff prompt for the next session (updated Nov 24)
+## Session kickoff prompt for the next session (updated Dec 1)
 
 ```
-You are picking up Witch Hunt after Nov 24: Aaron's gas station notes (the pumps, the police zombie, the pause and swivel to the witch), the carved Bigfoot, debug spawns, and the camcorder's tape rebuilt (docs/CAMCORDER_PLAN.md). Read HANDOVER.md's top section first: where things stand, what's new to know, and the headless gotchas. Then DESIGN.md "Audio direction" (as built, and Still to do) and docs/AUDIO_CUES.md (test 3 is the batch he's making).
-Aaron play-tests on the tablet with headphones and sends notes as he plays: ask for any notes first (rule 10) and fix those before anything else; the camcorder tape is the first thing to hear back on. When his Suno credits refresh he uploads the next batch to public/audio on GitHub (main): pull, check each file (sets split cleanly, else cut at config.sfx.slices from the loudness; loops seamless; levels), hook up any new sound names, and write the next batch's prompts as multi-take sets. Next after that: the next opening cutscenes.
+You are picking up Witch Hunt after Dec 1. Nov 25-26 were off the handover schedule (Day 3's Laurel Gap tunnel and the Pile, story changes, the spiked ram, the concept art, the mothership tower and runway); Dec 1 wrote them up and put the schedule back on track. Read HANDOVER.md's top section first ("back on the handover schedule"): the schedule's steps and where each stands, Nov 25's what's-new-to-know, and the cutscene shortlist. Then the Nov 26 and Nov 24 sections for their gotchas.
+The next work is the next opening cutscenes: Aaron picks from the shortlist (clip.night1, sweep.shelter, sweep.outpostEast, campsite.horde, opening.wake). Plan each with him before building, as docs/CAMCORDER_PLAN.md was: draft, critique, revise, then his clarifying questions. If his Suno test 3 files have arrived in public/audio (main), hook those up first (docs/AUDIO_CUES.md). Aaron chose to skip the open play-test rounds for now: take notes when he gives them and fix those first, but don't ask him to work through rounds 85-107. The mothership and runway are parked until his notes on them.
 When a request is vague or brief, especially for code: draft a plan, critique it, revise it, then ask Aaron's clarifying questions before building.
 Work as before: config and data first, complete files, small modules, no lights added or removed while playing, tests for what you build (npx vitest run, npx vite build), check it headless and look at what you capture critically, push each change to main before the next (main stays green).
-Write it up as you go: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST round 85, OPEN_QUESTIONS from #797, and this file's top section for the session after.
+Write it up as you go, even off-schedule: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST from round 108, OPEN_QUESTIONS from #868, and this file's top section for the session after.
 ```

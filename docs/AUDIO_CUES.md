@@ -148,6 +148,12 @@ In order of use (if the credits run out partway, the top ones matter most):
 **Already in from before and used on the tape:** `kill` (bodies dropping), `rise` (the dead getting up),
 `windGust`, `witchSummon` (still synthesised: a file named `witchSummon.mp3` would replace it).
 
+**The Pile (Day 3's tunnel, Nov 25): no sounds of its own yet.** It borrows `mutantRoar` (coming up, its leap,
+its death), `mutantGroan`, `breach` (heaving, blasts), `ropeSnap` (tendrils), `bodyThud` (bodies landing),
+`camperScream` (bodies torn off), `cleanse` (its death), `screamer` (its shriek), `fenceHit` and `helmetPing`. Its own
+(a wet many-throated roar, tendrils lashing, the charge's beep, the mass squelching) could join a later batch: Aaron's
+call (OPEN_QUESTIONS #864). Calls are `Pile.sound(name)` in `src/ai/Pile.js`; a new name needs a recipe in `Sfx.js`.
+
 ---
 
 ## Later: guns and hits (not yet)
