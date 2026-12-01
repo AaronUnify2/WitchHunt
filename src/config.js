@@ -6019,7 +6019,9 @@ export const config = {
   // face, dx off the road's line, lift off the ground: on the rubble's spill, about 14.2 m north of the Pile's spot in
   // pile.emerge's frame: keep the two together), and lineAt: metres from her that Wyatt sees her (55: in the morning fog
   // she's a silhouette in the arch from about 50 m).
-  tunnel: { call: { after: 8 }, talkAt: 130, seeAt: 30, pileOut: 9, witch: { outFromFace: 0.7, dx: 0, lift: 0.3, lineAt: 55 } }, // pileOut: metres south of the barrier the Pile comes up
+  // Dec 1: checkpointAt: metres from the barrier that the tunnel saves like a clearing (it isn't one), short of where
+  // the witch's cutscene starts (seeAt), so a death at the Pile tries again from there and the cutscene plays again.
+  tunnel: { call: { after: 8 }, talkAt: 130, seeAt: 30, checkpointAt: 70, pileOut: 9, witch: { outFromFace: 0.7, dx: 0, lift: 0.3, lineAt: 55 } }, // pileOut: metres south of the barrier the Pile comes up
   // Nov 25 (Aaron): the Pile, Day 3's fight at the tunnel (ai/Pile.js; render/PileRenderer.js). A first pass, to tune
   // in play. bodies: its size at the start (Aaron: 30); magic: its real health (charges and seams only).
   pile: {
@@ -6131,7 +6133,10 @@ export const config = {
     radius: 24, arriveInset: 3, mothsAt: 75, interactRange: 1.5, shotgunShells: 8,
     // Nov 25 (Aaron: Tom wouldn't sleep; the day goes to the tunnel): no fade now. The generator's heard `dayLeft`
     // seconds before dusk, once the tunnel's been seen (the day waits there for him if it hasn't).
-    clock: { dayLeft: 70, holdBeforeDusk: 14, holdMax: 300 },
+    // Dec 1 (Aaron: the wait after the tunnel; his pick: the call on the ride home): afterPile: seconds after the Pile's
+    // down that Wyatt hears the generator (wherever Tom is); raceRate: how many times as fast the day then runs, until
+    // dayLeft seconds before dusk (where the call used to come), so he reaches the farm near dusk as before.
+    clock: { dayLeft: 70, holdBeforeDusk: 14, holdMax: 300, afterPile: 20, raceRate: 10 },
     moths: { count: 14, wakeAt: 8, scatterBeyond: 17 },
     glimpse: { within: 40, after: 0.5, max: 8, light: 14, lightIn: 0.7, lightColor: 0x9db4e0, lightReach: 22 }, // light: the cold light that comes up on him for it (Aaron, Nov 14: hard to see in the dark)
     plot: { near: 30, moths: 0 }, // Aaron (Nov 14): three fewer (it was 8); Nov 25: none (the Hanged are the plot's fight: "the moths make the hanged scene feel a bit busy")
@@ -6251,6 +6256,21 @@ export const config = {
     checkpointKey: 'witchHunt.checkpoint',
     checkpointAtDusk: true,
     retryMinHealth: 50, // a retry starts with at least this much health (a checkpoint made on 8 health isn't a trap)
+    // Dec 1 (Aaron: "save when you enter into a clearing, and if you die, it sends you back to the start of the
+    // clearing"; core/clearingCheckpoints.js): the run's save and the checkpoint, silently, once a visit (re-armed
+    // `rearm` metres outside its edge). names: what the death screen calls each ("try again from the gas station");
+    // a clearing not named here uses its own name.
+    clearings: {
+      on: true,
+      rearm: 20,
+      names: {
+        home: 'home', campsite: 'the campground', gasStation: 'the gas station', stormShelter: 'the storm shelter', pruittFarm: 'the Pruitt farm',
+        familyCemetery: 'the family plot', outpost: 'the outpost', bigfootCave: 'the Bigfoot cave', crashedPlane: 'the crashed plane',
+        cordonDozer: "the clearing crew's camp", timeCapsule: 'the old church', stairs: 'the stairs in the woods', crashedUfo: 'the crashed UFO',
+        carArmory: 'the Car Armory', groundZero: 'Ground Zero', hut: "the witch's hut", moonshinersHoller: "the moonshiners' holler",
+        railwayCutting: 'the railway cutting', sawmill: 'the sawmill', mineshaft: 'the mineshaft', milosBarn: "Milo's barn",
+      },
+    },
   },
 
   // What this device remembers outside any run (M9.2; meta/MetaStore.js):

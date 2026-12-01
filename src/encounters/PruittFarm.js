@@ -332,6 +332,7 @@ export class PruittFarm {
       return;
     }
     this.updateCall(dt);
+    this.updateRace(dt);
     this.updateClock(dt);
     const l = this.local();
     const d = Math.hypot(l.x, l.z);
@@ -357,13 +358,28 @@ export class PruittFarm {
   // (encounters/Tunnel.js); once it's been seen, late in the afternoon (clock.dayLeft seconds before dusk), the
   // Pruitts' generator is heard across the valley: Wyatt, then Ellen (farmCall). (The outpost isn't mentioned until
   // the Mothman's been seen: Outpost.call, on mothmanGlimpsed.)
-  updateCall() {
+  // Dec 1 (Aaron: coming home from the tunnel, the next beat took a while; his pick: the call on the ride home): it
+  // comes clock.afterPile seconds after the Pile's down (once nothing's being said), wherever Tom is, and the day then
+  // races (updateRace) to where the call used to come, so he reaches the farm near dusk as before.
+  updateCall(dt = 0) {
     if (!this.has('night2Done') || this.has('farmCall') || !this.has('tunnelSeen') || !this.has('tunnelCleared')) return;
-    if (!lateInDay(this.clock, this.fc.clock.dayLeft)) return;
+    this.clearedT = (this.clearedT ?? 0) + dt;
+    if (!lateInDay(this.clock, this.fc.clock.dayLeft) && this.clearedT < (this.fc.clock.afterPile ?? Infinity)) return;
     if (this.cutscenes?.active || this.subtitles?.busy || this.dialogue?.pending?.length) return;
     this.set('farmCall');
     this.dialogue?.play('farm.call.wyatt');
     this.bus.emit('farm:call');
+  }
+
+  // Dec 1: after the call, until he's at the farm, the day runs raceRate times as fast up to where the call used to
+  // come (clock.dayLeft before dusk). From the state alone, so a load or a retry mid-ride races on.
+  updateRace(dt) {
+    if (!this.has('farmCall') || this.has('farmVisited')) return;
+    const c = this.clock;
+    const k = this.fc.clock;
+    if (!c || c.phase !== 'day' || !(k.raceRate > 1)) return;
+    const to = c.currentPhase.seconds - k.dayLeft;
+    if (c.phaseElapsed < to) c.phaseElapsed = Math.min(to, c.phaseElapsed + dt * (k.raceRate - 1));
   }
 
   // The day waits short of dusk: on Day 3 for Tom to have been to the tunnel and heard the generator, then for him

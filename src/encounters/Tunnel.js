@@ -91,6 +91,7 @@ export class Tunnel {
       return;
     }
     if (!this.has('tunnelSeen')) {
+      this.updateCheckpoint();
       this.updateWitch(dt);
       this.updateTalk();
       this.updateSee();
@@ -139,6 +140,29 @@ export class Tunnel {
     if (Math.hypot(p.x - b.x, p.z - b.z) > (this.tc.talkAt ?? this.tc.seeAt)) return;
     this.talkPlayed = true;
     this.dialogue?.play('tunnel.seen.wyatt');
+  }
+
+  // Dec 1 (Aaron: clearing checkpoints; the tunnel isn't a clearing): saved like one checkpointAt metres out, facing
+  // the barrier, once a visit (re-armed 30 m further out). Game writes it ('checkpoint:here').
+  updateCheckpoint() {
+    const b = this.barrier;
+    const p = this.player?.position;
+    const at = this.tc.checkpointAt;
+    if (!b || !p || !at) return;
+    const d = Math.hypot(p.x - b.x, p.z - b.z);
+    if (d > at + 30) this.checkpointMade = false;
+    if (this.checkpointMade || d > at || d <= this.tc.seeAt) return;
+    this.checkpointMade = true;
+    this.bus.emit('checkpoint:here', { label: 'the Laurel Gap tunnel', x: p.x, z: p.z, yaw: Math.atan2(-(b.x - p.x), -(b.z - p.z)) });
+  }
+
+  // Dec 1: while the tunnel's beat is on (the call made, the Pile not yet down), it keeps its own checkpoint round it:
+  // no clearing's save there (the Bigfoot cave's clearing reaches over the road's end, and a save made in it after
+  // the cutscene would skip the witch on a retry).
+  holdsSaves(x, z) {
+    const b = this.barrier;
+    if (!b || !this.has('tunnelCall') || this.has('tunnelCleared')) return false;
+    return Math.hypot(x - b.x, z - b.z) <= (this.tc.checkpointAt ?? 0) + 30;
   }
 
   // Dec 1: where she waits: on the rubble spilling out of the arch, just in front of the portal's face.

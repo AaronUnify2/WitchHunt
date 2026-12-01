@@ -98,6 +98,7 @@ import { Tunnel } from '../encounters/Tunnel.js';
 import { Pile } from '../ai/Pile.js';
 import { PileRenderer } from '../render/PileRenderer.js';
 import { WitchRenderer } from '../render/WitchRenderer.js'; // Dec 1: the witch waiting at the tunnel
+import { ClearingWatch } from './clearingCheckpoints.js'; // Dec 1: a save as Tom comes into a clearing
 import { FamilyStations } from '../story/FamilyStations.js';
 import { FogFunnel } from '../story/FogFunnel.js';
 import { JunieTaken } from '../encounters/JunieTaken.js';
@@ -1629,6 +1630,10 @@ export class Game {
       bus.on('phase:dusk', () => {
         if (this.cfg.save.checkpointAtDusk && this.state === 'running' && this.combat.alive) this.writeCheckpoint();
       }),
+      // Dec 1: a place that isn't a clearing asks for a clearing's save (the Laurel Gap tunnel).
+      bus.on('checkpoint:here', ({ label, x, z, yaw }) => {
+        if (this.state === 'running' && this.combat.alive) this.saveAtPlace(label, { x, z, yaw });
+      }),
       bus.on('player:died', () => {
         // Nov 16 (Aaron: Tom can die at the campground on Day 1): the save made as he came to it stays,
         // and the run-end screen offers to try again from there. Anywhere else: permadeath, as ever.
@@ -1980,6 +1985,43 @@ export class Game {
     return ok;
   }
 
+  // ---- clearing checkpoints (Dec 1, Aaron: "save when you enter into a clearing ... if you die, it sends you back
+  // to the start of the clearing") ----
+
+  // Each frame: Tom just come into a clearing (once a visit), out in the world, alive, nothing playing: save there.
+  updateClearingSave() {
+    if (this.state !== 'running' || !this.combat.alive || this.demo?.active || this.pastNoReturn) return;
+    if (this.cutscenes.active || this.interiors.inside) return;
+    this.clearingWatch ??= new ClearingWatch(this.cfg.save.clearings);
+    const p = this.player.position;
+    const clearings = this.world.map.clearings;
+    if (!this.clearingSeeded) {
+      this.clearingWatch.seed(p.x, p.z, clearings); // a run starting (or retried) inside one doesn't save again at once
+      this.clearingSeeded = true;
+      return;
+    }
+    if (this.tunnel?.holdsSaves?.(p.x, p.z)) return; // the tunnel's own checkpoint (Tunnel.holdsSaves)
+    const c = this.clearingWatch.update(p.x, p.z, clearings);
+    if (c) this.saveAtPlace(this.clearingWatch.label(c), ClearingWatch.spot(c, p.x, p.z));
+  }
+
+  // The run's save and the checkpoint, both with Tom at spot ({ x, z, yaw }), the checkpoint called `place`. Silent
+  // (Aaron's pick). False if off, past the point of no return, in Demo mode or storage refused.
+  saveAtPlace(place, spot = null) {
+    if (!this.cfg.save.checkpoints || this.pastNoReturn || this.demo?.active) return false;
+    this.progress.settle();
+    const data = this.collectSaveOutside();
+    if (spot) {
+      data.player.x = spot.x;
+      data.player.z = spot.z;
+      if (spot.yaw !== undefined) data.player.yaw = spot.yaw;
+    }
+    const ok = this.saves.save(data);
+    data.checkpoint = { label: place, phase: this.clock.phase, day: this.clock.day };
+    if (ok) this.retryPoint = null; // the newest save wins (Day 1's campground retry point had its own)
+    return this.checkpoints.save(data) && ok;
+  }
+
   // ---- checkpoints (Nov 23, Aaron: "When you die it's a bit rough going back to the beginning") ----
 
   // The run as it is now into the checkpoint slot (the run's own save is left alone: Save and quit keeps its
@@ -2015,6 +2057,7 @@ export class Game {
 
   // Put a saved run back (the world is already built from its seed).
   applySave(d) {
+    this.clearingSeeded = false; // Dec 1: wherever he's put, that clearing's save is already made
     loadClock(this.clock, d.clock);
     loadPlayer(this.combat, d.player);
     this.player.teleport(d.player.x, d.player.z, d.player.yaw);
@@ -2415,6 +2458,7 @@ export class Game {
     if (first && !this.demo.active) this.moths.update(dt, playing && this.combat.alive); // Session 25: the giant moths
     if (first) this.plane.update(dt, controls, outdoors, !locked && !this.player.riding); // Session 25: the crashed plane
     if (first) this.farm.update(dt, controls, outdoors, !locked && !this.player.riding); // Round 2: the Pruitt farm
+    if (first) this.updateClearingSave(); // Dec 1
     if (first) this.familyPlot.update(dt, outdoors); // Nov 24: the Hanged
     if (first) this.tunnel.update(dt, playing && this.combat.alive); // Nov 25: Day 3's tunnel
     if (first) this.pile.update(dt, playing && this.combat.alive); // and its Pile

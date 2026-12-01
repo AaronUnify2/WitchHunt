@@ -911,6 +911,13 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 111: clearing checkpoints, and the generator on the ride home (Dec 1, your asks).** OPEN_QUESTIONS #884-890.
+- [ ] **Walk into any clearing** (the gas station, the shelter, the farm...). Nothing shows (your pick). Then die there: the death screen says **A: try again from the gas station** (or wherever), and A puts you back where you came in, facing in, with the time of day as it was then.
+- [ ] **Continue:** close the browser in a clearing and Continue: you're back at its edge.
+- [ ] **The Pile:** die in the fight. A puts you back on the road about 60 m short of the barrier, the witch waiting, and her cutscene plays again as you walk in (skip it with A). Too far back, too close?
+- [ ] **Leave a clearing and come back:** it saves again only once you've been about 20 m outside it. Ever sent back further than you expected?
+- [ ] **Day 3, after the Pile:** about 20 s after it dies, Wyatt hears the generator, wherever you are; then the sun sinks fast (about 30 s) to late afternoon, and the day waits for you at the farm. Does the speed-up read? Too fast?
+
 **Round 110: the witch raises the Pile (Dec 1, your ask and picks).** Debug menu, Start from: **Day 3: the Pile at the tunnel (boss fight)** (you're 40 m short of the barrier: back off down the road first to see her from further out), or play into Day 3. OPEN_QUESTIONS #877-883.
 - [ ] **Waiting:** from the road she stands on the rubble in the tunnel's arch, behind the barrier, her back to you, not moving. Can you pick her out in the fog? From how far?
 - [ ] **Wyatt** (within about 55 m, after his line about the rock): "Dad, wait. On the rocks, by the tunnel. It's her."

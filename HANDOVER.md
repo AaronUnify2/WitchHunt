@@ -16,6 +16,12 @@
    - Small fix on the way: `sweep.plot`'s note says three dead; there are four Hanged since Nov 25. Check the fourth is in frame.
 4. **Parked (Aaron, Dec 1):** the mothership and the runway (Nov 26 section below), until his notes on the climb and the ride come in.
 
+**Clearing checkpoints (Dec 1, night; what's new to know):**
+- **Every clearing saves as Tom comes in** (`core/clearingCheckpoints.js` `ClearingWatch`: pure, once a visit; `Game.updateClearingSave` each frame; `Game.saveAtPlace(label, spot)` writes the run's save and the checkpoint). Silent. `applySave` re-seeds the watch, so a run loaded inside a clearing doesn't save again at once.
+- **A place that isn't a clearing** emits `checkpoint:here` { label, x, z, yaw } (the tunnel does, 70 m out); one that needs clearings kept off it answers `holdsSaves(x, z)` (the tunnel's beat; add others to `updateClearingSave`).
+- **New bosses:** the retry is the clearing's edge, before any cutscene (Aaron's pick), so make a boss's cutscene skippable and its fight rebuild from its flags.
+- **Day 3:** `PruittFarm.updateRace` runs the day fast after the generator call (stateless: from `farmCall`, `farmVisited` and the clock).
+
 **The witch raises the Pile (Dec 1, evening; what's new to know):**
 - **She waits at the tunnel** (`Tunnel.updateWitch`, `witchSpot`, `config.tunnel.witch`): her own `WitchRenderer`, made by `makeWitch` in `Game` (the game's witch is in her hut by day). Shown from `tunnelCall` until `tunnelSeen`, never once `pileSeen`. She's a weapons target (`Tunnel.witchTarget`, in `weapons.extraTargets`) that can't be hurt: a hit sets `provoked` and the next `updateSee` plays the cutscene.
 - **`pile.emerge`** takes two anchors from `Tunnel.updateSee`: `pile` and `witch`. A **`sigil` actor** (`buildSigil` in `story/Cutscenes.js`: the game's glyph, `makeGlyphTexture`, now exported from `render/SigilRenderer.js`) is revealed from its middle out by **`burn`** { to, glow, seconds }; `to: 0` fades its glow.
@@ -40,7 +46,7 @@
 
 **Lesson for off-schedule work:** Nov 25 shipped about 25 commits with only PLAYTEST rounds. However a session starts, write STATUS, DESIGN, OPEN_QUESTIONS and this file's top section before it ends.
 
-**Logging:** next numbers OPEN_QUESTIONS #884, PLAYTEST round 111.
+**Logging:** next numbers OPEN_QUESTIONS #891, PLAYTEST round 112.
 
 ## Before that: the mothership as a low-gravity tower climb (Nov 26)
 
@@ -655,5 +661,5 @@ You are picking up Witch Hunt after Dec 1. Nov 25-26 were off the handover sched
 The next work is the next opening cutscenes: clip.night1 was rebuilt Dec 1 (ask Aaron how it plays: PLAYTEST round 109); he picks the next from the shortlist (sweep.shelter, sweep.outpostEast, campsite.horde, opening.wake). Plan each with him before building, as docs/CAMCORDER_PLAN.md was: draft, critique, revise, then his clarifying questions. If his Suno test 3 files have arrived in public/audio (main), hook those up first (docs/AUDIO_CUES.md). Aaron chose to skip the open play-test rounds for now: take notes when he gives them and fix those first, but don't ask him to work through rounds 85-107. The mothership and runway are parked until his notes on them.
 When a request is vague or brief, especially for code: draft a plan, critique it, revise it, then ask Aaron's clarifying questions before building.
 Work as before: config and data first, complete files, small modules, no lights added or removed while playing, tests for what you build (npx vitest run, npx vite build), check it headless and look at what you capture critically, push each change to main before the next (main stays green).
-Write it up as you go, even off-schedule: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST from round 111, OPEN_QUESTIONS from #884, and this file's top section for the session after.
+Write it up as you go, even off-schedule: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST from round 112, OPEN_QUESTIONS from #891, and this file's top section for the session after.
 ```

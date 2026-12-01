@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**Clearing checkpoints, and the generator on the ride home (Dec 1, night):** your picks (the run's save too; a boss's cutscene plays again; silent; the call on the ride home). My calls are #884-890 below. Try them from PLAYTEST round 111.
+
 **The witch raises the Pile (Dec 1, evening):** your picks (seen waiting from the road, a giant sigil, gone before the fight, one line from Wyatt). My calls are #877-883 below. Try it from PLAYTEST round 110.
 
 **Night 1's trail cam, rebuilt (Dec 1):** the plan you picked from (a hint of Earl only; the stutter with her flits; near-silent; the heave, Wyatt's line, the green light on her, the infrared look). My calls are #868-876 below. Try it from PLAYTEST round 109.
@@ -82,6 +84,18 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## Clearing checkpoints, and the generator on the ride home (Dec 1, night)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 884 | **Where a retry puts you.** | Where you crossed into the clearing, facing its middle, with the clock as it was then. Not the clearing's centre: some put you straight into an encounter. | `ClearingWatch.spot`; `Game.saveAtPlace` |
+| 885 | **Once a visit.** | A clearing saves as you come in, and not again until you've been 20 m outside its edge, so walking along an edge doesn't save every step. Another clearing saves straight away. | `config.save.clearings.rearm` |
+| 886 | **Health on a retry.** | As you came in, but never under 50 (the Nov 23 floor). Zombies aren't saved, so anything that followed you in is gone. | `config.save.retryMinHealth` |
+| 887 | **Where it doesn't save.** | Inside interiors (a save there comes back at the entrance anyway: the mine, the cave, the mothership save at their doors), during cutscenes, in Demo mode, past the hut's point of no return. Dawn and dusk checkpoints carry on; the newest save wins, and Day 1's campground retry gives way to a later save. | `Game.updateClearingSave` |
+| 888 | **The tunnel's checkpoint.** (Your pick: the cutscene again.) | 70 m short of the barrier, on the road: before the witch's line and her cutscene, so a death at the Pile sees both again. While the tunnel's beat is on, no clearing saves within 100 m of it: the Bigfoot cave's clearing reaches over the road's end, and a save in it after the cutscene would have skipped her. | `config.tunnel.checkpointAt`; `Tunnel.holdsSaves` |
+| 889 | **Names on the death screen.** | Short names ("the gas station", "the Pruitt farm", "home"); a clearing not listed uses its own map name. | `config.save.clearings.names` |
+| 890 | **The generator on the ride home.** (Your pick.) | 20 s after the Pile's down, once nothing's being said, wherever you are. Then the day runs ten times as fast until 70 s before dusk (where the call used to come: about 30 s if the Pile died early in the day), then normally; the day still waits for you short of dusk until you reach the farm. A load or retry mid-ride races on. | `config.pruittFarm.clock.afterPile`, `raceRate`; `PruittFarm.updateRace` |
 
 ## The witch raises the Pile (Dec 1, evening)
 
