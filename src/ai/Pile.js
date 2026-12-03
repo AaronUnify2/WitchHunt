@@ -671,6 +671,11 @@ export class Pile {
       n++;
     }
     if (n) this.shed(n, from);
+    // Dec 3 (Aaron: "the pile doesn't take damage from regular shots ... this isn't very satisfying"; his pick:
+    // light): every round into it takes a little of the magic too (shots.magicPerDamage); the charges stay the
+    // main way down.
+    const m = this.cfg.shots.magicPerDamage ?? 0;
+    if (m > 0) this.hurtMagic(amount * m);
     return false;
   }
 

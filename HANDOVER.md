@@ -50,7 +50,7 @@
 
 **Lesson for off-schedule work:** Nov 25 shipped about 25 commits with only PLAYTEST rounds. However a session starts, write STATUS, DESIGN, OPEN_QUESTIONS and this file's top section before it ends.
 
-**Logging:** next numbers OPEN_QUESTIONS #904, PLAYTEST round 115.
+**Logging:** next numbers OPEN_QUESTIONS #907, PLAYTEST round 116.
 
 ## Before that: the mothership as a low-gravity tower climb (Nov 26)
 
@@ -665,5 +665,5 @@ You are picking up Witch Hunt after Dec 1. Nov 25-26 were off the handover sched
 The next work is the next opening cutscenes: clip.night1 was rebuilt Dec 1 (ask Aaron how it plays: PLAYTEST round 109); sweep.shelter was rebuilt Dec 1 too (PLAYTEST round 112); he picks the next from the shortlist (sweep.outpostEast, campsite.horde, opening.wake). Plan each with him before building, as docs/CAMCORDER_PLAN.md was: draft, critique, revise, then his clarifying questions. If his Suno test 3 files have arrived in public/audio (main), hook those up first (docs/AUDIO_CUES.md). Aaron chose to skip the open play-test rounds for now: take notes when he gives them and fix those first, but don't ask him to work through rounds 85-107. The mothership and runway are parked until his notes on them.
 When a request is vague or brief, especially for code: draft a plan, critique it, revise it, then ask Aaron's clarifying questions before building.
 Work as before: config and data first, complete files, small modules, no lights added or removed while playing, tests for what you build (npx vitest run, npx vite build), check it headless and look at what you capture critically, push each change to main before the next (main stays green).
-Write it up as you go, even off-schedule: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST from round 115, OPEN_QUESTIONS from #904, and this file's top section for the session after.
+Write it up as you go, even off-schedule: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST from round 116, OPEN_QUESTIONS from #907, and this file's top section for the session after.
 ```

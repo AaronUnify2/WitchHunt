@@ -911,6 +911,10 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 115: the grey's shield, bullets on the Pile (Dec 3, your notes).** OPEN_QUESTIONS #904-906.
+- [ ] **The grey** (debug, Enemies, Aliens: "Crashed plane: the grey's boss fight now"): pop its shield and it stays down 6 s after your last hit, then takes 4 s to refill (it was 4 s and 2.5 s). Winnable now? Too easy?
+- [ ] **The Pile** (Start from: "Day 3: the Pile at the tunnel"): ordinary rounds into it wear its bar down a little (about 70 rifle hits alone); the charges still take big chunks. Satisfying enough, or should bullets do more?
+
 **Round 114: Night 2's Screamer (Dec 3, your note and ask).** Night 2 (or debug, Story: "Night 2: straight to the fight (no prep)"). OPEN_QUESTIONS #898-903.
 - [ ] **Sooner:** after the mutants it screams 3 times (about 35 s) at the treeline, then walks on the fence. Still too long? Too short now?
 - [ ] **Its death:** land the killing blow (any weapon). It staggers out onto the open ground and changes: taller, thinner, its hood out and jaw down, green flickering up it. Over Wyatt's shoulder on the tower, into his scope: crack, it drops. Then the witch at the treeline, watching; up and away. Does the change read as reptilian enough with the sprite? Too dark?

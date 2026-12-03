@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**The grey's shield, bullets on the Pile (Dec 3, latest):** your picks (waits 6 s, refills in 4 s; bullets light). My calls are #904-906 below. Try them from PLAYTEST round 115.
+
 **Night 2's Screamer (Dec 3, later):** sooner (3 screams), and its death as a cutscene (your picks: sprite effects, Wyatt's shoulder then scope, silent). My calls are #898-903 below. Try it from PLAYTEST round 114.
 
 **The family's noses (Dec 3):** your picks (subtle and blended, each their own). My calls are #895-897 below. Try them from PLAYTEST round 113.
@@ -90,6 +92,14 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## The grey's shield, bullets on the Pile (Dec 3, latest)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 904 | **The grey's shield.** (Your pick.) | Left alone 6 s after a hit (was 4) it refills over 4 s (was 2.5). Still 100 (four rifle rounds; no head bonus through it). | `config.crashedPlane.encounter.boss.shieldDelay`, `shieldRefill` |
+| 905 | **Bullets on the Pile.** (Your pick: light.) | Every round into its mass takes 0.057 magic per point of damage: a rifle round 1.4 of its 100, a shotgun blast about 2.7; about 70 rifle hits alone. It still sheds a body every 90 damage. | `config.pile.shots.magicPerDamage` |
+| 906 | **Its eyes, now.** | Unchanged (0.06 per point, the heart double), so an eye is now worth about the same as its body except for the heart. Say if the eyes should be worth more again (0.12 would make them twice the body). | `config.pile.seams.magicPerDamage` |
 
 ## Night 2's Screamer (Dec 3, later)
 

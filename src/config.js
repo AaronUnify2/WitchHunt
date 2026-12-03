@@ -4643,7 +4643,8 @@ export const config = {
       // range m while the shield's up, every s: damage, push m/s). cache: rounds in the wreck's cargo by the kit.
       boss: {
         name: 'THE GREY', caption: 'The Grey', captionSub: 'The crashed plane',
-        health: 450, shield: 100, shieldRadius: 1.15, shieldDelay: 4, shieldRefill: 2.5, shieldColor: 0x7fd8ff, afterImage: 0x9a7cff,
+        health: 450, shield: 100, shieldRadius: 1.15, shieldDelay: 6, shieldRefill: 4, // Dec 3 (Aaron: too hard; his pick: slower back): 6 s before it refills (was 4), over 4 s (was 2.5)
+        shieldColor: 0x7fd8ff, afterImage: 0x9a7cff,
         flit: { every: [1.5, 3.0], everyBare: [0.9, 1.8], hitBare: [0.25, 0.6], dash: [4, 8], ring: [4, 15], seconds: 0.16 },
         shots: { every: [1.8, 3.0], aim: 0.5 },
         ray: { first: 7, every: 12, charge: 1.2, lock: 0.25, range: 28, halfAngle: 20, seconds: 5, hitAt: 0.15, sweep: 0.5, travel: 0.6, rings: 7, color: 0xb070ff },
@@ -6075,7 +6076,9 @@ export const config = {
       // till he shoots it through, or he's in against it (or holdMax seconds): damage, and thrown throwBack metres.
       grab: { range: 10, windup: 0.7, recover: 1.0, speed: 20, catch: 0.9, drag: 2.6, holdMax: 6, damage: 22, throwBack: 4, hitRadius: 0.4 }, // (Nov 26: was 14 m, 30)
     },
-    shots: { perBody: 90 }, // damage into the mass to knock one body off
+    // Dec 3 (Aaron: bullets should hurt it; his pick: light): magicPerDamage: the magic a round into the mass takes per
+    // point of damage: about 70 rifle hits alone (25 each) from 100; the charges (20 each) and the eyes stay the main way.
+    shots: { perBody: 90, magicPerDamage: 0.057 }, // perBody: damage into the mass to knock one body off
     // The charges: one surfaces (`first` seconds into the fight; then once it's dragged `afterReclaimed` back in, or
     // after `every` seconds) for `window` seconds. Shot: magic off, shedShare of its bodies thrown off, a blast.
     charge: { beep: [0.6, 0.12], first: 7, every: 22, afterReclaimed: 4, window: 7, hitRadius: 0.42, magic: 20, shedShare: 0.35, blast: { radius: 4.5, damage: 120, playerDamage: 35 } },

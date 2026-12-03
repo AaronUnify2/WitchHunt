@@ -76,12 +76,17 @@ describe('the Pile (Nov 25)', () => {
     expect(C.stages.medium.speed).toBeLessThan(C.stages.small.speed);
   });
 
-  it('gunfire knocks bodies off but never touches the magic', () => {
+  // Dec 3 (Aaron: bullets should hurt it; his pick: light): it was 'never touches the magic'.
+  it('gunfire knocks bodies off and takes a little of the magic (about 70 rifle hits alone)', () => {
     const { pile, run, spawned } = rig();
     run(C.emergeSeconds + 0.1);
-    pile.mass.takeHit(C.shots.perBody * 2 + 1, 'body', {}, {}, { x: 0, z: 30 });
+    const dmg = C.shots.perBody * 2 + 1;
+    pile.mass.takeHit(dmg, 'body', {}, {}, { x: 0, z: 30 });
     expect(pile.bodies).toBe(28);
-    expect(pile.magic).toBe(C.magic);
+    expect(pile.magic).toBeCloseTo(C.magic - dmg * C.shots.magicPerDamage, 6);
+    const rifleHits = C.magic / (config.weapons.rifle.damage * C.shots.magicPerDamage);
+    expect(rifleHits).toBeGreaterThan(60);
+    expect(rifleHits).toBeLessThan(80);
     run(1.5);
     expect(spawned.length).toBe(2); // they land and get up
   });

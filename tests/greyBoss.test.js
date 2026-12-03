@@ -95,3 +95,13 @@ describe('the mind scramble: the controls turned round (Player.scramble)', () =>
     expect(p.shoveV.x).toBe(0);
   });
 });
+
+// Dec 3 (Aaron: the grey was too hard; his pick): its shield waits 6 s before it refills, over 4 s.
+import { config as cfgDec3 } from '../src/config.js';
+describe('the grey\'s shield (Dec 3)', () => {
+  it('comes back slower', () => {
+    const b = cfgDec3.crashedPlane.encounter.boss;
+    expect(b.shieldDelay).toBe(6);
+    expect(b.shieldRefill).toBe(4);
+  });
+});
