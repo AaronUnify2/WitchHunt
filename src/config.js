@@ -186,6 +186,9 @@ export const config = {
     // fringe (pixels). mask: a round scope mask (0 off).
     looks: {
       cctv: { tint: 0xd8e4dc, saturation: 0.25, contrast: 1.15, gain: 1.6, noise: 0.12, scanlines: 0.18, lines: 240, bend: 0.12, vignette: 0.55, tear: 0.0, dropout: 0.0, chroma: 1.2, mask: 0, soft: 0.15 },
+      // Dec 1: a story cutscene out in the dark at night (Night 2's Screamer, 70 m past the floodlights): the night
+      // lifted and cooled, so the scene can be seen; no camera artefacts.
+      moonlit: { tint: 0xc4d0f0, saturation: 0.6, contrast: 1.12, gain: 3.4, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.5, tear: 0, dropout: 0, chroma: 0, mask: 0, soft: 0.05 },
       // Dec 1 (Aaron: the infrared look, every trail cam): grey, not green; leaves and grass pale (ir), the IR lamp's
       // hot spot low in the middle falling off to dark (flash), a sigil's green and her eyes keeping some colour (keep).
       trailcam: { tint: 0xe2e8e2, saturation: 0, contrast: 1.2, gain: 3.8, noise: 0.16, scanlines: 0.1, lines: 200, bend: 0.06, vignette: 0.7, tear: 0.0, dropout: 0.0, chroma: 0.5, mask: 0, soft: 0.3, blow: 0.5, blowAt: 0.7, ir: 1, keep: 0.6, flash: 1.1, flashY: -0.15, noShafts: true },
@@ -6197,7 +6200,10 @@ export const config = {
     holdMax: 240, askAfter: 40, prepMax: 150, prepLate: 10, handSeconds: 1.0, reserveRounds: 20, holdBeforeDawn: 25, cantFall: true,
     horde: { first: 6, count: 10, out: 42, secondAfter: 22, second: 6 },
     mutants: { whenLeft: 3, after: 75, sides: [78, -62], gap: 22, out: 40, health: 384, escort: 4 }, // Nov 16: health doubled (240 before); rebalance -20% (480 before)
-    screamer: { after: 80, side: 6, out: 44 },
+    // Dec 1 (Aaron: it took about 2 minutes to come in; his pick: sooner): maxCalls: its screams before it walks on
+    // the fence (the Screamers' default is 8). transform: its death scene's change (night2.screamerDeath; sprite only):
+    // seconds, how much taller and thinner it grows, its shudder, how often the green flickers up it.
+    screamer: { after: 80, side: 6, out: 44, maxCalls: 3, transform: { seconds: 3, taller: 0.38, thinner: 0.14, shudder: 0.06, flashEvery: 0.35, lit: 0.85, inside: 6 } }, // lit: how lit it's held in the scene (0..1, as a floodlight); inside: metres inside home's clearing it staggers out to
     nearHome: 95, endLeft: 2, timeout: 480, afterDelay: 4, talkMin: 6,
   },
 

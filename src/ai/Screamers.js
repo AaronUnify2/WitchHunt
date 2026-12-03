@@ -52,12 +52,13 @@ export class Screamers {
   }
 
   // One at (x, z), facing (faceX, faceZ). Returns its entry { z, t, calls, age, comingIn } or null.
-  spawn(x, z, { faceX = x, faceZ = z + 1, authored = 'screamer' } = {}) {
+  // Dec 1: maxCalls (optional): this one's screams before it walks in (Night 2's: Aaron, it waited too long).
+  spawn(x, z, { faceX = x, faceZ = z + 1, authored = 'screamer', maxCalls = null } = {}) {
     const zb = this.enemies.spawnZombie(x, z, { variant: 'screamer', mode: 'linger', linger: { x, z, r: this.sc.linger }, facing: Math.atan2(faceX - x, faceZ - z), authored, speedRange: this.sc.speedRange });
     if (!zb) return null;
     zb.sightScale = 0;
     zb.deaf = true;
-    const entry = { z: zb, t: this.sc.first, calls: 0, age: 0, comingIn: false, wind: 0, strike: null, strikeCool: 0, dustT: 0 };
+    const entry = { z: zb, t: this.sc.first, calls: 0, age: 0, comingIn: false, wind: 0, strike: null, strikeCool: 0, dustT: 0, maxCalls, held: false };
     this.list.push(entry);
     this.bus.emit('screamer:spawned', { zombie: zb });
     return entry;
@@ -74,6 +75,7 @@ export class Screamers {
     for (const s of this.list) {
       const z = s.z;
       if (!z.alive) continue;
+      if (s.held) continue; // Dec 1: a cutscene has it (Night 2's kill scene): no screams, no wind, no strike
       s.age += dt;
       if (z.screamT > 0) z.screamT -= dt; // the scream's pose (Zombie.frame)
       const near = Math.hypot(p.x - z.x, p.z - z.z);
@@ -88,7 +90,7 @@ export class Screamers {
         continue;
       }
       // Tom's on top of it, or it's screamed itself out: it comes in.
-      if (!s.comingIn && (near < c.wakeAt || s.calls >= c.maxCalls || s.age > c.comeInAfter)) this.comeIn(s, near < c.wakeAt);
+      if (!s.comingIn && (near < c.wakeAt || s.calls >= (s.maxCalls ?? c.maxCalls) || s.age > c.comeInAfter)) this.comeIn(s, near < c.wakeAt);
       if (s.comingIn) continue;
       s.t -= dt;
       if (s.t > 0) continue;

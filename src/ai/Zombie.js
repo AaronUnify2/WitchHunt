@@ -355,6 +355,16 @@ export class Zombie {
     const push = Math.min(knockback * this.knockbackScale, max);
     this.kbX = Math.max(-max, Math.min(max, this.kbX + (dx / len) * push));
     this.kbZ = Math.max(-max, Math.min(max, this.kbZ + (dz / len) * push));
+    // Dec 1 (Aaron: the Screamer's death shown as a cutscene, Wyatt's the final shot): lastStand, once, may take
+    // the killing blow: if it says so, the zombie stays up on 1 health (the scene kills it).
+    if (this.health <= 0 && this.lastStand) {
+      const stand = this.lastStand;
+      this.lastStand = null;
+      if (stand(this)) {
+        this.health = 1;
+        return false;
+      }
+    }
     if (this.health <= 0) {
       this.state = 'dying';
       this.timer = 0;

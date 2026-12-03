@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**Night 2's Screamer (Dec 3, later):** sooner (3 screams), and its death as a cutscene (your picks: sprite effects, Wyatt's shoulder then scope, silent). My calls are #898-903 below. Try it from PLAYTEST round 114.
+
 **The family's noses (Dec 3):** your picks (subtle and blended, each their own). My calls are #895-897 below. Try them from PLAYTEST round 113.
 
 **The storm shelter's arrival (Dec 1, late):** your picks (camera six's view, one climbing out of the sigil, Earl a red cap unnamed, Wyatt's line kept). My calls are #891-894 below. Try it from PLAYTEST round 112.
@@ -88,6 +90,17 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## Night 2's Screamer (Dec 3, later)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 898 | **Why it took 2 minutes.** | It's sent at once after the mutants, but it waited at the treeline 70 m out screaming 8 times (about 110 s) before walking in; easy to miss in the dark. Now 3 screams (about 35 s). Only Night 2's: the mega night's keeps 8. | `config.night2.screamer.maxCalls`; `Screamers.spawn` |
+| 899 | **What triggers the scene.** | Any killing blow (a bullet, the shovel, dynamite) while Wyatt's on the tower; it's held on 1 health and the scene plays. Without Wyatt up there (or in a cutscene), it just dies. Skipped, it still dies. | `Zombie.lastStand`; `NightTwo.killScene` |
+| 900 | **Where it dies.** | It staggers out of the trees to 6 m inside home's clearing (outside the fence) as the scene starts: shot among the trunks, the cameras were in the undergrowth. | `config.night2.screamer.transform.inside` |
+| 901 | **The change.** (Your pick: sprite effects.) | Over 3 s: 38% taller and 14% thinner, shuddering, its scream pose held (hood out, jaw down), green welling under it and flickering up its skin, green sprays. A 3D Screamer could truly change shape (its own session). | `config.night2.screamer.transform`; `NightTwo.updateKillScene` |
+| 902 | **Seeing it at night.** | It's 70 m past the floodlights, so the scene has its own `moonlit` look (the night lifted and cooled) and holds the Screamer lit. Say if it's still too dark on the tablet. | `config.postFX.looks.moonlit`; `transform.lit` |
+| 903 | **The witch.** | At the treeline beyond it, 6 m to one side, lit faintly green from below; she faces it, then rises and streaks off into the trees. | `night2.screamerDeath` (the `witch` anchor: `NightTwo.killScene`) |
 
 ## The family's noses (Dec 3)
 

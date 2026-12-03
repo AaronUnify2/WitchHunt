@@ -154,6 +154,26 @@ export class TowerSniper {
     this.bus.emit('wyatt:fired', { hit, killed });
   }
 
+  // Dec 1 (Night 2's kill scene): Wyatt turns on `target` and fires at its head: the tracer, the flash, the crack.
+  // No roll and no damage: the scene does the kill. Returns where the round went, or null if he isn't posted.
+  shootAt(target, headY) {
+    if (!this.posted) return null;
+    const s = this.spot();
+    const yaw = Math.atan2(target.x - s.x, target.z - s.z);
+    const person = this.station.renderer?.familyRenderer?.people?.[WYATT];
+    if (person) {
+      person.facing = yaw;
+      person.mesh.rotation.y = yaw;
+    }
+    const m = this.wc.rifle?.muzzle ?? [0.5, 1.35];
+    this.from.set(s.x + Math.sin(yaw) * m[0], s.y + m[1], s.z + Math.cos(yaw) * m[0]);
+    this.to.set(target.x, headY, target.z);
+    this.fx?.tracer(this.from, this.to);
+    this.fx?.muzzleFlash(this.from);
+    this.sfx?.play('leverShot', s);
+    return { from: this.from.clone(), to: this.to.clone() };
+  }
+
   overlayLine() {
     return this.posted ? 'wyatt: on the tower' : '';
   }

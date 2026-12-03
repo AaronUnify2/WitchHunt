@@ -66,6 +66,9 @@ export class NightTwo {
       this.bus.on('fade:mid', ({ id } = {}) => this.onFadeMid(id)),
       this.bus.on('screamer:screamed', () => this.onScream()),
       this.bus.on('screamer:down', () => this.onScreamerDown()),
+      // Dec 1 (Aaron: the Screamer's death as a cutscene): night2.screamerDeath calls these.
+      this.bus.on('night2:transform', () => this.scene && (this.scene.transform = 0)),
+      this.bus.on('night2:wyattShot', () => this.wyattShot()),
     ];
     // The forecast shows what's coming (the forecast must match what happens).
     this.nightWatch?.scripted?.push(() => this.forecastPart());
@@ -126,6 +129,7 @@ export class NightTwo {
       if (!this.has('rifleClaimed')) return;
       this.state = 'homeward';
     }
+    this.updateKillScene(dt); // Dec 1
     if (this.state === 'homeward') this.updateHomeward(dt);
     else if (this.state === 'prep') this.updatePrep(dt);
     else if (this.state === 'night') this.updateNight(dt);
@@ -322,8 +326,11 @@ export class NightTwo {
           const a = (n.screamer.side * Math.PI) / 180;
           const at = this.ringPoint(a, n.screamer.out);
           const L = this.station.layout;
-          this.screamer = this.screamers?.spawn(at.x, at.z, { faceX: L.centre.x, faceZ: L.centre.z, authored: 'night2' }) ?? null;
+          // Dec 1 (Aaron: it took about 2 minutes to come; his pick: walk in sooner): n.screamer.maxCalls screams.
+          this.screamer = this.screamers?.spawn(at.x, at.z, { faceX: L.centre.x, faceZ: L.centre.z, authored: 'night2', maxCalls: n.screamer.maxCalls ?? null }) ?? null;
           this.screamerSent = true;
+          // Dec 1: the killing blow, whoever lands it, plays its death scene; Wyatt's shot does the kill.
+          if (this.screamer?.z) this.screamer.z.lastStand = () => this.killScene();
           this.bus.emit('night2:act', { index: 3 });
         }
       }
@@ -339,6 +346,110 @@ export class NightTwo {
     // (Nov 15: its toast is cut: Ellen's line and the objective say it.)
     this.dialogue?.play('night2.screamer.junie');
     this.dialogue?.play('night2.screamer.ellen');
+  }
+
+  // ---- the Screamer's death (Dec 1; Aaron: "upon the player dealing the final hit to the screamer, a cutscene ...
+  // shows the kill from Wyatt's perspective and has him shoot the final shot ... the screamer beginning some sort of
+  // reptilian transformation, then Wyatt shooting the final shot. Cut to the witch, watching from the trees and once
+  // again flying away"; his picks: sprite effects, over his shoulder then his scope, silent) ----
+
+  // The killing blow's landed (Zombie.lastStand): if the scene can play, it stays up on 1 health and the scene
+  // plays (night2.screamerDeath); true if it took the blow.
+  killScene() {
+    const s = this.screamer;
+    const z = s?.z;
+    const t = this.sniper?.posted ? this.sniper.spot() : null;
+    if (!z || !t || !this.cutscenes?.play || this.cutscenes.active || this.demo?.active) return false;
+    const ground = (x, zz) => this.world?.ground?.heightAt?.(x, zz) ?? 0;
+    // It staggers out of the trees onto the open ground of home's clearing (shot among the trunks, the scene's
+    // cameras were in the undergrowth); the witch watches from the treeline behind it.
+    const L = this.station.layout;
+    const home = this.world?.map?.clearings?.find((c) => c.key === 'home');
+    const R = home?.radius ?? L.radius + 20;
+    const bx = z.x - L.centre.x;
+    const bz = z.z - L.centre.z;
+    const bd = Math.hypot(bx, bz) || 1;
+    const ux = bx / bd;
+    const uz = bz / bd;
+    // ...but always outside the fence (home's clearing can be smaller than the fence's ring).
+    const keep = Math.max(L.radius + 7, Math.min(bd, R - (this.nc.screamer.transform?.inside ?? 6)));
+    z.x = L.centre.x + ux * keep;
+    z.z = L.centre.z + uz * keep;
+    const dx = z.x - t.x;
+    const dz = z.z - t.z;
+    const yaw = Math.atan2(-dx, -dz); // an anchor's ahead is (-sin yaw, -cos yaw): from the tower toward it
+    const out = Math.max(R + 3, keep + 10);
+    const wx = L.centre.x + ux * out - uz * 6;
+    const wz = L.centre.z + uz * out + ux * 6;
+    const anchors = {
+      screamer: { x: z.x, z: z.z, yaw },
+      wyatt: { x: t.x, z: t.z, yaw, dy: t.y - ground(t.x, t.z) },
+      witch: { x: wx, z: wz, yaw: Math.atan2(-(z.x - wx), -(z.z - wz)) }, // ahead: toward the Screamer
+    };
+    s.held = true; // no screams, no wind, no strike while the scene has it
+    this.heldMode = z.mode;
+    z.mode = 'held';
+    this.scene = { z, transform: -1, at: { x: z.x, z: z.z }, base: { stretch: z.stretch ?? 1, stretchW: z.stretchW ?? 1 } };
+    z.sceneLit = this.nc.screamer.transform?.lit ?? 0.8; // seen out there in the dark (Station.updateFloodlit)
+    const played = this.cutscenes.play('night2.screamerDeath', { anchors, onDone: () => this.endKillScene() });
+    if (!played) {
+      this.scene = null;
+      s.held = false;
+      z.mode = this.heldMode ?? 'chase';
+      return false;
+    }
+    return true;
+  }
+
+  // Each frame while the scene runs: its transformation (sprite only: Aaron's pick): it convulses, its hood
+  // flares (the scream's pose held), it stretches taller and thinner, and its skin flashes as the scales come.
+  updateKillScene(dt) {
+    const sc = this.scene;
+    if (!sc || !sc.z.alive) return;
+    // Pinned where the scene's cameras are looking (it would walk back to its spot at the treeline).
+    sc.z.x = sc.at.x;
+    sc.z.z = sc.at.z;
+    sc.z.kbX = 0;
+    sc.z.kbZ = 0;
+    if (sc.transform < 0) return;
+    const k = this.nc.screamer.transform ?? { seconds: 3, taller: 0.38, thinner: 0.14, shudder: 0.06, flashEvery: 0.35 };
+    sc.transform += dt;
+    const e = Math.min(1, sc.transform / k.seconds);
+    const ease = e * e * (3 - 2 * e);
+    const shudder = Math.sin(sc.transform * 47) * Math.sin(sc.transform * 13) * k.shudder;
+    sc.z.stretch = sc.base.stretch * (1 + k.taller * ease + shudder);
+    sc.z.stretchW = sc.base.stretchW * (1 - k.thinner * ease - shudder * 0.5);
+    sc.z.screamT = 0.5; // the scream's pose: the hood out, the jaw down
+    // The green under it flickering up its skin (the hit flash is red: not that), faster as it changes.
+    sc.flashT = (sc.flashT ?? 0) - dt;
+    if (sc.flashT <= 0) sc.flashT = k.flashEvery * (1 - 0.5 * ease);
+    const flick = sc.flashT / (k.flashEvery * (1 - 0.5 * ease));
+    sc.z.sceneLit = (k.lit ?? 0.85) * (0.55 + 0.45 * flick);
+  }
+
+  // Wyatt's shot (the scene's 'night2:wyattShot'): the tracer and the crack from the tower, and it dies.
+  wyattShot() {
+    const sc = this.scene;
+    const z = sc?.z;
+    if (!z?.alive) return;
+    const headY = (z.y ?? this.world?.ground?.heightAt?.(z.x, z.z) ?? 0) + (z.headBottom ?? 1.5) * (z.stretch ?? 1) * 1.05;
+    const shot = this.sniper?.shootAt(z, headY);
+    z.lastStand = null;
+    z.stretch = sc.base.stretch;
+    z.stretchW = sc.base.stretchW;
+    const at = shot?.to ?? { x: z.x, y: headY, z: z.z };
+    this.enemies.damage(z, z.health + 1e6, 'head', { stagger: 0, knockback: 0 }, at, shot?.from ?? at);
+    sc.transform = -1;
+    z.sceneLit = 0;
+  }
+
+  endKillScene() {
+    const sc = this.scene;
+    if (!sc) return;
+    if (sc.z.alive) this.wyattShot(); // skipped before the shot: it still dies
+    this.scene = null;
+    const s = this.screamer;
+    if (s) s.held = false;
   }
 
   onScreamerDown() {

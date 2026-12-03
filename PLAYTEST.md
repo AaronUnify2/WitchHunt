@@ -911,6 +911,11 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 114: Night 2's Screamer (Dec 3, your note and ask).** Night 2 (or debug, Story: "Night 2: straight to the fight (no prep)"). OPEN_QUESTIONS #898-903.
+- [ ] **Sooner:** after the mutants it screams 3 times (about 35 s) at the treeline, then walks on the fence. Still too long? Too short now?
+- [ ] **Its death:** land the killing blow (any weapon). It staggers out onto the open ground and changes: taller, thinner, its hood out and jaw down, green flickering up it. Over Wyatt's shoulder on the tower, into his scope: crack, it drops. Then the witch at the treeline, watching; up and away. Does the change read as reptilian enough with the sprite? Too dark?
+- [ ] **Skip it** (A): it still dies.
+
 **Round 113: the family's noses (Dec 3, your note).** Debug menu, Models, View: The family (Light: Day), or just talk to them at home.
 - [ ] **Ellen, Wyatt, Junie:** a nose shaped out of the face now (no pale ball stuck on), shaded with it. Ellen's narrow and straight, Wyatt's longer, Junie's small and a little turned up. Too subtle? Too strong? Right from the side?
 
