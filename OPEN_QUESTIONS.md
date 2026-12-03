@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**The family's noses (Dec 3):** your picks (subtle and blended, each their own). My calls are #895-897 below. Try them from PLAYTEST round 113.
+
 **The storm shelter's arrival (Dec 1, late):** your picks (camera six's view, one climbing out of the sigil, Earl a red cap unnamed, Wyatt's line kept). My calls are #891-894 below. Try it from PLAYTEST round 112.
 
 **Clearing checkpoints, and the generator on the ride home (Dec 1, night):** your picks (the run's save too; a boss's cutscene plays again; silent; the call on the ride home). My calls are #884-890 below. Try them from PLAYTEST round 111.
@@ -86,6 +88,14 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## The family's noses (Dec 3)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 895 | **How far they stand out.** | About 1.6 cm at the tip for Ellen, 1.8 cm for Wyatt, 1.1 cm for Junie (built size), rising smoothly from between the eyes and back in to the lip. A first try at about 1 cm was invisible in the game's light. | `NOSES` in `render/familyLooks.js` (`height`) |
+| 896 | **Their shapes.** (Your pick: each their own.) | Ellen narrow and straight; Wyatt longer and a little wider; Junie short, small and turned up at the tip. Each with small nostril wings and a soft shadow under the tip. | `NOSES` (`top`, `tip`, `base`, `wTop`, `wBase`, `wing`, `up`); `noseShade` |
+| 897 | **The cost.** | The three heads are a finer sphere so the face can be shaped (72 x 56 segments: about 8,000 triangles each, was about 400): about 23,000 more triangles with all three in view. Say if home runs slower on the tablet; 56 x 44 would halve it with a softer nose. | `sculptNose` (the head's `seg`) |
 
 ## The storm shelter's arrival (Dec 1, late)
 

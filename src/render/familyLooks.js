@@ -115,6 +115,69 @@ function hairCap(y = 1.632, z = -0.016, r = [0.097, 0.1, 0.104]) {
   return ['head', null, 0, y, z, r[0], r[1], r[2], 'hair'];
 }
 
+// Dec 3 (Aaron, a fresh play-through: "the noses on Junie, Wyatt and Ellen look odd"; his picks: subtle and blended,
+// each their own): the nose was a sausage, a ball and two little balls stuck on the face, paler than it and
+// sticking out like a clown's from the side. Now it's sculpted out of the head itself: a smooth field pushes the
+// face's own surface out (the kit's deform), so it shares the skin and the shading, with no seam. np: { top (the
+// bridge's start, between the eyes), tip, base (where it meets the lip, the field's end), height (at the tip),
+// wTop, wBase (half-widths), wing (the nostril wings' swell), up (a little lift at the tip: upturned) }.
+const NOSES = {
+  ellen: { top: 1.618, tip: 1.579, base: 1.5675, height: 0.0165, wTop: 0.0055, wBase: 0.0125, wing: 0.003, up: 0 },
+  wyatt: { top: 1.619, tip: 1.574, base: 1.5625, height: 0.018, wTop: 0.006, wBase: 0.0135, wing: 0.0032, up: 0 },
+  junie: { top: 1.602, tip: 1.574, base: 1.565, height: 0.0112, wTop: 0.0045, wBase: 0.0112, wing: 0.0026, up: 0.003 },
+};
+const smoothstep = (a, b, v) => {
+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+// How far the face's surface is pushed out at (x, y) for nose np (metres), 0 outside it.
+export function noseHeight(np, x, y) {
+  if (y > np.top + 0.004 || y < np.base) return 0;
+  const along = Math.max(0, Math.min(1, (np.top - y) / (np.top - np.base))); // 0 at the bridge's start, 1 at its end
+  const w = np.wTop + (np.wBase - np.wTop) * along ** 0.8;
+  const ax = Math.abs(x);
+  let h;
+  if (y >= np.tip) {
+    const t = Math.max(0, Math.min(1, (np.top - y) / (np.top - np.tip))); // down the bridge
+    h = np.height * (0.12 + 0.88 * t ** 1.5) * smoothstep(np.top + 0.004, np.top - 0.004, y);
+  } else {
+    const u = (np.tip - y) / (np.tip - np.base); // under the tip, back in to the lip
+    h = np.height * (1 - u) ** 0.6 * (1 - u * u);
+  }
+  h += (np.up ?? 0) * Math.exp(-(((y - np.tip - 0.002) / 0.004) ** 2)); // the tip lifted a little
+  const across = Math.max(0, 1 - (ax / w) ** 2) ** 1.3;
+  let d = h * across;
+  // The nostril wings, either side of the tip, low.
+  const wy = np.base + (np.tip - np.base) * 0.45;
+  d += np.wing * Math.exp(-(((ax - w * 0.8) / 0.0042) ** 2) - (((y - wy) / 0.0045) ** 2));
+  return d;
+}
+// The deform for a face with nose np: only the front of the head (the face's own skin), along its normal.
+function noseDeform(np) {
+  return (p, n, bone) => (bone === 'head' && n.z > 0.35 && p.z > 0.05 ? noseHeight(np, p.x, p.y) * n.z : 0);
+}
+// Shading that goes with it: a shade darker down its sides, a soft shadow under the tip, the nostrils.
+function noseShade(q, out, np) {
+  const ax = Math.abs(q.x);
+  const along = Math.max(0, Math.min(1, (np.top - q.y) / (np.top - np.base)));
+  const w = np.wTop + (np.wBase - np.wTop) * along ** 0.8;
+  if (q.y < np.top && q.y > np.base && ax > w * 0.4 && ax < w * 1.4) out.multiplyScalar(0.92 - 0.05 * along);
+  const under = Math.exp(-(((q.y - (np.base + 0.0015)) / 0.0035) ** 2)) * Math.max(0, 1 - ax / (np.wBase * 1.25));
+  if (under > 0.01) out.multiplyScalar(1 - 0.24 * under);
+  for (const s of [-1, 1]) {
+    const nd = Math.hypot((q.x - s * np.wBase * 0.42) / 0.0032, (q.y - (np.base + 0.0032)) / 0.0018);
+    if (nd < 1) out.multiplyScalar(0.72 + 0.28 * nd);
+  }
+}
+// A finer head for the sculpting (the kit's default sphere is about 3 cm between vertices across the face) and
+// the nose's deform, added to any the body has (Ellen's bust).
+function sculptNose(b, np) {
+  for (const m of b.masses) if (m[0] === 'head' && m[8] === 'skin' && m[5] > 0.08) m[11] = [72, 56];
+  const prev = b.deform;
+  const nose = noseDeform(np);
+  b.deform = prev ? (p, n, bone) => prev(p, n, bone) + nose(p, n, bone) : nose;
+}
+
 // Ellen's face (Nov 26, Aaron's concept art): her own, not the shared one's dots and ball nose. The head is
 // the shared shape (centre 0, 1.59, 0.012; radii 0.086, 0.118, 0.1); everything sits on its surface.
 const HEAD = { y: 1.59, z: 0.012, rx: 0.081, ry: 0.118, rz: 0.1 }; // (hers a little narrower than the shared head)
@@ -128,10 +191,7 @@ function ELLEN_FACE() {
   const f = (bone, x, y, z, rx, ry, rz, key, turn = null) => m.push([bone, null, x, y, z, rx, ry, rz, key, turn, true]);
   // A firmer chin.
   f('head', 0, 1.49, onHead(0, 1.49, -0.018), 0.028, 0.02, 0.022, 'skin');
-  // The nose: a bridge down from the brow, its tip and wings.
-  f('head', 0, 1.603, onHead(0, 1.603, -0.002), 0.008, 0.024, 0.01, 'skin');
-  f('head', 0, 1.581, onHead(0, 1.581, 0.007), 0.0095, 0.0095, 0.0095, 'skin');
-  for (const s of [-1, 1]) f('head', s * 0.0105, 1.577, onHead(s * 0.0105, 1.577, 0.001), 0.0072, 0.006, 0.0065, 'skin');
+  // (Dec 3: her nose is sculpted from the head: NOSES.ellen, sculptNose.)
   for (const s of [-1, 1]) {
     const x = s * 0.032;
     // Almond eyes: the white, the dark iris, a heavy upper lid's line; set a little into the face.
@@ -177,9 +237,7 @@ function WYATT_FACE() {
   const m = [];
   const f = (x, y, lift, rx, ry, rz, key, turn = null) => m.push(['head', null, x, y, onShared(x, y, lift), rx, ry, rz, key, turn, true]);
   f(0, 1.488, -0.017, 0.031, 0.02, 0.022, 'skin'); // the chin
-  f(0, 1.6, -0.002, 0.0085, 0.026, 0.011, 'skin'); // the nose's bridge
-  f(0, 1.576, 0.008, 0.0105, 0.0105, 0.0105, 'skin'); // its tip
-  for (const s of [-1, 1]) f(s * 0.0115, 1.573, 0.001, 0.0075, 0.0065, 0.0068, 'skin');
+  // (Dec 3: his nose is sculpted from the head: NOSES.wyatt, sculptNose.)
   for (const s of [-1, 1]) {
     const x = s * 0.033;
     f(x, 1.607, -0.0045, 0.015, 0.0086, 0.005, 'white', [0, s * 0.3, 0]);
@@ -228,9 +286,7 @@ function fingerTubes(tubes) {
 function JUNIE_FACE() {
   const m = [];
   const f = (x, y, lift, rx, ry, rz, key, turn = null) => m.push(['head', null, x, y, onShared(x, y, lift), rx, ry, rz, key, turn, true]);
-  f(0, 1.588, -0.004, 0.0068, 0.014, 0.008, 'skin'); // the nose's bridge, short
-  f(0, 1.574, 0.004, 0.0088, 0.0085, 0.0088, 'skin'); // its tip
-  for (const s of [-1, 1]) f(s * 0.0095, 1.571, -0.001, 0.0062, 0.0052, 0.0058, 'skin');
+  // (Dec 3: her nose is sculpted from the head: NOSES.junie, sculptNose.)
   for (const s of [-1, 1]) {
     const x = s * 0.034;
     f(x, 1.602, -0.005, 0.0168, 0.0108, 0.005, 'white', [0, s * 0.3, 0]);
@@ -320,6 +376,7 @@ const LOOKS = {
     // A-line to just below the knee; calves; low boots.
     b.masses = b.masses.filter((m) => !(m[0] === 'head' && m[8] !== 'skin') && !(m[0] === 'head' && m[5] < 0.05)); // the shared face's features
     b.masses.push(...ELLEN_FACE());
+    sculptNose(b, NOSES.ellen); // Dec 3
     for (const m of b.masses) if (m[1] === 'shoulderR' || m[1] === 'shoulderL') Object.assign(m, { 3: m[3] - 0.012, 6: m[6] * 0.8 }); // softer shoulders (they puffed)
     for (const m of b.masses) if (m[0] === 'head' && m[5] > 0.08) Object.assign(m, { 5: HEAD.rx }); // her face a little narrower
     b.limbs = b.limbs.map((l) => (l[0].startsWith('shoulder') ? [l[0], l[1], l[2] * 0.88, l[3] * 0.94, ...l.slice(4)] : l)); // the sleeves' tops slimmer
@@ -352,7 +409,10 @@ const LOOKS = {
           return;
         }
         if (key === 'skin') {
-          if (q.y > 1.5 && q.z > 0.05) faceShade(q, out, c);
+          if (q.y > 1.5 && q.z > 0.05) {
+            faceShade(q, out, c);
+            noseShade(q, out, NOSES.ellen);
+          }
           return;
         }
         if (key !== 'top') return;
@@ -380,6 +440,7 @@ const LOOKS = {
     b.masses = b.masses.filter((m) => !(m[0] === 'head' && m[8] !== 'skin') && !(m[0] === 'head' && m[5] < 0.05 && Math.abs(m[2]) < 0.05)); // the shared face's nose, eyes, brows (not the ears)
     b.masses = b.masses.filter((m) => !((m[0] === 'wristR' || m[0] === 'wristL') && m[8] === 'skin')); // the shared paddle hands
     b.masses.push(...WYATT_FACE(), ...hands());
+    sculptNose(b, NOSES.wyatt); // Dec 3
     fingerTubes(b.tubes);
     for (const m of b.masses) if (m[1] === 'shoulderR' || m[1] === 'shoulderL') Object.assign(m, { 3: m[3] - 0.016, 5: m[5] * 0.78, 6: m[6] * 0.7, 7: m[7] * 0.78 }); // natural shoulders (they puffed)
     for (const m of b.masses) if (m[0] === 'hips' && m[8] === 'trousers') Object.assign(m, { 5: 0.152, 7: 0.104 }); // the jeans' seat (inside the jumper)
@@ -406,7 +467,10 @@ const LOOKS = {
           return;
         }
         if (key === 'skin') {
-          if (q.y > 1.5 && q.z > 0.05) socketShade(q, out);
+          if (q.y > 1.5 && q.z > 0.05) {
+            socketShade(q, out);
+            noseShade(q, out, NOSES.wyatt);
+          }
           return;
         }
         if (key === 'trousers') {
@@ -454,6 +518,7 @@ const LOOKS = {
     b.masses = b.masses.filter((m) => !(m[0] === 'head' && m[8] !== 'skin') && !(m[0] === 'head' && m[5] < 0.05 && Math.abs(m[2]) < 0.05)); // the shared face's nose, eyes, brows (not the ears)
     b.masses = b.masses.filter((m) => !((m[0] === 'wristR' || m[0] === 'wristL') && m[8] === 'skin')); // the shared paddle hands
     b.masses.push(...JUNIE_FACE(), ...hands());
+    sculptNose(b, NOSES.junie); // Dec 3
     fingerTubes(b.tubes);
     woolJumper(b, { hemY: 0.9, hemR: 0.186, waistR: 0.172, neckY: 1.458 }); // Nov 26: baggy and woollen, a little big on her
     for (const s of [-1, 1]) b.masses.push([s < 0 ? 'ankleR' : 'ankleL', null, s * 0.1, 0.02, 0.06, 0.062, 0.02, 0.13, 'sole']); // the sneakers' soles
@@ -489,6 +554,7 @@ const LOOKS = {
         if (key === 'skin') {
           if (q.y > 1.5 && q.z > 0.05) {
             socketShade(q, out);
+            noseShade(q, out, NOSES.junie);
             // Dirt on her cheeks and brow.
             if (smudge(q) > 0.62) out.multiplyScalar(0.84);
           }

@@ -911,6 +911,9 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 113: the family's noses (Dec 3, your note).** Debug menu, Models, View: The family (Light: Day), or just talk to them at home.
+- [ ] **Ellen, Wyatt, Junie:** a nose shaped out of the face now (no pale ball stuck on), shaded with it. Ellen's narrow and straight, Wyatt's longer, Junie's small and a little turned up. Too subtle? Too strong? Right from the side?
+
 **Round 112: the storm shelter's arrival (Dec 1, the plan you picked from).** Day 2, after Earl's note sends you to the shelter: walk up the track. About 13 s. OPEN_QUESTIONS #891-894.
 - [ ] **Camera six's view by day:** it opens on the same frame as Night 1's clip: the hatch, the dead standing where she knelt. Do you recognise it?
 - [ ] **One climbs out of the sigil:** the crane over them to the glow by the hatch, and one of the dead clawing up out of it.

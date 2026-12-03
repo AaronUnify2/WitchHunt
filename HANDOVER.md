@@ -16,6 +16,8 @@
    - Small fix on the way: `sweep.plot`'s note says three dead; there are four Hanged since Nov 25. Check the fourth is in frame.
 4. **Parked (Aaron, Dec 1):** the mothership and the runway (Nov 26 section below), until his notes on the climb and the ride come in.
 
+**The family's noses (Dec 3; what's new to know):** sculpted from the head with the figure kit's `deform` (a field pushing the surface out along its normal), not added pieces: `noseHeight`, `sculptNose`, `noseShade`, `NOSES` in `render/familyLooks.js`. A face feature that should blend can be done the same way; the head needs a finer sphere (`seg` on the mass) for it.
+
 **Clearing checkpoints (Dec 1, night; what's new to know):**
 - **Every clearing saves as Tom comes in** (`core/clearingCheckpoints.js` `ClearingWatch`: pure, once a visit; `Game.updateClearingSave` each frame; `Game.saveAtPlace(label, spot)` writes the run's save and the checkpoint). Silent. `applySave` re-seeds the watch, so a run loaded inside a clearing doesn't save again at once.
 - **A place that isn't a clearing** emits `checkpoint:here` { label, x, z, yaw } (the tunnel does, 70 m out); one that needs clearings kept off it answers `holdsSaves(x, z)` (the tunnel's beat; add others to `updateClearingSave`).
@@ -46,7 +48,7 @@
 
 **Lesson for off-schedule work:** Nov 25 shipped about 25 commits with only PLAYTEST rounds. However a session starts, write STATUS, DESIGN, OPEN_QUESTIONS and this file's top section before it ends.
 
-**Logging:** next numbers OPEN_QUESTIONS #895, PLAYTEST round 113.
+**Logging:** next numbers OPEN_QUESTIONS #898, PLAYTEST round 114.
 
 ## Before that: the mothership as a low-gravity tower climb (Nov 26)
 
@@ -661,5 +663,5 @@ You are picking up Witch Hunt after Dec 1. Nov 25-26 were off the handover sched
 The next work is the next opening cutscenes: clip.night1 was rebuilt Dec 1 (ask Aaron how it plays: PLAYTEST round 109); sweep.shelter was rebuilt Dec 1 too (PLAYTEST round 112); he picks the next from the shortlist (sweep.outpostEast, campsite.horde, opening.wake). Plan each with him before building, as docs/CAMCORDER_PLAN.md was: draft, critique, revise, then his clarifying questions. If his Suno test 3 files have arrived in public/audio (main), hook those up first (docs/AUDIO_CUES.md). Aaron chose to skip the open play-test rounds for now: take notes when he gives them and fix those first, but don't ask him to work through rounds 85-107. The mothership and runway are parked until his notes on them.
 When a request is vague or brief, especially for code: draft a plan, critique it, revise it, then ask Aaron's clarifying questions before building.
 Work as before: config and data first, complete files, small modules, no lights added or removed while playing, tests for what you build (npx vitest run, npx vite build), check it headless and look at what you capture critically, push each change to main before the next (main stays green).
-Write it up as you go, even off-schedule: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST from round 113, OPEN_QUESTIONS from #895, and this file's top section for the session after.
+Write it up as you go, even off-schedule: STATUS (top entry), DESIGN as built, docs/AUDIO_CUES.md, PLAYTEST from round 114, OPEN_QUESTIONS from #898, and this file's top section for the session after.
 ```
