@@ -92,7 +92,10 @@ describe("Ellen's face and coat (Nov 26)", () => {
 describe("Wyatt's face, hair and jeans (Nov 26)", () => {
   const wyatt = familySpec('wyatt', config.family.people.wyatt);
   it('has his own features and fingers', () => {
-    for (const key of ['lips', 'white', 'lid']) expect(wyatt.masses.some((m) => m[8] === key), key).toBe(true);
+    for (const key of ['white', 'lid']) expect(wyatt.masses.some((m) => m[8] === key), key).toBe(true);
+    // Dec 4 (Aaron: his mouth looked odd): his lips are sculpted out of the face and painted on, no 'lips' pieces.
+    expect(wyatt.masses.some((m) => m[8] === 'lips')).toBe(false);
+    expect(wyatt.deform({ x: 0, y: 1.546, z: 0.11 }, { x: 0, y: 0, z: 1 }, 'head')).toBeGreaterThan(0.001);
     expect(wyatt.tubes.filter((t) => t[0] === 'wristR' && t[9] === 'skin').length).toBe(5); // four fingers and a thumb
     expect(wyatt.masses.some((m) => m[0] === 'head' && Math.abs(m[2]) > 0.08 && m[8] === 'skin')).toBe(true); // his ears kept
   });

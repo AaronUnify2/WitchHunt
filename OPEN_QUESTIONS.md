@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**Wyatt's mouth (Dec 4):** redone (your note: it looked odd). My calls are #907-908 below. Try it from PLAYTEST round 116.
+
 **The grey's shield, bullets on the Pile (Dec 3, latest):** your picks (waits 6 s, refills in 4 s; bullets light). My calls are #904-906 below. Try them from PLAYTEST round 115.
 
 **Night 2's Screamer (Dec 3, later):** sooner (3 screams), and its death as a cutscene (your picks: sprite effects, Wyatt's shoulder then scope, silent). My calls are #898-903 below. Try it from PLAYTEST round 114.
@@ -92,6 +94,13 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 845 | **Its cost.** | About 141,000 triangles in a handful of meshes (was about 81,000). Say if the ship runs slower on the tablet: the circuits' faint twins and the floor's ticks are the cheapest to drop. | `render/mothershipModel.js` |
 | 838 | **The greys couldn't be killed.** (Your note.) | Fixed: boarding reset every grey to its post after the ship loaded, and that reset also switched them off as targets, so rounds and blows passed through. Now they're targets the whole time you're aboard. Checked in the game with real weapons: a pistol kills a guard in 5 shots, the shotgun a worker in 2, the spike maul a lounger in 3 swings; each drops 3 alien shells (not the mechanics). | `Mothership.resetGrey`; `tests/mothership.test.js` "the greys can be killed" |
 | 837 | **The objective aboard, and far-off greys.** | The objective text was the old ship's ("Deeper in"; "the hangar, at the far end"): now "Climb. Whatever drives the ship is up at the top of that glass column", then "Your quad is in the workshop at the top. Ride it into the hangar and onto the beam". Greys more than 30 m off get their pose every fourth frame (a quarter the work; their moves are slow enough not to show it). | `story/Objectives.js`; `config.mothership.greyFar`; `AlienRenderer.update` | docs/MOTHERSHIP_PLAN.md "Left for the design session" |
+
+## Wyatt's mouth (Dec 4)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 907 | **What changed.** | The stacked pink bars and the dark slot between them are gone. His lips are shaped out of the face (the lower one standing out about 3 mm, the upper 1.4 mm), painted a muted rose with soft edges, closed, with one thin line between and its corners tucked in; a soft shadow under the lower lip. | `MOUTHS.wyatt`, `mouthShade` in `render/familyLooks.js` |
+| 908 | **Ellen and Junie.** | Their mouths are still the old pieces (not as stark as his were). Say if they should be done the same way. His head is a finer sphere for the lips (96 x 76, about 14,600 triangles): say if home runs slower on the tablet. | `sculptMouth` |
 
 ## The grey's shield, bullets on the Pile (Dec 3, latest)
 

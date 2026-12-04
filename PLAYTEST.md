@@ -911,6 +911,9 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 116: Wyatt's mouth (Dec 4, your note).** Talk to him at home, or debug, Models, View: The family (Y: Wyatt; Light: Day).
+- [ ] **A normal closed mouth now:** soft lips in a muted rose, the upper one thinner with a slight bow, the lower fuller; one thin line between, no pink bars. Too faint? Want Ellen and Junie done the same way?
+
 **Round 115: the grey's shield, bullets on the Pile (Dec 3, your notes).** OPEN_QUESTIONS #904-906.
 - [ ] **The grey** (debug, Enemies, Aliens: "Crashed plane: the grey's boss fight now"): pop its shield and it stays down 6 s after your last hit, then takes 4 s to refill (it was 4 s and 2.5 s). Winnable now? Too easy?
 - [ ] **The Pile** (Start from: "Day 3: the Pile at the tunnel"): ordinary rounds into it wear its bar down a little (about 70 rifle hits alone); the charges still take big chunks. Satisfying enough, or should bullets do more?

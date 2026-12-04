@@ -178,6 +178,65 @@ function sculptNose(b, np) {
   b.deform = prev ? (p, n, bone) => prev(p, n, bone) + nose(p, n, bone) : nose;
 }
 
+// Dec 4 (Aaron: "Wyatt's mouth looks a bit odd ... make it more normal looking"): it was two flat pink bars stacked
+// over a dark slot, square-ended, sticking out like pills from the side: a grille more than lips. Now, as the
+// nose: the lips raised a little out of the face itself (deform), their colour painted on (soft edges), a thinner
+// upper lip with a slight cupid's bow, a fuller, narrower lower lip, one thin line where they meet with its corners
+// tucked in, a soft shadow under the lower lip. mp: { y (the line), hw (half-width), up (the upper lip's height),
+// low (the lower lip's), hwLow, lift (how far out: upper, lower) }.
+const MOUTHS = {
+  wyatt: { y: 1.5495, hw: 0.0165, up: 0.0042, low: 0.0058, hwLow: 0.0138, liftUp: 0.0014, liftLow: 0.003 },
+};
+// The upper lip's height above the line at x (a slight cupid's bow), 0 past its corners.
+function upperLip(mp, x) {
+  const ax = Math.abs(x);
+  if (ax >= mp.hw) return 0;
+  const bow = 1 + 0.28 * Math.exp(-(((ax - mp.hw * 0.3) / (mp.hw * 0.22)) ** 2)) - 0.22 * Math.exp(-((x / (mp.hw * 0.12)) ** 2));
+  return mp.up * bow * Math.sqrt(1 - (ax / mp.hw) ** 2);
+}
+// The lower lip's depth below the line at x, 0 past its corners.
+function lowerLip(mp, x) {
+  const ax = Math.abs(x);
+  if (ax >= mp.hwLow) return 0;
+  return mp.low * (1 - (ax / mp.hwLow) ** 2) ** 0.6;
+}
+// How far the lips stand out of the face at (x, y): rounded across each lip's height, 0 off them.
+export function mouthHeight(mp, x, y) {
+  const d = y - mp.y;
+  if (d >= 0) {
+    const u = upperLip(mp, x);
+    if (u <= 0 || d > u) return 0;
+    return mp.liftUp * Math.sin((Math.PI * d) / u) ** 0.7;
+  }
+  const l = lowerLip(mp, x);
+  if (l <= 0 || -d > l) return 0;
+  return mp.liftLow * Math.sin((Math.PI * -d) / l) ** 0.6;
+}
+// The lips' colour, and the shading round them.
+function mouthShade(q, out, mp, c) {
+  const d = q.y - mp.y;
+  const u = upperLip(mp, q.x);
+  const l = lowerLip(mp, q.x);
+  const soft = 0.0011;
+  let m = 0;
+  if (d >= 0 && u > 0) m = smoothstep(u + soft, u - soft, d);
+  if (d < 0 && l > 0) m = smoothstep(l + soft, l - soft, -d);
+  if (m > 0) out.lerp(c.lips, 0.85 * m);
+  // A shade darker just under the lower lip (its shadow on the chin), and at the corners.
+  const below = -d - l;
+  if (Math.abs(q.x) < mp.hwLow && below > 0 && below < 0.006) out.multiplyScalar(1 - 0.12 * (1 - below / 0.006) * (1 - (q.x / mp.hwLow) ** 2));
+  for (const s of [-1, 1]) {
+    const cd = Math.hypot((q.x - s * mp.hw * 0.98) / 0.0024, (q.y - mp.y) / 0.0018);
+    if (cd < 1) out.multiplyScalar(0.84 + 0.16 * cd);
+  }
+}
+function sculptMouth(b, mp, seg = [96, 76]) {
+  for (const m of b.masses) if (m[0] === 'head' && m[8] === 'skin' && m[5] > 0.08) m[11] = seg; // finer still, for the lips
+  const prev = b.deform;
+  const mouth = (p, n, bone) => (bone === 'head' && n.z > 0.35 && p.z > 0.05 ? mouthHeight(mp, p.x, p.y) * n.z : 0);
+  b.deform = prev ? (p, n, bone) => prev(p, n, bone) + mouth(p, n, bone) : mouth;
+}
+
 // Ellen's face (Nov 26, Aaron's concept art): her own, not the shared one's dots and ball nose. The head is
 // the shared shape (centre 0, 1.59, 0.012; radii 0.086, 0.118, 0.1); everything sits on its surface.
 const HEAD = { y: 1.59, z: 0.012, rx: 0.081, ry: 0.118, rz: 0.1 }; // (hers a little narrower than the shared head)
@@ -245,10 +304,10 @@ function WYATT_FACE() {
     f(x, 1.6142, -0.0018, 0.0152, 0.0017, 0.005, 'lid', [0, s * 0.3, 0]);
     f(s * 0.035, 1.628, -0.001, 0.02, 0.0042, 0.006, 'brows', [0, s * 0.3, s * 0.04]);
   }
-  // Lips, a little parted.
-  f(0, 1.5545, -0.0025, 0.017, 0.003, 0.004, 'lips');
-  f(0, 1.5455, -0.0025, 0.0158, 0.0045, 0.0045, 'lips');
-  f(0, 1.5498, -0.002, 0.0145, 0.0017, 0.004, 'lid');
+  // Dec 4: the lips are sculpted and painted on (MOUTHS.wyatt, sculptMouth); only the line where they meet is a
+  // piece, thin and nearly flush, its ends a little down into the corners.
+  f(0, 1.5495, -0.0022, 0.0128, 0.0011, 0.003, 'lid');
+  for (const s of [-1, 1]) f(s * 0.0138, 1.5491, -0.0026, 0.0032, 0.0009, 0.0025, 'lid', [0, 0, s * 0.18]);
   return m;
 }
 // The eye sockets a shade darker.
@@ -441,6 +500,7 @@ const LOOKS = {
     b.masses = b.masses.filter((m) => !((m[0] === 'wristR' || m[0] === 'wristL') && m[8] === 'skin')); // the shared paddle hands
     b.masses.push(...WYATT_FACE(), ...hands());
     sculptNose(b, NOSES.wyatt); // Dec 3
+    sculptMouth(b, MOUTHS.wyatt); // Dec 4
     fingerTubes(b.tubes);
     for (const m of b.masses) if (m[1] === 'shoulderR' || m[1] === 'shoulderL') Object.assign(m, { 3: m[3] - 0.016, 5: m[5] * 0.78, 6: m[6] * 0.7, 7: m[7] * 0.78 }); // natural shoulders (they puffed)
     for (const m of b.masses) if (m[0] === 'hips' && m[8] === 'trousers') Object.assign(m, { 5: 0.152, 7: 0.104 }); // the jeans' seat (inside the jumper)
@@ -470,6 +530,7 @@ const LOOKS = {
           if (q.y > 1.5 && q.z > 0.05) {
             socketShade(q, out);
             noseShade(q, out, NOSES.wyatt);
+            mouthShade(q, out, MOUTHS.wyatt, c);
           }
           return;
         }
