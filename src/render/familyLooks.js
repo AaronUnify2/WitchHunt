@@ -186,6 +186,10 @@ function sculptNose(b, np) {
 // low (the lower lip's), hwLow, lift (how far out: upper, lower) }.
 const MOUTHS = {
   wyatt: { y: 1.5495, hw: 0.0165, up: 0.0042, low: 0.0058, hwLow: 0.0138, liftUp: 0.0014, liftLow: 0.003 },
+  // Dec 4 (Aaron: Ellen's and Junie's the same way): Ellen's set and thinner, its corners tucked down (stern);
+  // Junie's small, the lower lip full (a pout).
+  ellen: { y: 1.5502, hw: 0.0172, up: 0.0036, low: 0.0049, hwLow: 0.0142, liftUp: 0.0012, liftLow: 0.0026 },
+  junie: { y: 1.5448, hw: 0.0136, up: 0.003, low: 0.0047, hwLow: 0.0116, liftUp: 0.0011, liftLow: 0.003 },
 };
 // The upper lip's height above the line at x (a slight cupid's bow), 0 past its corners.
 function upperLip(mp, x) {
@@ -230,6 +234,23 @@ function mouthShade(q, out, mp, c) {
     if (cd < 1) out.multiplyScalar(0.84 + 0.16 * cd);
   }
 }
+// The line where the lips meet: a fine tube laid along the face's own curve in short pieces (a flat piece sank
+// under the skin at its ends and showed as specks), tapering to the corners, which droop by `droop` metres.
+// surf(x, y): the face's front there (before the sculpting; the lips' deform is 0 on the line).
+function mouthLine(b, mp, surf, { r = 0.00068, droop = 0.0004, lift = 0.0011 } = {}) {
+  const xs = [-1, -0.62, -0.22, 0.22, 0.62, 1].map((k) => k * mp.hw * 0.94);
+  const pt = (x) => {
+    const y = mp.y - droop * (x / mp.hw) ** 2;
+    return [x, y, surf(x, y) + lift * (1 - 0.6 * (x / mp.hw) ** 2)]; // level with the lips, not down in the groove between them (the upper lip hid it from above)
+  };
+  for (let i = 0; i < xs.length - 1; i++) {
+    const a = pt(xs[i]);
+    const c = pt(xs[i + 1]);
+    const ra = r * (i === 0 ? 0.45 : 1);
+    const rc = r * (i === xs.length - 2 ? 0.45 : 1);
+    b.tubes.push(['head', ...a, ...c, ra, rc, 'lid']);
+  }
+}
 function sculptMouth(b, mp, seg = [96, 76]) {
   for (const m of b.masses) if (m[0] === 'head' && m[8] === 'skin' && m[5] > 0.08) m[11] = seg; // finer still, for the lips
   const prev = b.deform;
@@ -260,11 +281,9 @@ function ELLEN_FACE() {
     // Straight brows, lower toward the middle: stern.
     f('head', s * 0.034, 1.629, onHead(s * 0.034, 1.629, -0.001), 0.019, 0.0034, 0.006, 'brows', [0, s * 0.3, s * 0.12]);
   }
-  // The mouth: set, a little down at the corners; a fuller lower lip.
-  f('head', 0, 1.5535, onHead(0, 1.5535, -0.0025), 0.017, 0.0028, 0.004, 'lips');
-  f('head', 0, 1.5468, onHead(0, 1.5468, -0.0025), 0.015, 0.0042, 0.0045, 'lips');
-  f('head', 0, 1.5502, onHead(0, 1.5502, -0.0012), 0.0175, 0.001, 0.004, 'lid');
-  for (const s of [-1, 1]) f('head', s * 0.0185, 1.5485, onHead(s * 0.0185, 1.5485, -0.0016), 0.0035, 0.0011, 0.004, 'lid');
+  // The mouth (Dec 4): the lips sculpted and painted on (MOUTHS.ellen, sculptMouth); the line where they meet, thin
+  // and nearly flush, its ends turned down into the corners: set, stern.
+  // (the line itself: mouthLine, in the look)
   return m;
 }
 // Shading painted on her face: the sockets darker round the eyes, a little colour in the cheeks.
@@ -306,8 +325,7 @@ function WYATT_FACE() {
   }
   // Dec 4: the lips are sculpted and painted on (MOUTHS.wyatt, sculptMouth); only the line where they meet is a
   // piece, thin and nearly flush, its ends a little down into the corners.
-  f(0, 1.5495, -0.0022, 0.0128, 0.0011, 0.003, 'lid');
-  for (const s of [-1, 1]) f(s * 0.0138, 1.5491, -0.0026, 0.0032, 0.0009, 0.0025, 'lid', [0, 0, s * 0.18]);
+  // (the line itself: mouthLine, in the look)
   return m;
 }
 // The eye sockets a shade darker.
@@ -353,9 +371,8 @@ function JUNIE_FACE() {
     f(x, 1.6118, -0.0018, 0.016, 0.0016, 0.005, 'lid', [0, s * 0.3, 0]);
     f(s * 0.036, 1.626, -0.001, 0.016, 0.0024, 0.006, 'brows', [0, s * 0.3, -s * 0.2]); // lifted at the inner end (rotateZ: -s lifts the inner end)
   }
-  f(0, 1.548, -0.0025, 0.0118, 0.0026, 0.004, 'lips');
-  f(0, 1.5412, -0.0025, 0.011, 0.0046, 0.0046, 'lips');
-  f(0, 1.5448, -0.0013, 0.0122, 0.0009, 0.004, 'lid');
+  // The mouth (Dec 4): the lips sculpted and painted on (MOUTHS.junie, sculptMouth); the line between, thin.
+  // (the line itself: mouthLine, in the look)
   return m;
 }
 // Dirt: a smudge field (0..1), patchy.
@@ -436,6 +453,8 @@ const LOOKS = {
     b.masses = b.masses.filter((m) => !(m[0] === 'head' && m[8] !== 'skin') && !(m[0] === 'head' && m[5] < 0.05)); // the shared face's features
     b.masses.push(...ELLEN_FACE());
     sculptNose(b, NOSES.ellen); // Dec 3
+    sculptMouth(b, MOUTHS.ellen); // Dec 4
+    mouthLine(b, MOUTHS.ellen, (x, y) => onHead(x, y), { droop: 0.0013 }); // set, its corners down
     for (const m of b.masses) if (m[1] === 'shoulderR' || m[1] === 'shoulderL') Object.assign(m, { 3: m[3] - 0.012, 6: m[6] * 0.8 }); // softer shoulders (they puffed)
     for (const m of b.masses) if (m[0] === 'head' && m[5] > 0.08) Object.assign(m, { 5: HEAD.rx }); // her face a little narrower
     b.limbs = b.limbs.map((l) => (l[0].startsWith('shoulder') ? [l[0], l[1], l[2] * 0.88, l[3] * 0.94, ...l.slice(4)] : l)); // the sleeves' tops slimmer
@@ -471,6 +490,7 @@ const LOOKS = {
           if (q.y > 1.5 && q.z > 0.05) {
             faceShade(q, out, c);
             noseShade(q, out, NOSES.ellen);
+            mouthShade(q, out, MOUTHS.ellen, c);
           }
           return;
         }
@@ -501,6 +521,7 @@ const LOOKS = {
     b.masses.push(...WYATT_FACE(), ...hands());
     sculptNose(b, NOSES.wyatt); // Dec 3
     sculptMouth(b, MOUTHS.wyatt); // Dec 4
+    mouthLine(b, MOUTHS.wyatt, (x, y) => onShared(x, y), { droop: 0.0005 });
     fingerTubes(b.tubes);
     for (const m of b.masses) if (m[1] === 'shoulderR' || m[1] === 'shoulderL') Object.assign(m, { 3: m[3] - 0.016, 5: m[5] * 0.78, 6: m[6] * 0.7, 7: m[7] * 0.78 }); // natural shoulders (they puffed)
     for (const m of b.masses) if (m[0] === 'hips' && m[8] === 'trousers') Object.assign(m, { 5: 0.152, 7: 0.104 }); // the jeans' seat (inside the jumper)
@@ -580,6 +601,8 @@ const LOOKS = {
     b.masses = b.masses.filter((m) => !((m[0] === 'wristR' || m[0] === 'wristL') && m[8] === 'skin')); // the shared paddle hands
     b.masses.push(...JUNIE_FACE(), ...hands());
     sculptNose(b, NOSES.junie); // Dec 3
+    sculptMouth(b, MOUTHS.junie); // Dec 4
+    mouthLine(b, MOUTHS.junie, (x, y) => onShared(x, y), { r: 0.0006, droop: 0.0003 });
     fingerTubes(b.tubes);
     woolJumper(b, { hemY: 0.9, hemR: 0.186, waistR: 0.172, neckY: 1.458 }); // Nov 26: baggy and woollen, a little big on her
     for (const s of [-1, 1]) b.masses.push([s < 0 ? 'ankleR' : 'ankleL', null, s * 0.1, 0.02, 0.06, 0.062, 0.02, 0.13, 'sole']); // the sneakers' soles
@@ -616,6 +639,7 @@ const LOOKS = {
           if (q.y > 1.5 && q.z > 0.05) {
             socketShade(q, out);
             noseShade(q, out, NOSES.junie);
+            mouthShade(q, out, MOUTHS.junie, c);
             // Dirt on her cheeks and brow.
             if (smudge(q) > 0.62) out.multiplyScalar(0.84);
           }

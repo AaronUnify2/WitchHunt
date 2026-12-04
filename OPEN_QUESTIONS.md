@@ -100,7 +100,7 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | # | Question | What it does now | Where to change it |
 | --- | --- | --- | --- |
 | 907 | **What changed.** | The stacked pink bars and the dark slot between them are gone. His lips are shaped out of the face (the lower one standing out about 3 mm, the upper 1.4 mm), painted a muted rose with soft edges, closed, with one thin line between and its corners tucked in; a soft shadow under the lower lip. | `MOUTHS.wyatt`, `mouthShade` in `render/familyLooks.js` |
-| 908 | **Ellen and Junie.** | Their mouths are still the old pieces (not as stark as his were). Say if they should be done the same way. His head is a finer sphere for the lips (96 x 76, about 14,600 triangles): say if home runs slower on the tablet. | `sculptMouth` |
+| 908 | **Ellen and Junie.** (Your ask, later the same day: done.) | Theirs are sculpted and painted the same way (`MOUTHS.ellen`, `MOUTHS.junie`), and all three lines are now fine tubes along the face's curve (`mouthLine`). All three heads are a finer sphere for it (96 x 76, about 14,600 triangles each, about 44,000 with all three in view): say if home runs slower on the tablet. | `sculptMouth`, `mouthLine` |
 
 ## The grey's shield, bullets on the Pile (Dec 3, latest)
 

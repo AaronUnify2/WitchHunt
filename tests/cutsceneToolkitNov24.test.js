@@ -72,7 +72,8 @@ describe("Ellen's face and coat (Nov 26)", () => {
   const mib = familySpec('mib', {});
   it('has her own features (lips, eye whites, lids), and the shared face is unchanged on the others', () => {
     for (const key of ['lips', 'white', 'lid']) {
-      expect(ellen.masses.some((m) => m[8] === key), key).toBe(true);
+      // Dec 4 (Aaron): her lips are sculpted out of the face and painted on (their colour), not pieces.
+      if (key !== 'lips') expect(ellen.masses.some((m) => m[8] === key), key).toBe(true);
       expect(mib.masses.some((m) => m[8] === key), key).toBe(false); // (Wyatt and Junie have their own since Nov 26 too)
       expect(config.family.people.ellen.colours[key], key).toBeTruthy();
     }
@@ -129,9 +130,11 @@ describe("Junie's face, hair and rabbit (Nov 26)", () => {
   const junie = familySpec('junie', config.family.people.junie);
   it('has her own child\'s face, fingers, and still holds her rabbit', () => {
     for (const key of ['lips', 'white', 'lid']) {
-      expect(junie.masses.some((m) => m[8] === key), key).toBe(true);
+      if (key !== 'lips') expect(junie.masses.some((m) => m[8] === key), key).toBe(true); // Dec 4: lips sculpted and painted
       expect(config.family.people.junie.colours[key], key).toBeTruthy();
     }
+    expect(junie.deform({ x: 0, y: 1.542, z: 0.11 }, { x: 0, y: 0, z: 1 }, 'head')).toBeGreaterThan(0.001); // her lower lip
+    expect(junie.tubes.filter((t) => t[0] === 'head' && t[9] === 'lid').length).toBeGreaterThanOrEqual(4); // the line between the lips
     expect(junie.tubes.filter((t) => t[0] === 'wristL' && t[9] === 'skin').length).toBe(5);
     const rabbit = junie.masses.filter((m) => m[8] === 'rabbit');
     expect(rabbit.length).toBeGreaterThanOrEqual(4);
