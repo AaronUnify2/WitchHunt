@@ -2487,3 +2487,5 @@ Ideas that came up while designing and don't belong to one section yet. Workshop
 - More achievements that don't unlock modifiers.
 - Exact numbers for everything marked config: settled in play-testing (M18).
 - Candidate entities for later, not in scope: Jersey Devil, Dogman. (*Nov 8:* the Flatwoods Monster and the Headless Horseman are now named optional encounters: the Flatwoods landing and the Horseman bridge.)
+
+<!-- Voice-mode test, Dec 4 2026: test, test, test. Safe to delete. -->
