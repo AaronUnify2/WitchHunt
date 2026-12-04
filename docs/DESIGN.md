@@ -2488,4 +2488,4 @@ Ideas that came up while designing and don't belong to one section yet. Workshop
 - Exact numbers for everything marked config: settled in play-testing (M18).
 - Candidate entities for later, not in scope: Jersey Devil, Dogman. (*Nov 8:* the Flatwoods Monster and the Headless Horseman are now named optional encounters: the Flatwoods landing and the Horseman bridge.)
 
-<!-- Voice-mode test, Dec 4 2026: test, test, test. Safe to delete. -->
+<!-- Voice-mode test: test, test, test. Added via Claude voice mode on 4 Dec 2026 at 4:05 pm (Brisbane), as a proof of concept for editing this doc by voice. Safe to delete. -->
