@@ -652,6 +652,7 @@ The witch raises only zombies. Speeds are multiples of the player's full sprint 
 | The Screamer | Hangs back and shrieks, calling more zombies and speeding them up; hunt it first |
 | The Hanged | Drops from the trees and pins Tom until it's shot off (Wyatt on the tower can save him) |
 
+- **The Hanged's rope (Aaron, Dec 4, by voice on a drive; *proposed*, not built):** each Hanged stays tied to its tree by its noose rope. If Tom backs off past the rope's length, it **snaps back to its tree, elastic-band style, and starts healing**, so backpedalling out of range and shooting from just beyond it gets him nothing. The rope should visibly go taut before it snaps, so players can read the range. This makes the trees danger zones to fight through rather than kite around. It's a first step against the backpedal problem in fights (walking backwards while shooting wins too easily). Aaron wants to riff on the idea further: give each enemy a mechanic tied to its own lore.
 - **Cut:** the Burrower (it would come up inside the fence, and the fence shouldn't be compromised that easily).
 - **From the mega night on, the difficulty rises:** more mutants, more hordes and the new types, so upgrading the fence really matters for the family's safety.
 
