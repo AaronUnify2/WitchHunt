@@ -6206,7 +6206,7 @@ export const config = {
     // Dec 1 (Aaron: it took about 2 minutes to come in; his pick: sooner): maxCalls: its screams before it walks on
     // the fence (the Screamers' default is 8). transform: its death scene's change (night2.screamerDeath; sprite only):
     // seconds, how much taller and thinner it grows, its shudder, how often the green flickers up it.
-    screamer: { after: 80, side: 6, out: 44, maxCalls: 3, transform: { seconds: 3, taller: 0.38, thinner: 0.14, shudder: 0.06, flashEvery: 0.35, lit: 0.85, inside: 6 } }, // lit: how lit it's held in the scene (0..1, as a floodlight); inside: metres inside home's clearing it staggers out to
+    screamer: { after: 80, side: 6, out: 44, maxCalls: 3, transform: { seconds: 3, taller: 0.38, thinner: 0.14, shudder: 0.06, flashEvery: 0.35, lit: 0.85, inside: 6, wyattGlow: 0x161c28 } }, // wyattGlow: his faint light on the tower for the scene (emissive) // lit: how lit it's held in the scene (0..1, as a floodlight); inside: metres inside home's clearing it staggers out to
     nearHome: 95, endLeft: 2, timeout: 480, afterDelay: 4, talkMin: 6,
   },
 

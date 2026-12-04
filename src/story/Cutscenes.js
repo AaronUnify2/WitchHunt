@@ -25,7 +25,7 @@
 
 import * as THREE from 'three';
 import cutsceneData from '../data/cutscenes.json';
-import { cameraAt, localToWorld, eventsDue, cutsceneLength, validateCutscenes } from './cutsceneTimeline.js';
+import { cameraAt, keysAt, localToWorld, eventsDue, cutsceneLength, validateCutscenes } from './cutsceneTimeline.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 import { WitchRenderer } from '../render/WitchRenderer.js';
 import { FamilyRenderer } from '../render/FamilyRenderer.js';
@@ -98,6 +98,11 @@ export class Cutscenes {
     this.captionLeft = 0;
     const q = (s) => this.el.querySelector(s);
     this.fadeEl = q('.cs-fade');
+    // Dec 4 (Night 2's Screamer: a red flash as Wyatt fires): a full-screen flash of colour ('flash' events).
+    this.flashEl = document.createElement('div');
+    this.flashEl.className = 'cs-flash';
+    Object.assign(this.flashEl.style, { position: 'absolute', inset: '0', opacity: '0', pointerEvents: 'none' });
+    this.fadeEl.after(this.flashEl);
     this.osdEl = q('.cs-osd');
     this.osdName = q('.cs-osd-name');
     this.osdTime = q('.cs-osd-time');
@@ -212,6 +217,7 @@ export class Cutscenes {
     const cur = this.current;
     if (!cur) return;
     this.current = null;
+    if (this.flashEl) this.flashEl.style.opacity = '0';
     for (const a of cur.actors.values()) {
       a.mesh.removeFromParent();
       a.smearFx?.dispose();
@@ -272,6 +278,7 @@ export class Cutscenes {
     this.updateActors(dt);
     this.updateCamera(dt);
     this.updateFade(dt);
+    this.updateFlash(dt);
     this.updateOsd();
     this.updateTreatment();
     // M9.2: a looping feed (the main menu's) runs until it's stopped.
@@ -377,7 +384,20 @@ export class Cutscenes {
     }
     const c = cameraAt(cur.data.camera, cur.t, { fov: this.cc.fov, shake: 0 });
     if (!c) return;
-    const pos = this.at(c.anchor, c.pos);
+    let pos = this.at(c.anchor, c.pos);
+    // Dec 4 (Night 2's Screamer: the camera sweeps up to Wyatt on the tower): a key marked `across` is glided to
+    // from the one before it even in another anchor's frame (the two placed in the world, the move between them
+    // there), following the new key's track.
+    const f = keysAt(cur.data.camera, cur.t);
+    if (f && f.b !== f.a && f.b.across && (f.a.anchor ?? null) !== (f.b.anchor ?? null)) {
+      const pa = this.at(f.a.anchor, f.a.pos ?? [0, 1.7, 0]);
+      const pb = this.at(f.b.anchor, f.b.pos ?? [0, 1.7, 0]);
+      const rise = (f.b.arc ?? 0) * Math.sin(Math.PI * f.k); // a lift in the middle of the move, over what's between
+      pos = { x: pa.x + (pb.x - pa.x) * f.k, y: pa.y + (pb.y - pa.y) * f.k + rise, z: pa.z + (pb.z - pa.z) * f.k };
+      c.track = f.b.track ?? f.a.track;
+      c.trackRate = f.b.trackRate ?? c.trackRate;
+      c.fov = (f.a.fov ?? this.cc.fov) + ((f.b.fov ?? this.cc.fov) - (f.a.fov ?? this.cc.fov)) * f.k;
+    }
     if (c.ground) pos.y = this.world.ground.heightAt(pos.x, pos.z) + c.pos[1];
     let look = this.at(c.anchor, c.look);
     // Session 17: a key can follow actors (the dogfight): the look eases onto them.
@@ -515,6 +535,11 @@ export class Cutscenes {
       // runs on, so whatever moved is somewhere new when it fires again (unlike freeze, which stops time).
       case 'skip':
         cur.skipLeft = e.seconds ?? 0.4;
+        break;
+      // Dec 4 (Night 2's Screamer: Wyatt's shot): the whole screen flashes a colour, fading over seconds.
+      case 'flash':
+        cur.flash = { t: 0, seconds: e.seconds ?? 0.16, peak: e.opacity ?? 0.85 };
+        if (this.flashEl) this.flashEl.style.background = e.color ?? '#ff2a1a';
         break;
       // Dec 1: light from below on the witch (a sigil's green): amount at the ground, fading out `height` metres
       // up, eased to over `seconds`.
@@ -693,6 +718,16 @@ export class Cutscenes {
     const mm = String(Math.floor(total / 60) % 60).padStart(2, '0');
     const ss = String(total % 60).padStart(2, '0');
     return `${this.cc.dateText}  ${hh}:${mm}:${ss}`;
+  }
+
+  // Dec 4: a 'flash' event's colour, at full at once and gone over its seconds.
+  updateFlash(dt) {
+    const f = this.current?.flash;
+    if (!f || !this.flashEl) return;
+    f.t += dt;
+    const k = Math.max(0, 1 - f.t / f.seconds);
+    this.flashEl.style.opacity = String(f.peak * k * k);
+    if (k <= 0) this.current.flash = null;
   }
 
   updateFade(dt) {

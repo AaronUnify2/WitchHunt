@@ -47,7 +47,7 @@ describe("Night 2's Screamer (Dec 3)", () => {
     Object.assign(n, {
       cfg: config, nc: config.night2, bus: { emit() {} },
       screamer: { z, held: false },
-      sniper: { posted: true, spot: () => ({ x: 4, y: 7, z: 0 }), shootAt: (t, y) => (shots.push(y), { from: { x: 4, y: 8, z: 0 }, to: { x: t.x, y, z: t.z } }) },
+      sniper: { posted: true, spot: () => ({ x: 4, y: 7, z: 0 }), aimAt: () => true, shootAt: (t, y) => (shots.push(y), { from: { x: 4, y: 8, z: 0 }, to: { x: t.x, y, z: t.z } }) },
       station: { layout: { centre: { x: 0, z: 0 }, radius: 28 } },
       world: { ground: { heightAt: () => 0 }, map: { clearings: [{ key: 'home', x: 0, z: 0, radius: 42 }] } },
       cutscenes: { active: false, play: (id, o) => (played.push({ id, o }), true) },
@@ -61,7 +61,7 @@ describe("Night 2's Screamer (Dec 3)", () => {
     const { n, z, played } = rig();
     expect(n.killScene()).toBe(true);
     expect(played[0].id).toBe('night2.screamerDeath');
-    expect(Object.keys(played[0].o.anchors).sort()).toEqual(['screamer', 'witch', 'wyatt']);
+    expect(Object.keys(played[0].o.anchors).sort()).toEqual(['screamer', 'wyatt']); // Dec 4: no witch at the end
     const d = Math.hypot(z.x, z.z);
     expect(d).toBeGreaterThan(28); // outside the fence
     expect(d).toBeLessThanOrEqual(42); // inside home's clearing (out of the trees)
@@ -101,17 +101,37 @@ describe('night2.screamerDeath (Dec 3)', () => {
   it('validates', () => {
     expect(validateCutscenes([c], { looks: config.postFX.looks, lineIds: new Set(dialogue.lines.map((l) => l.id)) })).toEqual([]);
   });
-  it('changes it, then into the scope for the shot, then the witch and away; silent', () => {
+  // Dec 4: Aaron's beats: the change on her pentagram, the sweep up to Wyatt, the scope, the red flash, back to Tom.
+  it('changes it on her pentagram, sweeps up to Wyatt, into the scope, a red flash with the shot; silent, no witch', () => {
     const transform = tr((t) => t.event === 'night2:transform')[0];
+    const sigilBurn = tr((t) => t.do === 'burn' && t.actor === 'sigil' && t.to === 1)[0];
     const scope = tr((t) => t.do === 'osd' && t.look === 'scope')[0];
     const shot = tr((t) => t.event === 'night2:wyattShot')[0];
-    const her = tr((t) => t.do === 'show' && t.actor === 'her')[0];
-    const gone = tr((t) => t.do === 'hide' && t.actor === 'her')[0];
-    expect(transform.at).toBeLessThan(scope.at);
+    const flash = tr((t) => t.do === 'flash')[0];
+    expect(c.actors.find((a) => a.id === 'sigil').kind).toBe('sigil');
+    expect(sigilBurn.at).toBe(transform.at);
+    const sweep = c.camera.find((k) => k.across);
+    expect(sweep.anchor).toBe('wyatt');
+    expect(sweep.at).toBeLessThan(scope.at);
     expect(scope.at).toBeLessThan(shot.at);
-    expect(shot.at).toBeLessThan(her.at);
-    expect(gone.at).toBeLessThan(c.duration);
+    expect(flash.at).toBe(shot.at);
+    expect(flash.color).toMatch(/^#f/i);
+    expect(c.duration - shot.at).toBeLessThan(1.6); // straight back to Tom
+    expect(c.actors.some((a) => a.look === 'witch')).toBe(false);
     expect(tr((t) => t.do === 'line')).toEqual([]);
     expect(c.camera.some((k) => k.anchor === 'wyatt' && k.fov <= 10)).toBe(true);
+  });
+});
+
+// Dec 4: a camera key marked across glides from another anchor's key (the sweep up to the tower).
+import { keysAt } from '../src/story/cutsceneTimeline.js';
+describe('camera keys across anchors (Dec 4)', () => {
+  it('blend only when the new key says across', () => {
+    const a = { at: 0, anchor: 'one', pos: [0, 1, 0] };
+    expect(keysAt([a, { at: 2, anchor: 'two', pos: [0, 1, 0] }], 1).b).toBe(a); // a jump, as ever
+    const b = { at: 2, anchor: 'two', pos: [0, 1, 0], across: true };
+    const f = keysAt([a, b], 1);
+    expect(f.b).toBe(b);
+    expect(f.k).toBeCloseTo(0.5, 6);
   });
 });

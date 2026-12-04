@@ -378,14 +378,12 @@ export class NightTwo {
     const dx = z.x - t.x;
     const dz = z.z - t.z;
     const yaw = Math.atan2(-dx, -dz); // an anchor's ahead is (-sin yaw, -cos yaw): from the tower toward it
-    const out = Math.max(R + 3, keep + 10);
-    const wx = L.centre.x + ux * out - uz * 6;
-    const wz = L.centre.z + uz * out + ux * 6;
+    // (Dec 4, Aaron's beats: no witch at the end now; straight back to Tom after the shot.)
     const anchors = {
       screamer: { x: z.x, z: z.z, yaw },
       wyatt: { x: t.x, z: t.z, yaw, dy: t.y - ground(t.x, t.z) },
-      witch: { x: wx, z: wz, yaw: Math.atan2(-(z.x - wx), -(z.z - wz)) }, // ahead: toward the Screamer
     };
+    this.sniper.aimAt?.(z, this.nc.screamer.transform?.wyattGlow ?? 0x161c28); // Wyatt on it, seen in the dark
     s.held = true; // no screams, no wind, no strike while the scene has it
     this.heldMode = z.mode;
     z.mode = 'held';
@@ -447,6 +445,7 @@ export class NightTwo {
     const sc = this.scene;
     if (!sc) return;
     if (sc.z.alive) this.wyattShot(); // skipped before the shot: it still dies
+    this.sniper?.aimAt?.(null, 0);
     this.scene = null;
     const s = this.screamer;
     if (s) s.held = false;

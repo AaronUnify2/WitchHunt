@@ -921,7 +921,7 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 
 **Round 114: Night 2's Screamer (Dec 3, your note and ask).** Night 2 (or debug, Story: "Night 2: straight to the fight (no prep)"). OPEN_QUESTIONS #898-903.
 - [ ] **Sooner:** after the mutants it screams 3 times (about 35 s) at the treeline, then walks on the fence. Still too long? Too short now?
-- [ ] **Its death:** land the killing blow (any weapon). It staggers out onto the open ground and changes: taller, thinner, its hood out and jaw down, green flickering up it. Over Wyatt's shoulder on the tower, into his scope: crack, it drops. Then the witch at the treeline, watching; up and away. Does the change read as reptilian enough with the sprite? Too dark?
+- [ ] **Its death (rebuilt Dec 4 to your beats):** land the killing blow (any weapon). It staggers out onto the open ground and changes on the witch's green pentagram (taller, thinner, its hood out and jaw down, green flickering up it). The camera sweeps up over the fence to Wyatt on the tower, the rifle shouldered; into his scope, on it; a red flash as he fires, it drops; back to your own view. Does the sweep read? Is the flash too much?
 - [ ] **Skip it** (A): it still dies.
 
 **Round 113: the family's noses (Dec 3, your note).** Debug menu, Models, View: The family (Light: Day), or just talk to them at home.

@@ -119,7 +119,7 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 900 | **Where it dies.** | It staggers out of the trees to 6 m inside home's clearing (outside the fence) as the scene starts: shot among the trunks, the cameras were in the undergrowth. | `config.night2.screamer.transform.inside` |
 | 901 | **The change.** (Your pick: sprite effects.) | Over 3 s: 38% taller and 14% thinner, shuddering, its scream pose held (hood out, jaw down), green welling under it and flickering up its skin, green sprays. A 3D Screamer could truly change shape (its own session). | `config.night2.screamer.transform`; `NightTwo.updateKillScene` |
 | 902 | **Seeing it at night.** | It's 70 m past the floodlights, so the scene has its own `moonlit` look (the night lifted and cooled) and holds the Screamer lit. Say if it's still too dark on the tablet. | `config.postFX.looks.moonlit`; `transform.lit` |
-| 903 | **The witch.** | At the treeline beyond it, 6 m to one side, lit faintly green from below; she faces it, then rises and streaks off into the trees. | `night2.screamerDeath` (the `witch` anchor: `NightTwo.killScene`) |
+| 903 | **The witch (Dec 4: dropped).** | Your beats end on Tom's view after the shot, so she's gone from the scene. Now: her pentagram burns in under it as it changes (a `sigil` actor, 2.4 m), the camera glides from beside it up over the fence (lifted 5 m mid-move) to Wyatt on the tower, lit faintly so he shows at night; the red flash is 0.18 s, whole-screen. | `night2.screamerDeath`; `config.night2.screamer.transform.wyattGlow` |
 
 ## The family's noses (Dec 3)
 

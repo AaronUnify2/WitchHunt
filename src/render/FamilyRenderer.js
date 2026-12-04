@@ -451,6 +451,12 @@ export class FamilyRenderer {
     pose[head] += p.headPitch;
   }
 
+  // Dec 4 (Night 2's Screamer scene: Wyatt on the tower at night): one of them lit faintly (colour hex, 0 for off).
+  setSceneGlow(i, hex) {
+    const p = this.people[i];
+    if (p) p.material.emissive.setHex(hex ?? 0);
+  }
+
   // Through the heat scope they glow (t: config.viewModel.thermal).
   setThermal(on, t) {
     for (const p of this.people) p.material.emissive.setScalar(on ? t.glow * this.cfg.thermalGlow : 0);
