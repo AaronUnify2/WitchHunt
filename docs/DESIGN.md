@@ -59,7 +59,7 @@ A snapshot for redesigning the mid-game and end-game: what a run is today, what'
 | Day 2 | Gas station | The pack (dulled sight, go round them), the mutant, the witch, six seconds of quiet. **The pistol is in the sheriff's car** on the road. The store is a gift shop inside. |
 | Day 2 | Storm shelter | **Behind the store**, 95 m up a track. Earl holds the hatch; his spade stands by the track; the sigil, the keys, the room, the tapes. |
 | Day 2 | The safe | The hunting rifle, and **the old lever-action Earl let Wyatt shoot** (`wyattRifle`): a carried gift (`leverRifle`) until it's handed over. |
-| Night 2 | Home | **A real defence** (`encounters/NightTwo.js`): dusk waits for Tom; prep, then **Tom hands Wyatt the lever-action on the tower** and night falls (`wyattArmed`); a horde, two mutants, **the Screamer** at the treeline (about 800 health, calls five every 15 s, put off by hits; `ai/Screamers.js`). **Wyatt snipes from the tower** (`base/TowerSniper.js`). Camera seven's catch of the witch at the Pruitts' plot. |
+| Night 2 | Home | **A real defence** (`encounters/NightTwo.js`): dusk waits for Tom; prep, then **Tom hands Wyatt the lever-action on the tower** and night falls (`wyattArmed`); a horde, two mutants, **the Screamer** at the treeline (about 800 health, calls five every 15 s, put off by hits; `ai/Screamers.js`; *Dec 9: reworked for Act One, see Enemies*). **Wyatt snipes from the tower** (`base/TowerSniper.js`). Camera seven's catch of the witch at the Pruitts' plot. |
 | Day 3, dawn | Home | *(Nov 25: rebuilt, see "Day 3: the Laurel Gap tunnel and the Pile" below.)* A few seconds in, **Ellen sends Tom up the road north to the Laurel Gap tunnel** (`tunnelCall`), the only road out. **No sleep, no fade:** the day runs on. |
 | Day 3, day | **The Laurel Gap tunnel** (new; `encounters/Tunnel.js`) | Caved in by the army: the outpost's overrun and every road out is sealed (`tunnelSeen`; a polaroid on Ellen's board). **The Pile** heaves up out of the rubble (cutscene `pile.emerge`, about 9 s) and fights (`ai/Pile.js`); its death sets `tunnelCleared`. |
 | Day 3, late afternoon | Home | About 70 s before dusk Wyatt hears **the Pruitts' generator** across the valley and Ellen sends Tom to check on Marcy (`farm.call.wyatt`, then `farmCall`). If the tunnel isn't done, the day waits short of dusk for him. |
@@ -598,10 +598,10 @@ More grounds = a look, set dressing and one atmospheric twist.
 | Zombie: citizen, police, army | Forest, from the witch's sigils; the encounters' own dead (the gas station's forecourt pack and the police zombie by the cruiser, the campground's fire and horde, the outpost's soldiers) | Doom-style billboard sprite, 8 angles (5 stored, 3 mirrored); a palette swap gives each its own hair, clothes, sleeves and blood | The main enemy. Levels 1-5. Police 1.5x a citizen's health (a vest); army 1.6x, its helmet blocks the headshot bonus until it's taken 25 | Built |
 | Zombie: Men in Black, logger, miner, moonshiner; Earl Pruitt | Agents: the sawmill, the Car Armory. Loggers: the sawmill. Miners: the mineshaft. Moonshiners: the holler. Earl: the storm shelter (one) | The same sprites: agents in torn suits and body armour, loggers in flannel, miners with hard hats for helmets, moonshiners in overalls, Earl in his red cap | As the zombie, each with its own health and drops (see Zombies) | Built |
 | Mutant | Forest, level 3+; the gas station's authored first mutant (480 health); Night 2 at the station | 3D, with a glowing weak spot on its back | Moveset (`ai/mutantMoves.js`): slam, backhand, spin (dizzy after, its back open), leap (lands with a blast), charge; aims where Tom is going. Its leap landing on a gas pump sets it off; its punches and charge don't (Nov 24) | Built (Nov 16) |
-| The Screamer | Day 2's dawn at the campground (a sighting: it screams three dead up and burrows; no fight); the station's nights; the mega night | Sprite (its own tall, wasted look), about 800 health | Hangs back at the treeline and screams the dead up out of the ground round it until it's put down; a snake-like, jaw-unhinged strike up close (`ai/Screamers.js`) | Built (Round 2; strike Nov 16) |
+| The Screamer | Day 2's dawn at the campground (a sighting: it screams three dead up and burrows; no fight); the station's nights; the mega night | Sprite (its own tall, wasted look), about 800 health | Hangs back at the treeline and screams the dead up out of the ground round it until it's put down; a snake-like, jaw-unhinged strike up close (`ai/Screamers.js`) | Built (Round 2; strike Nov 16). **Act One rework designed Dec 9** (below) |
 | The Hollow | The mega night | A mutant's body for now | At the wire it tears a whole fence panel down | Scaffolding (stand-in) |
-| The Hanged | **The Pruitts' family plot** (Nov 24): **four** in the dead oak (Nov 25: the four campers off the camcorder's tape; claw 6, was 8); the mega night | 3D figure-kit bodies in rags with nooses (`hangedA-D`) at the plot; a zombie sprite in the mega night | Hang until Tom's within 12 m or one's shot; drop one by one, lope bent double, claw; badly hurt, each goes back up into the branches once and drops behind him; shoot a rope to drop one early (`ai/Hanged.js`). The plot has a sweep (from 50 m). No moths at the plot (Nov 25). The mega night's are still stand-ins | Built (the plot, Nov 24); mega night scaffolding |
-| **The Pile** (boss) | **Day 3, the Laurel Gap tunnel** (Nov 25) | 3D (`render/PileRenderer.js`): a heap of the buried dead on four gnarled legs round a beating core of meat with her green in its veins; six yellow-green eyes and a red heart eye in its face, 18 small dim eyes, sinew tendrils with bone tips, army packs among the bodies | Two numbers (`config.pile`): **bodies** (size, 30 at the start: sets its speed and attacks by stage, large / medium / small) and **magic** (its real health, 100: only charges and the eyes take it). An army charge surfaces, blinking: shot, it blasts a third of the bodies off and opens the eyes for 5 s (the heart worth double). The fallen stand up as zombies; tendrils drag them back in (shoot a tendril to cut it). Slam, lash flurries, grab and reel in, fling, lunge, shriek, surges and a leap; it skitters after a blast. At zero magic it falls apart and up to 12 stand up. Its own bar (THE PILE) | Built (Nov 25-26), numbers tuned to Aaron's play twice; borrows other enemies' sounds |
+| The Hanged | **The Pruitts' family plot** (Nov 24): **four** in the dead oak (Nov 25: the four campers off the camcorder's tape; claw 6, was 8); the mega night | 3D figure-kit bodies in rags with nooses (`hangedA-D`) at the plot; a zombie sprite in the mega night | Hang until Tom's within 12 m or one's shot; drop one by one, lope bent double, claw; badly hurt, each goes back up into the branches once and drops behind him; shoot a rope to drop one early (`ai/Hanged.js`). The plot has a sweep (from 50 m). No moths at the plot (Nov 25). The mega night's are still stand-ins | Built (the plot, Nov 24); mega night scaffolding. **Act One rework designed Dec 9** (below): a willow, hearts, they stay on their ropes |
+| **The Pile** (boss) | **Day 3, the Laurel Gap tunnel** (Nov 25) | 3D (`render/PileRenderer.js`): a heap of the buried dead on four gnarled legs round a beating core of meat with her green in its veins; six yellow-green eyes and a red heart eye in its face, 18 small dim eyes, sinew tendrils with bone tips, army packs among the bodies | Two numbers (`config.pile`): **bodies** (size, 30 at the start: sets its speed and attacks by stage, large / medium / small) and **magic** (its real health, 100: only charges and the eyes take it). An army charge surfaces, blinking: shot, it blasts a third of the bodies off and opens the eyes for 5 s (the heart worth double). The fallen stand up as zombies; tendrils drag them back in (shoot a tendril to cut it). Slam, lash flurries, grab and reel in, fling, lunge, shriek, surges and a leap; it skitters after a blast. At zero magic it falls apart and up to 12 stand up. Its own bar (THE PILE) | Built (Nov 25-26), numbers tuned to Aaron's play twice; borrows other enemies' sounds. **Act One rework designed Dec 9** (below) |
 | Giant beetle | The outpost's crates and container; the mineshaft; the Bigfoot cave's egg clutches | 3D | Armoured shell (30% damage); the soft spot on its face takes 3x. Emerge, threat display, charge, rear and snap; flipped over when dead (`ai/Beetles.js`) | Built (outpost, mine); cave scaffolding |
 | Giant moths | The mineshaft; the deep forest on foot (a moth or two, `ai/DeepForest.js`); the Bigfoot cave | 3D, dog sized, swarms of 16-32 in one draw call | Mill in a cloud round Tom, one or two darting in to nip (`ai/Moths.js`) | Built (mine, deep forest); cave scaffolding |
 | The Mothman | The crashed plane (end of Part One); the bug-zapper night at the station; the Bigfoot cave (killed) | 3D (`render/mothmanModel.js`) | Flyovers and dives (`ai/Flyer.js`). At the plane: two flyovers then a full attack; hurt enough he flies off, else Tom blacks out at 10%. The zapper: hooked on the dozer's winch, fried on the fence, flees. The cave: wounded, drags himself at Tom, can die | Built (plane); zapper and cave scaffolding |
@@ -613,6 +613,59 @@ More grounds = a look, set dressing and one atmospheric twist.
 | The outpost's machine gun | The outpost's gun pit | 3D | Not an enemy: Tom's. Dead until a battery's fitted, then fires 25 rounds at the nearest dead, overheats and blows up | Built (Session 17) |
 
 **Friendly:** Bigfoot (can't be harmed; **his model and his cocoon are built, Session 24**; his cave isn't); **Sheriff**, the friendly grey (designed, not built); **Milo**, who never attacks Tom and can't be hurt (**his models are built, Session 24**: the clown and the man; his barn isn't). Harmless: the animals in Milo's barn, the staring donkey (**models built, Session 24**: the donkey, the pony, the turkey, the python).
+
+### Act One enemy rework (Dec 9; designed, not built)
+
+*From Aaron's "Act One Enemy Rework Notes" (Dec 9), worked through with Claude the same day; the choices are his. It replaces the Dec 4 note on the Hanged's rope (under Zombies). **Act One only:** the mega night's Screamers and Hanged stay as they are. The numbers are first guesses, to settle in play-testing.*
+
+**The problem.** In Act One, walking backwards while shooting beats most enemies. Tom moves at 2.7 m/s while aiming (his 4.5 m/s walk × 0.6), the same in every direction, and most of the dead are slower than that. Each rework below makes backing off cost something, or makes closing in the better play, so every fight has at least two real ways to win.
+
+**The Screamer**
+
+- *As built:* it stands at the treeline and screams; the dead rise 3-9 m round it and march on the station. Every hit puts its next scream back 1.6 s (up to 22 s). So steady fire from mid range keeps it quiet, and what it raises never comes near Tom.
+- **The dead rise where Tom is.** Each scream's dead come up at about Tom's distance from the Screamer, to his sides and behind him.
+  - Outside the fence they may rise in a ring round Tom himself.
+  - **Never inside the fence** (the rule that cut the Burrower). With Tom inside the fence or up the tower, they rise outside the wire nearest him.
+  - Hands break the soil about a second before each one comes up, as the warning.
+- **Only close hits put its scream back:** a hit from within about 12 m. From further out, hits still hurt it but don't quiet it.
+- **A calm at its heart.** Its wind (30 m) doesn't reach the last few metres round it (about 4 m). Push in between screams, reach the calm and unload into it; up close its snake strike is the danger.
+- *The choice:* rush in and put it down up close, or stay out and fight the dead it keeps raising round you.
+- Unchanged: Day 2's sighting (no fight) and Night 2's death scene (Wyatt's shot from the tower).
+
+**The Pile**
+
+- *As built:* its throw (one body at Tom, 18 m reach) comes only in the medium stage. One charge at a time surfaces on the side facing Tom, beeping for 7 s, about every 22 s, wherever he's standing: the safe backpedal.
+- **Bodies thrown behind him.** In every stage, once Tom is more than about 12 m away, it throws bodies to land behind him. They get up as its fallen (still counted in its 12 loose at once), and its tendrils reach past him to drag them back. Each throw has a visible arc and lands with a heavy thud first.
+- **Charges reward pushing in.** The timed charge stays, as the slow, safe way. Extra charges show while it winds up a close attack (the slam, the grab), on the side facing Tom. They're small (0.42 m hit radius), so only reliable up close.
+- *The choice:* the safe backpedal is slow and keeps feeding you thrown zombies; pushing in to pop charges ends the fight faster.
+
+**The Hanged: the tree is the enemy**
+
+- *As built:* the four at the Pruitts' family plot (the campers off the tape) hang from the dead oak, drop, lope at Tom and claw (240 health each). Badly hurt, each climbs back up once and drops behind him; a shot rope drops one early. On the ground they're only fast zombies, and the tethered, swinging, monkey-like look is the good part, so they stay in the tree and fight from there.
+- **A weeping willow** (a graveyard tree) replaces the dead oak, its curtains of fronds hanging nearly to the ground. **Four hearts** hide high in its canopy, one for each Hanged.
+- **They stay on their ropes.** They hang still until Tom's within about 12 m or one's shot, as now. Then each fights from its rope, swinging like a monkey, never further from the tree than its rope reaches (about 12 m). It's hard to hit mid-swing.
+- **The loop:**
+  1. A Hanged attacks, swinging on its rope.
+  2. Tom deals it about 400 damage. Shots alone can't kill it.
+  3. It reels itself up to its heart and ties on to heal (about 6-8 s).
+  4. While it heals, its heart is open.
+  5. Under the canopy, the only place the hearts can be seen, Tom shoots the open heart, and that Hanged dies.
+  6. Miss the window and it comes back healed; the 400 starts again.
+- **Hearts are shut** (hits do nothing) until their Hanged ties on, with one exception: **the second way to win.** From under the canopy, heavy fire on a shut heart cracks it open early, without wounding its Hanged first. The price is standing where they swing.
+- **Which heart is whose:** each Hanged's rope runs up to its own heart, and each heart pulses in time with its Hanged.
+- **The ropes can't be cut:** bullets pass through them (the rope shot that drops one early goes).
+- **Backing off:** past the ropes' reach they throw down branches and debris, so range still costs health, and wounded ones heal undisturbed.
+- **Under the canopy** is cramped and close, where they swing. Four Hanged and four hearts make a juggle: which one to wound next while the others keep at you.
+- **To build:** the swinging on a rope and new poses for the figure-kit bodies (the biggest job of the three); the willow in place of the oak (`render/familyCemeteryModel.js`), with `sweep.plot` framing it. The tape's ending (the campers rising as the Hanged) is unchanged.
+- **Open:** more such trees on the way forward, so they can't simply be walked round (Aaron's doc).
+
+**Play-test checklist** (from Aaron's doc)
+
+- Can I still beat each one by walking backwards and shooting?
+- Does each fight give at least two real ways to win?
+- Is pushing in rewarded, not just survivable?
+- Do the dead raised or thrown behind me feel fair (a sound or sight first)?
+- Do the Hanged still look tethered and monkey-like while fighting?
 
 ### Enemy targeting
 
@@ -652,7 +705,7 @@ The witch raises only zombies. Speeds are multiples of the player's full sprint 
 | The Screamer | Hangs back and shrieks, calling more zombies and speeding them up; hunt it first |
 | The Hanged | Drops from the trees and pins Tom until it's shot off (Wyatt on the tower can save him) |
 
-- **The Hanged's rope (Aaron, Dec 4, by voice on a drive; *proposed*, not built):** each Hanged stays tied to its tree by its noose rope. If Tom backs off past the rope's length, it **snaps back to its tree, elastic-band style, and starts healing**, so backpedalling out of range and shooting from just beyond it gets him nothing. The rope should visibly go taut before it snaps, so players can read the range. This makes the trees danger zones to fight through rather than kite around. It's a first step against the backpedal problem in fights (walking backwards while shooting wins too easily). Aaron wants to riff on the idea further: give each enemy a mechanic tied to its own lore.
+- **The Hanged's rope (Aaron, Dec 4, by voice on a drive; *proposed*, not built; superseded Dec 9 by the Act One enemy rework above: they stay on their ropes and heal at their hearts):** each Hanged stays tied to its tree by its noose rope. If Tom backs off past the rope's length, it **snaps back to its tree, elastic-band style, and starts healing**, so backpedalling out of range and shooting from just beyond it gets him nothing. The rope should visibly go taut before it snaps, so players can read the range. This makes the trees danger zones to fight through rather than kite around. It's a first step against the backpedal problem in fights (walking backwards while shooting wins too easily). Aaron wants to riff on the idea further: give each enemy a mechanic tied to its own lore.
 - **Cut:** the Burrower (it would come up inside the fence, and the fence shouldn't be compromised that easily).
 - **From the mega night on, the difficulty rises:** more mutants, more hordes and the new types, so upgrading the fence really matters for the family's safety.
 
