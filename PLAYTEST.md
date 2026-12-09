@@ -911,6 +911,12 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 117: the Screamer's Act One rework (Dec 9, your notes doc and picks).** Night 2 (or debug, Story: "Night 2: straight to the fight (no prep)"; or debug, Enemies: "Spawn the Screamer 22 m ahead"). DESIGN.md "Act One enemy rework".
+- [ ] **Outside the fence:** stand out in the open 20-40 m from it and let it scream. Its dead climb out of the ground 5-9 m round you, to your sides and behind (never between you and it), and come straight for you. Is the climb out (1.6 s) enough warning? Too close, too far?
+- [ ] **Inside the fence or up the tower:** they come up just outside the wire nearest you and go at the fence. Never inside it.
+- [ ] **Hits don't quiet it any more:** shooting it from mid range (or Wyatt from the tower) no longer puts its next scream back. Within 9 m it stops screaming and comes for you, as before.
+- [ ] **The checklist:** can you still beat it by backing off and shooting? Is rushing it worth it?
+
 **Round 116: Wyatt's mouth (Dec 4, your note).** Talk to him at home, or debug, Models, View: The family (Y: Wyatt; Light: Day).
 - [ ] **A normal closed mouth now:** soft lips in a muted rose, the upper one thinner with a slight bow, the lower fuller; one thin line between, no pink bars. Too faint?
 - [ ] **Ellen and Junie the same way (Dec 4, later):** Ellen's set, its corners a little down; Junie's small, her lower lip full.

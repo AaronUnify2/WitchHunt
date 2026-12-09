@@ -206,7 +206,7 @@ describe('step 3: the Screamer', () => {
     expect(lootTableFor({ variant: 'screamer' }, lootData.tables).length).toBeGreaterThan(0);
   });
 
-  it('screams, calls the dead, is put off by hits, and comes in once it has screamed itself out', () => {
+  it('screams, calls the dead, and comes in once it has screamed itself out', () => {
     const bus = new EventBus();
     const spawned = [];
     const z = { alive: true, x: 0, z: 60, health: 800 };
@@ -224,10 +224,10 @@ describe('step 3: the Screamer', () => {
     s.update(config.screamer.first + 0.1, true);
     expect(e.calls).toBe(1);
     expect(spawned).toHaveLength(config.screamer.calls);
-    // A hit puts the next scream back.
+    // Dec 9 (the Act One rework): a hit from mid range no longer puts the next scream back (tests/screamerDec9.test.js).
     const before = e.t;
     bus.emit('enemy:hit', { zombie: z });
-    expect(e.t).toBeGreaterThan(before);
+    expect(e.t).toBe(before);
     // Screamed out: it walks in.
     e.calls = config.screamer.maxCalls;
     s.update(0.1, true);

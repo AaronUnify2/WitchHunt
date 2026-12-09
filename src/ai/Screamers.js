@@ -7,10 +7,18 @@
 //  - It stands where it's put ('linger'), deaf and unseeing, and screams `first` seconds in and every
 //    `every` seconds after: `calls` of the dead rise within a few metres of it and march on the station
 //    (not past `maxAlive` of the living near home).
-//  - The skill answer: every hit it takes puts its next scream back `hitDelay` seconds (to `maxDelay`),
-//    so steady fire on it keeps it quiet while it's worn down. A rifle from the tower reaches it.
+//  - Was the skill answer: every hit it takes puts its next scream back `hitDelay` seconds (to `maxDelay`).
+//    Dec 9 (the Act One rework; DESIGN.md "Act One enemy rework"): only hits from within `hitDelayWithin`
+//    metres of it do (0, as set: never), so plinking it from mid range no longer keeps it quiet.
 //  - Come close (within `wakeAt`) and it comes for Tom like any of them. After `maxCalls` screams, or
 //    `comeInAfter` seconds, it stops screaming and walks on the fence itself.
+//
+//  - Dec 9 (the Act One rework, Aaron's picks): the dead it calls rise where Tom is, not round it. Outside
+//    the fence, in a ring round him (rise.ring metres), to his sides and behind him (never within rise.front
+//    degrees of the line to it), and they come for him. Inside the fence or up the tower, outside the wire
+//    nearest him (rise.wire), and they march on the station as before. Never inside the fence (the rule that
+//    cut the Burrower): a point that would be is pushed out past the wire. Their climb out of the ground
+//    (zombies.riseSeconds) is the warning.
 //
 // One controller for every Screamer about (Night 2's, the mega night's). Its zombie is the pool's
 // (variant 'screamer': config.zombies.variants.screamer; its look config.zombies.texture.looks.screamer).
@@ -40,7 +48,10 @@ export class Screamers {
     this.unsubscribers = [
       this.bus.on('enemy:hit', ({ zombie }) => {
         const s = this.list.find((x) => x.z === zombie);
-        if (s && !s.comingIn) s.t = Math.min(this.sc.maxDelay, Math.max(s.t, 0) + this.sc.hitDelay);
+        const within = this.sc.hitDelayWithin ?? Infinity;
+        const p = this.player?.position;
+        const close = within > 0 && (!p || Math.hypot(p.x - zombie.x, p.z - zombie.z) <= within);
+        if (s && !s.comingIn && close) s.t = Math.min(this.sc.maxDelay, Math.max(s.t, 0) + this.sc.hitDelay);
       }),
       this.bus.on('enemy:killed', ({ zombie }) => {
         const i = this.list.findIndex((x) => x.z === zombie);
@@ -108,16 +119,69 @@ export class Screamers {
     const p = this.player.position;
     const d = Math.hypot(p.x - z.x, p.z - z.z);
     if (d < c.shakeWithin) this.shake?.(c.shake * (1 - d / c.shakeWithin));
-    // Who answers: up out of the ground round it, then on the station together.
+    // Who answers (Dec 9): up out of the ground where Tom is (risePoints). Counted near home and near him.
     const L = this.station.layout;
-    const nearHome = this.enemies.living.filter((q) => q.alive && Math.hypot(q.x - L.centre.x, q.z - L.centre.z) < c.countWithin).length;
-    const n = Math.max(0, Math.min(c.calls, c.maxAlive - nearHome));
+    const near = (q, x, zz) => Math.hypot(q.x - x, q.z - zz) < c.countWithin;
+    const nearby = this.enemies.living.filter((q) => q.alive && (near(q, L.centre.x, L.centre.z) || near(q, p.x, p.z))).length;
+    const n = Math.max(0, Math.min(c.calls, c.maxAlive - nearby));
+    const { points, chase } = this.risePoints(z, n);
     const out = [];
-    for (let i = 0; i < n; i++) {
-      this.enemies.spawnPlanned({ type: 'single', count: 1 }, z.x, z.z, { ringMin: c.ring[0], ringMax: c.ring[1], mix: this.world.variantMixAt(z.x, z.z), mode: 'march', rise: true, out });
+    const mix = this.world.variantMixAt(z.x, z.z);
+    const step = c.rise?.step ?? 0;
+    for (const q of points) {
+      this.enemies.spawnPlanned({ type: 'single', count: 1 }, q.x, q.z, { ringMin: 0, ringMax: step, mix, mode: chase ? 'chase' : 'march', rise: true, faceX: p.x, faceZ: p.z, out });
     }
-    if (out.length) this.enemies.formMarch(out, { leader: null, radius: this.cfg.zombies.horde.radius });
-    this.bus.emit('screamer:screamed', { zombie: z, called: out.length });
+    if (chase) for (const q of out) this.enemies.brain.chase(q, p.x, p.z, c.rise?.memory ?? 30);
+    else if (out.length) this.enemies.formMarch(out, { leader: null, radius: this.cfg.zombies.horde.radius });
+    this.bus.emit('screamer:screamed', { zombie: z, called: out.length, chase });
+  }
+
+  // Dec 9: where the n dead called by Screamer z come up, and whether they come for Tom. Returns
+  // { points: [{ x, z }], chase }. Pure but for this.rng (else Math.random).
+  risePoints(z, n) {
+    const r = this.sc.rise ?? {};
+    const rand = this.rng ?? Math.random;
+    const range = (a, b) => a + (b - a) * rand();
+    const P = this.player;
+    const p = P.position;
+    const L = this.station.layout;
+    const R = L.radius;
+    const points = [];
+    // Inside the fence, or up the tower or in a room: outside the wire nearest him, and on the station.
+    const inside = (x, zz) => R > 0 && Math.hypot(x - L.centre.x, zz - L.centre.z) < R;
+    if (inside(p.x, p.z) || (P.platform && !P.platform.tower)) {
+      const wire = r.wire ?? { out: [3, 7], spread: 25 };
+      const a0 = Math.atan2(p.x - L.centre.x, p.z - L.centre.z);
+      for (let i = 0; i < n; i++) {
+        const a = a0 + (range(-wire.spread, wire.spread) * Math.PI) / 180;
+        const d = (R || 0) + range(wire.out[0], wire.out[1]);
+        points.push({ x: L.centre.x + Math.sin(a) * d, z: L.centre.z + Math.cos(a) * d });
+      }
+      return { points, chase: false };
+    }
+    // Outside: a ring round him, to his sides and behind him (away from it), and they come for him.
+    const ring = r.ring ?? [5, 9];
+    const front = ((r.front ?? 70) * Math.PI) / 180;
+    const back = Math.atan2(p.x - z.x, p.z - z.z); // from it, through him: behind him as he faces it
+    const margin = r.fenceMargin ?? 2;
+    for (let i = 0; i < n; i++) {
+      const a = back + range(-(Math.PI - front), Math.PI - front);
+      const d = range(ring[0], ring[1]);
+      const q = { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d };
+      // Never inside the fence: pushed out past the wire.
+      if (R > 0) {
+        const dx = q.x - L.centre.x;
+        const dz = q.z - L.centre.z;
+        const m = Math.hypot(dx, dz);
+        if (m < R + margin) {
+          const k = (R + margin) / (m || 1);
+          q.x = L.centre.x + (m ? dx * k : R + margin);
+          q.z = L.centre.z + (m ? dz * k : 0);
+        }
+      }
+      points.push(q);
+    }
+    return { points, chase: true };
   }
 
   // The scream's wind: Tom shoved away from it (Player.push, a little each frame: it builds against his walk).

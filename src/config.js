@@ -6223,7 +6223,14 @@ export const config = {
   // screams; calls: how many of the dead rise to each, within ring metres of it, not past maxAlive living
   // within countWithin of home; hitDelay: each hit puts the next scream back this long (to maxDelay);
   // wakeAt: Tom this close and it comes for him; maxCalls / comeInAfter: then it walks on the fence itself.
-  screamer: { first: 5, every: 15, calls: 5, ring: [3, 9], maxAlive: 26, countWithin: 110, hitDelay: 1.6, maxDelay: 22, wakeAt: 9, maxCalls: 8, comeInAfter: 150, linger: 2.5, speedRange: [0.3, 0.36], shake: 0.25, shakeWithin: 70,
+  // Dec 9 (the Act One rework; DESIGN.md "Act One enemy rework"): hitDelayWithin: only hits from within this many
+  // metres of it put its scream back (0: never; within wakeAt it comes in anyway). rise: where its dead come up
+  // (ai/Screamers.js risePoints): Tom outside the fence, ring metres round him, never within front degrees of the
+  // line to it, kept fenceMargin m outside the wire, chasing him (memory s); Tom inside or up the tower, out [min,
+  // max] m past the wire within spread degrees of him, marching. step: metres a point may shift (keep-outs).
+  // ring (above): no longer used (they rose 3-9 m round it).
+  screamer: { first: 5, every: 15, calls: 5, ring: [3, 9], maxAlive: 26, countWithin: 110, hitDelay: 1.6, maxDelay: 22, hitDelayWithin: 0, wakeAt: 9,
+    rise: { ring: [5, 9], front: 70, fenceMargin: 2, memory: 30, wire: { out: [3, 7], spread: 25 }, step: 1.5 }, maxCalls: 8, comeInAfter: 150, linger: 2.5, speedRange: [0.3, 0.36], shake: 0.25, shakeWithin: 70,
     // Nov 16 (Aaron): the scream's wind (ai/Screamers.js blow): within range m, Tom is pushed away at up to
     // strength m/s per second (falling off with distance to the power falloff; it builds against his walk:
     // Player.push fades at player.shove.decay), the view shaking; dust every dustEvery s.
