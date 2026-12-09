@@ -616,7 +616,7 @@ More grounds = a look, set dressing and one atmospheric twist.
 
 ### Act One enemy rework (Dec 9; designed, not built)
 
-*From Aaron's "Act One Enemy Rework Notes" (Dec 9), worked through with Claude the same day; the choices are his. It replaces the Dec 4 note on the Hanged's rope (under Zombies). **Act One only:** the mega night's Screamers and Hanged stay as they are. The numbers are first guesses, to settle in play-testing.*
+*From Aaron's "Act One Enemy Rework Notes" (Dec 9), worked through with Claude the same day; the choices are his. **Build order:** the Screamer first (the smallest change), then the Pile, then the Hanged. It replaces the Dec 4 note on the Hanged's rope (under Zombies). **Act One only:** the mega night's Screamers and Hanged stay as they are. The numbers are first guesses, to settle in play-testing.*
 
 **The problem.** In Act One, walking backwards while shooting beats most enemies. Tom moves at 2.7 m/s while aiming (his 4.5 m/s walk × 0.6), the same in every direction, and most of the dead are slower than that. Each rework below makes backing off cost something, or makes closing in the better play, so every fight has at least two real ways to win.
 
@@ -657,7 +657,7 @@ More grounds = a look, set dressing and one atmospheric twist.
 - **Backing off:** past the ropes' reach they throw down branches and debris, so range still costs health, and wounded ones heal undisturbed.
 - **Under the canopy** is cramped and close, where they swing. Four Hanged and four hearts make a juggle: which one to wound next while the others keep at you.
 - **To build:** the swinging on a rope and new poses for the figure-kit bodies (the biggest job of the three); the willow in place of the oak (`render/familyCemeteryModel.js`), with `sweep.plot` framing it. The tape's ending (the campers rising as the Hanged) is unchanged.
-- **Open:** more such trees on the way forward, so they can't simply be walked round (Aaron's doc).
+- **One tree for now** (Aaron, Dec 9): the family plot's. More such trees on the way forward, so they can't simply be walked round (his doc), wait until the first has been play-tested.
 
 **Play-test checklist** (from Aaron's doc)
 
