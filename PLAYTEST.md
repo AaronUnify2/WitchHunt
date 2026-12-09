@@ -911,6 +911,14 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 119: the Hanged's Act One rework, pass 1 (Dec 9, your notes doc and picks).** Debug, Story: "Family plot: take me there (the Hanged in the willow)" (and "Family plot: hang them again"). DESIGN.md "Act One enemy rework"; OPEN_QUESTIONS #914-919. Pass 1: the fight with plain looks; the fronds and swinging poses come next.
+- [ ] **The willow:** a weeping willow now, not the dead oak; the four still hang under it until you come within 12 m (or shoot one). Does the sweep still end on the first one twitching?
+- [ ] **On their ropes:** they go up into the tree, then swoop down at you, dangle by you clawing, and reel back up. They never come down to the ground. Readable? Fair with four?
+- [ ] **Wound one** (about 10 rifle hits): it goes up to its heart, which opens red for 7 s. Get under the canopy (near the trunk) and shoot the heart: it drops dead. Miss it and it's whole again.
+- [ ] **Force a heart:** from under the canopy, about 8 rifle rounds into a shut heart cracks it open for good.
+- [ ] **Back off** past their ropes: they throw debris down at you and their wounds heal. Backing off should get you nothing.
+- [ ] **The checklist:** two ways to win? Do they still look tethered and monkey-like?
+
 **Round 118: the Pile's Act One rework (Dec 9, your notes doc and picks).** Start from: "Day 3: the Pile at the tunnel". DESIGN.md "Act One enemy rework".
 - [ ] **Back off (more than 12 m from it):** it throws bodies over you to land 4-6 m behind (the middle and small Pile leap about half the time instead). Do you hear and see them coming (the body held up, a whoosh, the thud)? Every 3 s at most: too many, too few?
 - [ ] **Get in close (within 6 m):** as it winds up a slam or a grab, a second charge shows on the side facing you, its light blinking fast. Shoot it: a full blast, eyes open, but only half the hurt to you. One every 10 s at most. Worth the risk? Too easy now?

@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**The Act One enemy rework (Dec 9):** your notes doc and picks; the Screamer, the Pile and the Hanged (pass 1) built. My calls are #909-919 below. Try them from PLAYTEST rounds 117-119.
+
 **Wyatt's mouth (Dec 4):** redone (your note: it looked odd). My calls are #907-908 below. Try it from PLAYTEST round 116.
 
 **The grey's shield, bullets on the Pile (Dec 3, latest):** your picks (waits 6 s, refills in 4 s; bullets light). My calls are #904-906 below. Try them from PLAYTEST round 115.
@@ -101,6 +103,22 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | --- | --- | --- | --- |
 | 907 | **What changed.** | The stacked pink bars and the dark slot between them are gone. His lips are shaped out of the face (the lower one standing out about 3 mm, the upper 1.4 mm), painted a muted rose with soft edges, closed, with one thin line between and its corners tucked in; a soft shadow under the lower lip. | `MOUTHS.wyatt`, `mouthShade` in `render/familyLooks.js` |
 | 908 | **Ellen and Junie.** (Your ask, later the same day: done.) | Theirs are sculpted and painted the same way (`MOUTHS.ellen`, `MOUTHS.junie`), and all three lines are now fine tubes along the face's curve (`mouthLine`). All three heads are a finer sphere for it (96 x 76, about 14,600 triangles each, about 44,000 with all three in view): say if home runs slower on the tablet. | `sculptMouth`, `mouthLine` |
+
+## The Act One enemy rework (Dec 9)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 909 | **Screamer: how close its dead rise.** | 5-9 m round Tom (outside the fence), never within 70° of the line to it, and they chase him. Their 1.6 s climb out is the only warning. Too close to dodge? | `config.screamer.rise.ring`, `front` |
+| 910 | **Screamer: Tom inside the fence.** | They come up 3-7 m outside the wire, within 25° of the side he's on, and march on the station. | `config.screamer.rise.wire` |
+| 911 | **Pile: throw cadence.** | Far off (12-30 m past its edge), a throw at most every 3 s; the middle and small Pile leap half the time instead. | `config.pile.attacks.fling` (`far`, `farRange`, `every`, `leapShare`) |
+| 912 | **Pile: where throws land.** | 4-6 m past Tom, up to 2 m off to the side, led 0.6 s where he's going; 1 s in the air. | `config.pile.attacks.fling` (`behind`, `side`, `lead`, `farFlight`) |
+| 913 | **Pile: the bonus charge.** | Within 6 m of its edge; on the other side of its face from the timed one; one every 10 s; a full blast at half the hurt (17). | `config.pile.bonus` |
+| 914 | **Hanged: the ropes.** | Each from its own heart; at most 10 m long, so it reaches about 9 m out across the ground from under its heart (the hearts sit about 3 m out from the trunk). | `config.familyPlot.hanged.rope`, `familyPlot.willow.limbs` |
+| 915 | **Hanged: its rhythm.** | Perched 1.2-2.6 s; a 0.75 s swoop, stopping 0.9 m short, hitting for 6; then 2.4 s dangling and clawing (6) before it reels back up. Backed off 1.5 m past its rope: yanked up. | `config.familyPlot.hanged` (`perch`, `swoop`, `dangle`) |
+| 916 | **Hanged: healing.** | At 240 damage (your pick) up to its heart, which opens; 7 s to heal, the heart open the whole time. | `woundAt`, `heal.seconds` |
+| 917 | **Hanged: the hearts.** | Only from within 6.5 m of the trunk. Open: 60 damage kills its Hanged (about three rifle rounds). Shut: 200 damage forces it open for good. They pulse faster as their Hanged is hurt. | `config.familyPlot.hanged.hearts` |
+| 918 | **Hanged: out of reach.** | They throw debris (8 damage within 1.4 m, every 2.4-3.8 s) and heal 15 damage a second. | `debris`, `regen` |
+| 919 | **Pass 1's look.** | A plain willow (a domed curtain of 320 fronds, a dark crown, nine boughs); the hearts are red spheres; the Hanged reuse their old poses (climbing as they reel, waking as they swoop, clawing as they dangle). Pass 2: the fronds and the swinging poses. | `render/familyCemeteryModel.js` `willow`; `encounters/FamilyPlot.js` `placeHearts` |
 
 ## The grey's shield, bullets on the Pile (Dec 3, latest)
 

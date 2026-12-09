@@ -1,12 +1,14 @@
 // The Pruitts' family plot (Nov 24, Aaron: "just a few headstones, no fences or anything like that ... a big dead
 // tree in the center of the family cemetery, like a big dead tree"). Built in the clearing's own frame (its centre
 // at the origin, unturned: x east, z north), one static mesh.
-//  - The dead oak: a thick gnarled trunk on flared roots, split and hollowed, three great limbs reaching out over
-//    the graves (config familyPlot.oak.limbs), each with a rope tied on near its end; smaller dead branches and
-//    twigs against the sky.
+//  - Dec 9 (the Act One rework, Aaron's pick): a weeping willow in place of the dead oak (a graveyard tree). A short,
+//    thick, leaning trunk; boughs arching up and out; a curtain of hanging fronds round it, down nearly to the
+//    ground (config familyPlot.willow). Four nests high in its crown (willow.limbs) hold the Hanged's hearts (drawn by
+//    encounters/FamilyPlot.js), and each Hanged's rope runs down from its heart. Pass 1: plain; the fronds' art later.
 //  - Six headstones round it (config familyPlot.stones): round-topped, a cross, a square one, a small one; leaning,
 //    mossed, their lettering worn to lines; a low mound before each, and dead flowers on one.
-// Returns { group, ropes: [{ x, y, z }] (each limb's rope knot, local), colliders: [{ x, z, r }], dispose }.
+// Returns { group, hearts: [{ x, y, z }] (each heart's nest, local; the ropes hang from them), canopy (metres: under
+// the fronds), colliders: [{ x, z, r }], dispose }.
 
 import * as THREE from 'three';
 import { SetBuilder } from './setBuilder.js';
@@ -17,8 +19,8 @@ const DEG = Math.PI / 180;
 export function buildFamilyCemetery(cfg, { weather = null } = {}) {
   const k = cfg.look.colors;
   const b = new SetBuilder({ colors: k }, null, 91);
-  const ropes = oak(b, k, cfg.oak);
-  const colliders = [{ x: 0, z: 0, r: cfg.oak.trunk[0] + 0.1 }];
+  const hearts = willow(b, k, cfg.willow);
+  const colliders = [{ x: 0, z: 0, r: cfg.willow.trunk[0] + 0.1 }];
   for (const s of cfg.stones) {
     stone(b, k, s);
     colliders.push({ x: s[0], z: s[1], r: 0.32 });
@@ -33,7 +35,8 @@ export function buildFamilyCemetery(cfg, { weather = null } = {}) {
   group.add(mesh);
   return {
     group,
-    ropes,
+    hearts,
+    canopy: cfg.willow.curtain[1],
     colliders,
     dispose() {
       geometry.dispose();
@@ -53,57 +56,49 @@ function branch(b, color, x0, y0, z0, yaw, rise, len, r0, r1, sides = 7) {
   return { x: x0 + dx, y: y0 + Math.sin(rise) * len, z: z0 + dz };
 }
 
-function oak(b, k, o) {
+function willow(b, k, w) {
   const r = () => b.rand();
-  const [rb, rt] = o.trunk;
-  // The trunk, in three leaning sections, thinning; a split down one side and a black hollow.
-  let at = { x: 0, y: 0, z: 0 };
-  const sections = [[0.12, 0.06, 1.6], [-0.08, 0.1, 1.5], [0.1, -0.04, 1.4]];
-  let rr = rb;
-  for (const [lx, lz, h] of sections) {
-    const r1 = rr - (rb - rt) / 3;
-    b.push(at.x, at.y, at.z, 0, lz, -lx);
-    b.put(new THREE.CylinderGeometry(r1, rr, h + 0.08, 9, 1, true).translate(0, h / 2, 0), k.bark);
-    b.pop();
-    at = { x: at.x + lx * h, y: at.y + h, z: at.z + lz * h };
-    rr = r1;
-  }
-  b.box(0.06, 2.4, 0.1, k.barkDark, rb * 0.8, 1.5, 0.2, 0.4, 0, 0.05); // the split
-  b.put(new THREE.CircleGeometry(0.22, 8).scale(0.8, 1.4, 1), k.knot, -0.2, 1.35, rb - 0.04); // the hollow
-  for (let i = 0; i < 18; i++) b.box(0.05, 0.3 + r() * 0.8, 0.03, r() < 0.5 ? k.barkDark : k.barkPale, Math.cos(i * 2.4) * rb * 0.98, 0.3 + r() * 3, Math.sin(i * 2.4) * rb * 0.98, -i * 2.4, 0, (r() - 0.5) * 0.3); // bark ridges
-  // Roots flaring out into the graves.
+  const [rb, rt] = w.trunk;
+  // The trunk: short, thick, leaning, ridged; roots flaring into the graves.
+  b.push(0, 0, 0, 0, 0.06, -0.08);
+  b.put(new THREE.CylinderGeometry(rt, rb, w.height + 0.1, 10, 1, true).translate(0, w.height / 2, 0), k.bark);
+  b.pop();
+  for (let i = 0; i < 16; i++) b.box(0.06, 0.4 + r() * 1.2, 0.04, r() < 0.5 ? k.barkDark : k.barkPale, Math.cos(i * 2.4) * rb * 0.95, 0.3 + r() * (w.height - 0.6), Math.sin(i * 2.4) * rb * 0.95, -i * 2.4, 0, (r() - 0.5) * 0.3);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + r() * 0.4;
-    branch(b, k.bark, Math.sin(a) * rb * 0.6, 0.35, Math.cos(a) * rb * 0.6, a, -0.45 - r() * 0.2, 1.4 + r() * 0.8, 0.28, 0.06);
+    branch(b, k.bark, Math.sin(a) * rb * 0.6, 0.3, Math.cos(a) * rb * 0.6, a, -0.45 - r() * 0.2, 1.2 + r() * 0.7, 0.26, 0.05);
   }
-  // A broken stub at the top, and the great limbs (four since Nov 25) out over the graves; the ropes near their ends.
-  branch(b, k.bark, at.x, at.y - 0.1, at.z, 0.6, 1.3, 1.1, rt, 0.12);
-  const ropes = [];
-  for (const L of o.limbs) {
+  const top = { x: 0.2, y: w.height, z: -0.15 };
+  // The boughs: up and out from the top of the trunk, then arching over and down at their ends.
+  for (let i = 0; i < w.boughs; i++) {
+    const yaw = (i / w.boughs) * Math.PI * 2 + r() * 0.5;
+    const up = branch(b, k.bark, top.x, top.y, top.z, yaw, 0.75 + r() * 0.25, 2.6 + r() * 0.8, rt * 0.7, 0.16);
+    const over = branch(b, k.bark, up.x, up.y, up.z, yaw + (r() - 0.5) * 0.3, 0.05 + r() * 0.2, 1.6 + r() * 0.6, 0.16, 0.08);
+    branch(b, k.barkDark, over.x, over.y, over.z, yaw + (r() - 0.5) * 0.4, -0.5, 1.4 + r() * 0.5, 0.08, 0.03, 5);
+  }
+  // The crown's dark mass over the boughs, and the curtain of fronds hanging round it.
+  b.put(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(w.curtain[1] * 0.78, 2.4, w.curtain[1] * 0.78), k.leafDark, 0, w.crown - 1.9, 0);
+  const [c0, c1] = w.curtain;
+  for (let i = 0; i < w.strands; i++) {
+    const a = r() * Math.PI * 2;
+    const rr = c0 + (c1 - c0) * Math.sqrt(r());
+    const outer = (rr - c0) / (c1 - c0);
+    const y1 = w.crown - Math.pow(outer, 1.6) * 2.8 + r() * 0.3; // a dome: the outer fronds hang from lower down
+    const y0 = w.hem[0] + (1 - outer) * (w.hem[1] - w.hem[0]) + r() * 0.4;
+    const len = Math.max(0.6, y1 - y0);
+    const col = r() < 0.55 ? k.leaf : r() < 0.6 ? k.leafDark : k.leafPale;
+    b.box(0.05, len, 0.12 + r() * 0.08, col, Math.sin(a) * rr, y0 + len / 2, Math.cos(a) * rr, a, 0, (r() - 0.5) * 0.06);
+  }
+  // The hearts' nests: knotted wood high in the crown.
+  const hearts = [];
+  for (const L of w.limbs) {
     const yaw = L.yaw * DEG;
-    // Up from the trunk to the limb's height, then out, sagging a little, then a last kink up at the tip.
-    const start = { x: at.x * 0.8, y: o.height * 0.82, z: at.z * 0.8 };
-    const rise1 = Math.atan2(L.y - start.y + 0.3, L.reach * 0.55);
-    const mid = branch(b, k.bark, start.x, start.y, start.z, yaw, rise1, Math.hypot(L.reach * 0.55, L.y - start.y + 0.3), 0.32, 0.2);
-    const end = branch(b, k.bark, mid.x, mid.y, mid.z, yaw + 0.12, -0.12, L.reach * 0.55, 0.2, 0.09);
-    branch(b, k.barkDark, end.x, end.y, end.z, yaw + 0.3, 0.6, 1.0, 0.09, 0.03);
-    // Smaller dead branches off it, and twigs.
-    for (let i = 0; i < 4; i++) {
-      const t = 0.3 + i * 0.2;
-      const p = { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t + 0.1, z: start.z + (end.z - start.z) * t };
-      const by = yaw + (i % 2 ? 1 : -1) * (0.6 + r() * 0.5);
-      const tip = branch(b, k.bark, p.x, p.y, p.z, by, 0.5 + r() * 0.6, 0.9 + r() * 0.8, 0.07, 0.025, 5);
-      for (let j = 0; j < 3; j++) branch(b, k.barkDark, tip.x, tip.y, tip.z, by + (r() - 0.5) * 1.6, 0.3 + r() * 0.9, 0.3 + r() * 0.4, 0.022, 0.006, 4);
-    }
-    // The rope: tied round the limb at 85% of its reach (a knot and two turns).
-    const tx = Math.sin(yaw) * L.reach * 0.85;
-    const tz = Math.cos(yaw) * L.reach * 0.85;
-    const ty = L.y - 0.05;
-    b.put(new THREE.TorusGeometry(0.13, 0.03, 5, 10), k.rope, tx, ty, tz, yaw, 0, 0);
-    b.put(new THREE.SphereGeometry(0.06, 6, 5), k.ropeDark, tx, ty - 0.12, tz);
-    ropes.push({ x: tx, y: ty - 0.12, z: tz });
+    const x = Math.sin(yaw) * L.reach;
+    const z = Math.cos(yaw) * L.reach;
+    b.put(new THREE.TorusGeometry(0.42, 0.09, 5, 10).rotateX(Math.PI / 2), k.barkDark, x, L.y - 0.35, z);
+    hearts.push({ x, y: L.y, z });
   }
-  return ropes;
+  return hearts;
 }
 
 // A headstone: [x, z, yaw degrees, kind], leaning, mossed, its lettering worn; a mound before it.
