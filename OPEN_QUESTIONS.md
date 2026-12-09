@@ -2,7 +2,7 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
-**The Act One enemy rework (Dec 9):** your notes doc and picks; the Screamer, the Pile and the Hanged (pass 1) built. My calls are #909-919 below. Try them from PLAYTEST rounds 117-119.
+**The Act One enemy rework (Dec 9):** your notes doc and picks; the Screamer, the Pile and the Hanged (both passes) built. My calls are #909-922 below. Try them from PLAYTEST rounds 117-120.
 
 **Wyatt's mouth (Dec 4):** redone (your note: it looked odd). My calls are #907-908 below. Try it from PLAYTEST round 116.
 
@@ -118,7 +118,10 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 916 | **Hanged: healing.** | At 240 damage (your pick) up to its heart, which opens; 7 s to heal, the heart open the whole time. | `woundAt`, `heal.seconds` |
 | 917 | **Hanged: the hearts.** | Only from within 6.5 m of the trunk. Open: 60 damage kills its Hanged (about three rifle rounds). Shut: 200 damage forces it open for good. They pulse faster as their Hanged is hurt. | `config.familyPlot.hanged.hearts` |
 | 918 | **Hanged: out of reach.** | They throw debris (8 damage within 1.4 m, every 2.4-3.8 s) and heal 15 damage a second. | `debris`, `regen` |
-| 919 | **Pass 1's look.** | A plain willow (a domed curtain of 320 fronds, a dark crown, nine boughs); the hearts are red spheres; the Hanged reuse their old poses (climbing as they reel, waking as they swoop, clawing as they dangle). Pass 2: the fronds and the swinging poses. | `render/familyCemeteryModel.js` `willow`; `encounters/FamilyPlot.js` `placeHearts` |
+| 919 | **Pass 1's look (replaced by pass 2).** | Was: a plain willow of boxes, red spheres for hearts, the old poses. | (see #920-922) |
+| 920 | **The hearts lowered (pass 2).** | At 5.9-6.3 m they were lost among the boughs from under the canopy; now 4.6-5 m up and 3-3.3 m out, hit radius 0.4 (was 0.32). The trunk can still stand between Tom and a heart: walk round it. | `config.familyPlot.willow.limbs`, `hanged.hearts.hitRadius` |
+| 921 | **The fronds.** | 420 fronds of crossed ribbons (5 segments each, about 17,000 triangles), swaying up to 0.14 m. Say if the tablet slows near the plot: fewer fronds or segments. | `config.familyPlot.willow` (`strands`, `frondSegments`, `sway`) |
+| 922 | **Their poses.** | haul, perch, swing and dangle (new); each leans about its neck: up to 0.75 rad into a swoop, swaying as it dangles. The rope stays tied at the neck, so a hand up the rope sits above the noose. | `render/FamilyRenderer.js`; `Hanged.leanOf` |
 
 ## The grey's shield, bullets on the Pile (Dec 3, latest)
 

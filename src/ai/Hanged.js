@@ -209,7 +209,7 @@ export class Hanged {
     h.t = 0;
     h.healing = false;
     h.targetable = false;
-    h.body?.pose('climb');
+    h.body?.pose('haul', 14);
     this.sfx?.('branchThrash', h);
     this.bus?.emit('hanged:heal', { body: h });
   }
@@ -268,6 +268,7 @@ export class Hanged {
             h.state = 'perch';
             h.t = 0;
             h.yanked = false;
+            h.body?.pose('perch', 10);
             h.waitFor = c.perch[0] + this.rand() * (c.perch[1] - c.perch[0]);
           }
           break;
@@ -294,7 +295,7 @@ export class Hanged {
             h.state = 'dangle';
             h.t = 0;
             h.clawT = 0;
-            h.body?.pose('claw', 30);
+            h.body?.pose('dangle', 20);
             this.sfx?.('hangedSnarl', h);
           }
           break;
@@ -386,7 +387,7 @@ export class Hanged {
     h.t = 0;
     h.yanked = yanked;
     h.struck = false;
-    h.body?.pose('climb', yanked ? 30 : 12);
+    h.body?.pose('haul', yanked ? 30 : 12);
     if (yanked) this.sfx?.('ropeSnap', h);
     else this.sfx?.('ropeCreak', h);
   }
@@ -424,7 +425,7 @@ export class Hanged {
     h.t = 0;
     h.from = { ...h.end };
     h.to = this.taut(h, this.byTom(h));
-    h.body?.pose('wake', 20);
+    h.body?.pose('swing', 20);
     this.sfx?.('branchThrash', h);
     this.bus?.emit('hanged:swoop', { body: h });
   }
@@ -488,16 +489,33 @@ export class Hanged {
     h.facing = turnToward(h.facing, Math.atan2(p.x - h.end.x, p.z - h.end.z), this.cfg.turnRate * dt);
   }
 
-  // Each body's mesh where it is: hanging, swinging a little under its heart; else at its rope's end, or on the ground.
+  // How far it leans (radians, forward toward Tom) as it hangs from its neck: into its swoop, swaying as it dangles
+  // (pass 2).
+  leanOf(h) {
+    if (h.state === 'swoop') return 0.75 * Math.sin(Math.PI * Math.min(1, h.t / this.cfg.swoop.seconds));
+    if (h.state === 'dangle') return 0.18 + Math.sin(h.t * 3.1 + h.i) * 0.14;
+    if (h.state === 'perch' || h.state === 'reel' || h.state === 'heal') return Math.sin(h.t * 1.7 + h.i) * 0.08;
+    return 0;
+  }
+
+  // Each body's mesh where it is: hanging, swinging a little under its heart; else hung by its neck from its rope's
+  // end, leaning (Dec 9, pass 2: turned about the neck, so the rope stays tied there); or on the ground.
   place() {
     for (const h of this.list) {
       if (!h.body) continue;
       const m = h.body.mesh;
+      m.rotation.order = 'YXZ';
+      m.rotation.y = h.facing;
+      m.rotation.x = 0;
       if (h.state === 'hang' || h.state === 'wake') {
         const swing = Math.sin(h.sway * 1.3) * 0.05;
         m.position.set(h.knot.x + swing, h.y, h.knot.z + Math.cos(h.sway) * 0.03);
+      } else if (h.alive) {
+        const a = this.leanOf(h);
+        const neck = h.fullHeight * NECK;
+        m.rotation.x = a;
+        m.position.set(h.end.x - Math.sin(h.facing) * Math.sin(a) * neck, h.end.y - Math.cos(a) * neck, h.end.z - Math.cos(h.facing) * Math.sin(a) * neck);
       } else m.position.set(h.x, h.y, h.z);
-      m.rotation.y = h.facing;
     }
   }
 

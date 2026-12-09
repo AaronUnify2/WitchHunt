@@ -206,7 +206,7 @@ describe('the family plot (Dec 9: the willow)', () => {
     // The hearts sit within the canopy, high up; the sigil goes in at (2.5, 1.5): clear of the stones.
     for (const h of m.hearts) {
       expect(Math.hypot(h.x, h.z)).toBeLessThan(cfg.hearts.canopy);
-      expect(h.y).toBeGreaterThan(5);
+      expect(h.y).toBeGreaterThan(4);
     }
     for (const s of config.familyPlot.stones) expect(Math.hypot(s[0] - 2.5, s[1] - 1.5)).toBeGreaterThan(1.5);
     m.dispose();

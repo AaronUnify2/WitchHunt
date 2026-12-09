@@ -339,6 +339,89 @@ export class FamilyRenderer {
         set('ankleL', 0.6);
         break;
       }
+      // Dec 9 (the Act One rework, pass 2): the Hanged on their ropes (ai/Hanged.js). The rope's tied at the neck; the
+      // caller hangs the body from it and leans it (Hanged.place).
+      case 'haul': {
+        // Going up its rope hand over hand, knees drawn up, the head cocked over on the broken neck.
+        const c = p.poseTime * 9;
+        const sw = Math.sin(c);
+        set('shoulderR', -2.9 + sw * 0.35, 0, -0.15);
+        set('shoulderL', -2.9 - sw * 0.35, 0, 0.15);
+        set('elbowR', -0.5 - Math.max(0, sw) * 0.9);
+        set('elbowL', -0.5 - Math.max(0, -sw) * 0.9);
+        set('spine', 0.1);
+        set('neck', -0.35, 0, 0.6);
+        set('head', 0.2, 0.2, 0.4);
+        set('hipR', -1.1 - sw * 0.25);
+        set('hipL', -1.1 + sw * 0.25);
+        set('kneeR', 1.6);
+        set('kneeL', 1.6);
+        set('ankleR', 0.5);
+        set('ankleL', 0.5);
+        break;
+      }
+      case 'perch': {
+        // Up among the fronds: balled up on its rope like an ape, one hand up the rope, the other hanging loose,
+        // knees to its chest, the head cocked and twitching as it watches.
+        const tw = Math.sin(t * 2.1 + p.seed) > 0.9 ? 0.25 : 0;
+        set('shoulderR', -3.0, 0, -0.1);
+        set('elbowR', -0.7);
+        set('shoulderL', -0.6 + Math.sin(t * 1.3 + p.seed) * 0.15, 0.2, 0.45);
+        set('elbowL', -1.2);
+        set('spine', 0.55);
+        set('chest', 0.15);
+        set('neck', -0.5 + tw, 0, 0.65);
+        set('head', 0.45, 0.2 + tw, 0.35);
+        set('hipR', -2.0, 0, 0.2);
+        set('hipL', -1.9, 0, -0.2);
+        set('kneeR', 2.3);
+        set('kneeL', 2.2);
+        set('ankleR', 0.4);
+        set('ankleL', 0.4);
+        break;
+      }
+      case 'swing': {
+        // Swooping down at you: one hand high on the rope, the other flung out ahead to rake, legs swept back.
+        const k = Math.min(1, p.poseTime / 0.25);
+        set('shoulderR', -3.0, 0, -0.1);
+        set('elbowR', -0.2);
+        set('shoulderL', -1.6 * k, 0, 0.35);
+        set('elbowL', -0.2);
+        set('spine', -0.2 * k);
+        set('chest', -0.1, 0.25 * k);
+        set('neck', -0.3, 0, 0.5);
+        set('head', 0.3, 0.2, 0.35);
+        set('hipR', 0.5 * k);
+        set('hipL', 0.35 * k);
+        set('kneeR', 0.9 * k);
+        set('kneeL', 1.1 * k);
+        set('ankleR', 0.7);
+        set('ankleL', 0.7);
+        break;
+      }
+      case 'dangle': {
+        // Hanging by one hand at the rope's end beside you, legs kicking, the other arm raking at you over and over
+        // (windup 0.32 s, then down, recover: a 1.42 s cycle, as ai/Hanged.js claws).
+        const k = p.poseTime % 1.42;
+        const up = Math.min(1, k / 0.32);
+        const down = Math.max(0, Math.min(1, (k - 0.32) / 0.12));
+        const kick = Math.sin(t * 7 + p.seed);
+        set('shoulderL', -3.0, 0, 0.1);
+        set('elbowL', -0.25);
+        set('shoulderR', -2.4 * up + 2.2 * down, 0, -0.45 + 0.35 * down);
+        set('elbowR', -0.9 * up + 0.6 * down);
+        set('spine', 0.25 + down * 0.25);
+        set('chest', 0.05, -0.35 * up + 0.7 * down);
+        set('neck', -0.45, 0, 0.6);
+        set('head', -0.1, 0.2, 0.45);
+        set('hipR', -0.6 + kick * 0.35);
+        set('hipL', -0.4 - kick * 0.35);
+        set('kneeR', 0.9 + kick * 0.3);
+        set('kneeL', 0.7 - kick * 0.3);
+        set('ankleR', 0.6);
+        set('ankleL', 0.6);
+        break;
+      }
       case 'kneel':
         this.poseStand(p, set, t);
         set('hipL', -1.5);

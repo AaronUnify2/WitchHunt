@@ -4,11 +4,13 @@
 //  - Dec 9 (the Act One rework, Aaron's pick): a weeping willow in place of the dead oak (a graveyard tree). A short,
 //    thick, leaning trunk; boughs arching up and out; a curtain of hanging fronds round it, down nearly to the
 //    ground (config familyPlot.willow). Four nests high in its crown (willow.limbs) hold the Hanged's hearts (drawn by
-//    encounters/FamilyPlot.js), and each Hanged's rope runs down from its heart. Pass 1: plain; the fronds' art later.
+//    encounters/FamilyPlot.js), and each Hanged's rope runs down from its heart. Pass 2 (Dec 9): the fronds are their
+//    own mesh (fronds()): crossed ribbons that curve out from the crown and fall, tapering, dark at the top and paler
+//    at the tips, swaying in a slow wind (update(t)).
 //  - Six headstones round it (config familyPlot.stones): round-topped, a cross, a square one, a small one; leaning,
 //    mossed, their lettering worn to lines; a low mound before each, and dead flowers on one.
 // Returns { group, hearts: [{ x, y, z }] (each heart's nest, local; the ropes hang from them), canopy (metres: under
-// the fronds), colliders: [{ x, z, r }], dispose }.
+// the fronds), colliders: [{ x, z, r }], update(t) (the fronds' sway), dispose }.
 
 import * as THREE from 'three';
 import { SetBuilder } from './setBuilder.js';
@@ -33,14 +35,18 @@ export function buildFamilyCemetery(cfg, { weather = null } = {}) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
+  const fr = fronds(cfg.willow, k, 92);
+  group.add(fr.mesh);
   return {
     group,
     hearts,
     canopy: cfg.willow.curtain[1],
     colliders,
+    update: (t) => fr.update(t),
     dispose() {
       geometry.dispose();
       material.dispose();
+      fr.dispose();
     },
   };
 }
@@ -76,29 +82,114 @@ function willow(b, k, w) {
     const over = branch(b, k.bark, up.x, up.y, up.z, yaw + (r() - 0.5) * 0.3, 0.05 + r() * 0.2, 1.6 + r() * 0.6, 0.16, 0.08);
     branch(b, k.barkDark, over.x, over.y, over.z, yaw + (r() - 0.5) * 0.4, -0.5, 1.4 + r() * 0.5, 0.08, 0.03, 5);
   }
-  // The crown's dark mass over the boughs, and the curtain of fronds hanging round it.
+  // The crown's dark mass over the boughs (the fronds hang round it: fronds()).
   b.put(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(w.curtain[1] * 0.78, 2.4, w.curtain[1] * 0.78), k.leafDark, 0, w.crown - 1.9, 0);
-  const [c0, c1] = w.curtain;
-  for (let i = 0; i < w.strands; i++) {
-    const a = r() * Math.PI * 2;
-    const rr = c0 + (c1 - c0) * Math.sqrt(r());
-    const outer = (rr - c0) / (c1 - c0);
-    const y1 = w.crown - Math.pow(outer, 1.6) * 2.8 + r() * 0.3; // a dome: the outer fronds hang from lower down
-    const y0 = w.hem[0] + (1 - outer) * (w.hem[1] - w.hem[0]) + r() * 0.4;
-    const len = Math.max(0.6, y1 - y0);
-    const col = r() < 0.55 ? k.leaf : r() < 0.6 ? k.leafDark : k.leafPale;
-    b.box(0.05, len, 0.12 + r() * 0.08, col, Math.sin(a) * rr, y0 + len / 2, Math.cos(a) * rr, a, 0, (r() - 0.5) * 0.06);
-  }
   // The hearts' nests: knotted wood high in the crown.
   const hearts = [];
   for (const L of w.limbs) {
     const yaw = L.yaw * DEG;
     const x = Math.sin(yaw) * L.reach;
     const z = Math.cos(yaw) * L.reach;
-    b.put(new THREE.TorusGeometry(0.42, 0.09, 5, 10).rotateX(Math.PI / 2), k.barkDark, x, L.y - 0.35, z);
+    b.put(new THREE.TorusGeometry(0.5, 0.09, 5, 10).rotateX(Math.PI / 2), k.barkDark, x, L.y - 0.45, z);
+    // A knotted root down to it from the bough above, so it hangs from the tree.
+    b.put(new THREE.CylinderGeometry(0.06, 0.1, 1.4, 5, 1, true), k.bark, x, L.y + 0.7, z);
     hearts.push({ x, y: L.y, z });
   }
   return hearts;
+}
+
+// Dec 9 (pass 2): the willow's curtain. Each frond two crossed ribbons (one across, one along its radius) that leave
+// the crown curving outward and fall, narrowing, to a ragged tip; coloured dark at the top to pale at the tip, each a
+// little its own. One mesh, both sides drawn; a slow wind sways the lower parts (the shader, by height).
+function fronds(w, k, seed) {
+  let r0 = seed * 9301 + 49297;
+  const r = () => ((r0 = (r0 * 9301 + 49297) % 233280) / 233280);
+  const segs = w.frondSegments ?? 5;
+  const [c0, c1] = w.curtain;
+  const pos = [];
+  const col = [];
+  const top = new THREE.Color(k.leafDark);
+  const mid = new THREE.Color(k.leaf);
+  const tip = new THREE.Color(k.leafPale);
+  const c = new THREE.Color();
+  for (let i = 0; i < w.strands; i++) {
+    const a = r() * Math.PI * 2;
+    const rr = c0 + (c1 - c0) * Math.sqrt(r());
+    const outer = (rr - c0) / (c1 - c0);
+    const y1 = w.crown - Math.pow(outer, 1.6) * 2.8 + r() * 0.3; // a dome: the outer fronds hang from lower down
+    const y0 = w.hem[0] + (1 - outer) * (w.hem[1] - w.hem[0]) + r() * 0.5;
+    const len = Math.max(0.6, y1 - y0);
+    const ox = Math.sin(a);
+    const oz = Math.cos(a);
+    const out = 0.25 + r() * 0.35; // how far it bellies out as it falls
+    const w0 = 0.1 + r() * 0.08;
+    const jitter = 0.85 + r() * 0.3;
+    // The spine: out from the crown, then down; the points down it.
+    const pts = [];
+    for (let j = 0; j <= segs; j++) {
+      const s = j / segs;
+      const o = rr + out * Math.sin(Math.min(1, s * 1.6) * Math.PI * 0.5);
+      pts.push({ x: ox * o, y: y1 - len * s, z: oz * o, s });
+    }
+    for (const across of [true, false]) {
+      // Across: tangent to the ring; along: the radius.
+      const ax = across ? oz : ox;
+      const az = across ? -ox : oz;
+      for (let j = 0; j < segs; j++) {
+        const p = pts[j];
+        const q = pts[j + 1];
+        const wp = w0 * (1 - p.s * 0.65) * (j % 2 ? 1.12 : 0.9);
+        const wq = w0 * (1 - q.s * 0.65) * ((j + 1) % 2 ? 1.12 : 0.9) * (j + 1 === segs ? 0.25 : 1);
+        const quad = [
+          [p.x - ax * wp, p.y, p.z - az * wp, p.s],
+          [p.x + ax * wp, p.y, p.z + az * wp, p.s],
+          [q.x + ax * wq, q.y, q.z + az * wq, q.s],
+          [p.x - ax * wp, p.y, p.z - az * wp, p.s],
+          [q.x + ax * wq, q.y, q.z + az * wq, q.s],
+          [q.x - ax * wq, q.y, q.z - az * wq, q.s],
+        ];
+        for (const [x, y, z, sv] of quad) {
+          pos.push(x, y, z);
+          if (sv < 0.5) c.copy(top).lerp(mid, sv * 2);
+          else c.copy(mid).lerp(tip, (sv - 0.5) * 2);
+          col.push(c.r * jitter, c.g * jitter, c.b * jitter);
+        }
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const uniforms = { uTime: { value: 0 }, uCrown: { value: w.crown }, uSway: { value: w.sway ?? 0.14 } };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uCrown;\nuniform float uSway;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float droop = clamp((uCrown - position.y) / 6.0, 0.0, 1.0);
+        float ph = uTime * 0.7 + position.x * 0.35 + position.z * 0.27;
+        transformed.x += sin(ph) * uSway * droop * droop;
+        transformed.z += cos(ph * 0.8 + 1.3) * uSway * 0.7 * droop * droop;`,
+      );
+  };
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'willowFronds';
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return {
+    mesh,
+    update(t) {
+      uniforms.uTime.value = t;
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+    },
+  };
 }
 
 // A headstone: [x, z, yaw degrees, kind], leaning, mossed, its lettering worn; a mound before it.

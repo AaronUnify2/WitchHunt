@@ -88,9 +88,8 @@ export class FamilyPlot {
         scene.add(m);
         return m;
       });
-      this.heartGeo = new THREE.SphereGeometry(this.pc.hanged.hearts.hitRadius, 12, 9);
-      this.heartMeshes = this.hearts.map((r) => {
-        const m = new THREE.Mesh(this.heartGeo, new THREE.MeshLambertMaterial({ color: k.heart, emissive: k.heartOpen, emissiveIntensity: 0 }));
+      this.heartMeshes = this.hearts.map((r, i) => {
+        const m = buildHeart(this.pc.hanged.hearts.hitRadius, k, i);
         m.position.set(r.x, r.y, r.z);
         scene.add(m);
         return m;
@@ -123,7 +122,8 @@ export class FamilyPlot {
     }
     if (playing && d < 90) this.hanged.update(dt);
     this.placeRopes(near);
-    this.placeHearts(near);
+    this.placeHearts(near, dt);
+    this.model?.update?.(performance.now() / 1000);
     this.placeDebris(near);
   }
 
@@ -151,28 +151,43 @@ export class FamilyPlot {
     });
   }
 
-  // The hearts: shut and dark, pulsing in time with their Hanged (faster as it's hurt); open, swollen and glowing;
-  // dead, shrivelled and black.
-  placeHearts(near) {
+  // The hearts (pass 2): a lumpy heart, her green in its veins, in a husk of bark. Shut: the husk closed round it, a
+  // dull beat showing between its leaves in time with its Hanged (faster as it's hurt). Open: the leaves peeled back,
+  // the heart swollen and glowing. Dead: shrivelled and black, the husk hanging open.
+  placeHearts(near, dt) {
     if (!this.heartMeshes) return;
     const k = this.pc.look.colors;
     const H = this.pc.hanged.hearts;
     const t = performance.now() / 1000;
     this.heartMeshes.forEach((m, i) => {
       m.visible = near;
+      const { core, veins, petals } = m.userData;
       const h = this.hanged.list.find((x) => x.i === i);
       const heart = h?.heart;
-      if (!heart || !heart.alive) {
-        m.scale.setScalar(0.55);
-        m.material.color.setHex(k.heartDead);
-        m.material.emissiveIntensity = 0;
+      const dead = !heart || !heart.alive;
+      const open = !dead && heart.open;
+      // The husk eases open or shut.
+      const want = dead ? 0.85 : open ? 1 : 0;
+      m.userData.openK += (want - m.userData.openK) * Math.min(1, (dt ?? 0.016) * 5);
+      const ok = m.userData.openK;
+      petals.forEach((pt, j) => {
+        pt.rotation.set(-0.15 - ok * (dead ? 0.7 : 1.15), (j / petals.length) * Math.PI * 2, 0);
+      });
+      if (dead) {
+        core.scale.setScalar(0.5);
+        core.material.color.setHex(k.heartDead);
+        core.material.emissiveIntensity = 0;
+        veins.material.emissiveIntensity = 0;
+        veins.visible = false;
         return;
       }
+      veins.visible = true;
       const hurt = Math.min(1, h.wound / this.pc.hanged.woundAt);
       const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * H.pulse * (1 + hurt) + i)), 6);
-      m.material.color.setHex(heart.open ? k.heartOpen : k.heart);
-      m.material.emissiveIntensity = heart.open ? 0.6 + beat * 0.8 : beat * 0.35;
-      m.scale.setScalar((heart.open ? 1.35 : 1) * (1 + beat * 0.12));
+      core.material.color.setHex(open ? k.heartOpen : k.heart);
+      core.material.emissiveIntensity = open ? 0.55 + beat * 0.9 : beat * 0.4;
+      veins.material.emissiveIntensity = (open ? 0.8 : 0.3) + beat * 0.8;
+      core.scale.setScalar((open ? 1.3 : 0.95) * (1 + beat * 0.14));
     });
   }
 
@@ -227,11 +242,64 @@ export class FamilyPlot {
     this.ropeGeo?.dispose();
     this.ropeMat?.dispose();
     for (const m of [...(this.heartMeshes ?? []), ...(this.debrisMeshes ?? [])]) m.removeFromParent();
-    for (const m of this.heartMeshes ?? []) m.material.dispose();
-    this.heartGeo?.dispose();
+    for (const m of this.heartMeshes ?? []) m.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
     this.debrisGeo?.dispose();
     this.debrisMat?.dispose();
     this.model?.dispose();
     this.model?.group.removeFromParent();
   }
+}
+
+// Dec 9 (pass 2): one heart: a lumpy heart (its colour and glow set each frame), green veins over it, and a husk of
+// five bark leaves round it that peel back as it opens (FamilyPlot.placeHearts). userData: { core, veins, petals,
+// openK }.
+function buildHeart(radius, k, seed) {
+  const g = new THREE.Group();
+  const coreGeo = new THREE.IcosahedronGeometry(radius, 2);
+  const p = coreGeo.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const y = p.getY(i);
+    const z = p.getZ(i);
+    const n = 1 + 0.12 * Math.sin(x * 23 + seed) * Math.cos(y * 19 - seed) + 0.08 * Math.sin(z * 31 + seed * 2);
+    p.setXYZ(i, x * n, y * n * 1.15, z * n);
+  }
+  coreGeo.computeVertexNormals();
+  const core = new THREE.Mesh(coreGeo, new THREE.MeshLambertMaterial({ color: k.heart, emissive: k.heartOpen, emissiveIntensity: 0 }));
+  g.add(core);
+  // Her green in its veins: thin rings wound round it at angles.
+  const veinGeo = new THREE.BufferGeometry();
+  const parts = [];
+  for (let i = 0; i < 4; i++) {
+    const ring = new THREE.TorusGeometry(radius * (0.98 + i * 0.02), radius * 0.05, 4, 18, Math.PI * (1.1 + i * 0.2));
+    ring.rotateX(i * 1.1 + seed).rotateY(i * 0.8);
+    parts.push(ring.toNonIndexed());
+  }
+  const count = parts.reduce((a, q) => a + q.getAttribute('position').count, 0);
+  const arr = new Float32Array(count * 3);
+  let o = 0;
+  for (const q of parts) {
+    arr.set(q.getAttribute('position').array, o);
+    o += q.getAttribute('position').array.length;
+    q.dispose();
+  }
+  veinGeo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  veinGeo.computeVertexNormals();
+  const veins = new THREE.Mesh(veinGeo, new THREE.MeshLambertMaterial({ color: 0x1c3a14, emissive: 0x58ff60, emissiveIntensity: 0.3 }));
+  core.add(veins);
+  // The husk: five curved leaves of bark, hinged at its foot.
+  const petalGeo = new THREE.SphereGeometry(radius * 1.35, 8, 6, 0, Math.PI * 0.46, 0, Math.PI * 0.62).translate(0, -radius * 0.5, 0);
+  const petalMat = new THREE.MeshLambertMaterial({ color: k.barkDark, side: THREE.DoubleSide });
+  const petals = [];
+  for (let i = 0; i < 5; i++) {
+    const hinge = new THREE.Group();
+    hinge.position.y = -radius * 0.9;
+    const leaf = new THREE.Mesh(petalGeo, petalMat);
+    leaf.position.y = radius * 1.15;
+    hinge.add(leaf);
+    g.add(hinge);
+    petals.push(hinge);
+  }
+  g.userData = { core, veins, petals, openK: 0 };
+  return g;
 }

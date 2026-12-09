@@ -6118,8 +6118,10 @@ export const config = {
     // trunk [base, top] radii and height m; crown: the top of the fronds; boughs; strands: fronds in the curtain, from
     // curtain [inner, outer] m round the trunk, their hems hem [outer, inner] m off the ground. limbs: the hearts'
     // nests (yaw degrees, reach m out, y m up), on the old oak's limbs' bearings so the sweep still finds the first.
-    willow: { trunk: [0.85, 0.55], height: 2.6, crown: 7.4, boughs: 9, strands: 320, curtain: [2.6, 6.6], hem: [0.4, 1.9],
-      limbs: [{ yaw: 20, reach: 3.0, y: 6.2 }, { yaw: 100, reach: 2.8, y: 6.0 }, { yaw: 150, reach: 2.8, y: 5.9 }, { yaw: 255, reach: 3.1, y: 6.3 }] },
+    // Pass 2: frondSegments down each frond; sway: metres the lowest parts move in the wind.
+    willow: { trunk: [0.85, 0.55], height: 2.6, crown: 7.4, boughs: 9, strands: 420, frondSegments: 5, sway: 0.14, curtain: [2.6, 6.6], hem: [0.4, 1.9],
+      // Pass 2: the hearts hang below the boughs (they were lost among them, looking up from under the canopy).
+      limbs: [{ yaw: 20, reach: 3.2, y: 4.9 }, { yaw: 100, reach: 3.0, y: 4.7 }, { yaw: 150, reach: 3.0, y: 4.6 }, { yaw: 255, reach: 3.3, y: 5.0 }] },
     // The headstones: [x, z, yaw degrees, kind] round the tree (the clearing's own frame, unturned); the sigil goes
     // in at (2.5, 1.5) (NightTwo.ensurePlot), clear of them.
     stones: [[-4.2, 3.4, 12, 'round'], [-1.6, 5.6, -8, 'round'], [4.8, 4.6, 20, 'cross'], [5.6, -2.2, 96, 'square'], [-5.4, -2.6, -70, 'round'], [0.6, -5.4, 180, 'small']],
@@ -6145,7 +6147,7 @@ export const config = {
       dangle: { seconds: 2.4, follow: 2.5, snap: 1.5 },
       heal: { seconds: 7 },
       regen: 15,
-      hearts: { canopy: 6.5, shell: 200, hp: 60, hitRadius: 0.32, pulse: 1.2 },
+      hearts: { canopy: 6.5, shell: 200, hp: 60, hitRadius: 0.4, pulse: 1.2 }, // (pass 2: 0.4, was 0.32: seen from under the canopy)
       debris: { every: [2.4, 3.8], flight: 1.1, reach: 1.4, damage: 8, lead: 0.5 },
       sway: { amount: 0.06, rate: 0.5 },
     },

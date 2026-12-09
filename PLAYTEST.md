@@ -911,6 +911,11 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 120: the Hanged, pass 2: the look (Dec 9).** As round 119. OPEN_QUESTIONS #920-922.
+- [ ] **The willow:** fronds curving out from the crown and falling, swaying slowly. Does it read as a weeping willow by day, at dusk, at night? Any slowdown on the tablet near it?
+- [ ] **Their poses:** hand over hand up the rope; perched balled up like an ape, watching; swooping with one hand on the rope and the other raking; dangling by one hand, kicking. Monkey-like enough?
+- [ ] **The hearts:** below the boughs now. Shut, a husk of bark with a dull red beat in its seams; open, peeled back, swollen red with glowing green veins. Easy to spot from under the canopy?
+
 **Round 119: the Hanged's Act One rework, pass 1 (Dec 9, your notes doc and picks).** Debug, Story: "Family plot: take me there (the Hanged in the willow)" (and "Family plot: hang them again"). DESIGN.md "Act One enemy rework"; OPEN_QUESTIONS #914-919. Pass 1: the fight with plain looks; the fronds and swinging poses come next.
 - [ ] **The willow:** a weeping willow now, not the dead oak; the four still hang under it until you come within 12 m (or shoot one). Does the sweep still end on the first one twitching?
 - [ ] **On their ropes:** they go up into the tree, then swoop down at you, dangle by you clawing, and reel back up. They never come down to the ground. Readable? Fair with four?
