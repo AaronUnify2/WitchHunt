@@ -48,6 +48,11 @@ export class PileRenderer {
     this.chargeLamp.position.set(0, 0.2, 0.1);
     this.charge.add(this.chargeLamp);
     this.group.add(this.charge);
+    // Dec 9: the bonus charge (close in, as it slams or grabs): another pack, its light blinking fast.
+    this.bonusCharge = this.charge.clone();
+    this.bonusLamp = this.bonusCharge.children[1];
+    this.bonusCharge.visible = false;
+    this.group.add(this.bonusCharge);
     this.buildEyes(look);
     // Fleshy folds round its eyes (the artist's rendition: wet red lips of meat about them).
     const lobeGeo = new THREE.SphereGeometry(1, 12, 9);
@@ -228,7 +233,7 @@ export class PileRenderer {
       const r = p.deathRadius ?? 1.5;
       this.placeCore(p.x, g + r * 0.6 * (1 - k), p.z, r * 0.6 * (1 + 0.5 * Math.sin(Math.min(1, k * 2) * Math.PI)) * (1 - k * 0.9), p.t, 1 - k);
       this.light.intensity = p.cfg.look.coreIntensity * 2 * (1 - k);
-      for (const m of [this.charge, this.slamRing, this.lashRing, this.leapRing, ...this.eyes]) m.visible = false;
+      for (const m of [this.charge, this.bonusCharge, this.slamRing, this.lashRing, this.leapRing, ...this.eyes]) m.visible = false;
     }
     if (live) this.drawLive(dt);
     // Bodies in the air (also after it's dead: the last group coming down).
@@ -410,6 +415,13 @@ export class PileRenderer {
       this.charge.position.set(p.charge.x, p.charge.y, p.charge.z);
       this.charge.rotation.y = Math.atan2(p.charge.x - p.x, p.charge.z - p.z);
       this.chargeLamp.visible = Math.sin(p.cycleT * (6 + p.cycleT * 2)) > 0;
+    }
+    const bc = p.phase === 'fight' && Boolean(p.bonus);
+    this.bonusCharge.visible = bc;
+    if (bc) {
+      this.bonusCharge.position.set(p.bonusCharge.x, p.bonusCharge.y, p.bonusCharge.z);
+      this.bonusCharge.rotation.y = Math.atan2(p.bonusCharge.x - p.x, p.bonusCharge.z - p.z);
+      this.bonusLamp.visible = Math.sin(p.t * 22) > 0;
     }
     // Its eyes (Nov 25, the artist's rendition): a cluster on its face, always there. Half shut and dim while it's
     // whole; after a blast, wide open, glowing, bulging: the weak spots. The cutscene's teaser opens them all at once.

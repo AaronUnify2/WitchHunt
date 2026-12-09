@@ -138,6 +138,7 @@ describe('the Pile (Nov 25)', () => {
     run(C.shed.flight + 0.06); // just landed: killed before a tendril can reach it
     expect(spawned).toHaveLength(1);
     spawned[0].state = 'dead';
+    pile.flingCool = 99; // (Dec 9: he's far enough off that it'd throw bodies behind him)
     run(5);
     expect(pile.bodies).toBe(29);
   });
@@ -430,6 +431,8 @@ describe('the Pile, more aggressive (Nov 26)', () => {
     const big = fighting(30);
     expect(big.pile.pickAttack(big.pile.radius + 15)).not.toBe('leap');
     const mid = fighting(15);
+    // Dec 9 (the Act One rework): past fling.far it leaps or throws bodies behind him (tests/pileDec9.test.js).
+    mid.pile.flingCool = 99;
     expect(mid.pile.pickAttack(mid.pile.radius + C.attacks.leap.prefer + 1)).toBe('leap');
     expect(mid.pile.pickAttack(mid.pile.radius + 2)).not.toBe('leap'); // too close: something else
     mid.pile.leapCool = 1;

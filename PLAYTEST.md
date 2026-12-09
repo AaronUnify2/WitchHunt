@@ -911,6 +911,12 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 118: the Pile's Act One rework (Dec 9, your notes doc and picks).** Start from: "Day 3: the Pile at the tunnel". DESIGN.md "Act One enemy rework".
+- [ ] **Back off (more than 12 m from it):** it throws bodies over you to land 4-6 m behind (the middle and small Pile leap about half the time instead). Do you hear and see them coming (the body held up, a whoosh, the thud)? Every 3 s at most: too many, too few?
+- [ ] **Get in close (within 6 m):** as it winds up a slam or a grab, a second charge shows on the side facing you, its light blinking fast. Shoot it: a full blast, eyes open, but only half the hurt to you. One every 10 s at most. Worth the risk? Too easy now?
+- [ ] **Caught by the grab:** the bonus charge stays up while it reels you in. Tendril or charge?
+- [ ] **The checklist:** can you still beat it by walking backwards? Is pushing in the faster way?
+
 **Round 117: the Screamer's Act One rework (Dec 9, your notes doc and picks).** Night 2 (or debug, Story: "Night 2: straight to the fight (no prep)"; or debug, Enemies: "Spawn the Screamer 22 m ahead"). DESIGN.md "Act One enemy rework".
 - [ ] **Outside the fence:** stand out in the open 20-40 m from it and let it scream. Its dead climb out of the ground 5-9 m round you, to your sides and behind (never between you and it), and come straight for you. Is the climb out (1.6 s) enough warning? Too close, too far?
 - [ ] **Inside the fence or up the tower:** they come up just outside the wire nearest you and go at the fence. Never inside it.

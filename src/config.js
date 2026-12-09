@@ -6069,7 +6069,10 @@ export const config = {
       // knocked back, bodies shaken loose: `shed`). Only past minRange; after it, not again for `cool` seconds;
       // past `prefer` metres it's what it does.
       leap: { minRange: 6, range: 26, prefer: 11, windup: 0.75, strike: 1.15, height: 7, recover: 1.0, reach: 1.8, damage: 30, knock: 4.5, distance: 4.5, seconds: 0.3, shed: 2, shake: 1.8, cool: 5 },
-      fling: { range: 18, windup: 0.6, recover: 0.8, flight: 0.9, reach: 1.6, damage: 14 }, // a body thrown at him
+      // Dec 9 (the Act One rework): far: past this many metres from its edge (to farRange), in any stage, it throws
+      // behind him: behind [min, max] m past him, up to side m off the line, led lead s; farFlight s in the air; at
+      // most every `every` s; the middle and small Pile leap instead leapShare of the time.
+      fling: { range: 18, windup: 0.6, recover: 0.8, flight: 0.9, reach: 1.6, damage: 14, far: 12, farRange: 30, behind: [4, 6], side: 2, lead: 0.6, farFlight: 1.0, every: 3, leapShare: 0.5 }, // a body thrown at him
       lunge: { range: 10, windup: 0.45, strike: 0.5, recover: 0.9, speed: 13, reach: 0.6, damage: 22 },
       shriek: { range: 40, windup: 0.8, recover: 1.4, alert: 80 }, // calling the dead in
       // Nov 25 (Aaron: "lean into the tendril element"): a tendril thrown at him; caught, he's reeled in (drag m/s)
@@ -6081,6 +6084,10 @@ export const config = {
     shots: { perBody: 90, magicPerDamage: 0.057 }, // perBody: damage into the mass to knock one body off
     // The charges: one surfaces (`first` seconds into the fight; then once it's dragged `afterReclaimed` back in, or
     // after `every` seconds) for `window` seconds. Shot: magic off, shedShare of its bodies thrown off, a blast.
+    // Dec 9 (the Act One rework, Aaron's picks): close in (within `within` m of its edge), its slam and grab wind-ups
+    // show a second charge, `angle` radians round from its face (the timed one's the other way). Shot: a full blast,
+    // hurting Tom playerDamageScale as much (his pick: half); then none for `every` s.
+    bonus: { kinds: ['slam', 'grab'], within: 6, angle: 0.6, every: 10, playerDamageScale: 0.5 },
     charge: { beep: [0.6, 0.12], first: 7, every: 22, afterReclaimed: 4, window: 7, hitRadius: 0.42, magic: 20, shedShare: 0.35, blast: { radius: 4.5, damage: 120, playerDamage: 35 } },
     // Nov 25 (the artist's rendition): six eyes clustered on its face, [angle off facing Tom (radians), height x radius].
     // Nov 25 (Aaron's concept art, again: a big red eye in the middle, "its heart is vulnerable"): a seventh, its

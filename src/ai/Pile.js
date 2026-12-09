@@ -25,6 +25,14 @@
 // Pure of three.js: the drawing is the view's (render/PileRenderer.js, given by makeView), so it runs headless in
 // tests with makeView null.
 //
+// Dec 9 (the Act One rework, Aaron's picks; DESIGN.md "Act One enemy rework"):
+//   - Tom far off (attacks.fling.far metres past its edge), in any stage: it throws bodies to land behind him (a
+//     few metres past him, led where he's going), at most every fling.every seconds; the middle and small Pile
+//     leap instead about leapShare of the time. They get up as its fallen and come for him.
+//   - Close in (bonus.within of its edge), its slam and grab wind-ups show a second charge (this.bonus) on the side
+//     facing him: shot, a full blast (bodies off, the eyes open) that hurts him bonus.playerDamageScale as much; at
+//     most one every bonus.every seconds. The grab's stays up while it holds him.
+//
 // Events: 'pile:emerge', 'pile:fight', 'pile:charge', 'pile:blast', 'pile:shed' { n }, 'pile:reclaimed',
 // 'pile:cut', 'pile:attack' { kind }, 'pile:dead'.
 
@@ -61,6 +69,7 @@ export class Pile {
       takeHit: (amount, part, weapon, at, from) => this.hitMass(amount, from),
     };
     this.charge = { alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blast() };
+    this.bonusCharge = { alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blastBonus() };
     // Its eyes (the weak spots once a blast has torn it open): Nov 25, Aaron's artist's rendition: a cluster on its face.
     this.seams = Array.from({ length: cfg.seams.count ?? 3 }, (_, i) => {
       const heart = cfg.seams.heart?.index === i;
@@ -145,6 +154,9 @@ export class Pile {
     this.surge = 0;
     this.surgeCool = this.cfg.surge?.every?.[0] ?? 0;
     this.leapCool = 0;
+    this.flingCool = 0; // Dec 9: between throws behind him
+    this.bonus = null; // Dec 9: the close-in charge { kind } while it's up
+    this.bonusCool = 0;
     this.snapCool = 0;
     this.snap = null;
     this.shove = null;
@@ -404,14 +416,21 @@ export class Pile {
     }
     if (this.cycle === 'reel') {
       this.attack = null;
+      this.bonus = null;
       return;
     }
+    // Dec 9: the bonus charge sinks back once its attack is over (the grab's once it lets him go).
+    if (this.bonus && (this.cycle !== 'scramble' || (this.attack?.kind !== this.bonus.kind && !(this.bonus.kind === 'grab' && this.grab)))) this.bonus = null;
     if (!this.attack) {
       this.attackCool -= dt;
       if (this.attackCool > 0) return;
       const kind = this.pickAttack(d);
       if (!kind) return;
       this.attack = { kind, state: 'windup', t: 0, at: { x: p.x, z: p.z } };
+      // Dec 9: a throw while he's far off lands behind him; a slam or grab close in shows the bonus charge.
+      if (kind === 'fling' && c.fling.far && d >= this.radius + c.fling.far) this.attack.behind = true;
+      const B = this.cfg.bonus;
+      if (B && B.kinds.includes(kind) && d <= this.radius + B.within && this.bonusCool <= 0 && this.cycle === 'scramble' && !this.bonus) this.bonus = { kind };
       if (kind === 'lash') this.attack.left = 1 + Math.floor(this.rng() * (c.lash.flurry ?? 1)) % (c.lash.flurry ?? 1);
       if (kind === 'leap') this.sound('mutantRoar');
       this.bus?.emit('pile:attack', { kind });
@@ -458,6 +477,11 @@ export class Pile {
   pickAttack(d) {
     const c = this.cfg.attacks;
     const kinds = this.stageCfg.attacks.filter((k) => d <= this.radius + (c[k].range ?? Infinity) && d >= this.radius + (c[k].minRange ?? 0) && !(k === 'grab' && (this.grab || this.player.riding)) && !(k === 'leap' && this.leapCool > 0));
+    // Dec 9: far off, in any stage, it throws bodies behind him (or, when it can, leaps about leapShare of the time).
+    const f = c.fling;
+    if (f.far && d >= this.radius + f.far && d <= this.radius + (f.farRange ?? Infinity) && this.flingCool <= 0 && this.bodies > 1) {
+      return kinds.includes('leap') && this.rng() < (f.leapShare ?? 0.5) ? 'leap' : 'fling';
+    }
     if (!kinds.length) return null;
     // Nov 26: when he's keeping well off, it leaps at him.
     if (kinds.includes('leap') && d >= this.radius + c.leap.prefer) return 'leap';
@@ -499,7 +523,21 @@ export class Pile {
       // A body off itself, thrown at him: it lands where he was, and gets up.
       if (this.bodies > 1) {
         this.bodies -= 1;
-        this.throwBody(p.x, p.z, c.fling.flight, true);
+        if (a.behind) {
+          // Dec 9: behind him, a few metres past where he's going; a whoosh over his head as it goes.
+          const F = c.fling;
+          const dx = p.x - this.x;
+          const dz = p.z - this.z;
+          const n = Math.hypot(dx, dz) || 1;
+          const back = F.behind[0] + (F.behind[1] - F.behind[0]) * this.rng();
+          const side = (this.rng() * 2 - 1) * (F.side ?? 0);
+          const lead = F.lead ?? 0;
+          const tx = p.x + this.tomVel.x * lead + (dx / n) * back + (dz / n) * side;
+          const tz = p.z + this.tomVel.z * lead + (dz / n) * back - (dx / n) * side;
+          this.throwBody(tx, tz, F.farFlight ?? F.flight, true);
+          this.sound('swipe', p.x, p.z);
+        } else this.throwBody(p.x, p.z, c.fling.flight, true);
+        this.flingCool = c.fling.every ?? 0;
       }
     } else if (a.kind === 'shriek') {
       this.enemies?.alert?.(this.x, this.z, c.shriek.alert);
@@ -521,6 +559,8 @@ export class Pile {
     }
     this.lastTom = { x: p.x, z: p.z };
     this.leapCool = Math.max(0, this.leapCool - dt);
+    this.flingCool = Math.max(0, this.flingCool - dt);
+    this.bonusCool = Math.max(0, this.bonusCool - dt);
   }
 
   // Its surges: a scuttle at him every few seconds, faster than he walks (not mid-attack, reeling or holding him).
@@ -695,6 +735,25 @@ export class Pile {
     this.charges++;
     this.explosives?.blast?.(at.x, this.ground?.heightAt?.(at.x, at.z) ?? 0, at.z, { ...this.explosives.ec, ...c.blast }, 'pile');
     this.bus?.emit('pile:blast', { x: at.x, z: at.z });
+    this.setCycle('reel');
+    this.release();
+    this.shed(Math.max(1, Math.round(this.bodies * c.shedShare)), at);
+    this.hurtMagic(c.magic);
+    if (this.alive) this.say('blast');
+    return true;
+  }
+
+  // Dec 9: the bonus charge (close in, as it slams or grabs), shot: a full blast, a little kinder to him.
+  blastBonus() {
+    if (this.phase !== 'fight' || !this.bonus || this.cycle !== 'scramble') return false;
+    const c = this.cfg.charge;
+    const B = this.cfg.bonus;
+    const at = this.bonusSpot();
+    this.charges++;
+    this.bonus = null;
+    this.bonusCool = B.every;
+    this.explosives?.blast?.(at.x, this.ground?.heightAt?.(at.x, at.z) ?? 0, at.z, { ...this.explosives.ec, ...c.blast, playerDamage: c.blast.playerDamage * (B.playerDamageScale ?? 1) }, 'pile');
+    this.bus?.emit('pile:blast', { x: at.x, z: at.z, bonus: true });
     this.setCycle('reel');
     this.release();
     this.shed(Math.max(1, Math.round(this.bodies * c.shedShare)), at);
@@ -986,6 +1045,14 @@ export class Pile {
     return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r, a };
   }
 
+  // Dec 9: the bonus charge, on the side facing him (the other side of its face from the timed one's).
+  bonusSpot() {
+    const p = this.player.position;
+    const a = Math.atan2(p.x - this.x, p.z - this.z) - (this.cfg.bonus?.angle ?? 0.6);
+    const r = this.coreRadius + 0.15;
+    return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r, a };
+  }
+
   // The meat at its middle (Nov 25): the hit shape is this, not the bodies' outer edge, so its face can be seen and
   // shot; the bodies cling round it.
   get coreRadius() {
@@ -1043,6 +1110,14 @@ export class Pile {
       ch.z = s.z;
       ch.y = g + this.air + this.raise + r * 0.7;
       T.push(ch);
+    }
+    if (this.bonus) {
+      const s = this.bonusSpot();
+      const bc = this.bonusCharge;
+      bc.x = s.x;
+      bc.z = s.z;
+      bc.y = g + this.air + this.raise + r * 0.7;
+      T.push(bc);
     }
     if (this.cycle === 'reel') {
       const p = this.player.position;
