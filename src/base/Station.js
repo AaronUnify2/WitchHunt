@@ -134,6 +134,9 @@ export class Station {
       bus.on('enemy:strikeDefence', (e) => this.onStrike(e)),
       bus.on('player:hurt', () => this.hold.interrupt()),
       bus.on('player:respawned', () => this.reset()),
+      // Dec 18 (the opening): a cutscene puts an emergency alert on the comms room's monitors; it ends with it.
+      bus.on('station:crawl', (spec) => this.renderer.setCrawl?.(spec?.on === false ? null : spec)),
+      bus.on('cutscene:ended', () => this.renderer.setCrawl?.(null)),
     ];
   }
 

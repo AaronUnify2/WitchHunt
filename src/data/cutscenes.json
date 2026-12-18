@@ -1,5 +1,5 @@
 {
-  "_note": "Every cutscene (M8; DESIGN.md 'Cutscenes'), in one timeline format: story/cutsceneTimeline.js explains positions (in an anchor's frame: x right, y up, z ahead), camera keys and events. Anchors: player, home, homeDoor, hut, witch, trailCam (the camera that saw her, else camera 1), trailCam:<number> (that camera: clip.night1 is the storm shelter's camera six, M9.1), nearestClearing, clearing:<encounter id>. style: cctv | firstPerson | sweep | black. look: config.postFX.looks. hour: the grade and sky while it plays (else the clock's). light: the camera's light on the actors (else config.cutscenes.actorLight for its look). fps: a CCTV feed's frame rate. world: 'run' keeps the world going (else it holds still). Events: line (dialogue.json id; radio true/false), text, move, pose (stand/kneel/down), show, hide, flare, glitch, fade, emit, lookAt, shake, osd (cut to another camera: look, hour, osd), sfx. rewatch: once played it goes on the comms room's monitors. 'placeholder': the shot is a stand-in until its encounter session makes it properly. Every cutscene is in the debug menu's Cutscenes category (Aaron, Session 11).",
+  "_note": "Every cutscene (M8; DESIGN.md 'Cutscenes'), in one timeline format: story/cutsceneTimeline.js explains positions (in an anchor's frame: x right, y up, z ahead), camera keys and events. Anchors: player, home, homeDoor, hut, witch, trailCam (the camera that saw her, else camera 1), trailCam:<number> (that camera: clip.night1 is the storm shelter's camera six, M9.1), nearestClearing, clearing:<encounter id>, commsRoom and ellenChair (Dec 18, the opening: the cabin's middle and the desk's chair, on the floor). style: cctv | firstPerson | sweep | black. look: config.postFX.looks. hour: the grade and sky while it plays (else the clock's). light: the camera's light on the actors (else config.cutscenes.actorLight for its look). fps: a CCTV feed's frame rate. world: 'run' keeps the world going (else it holds still). Events: line (dialogue.json id; radio true/false), text, move, pose (stand/kneel/down), show, hide, flare, glitch, fade, emit, lookAt, shake, osd (cut to another camera: look, hour, osd), sfx; Dec 18 (first person): eye (height, seconds: Tom's eye height), fov (to, seconds: the view narrowed, put back as it ends), face with seconds (an eased turn) and toward 'player', lookAt at a point (anchor, pos) or an actor (actor, y). handBack (seconds): ending on black, it fades back up after handing back. rewatch: once played it goes on the comms room's monitors. 'placeholder': the shot is a stand-in until its encounter session makes it properly. Every cutscene is in the debug menu's Cutscenes category (Aaron, Session 11).",
   "cutscenes": [
     {
       "id": "menu.feed",
@@ -329,39 +329,259 @@
       "name": "Opening: Tom wakes in the comms room (first person)",
       "style": "firstPerson",
       "startBlack": true,
-      "_note": "M9.2: the second half of the opening. Tom is placed in the comms room by the desk (FirstDay), facing Ellen at the radio (anchor ellen: her seat). From black, the picture comes up; the emergency band crackles; Ellen's lines 1 and 2.",
+      "light": 0,
+      "handBack": 1.0,
+      "_note": "Dec 18, 2026 (Aaron's picks: about 20 s; the emergency band as subtitles over static and an alert crawl on the three CRTs; the fragments: shelter in place, Site GZ calling, the army's cordon; the kids asleep in the room). The second half of the opening, after the cold open. Tom wakes in a chair in the comms room (FirstDay places him; eye height lowered: seated). Black, the band's static and the alert tone; the first fragment. He blinks awake: Ellen's back at the base-station radio under the desk lamp, turning the dial (the second fragment). A slow look, narrowing in, at the three CRTs (the EAS crawl: station:crawl) and across to the kids asleep on the floor, backs to the wall under the topo map (the third). The band squeals; Ellen switches it off and swings her chair round to him: line 1 on her face. A fade to black; it hands back fading up (handBack) with Tom on his feet, the family in their own places, and line 2. Its people are its own actors (anchors ellenChair and commsRoom, the cabin's middle, both on the floor: FirstDay names them); the station's family are hidden while it plays and shown again as they were when it ends, skipped or not (story/openingWake.js). Skipped before line 1, line 1 plays after it, then line 2. The fragments are drafts (dialogue.json opening.band.*), held short (hold).",
+      "actors": [
+        {
+          "id": "ellen",
+          "kind": "figure",
+          "look": "ellen",
+          "anchor": "ellenChair",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 180
+        },
+        {
+          "id": "wyatt",
+          "kind": "figure",
+          "look": "wyatt",
+          "anchor": "commsRoom",
+          "pos": [
+            -0.5,
+            0,
+            3.5
+          ],
+          "yaw": 14
+        },
+        {
+          "id": "junie",
+          "kind": "figure",
+          "look": "junie",
+          "anchor": "commsRoom",
+          "pos": [
+            0.16,
+            0,
+            3.48
+          ],
+          "yaw": -12
+        }
+      ],
       "tracks": [
         {
           "at": 0,
+          "do": "eye",
+          "height": 1.15
+        },
+        {
+          "at": 0,
+          "do": "pose",
+          "actor": "ellen",
+          "pose": "desk"
+        },
+        {
+          "at": 0,
+          "do": "pose",
+          "actor": "wyatt",
+          "pose": "asleep"
+        },
+        {
+          "at": 0,
+          "do": "pose",
+          "actor": "junie",
+          "pose": "asleep"
+        },
+        {
+          "at": 0,
           "do": "lookAt",
-          "target": "ellen",
-          "rate": 3,
-          "pitch": -0.05
+          "actor": "ellen",
+          "y": 0.95,
+          "rate": 3
         },
         {
-          "at": 0.2,
+          "at": 0,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "header": "Emergency alert",
+            "cards": [
+              "Shelter in place",
+              "Civil emergency"
+            ],
+            "crawl": [
+              "A civil emergency is in effect",
+              "Stay indoors",
+              "A military cordon is in effect",
+              "Do not approach",
+              "Monitor this channel"
+            ],
+            "speed": 30
+          }
+        },
+        {
+          "at": 0,
           "do": "sfx",
-          "sfx": "radioStatic"
+          "sfx": "bandStatic",
+          "loop": true
         },
         {
-          "at": 0.6,
+          "at": 0.3,
+          "do": "sfx",
+          "sfx": "alertTone"
+        },
+        {
+          "at": 0.8,
+          "do": "line",
+          "line": "opening.band.1",
+          "radio": true
+        },
+        {
+          "at": 2.4,
+          "do": "fade",
+          "to": 0.55,
+          "seconds": 0.5
+        },
+        {
+          "at": 3.0,
+          "do": "fade",
+          "to": 0.95,
+          "seconds": 0.3
+        },
+        {
+          "at": 3.5,
           "do": "fade",
           "to": 0,
-          "seconds": 2.2
+          "seconds": 1.5
         },
         {
-          "at": 1.6,
+          "at": 4.0,
+          "do": "sfx",
+          "sfx": "bandTune"
+        },
+        {
+          "at": 4.5,
+          "do": "line",
+          "line": "opening.band.2",
+          "radio": true
+        },
+        {
+          "at": 6.2,
+          "do": "lookAt",
+          "anchor": "commsRoom",
+          "pos": [
+            -2.5,
+            1.42,
+            3.7
+          ],
+          "seconds": 1.6
+        },
+        {
+          "at": 6.2,
+          "do": "fov",
+          "to": 30,
+          "seconds": 1.6
+        },
+        {
+          "at": 7.2,
+          "do": "sfx",
+          "sfx": "bandTune"
+        },
+        {
+          "at": 7.6,
+          "do": "line",
+          "line": "opening.band.3",
+          "radio": true
+        },
+        {
+          "at": 8.4,
+          "do": "lookAt",
+          "anchor": "commsRoom",
+          "pos": [
+            -0.2,
+            0.45,
+            3.35
+          ],
+          "seconds": 1.5
+        },
+        {
+          "at": 8.4,
+          "do": "fov",
+          "to": 42,
+          "seconds": 1.5
+        },
+        {
+          "at": 11.0,
+          "do": "lookAt",
+          "actor": "ellen",
+          "y": 1.05,
+          "seconds": 1.0
+        },
+        {
+          "at": 11.0,
+          "do": "fov",
+          "to": 46,
+          "seconds": 1.0
+        },
+        {
+          "at": 11.0,
+          "do": "sfx",
+          "sfx": "bandSqueal"
+        },
+        {
+          "at": 11.8,
+          "do": "sfx",
+          "sfx": "radioClick"
+        },
+        {
+          "at": 11.8,
+          "do": "sfx",
+          "stop": "bandStatic",
+          "seconds": 0.05
+        },
+        {
+          "at": 11.9,
+          "do": "pose",
+          "actor": "ellen",
+          "pose": "chair",
+          "rate": 3
+        },
+        {
+          "at": 11.9,
+          "do": "face",
+          "actor": "ellen",
+          "toward": "player",
+          "seconds": 1.1
+        },
+        {
+          "at": 12.4,
+          "do": "lookAt",
+          "actor": "ellen",
+          "y": 1.2,
+          "seconds": 0.8
+        },
+        {
+          "at": 12.4,
+          "do": "fov",
+          "to": 36,
+          "seconds": 1.4
+        },
+        {
+          "at": 12.8,
           "do": "line",
           "line": "day1.01",
           "radio": false
         },
         {
-          "at": 3.2,
-          "do": "sfx",
-          "sfx": "radioCrackle"
+          "at": 22.3,
+          "do": "fade",
+          "to": 1,
+          "seconds": 0.8
         }
       ],
-      "duration": 6
+      "duration": 23.1
     },
     {
       "id": "day1.nightfall",

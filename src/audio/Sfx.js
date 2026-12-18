@@ -540,6 +540,37 @@ const HELD = {
       src.stop(when + 0.25);
     };
   },
+  // Dec 18 (the opening): the emergency band's static under the scene, drifting as if between stations.
+  // Placeholder for sfx/bandStatic.mp3 (a loop).
+  bandStatic(s, dest) {
+    const ctx = s.ctx;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = s.noise;
+    src.loop = true;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 1700;
+    band.Q.value = 0.7;
+    const drift = ctx.createOscillator();
+    const depth = ctx.createGain();
+    drift.frequency.value = 0.31;
+    depth.gain.value = 500;
+    drift.connect(depth).connect(band.frequency);
+    const level = ctx.createGain();
+    level.gain.setValueAtTime(0, t);
+    level.gain.linearRampToValueAtTime(0.09, t + 0.4);
+    src.connect(band).connect(level).connect(dest);
+    src.start(t);
+    drift.start(t);
+    return (at) => {
+      const when = Math.max(at ?? ctx.currentTime, ctx.currentTime);
+      level.gain.setValueAtTime(level.gain.value, when);
+      level.gain.linearRampToValueAtTime(0, when + 0.08);
+      src.stop(when + 0.12);
+      drift.stop(when + 0.12);
+    };
+  },
   // Nov 24: the campers' fire on the camcorder: a soft roar and crackle. Placeholder for sfx/campFire.mp3.
   campFire(s, dest) {
     const ctx = s.ctx;
@@ -1029,6 +1060,51 @@ const RECIPES = {
       setTimeout(() => s.ready && s.tone(o, { seconds: 0.7, wave: 'sawtooth', freq: 180, endFreq: 520, gain: 0.12, attack: 0.08, vibrato: 9 }), i * 760);
       setTimeout(() => s.ready && s.tone(o, { seconds: 0.7, wave: 'triangle', freq: 360, endFreq: 1040, gain: 0.08, attack: 0.08 }), i * 760 + 20);
     }
+  },
+  // Dec 18 (the opening, opening.wake): the emergency band. Placeholders till their files (docs/AUDIO_CUES.md).
+  // The alert's attention signal: the two tones together (853 and 960 Hz), held, through a radio's narrow band.
+  alertTone(s) {
+    const ctx = s.ctx;
+    const t = ctx.currentTime;
+    const o = s.out(undefined, undefined, 0.55);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 900;
+    band.Q.value = 0.9;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+    env.gain.setValueAtTime(0.16, t + 1.5);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 1.62);
+    band.connect(env).connect(o);
+    for (const f of [853, 960]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      osc.connect(band);
+      osc.start(t);
+      osc.stop(t + 1.65);
+    }
+    s.noiseBurst(o, { seconds: 1.6, type: 'bandpass', freq: 1800, q: 0.7, gain: 0.05, attack: 0.05 });
+  },
+  // The dial turned between stations: a whistle sliding down through the hiss.
+  bandTune(s) {
+    const o = s.out(undefined, undefined, 0.5);
+    s.tone(o, { seconds: 0.7, wave: 'sine', freq: 2600, endFreq: 700, gain: 0.05, attack: 0.05 });
+    s.noiseBurst(o, { seconds: 0.6, type: 'bandpass', freq: 2400, endFreq: 1200, q: 1.4, gain: 0.18, attack: 0.04 });
+  },
+  // The band howls: a feedback squeal climbing over the static.
+  bandSqueal(s) {
+    const o = s.out(undefined, undefined, 0.6);
+    s.tone(o, { seconds: 1.0, wave: 'square', freq: 1400, endFreq: 3400, gain: 0.07, attack: 0.25, vibrato: 30 });
+    s.tone(o, { seconds: 1.0, wave: 'sine', freq: 2800, endFreq: 5200, gain: 0.05, attack: 0.3 });
+    s.noiseBurst(o, { seconds: 0.9, type: 'bandpass', freq: 2200, endFreq: 3600, q: 1.2, gain: 0.2, attack: 0.2 });
+  },
+  // Ellen switches it off: the set's click, and the hiss cut dead.
+  radioClick(s) {
+    const o = s.out(undefined, undefined, 0.5);
+    s.noiseBurst(o, { seconds: 0.03, type: 'highpass', freq: 2500, gain: 0.5 });
+    s.tone(o, { seconds: 0.05, wave: 'triangle', freq: 900, endFreq: 500, gain: 0.12 });
   },
   // M8: a radio call opens with a short crackle.
   radioCrackle(s) {

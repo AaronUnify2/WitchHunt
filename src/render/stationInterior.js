@@ -161,7 +161,7 @@ export function buildInterior(cabin, fy, k, box, rng) {
     screens.push(new THREE.PlaneGeometry(0.4, 0.31).translate(wx, fy + 1.45, wz));
   }
   // The swivel chair: five-star base, column, seat, back.
-  const ch = { x: d.x, z: d.z + 0.75 };
+  const ch = c.chair ? { x: c.chair.x - c.x, z: c.chair.z - c.z } : { x: d.x, z: d.z + 0.75 };
   for (let i = 0; i < 5; i++) add(0.04, 0.03, 0.28, ch.x, 0.04, ch.z, k.metalDark, (i / 5) * Math.PI * 2);
   add(0.05, 0.38, 0.05, ch.x, 0.05, ch.z, k.chrome);
   add(0.48, 0.08, 0.46, ch.x, 0.43, ch.z, k.chairSeat);

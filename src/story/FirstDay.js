@@ -43,6 +43,7 @@
 import { StormShelter } from '../encounters/StormShelter.js';
 import { zoneOf, compassName } from '../base/stationLayout.js';
 import { DEBUG } from '../debug/DebugMenu.js';
+import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd } from './openingWake.js';
 
 // Nov 15: is `target` ({ x, z }) on screen ahead of Tom: within `degrees` either side of where he faces (pure)?
 // (The forward of yaw is -sin, -cos: Player.js.)
@@ -95,6 +96,7 @@ export class FirstDay {
       // Session 15b: the nightfall cutscene's mid-fade.
       this.bus.on('firstDay:nightfall', () => this.fallToNight()),
       this.bus.on('firstDay:dawn', () => this.riseToDawn()),
+      ...this.wireOpening(), // Dec 18
       // Night 1's waves: off the list as they fall (a pool slot can come back as another).
       this.bus.on('enemy:killed', ({ zombie }) => {
         const w = this.night?.wave;
@@ -134,21 +136,22 @@ export class FirstDay {
   playOpening() {
     const wake = () => {
       this.placeForWaking();
-      this.cutscenes.play('opening.wake', {
-        anchors: { ellen: this.familySeat(0) },
-        onDone: () => this.openingDone(),
-      });
+      // Dec 18 (Aaron's picks): the scene's own Ellen (at the radio, in the desk chair) and the kids (asleep on the
+      // floor) stand in for the station's family, who are hidden until it's over (story/openingWake.js).
+      // (Hidden and shown again on its start and end: wireOpening.)
+      const played = this.cutscenes.play('opening.wake', { onDone: (skipped) => this.openingDone(skipped) });
+      if (!played) this.openingDone(true);
     };
     if (!this.cutscenes.play('opening.coldOpen', { onDone: wake })) wake();
   }
 
-  // Tom wakes in the comms room, by the desk, facing Ellen at the radio.
+  // Tom wakes in the comms room, in a chair near the desk, facing Ellen at the radio (her chair).
   placeForWaking() {
     const c = this.station.layout.cabin;
     const w = this.fc.wake;
     const x = c.x + w.dx;
     const z = c.z - c.halfD + w.fromNorthWall;
-    const e = this.familySeat(0);
+    const e = c.chair ?? this.familySeat(0);
     this.player.teleport(x, z, Math.atan2(x - e.x, z - e.z));
   }
 
@@ -158,9 +161,33 @@ export class FirstDay {
     return { x: s.x, z: s.z, yaw: 0 };
   }
 
-  openingDone() {
-    // Session 16 (Aaron): Ellen's instruction plays as the cutscene ends, skipped or not.
-    this.dialogue.play('day1.02', {}, false);
+  // Dec 18: opening.wake's anchors (named, so the debug menu's replay places it too: commsRoom, the cabin's middle,
+  // and ellenChair, both on the floor), and the station's family hidden while it plays (its own stand in) and
+  // shown again exactly as they were as it ends, skipped or not (story/openingWake.js).
+  wireOpening() {
+    const anchors = () => wakeAnchors(this.station.layout.cabin, this.station.floorY, (x, z) => this.world.ground.heightAt(x, z));
+    this.cutscenes?.namedAnchors?.set('commsRoom', () => anchors().comms);
+    this.cutscenes?.namedAnchors?.set('ellenChair', () => anchors().ellen);
+    return [
+      this.bus.on('cutscene:started', ({ id }) => {
+        if (id === 'opening.wake' && !this.familyHeld) this.familyHeld = holdFamily(this.station.renderer?.family);
+      }),
+      this.bus.on('cutscene:ended', ({ id }) => {
+        if (id === 'opening.wake') this.restoreOpeningFamily();
+      }),
+    ];
+  }
+
+  restoreOpeningFamily() {
+    restoreFamily(this.station.renderer?.family, this.familyHeld);
+    this.familyHeld = null;
+  }
+
+  openingDone(skipped = false) {
+    this.restoreOpeningFamily(); // (done already as it ended: cutscene:ended)
+    // Session 16 (Aaron): Ellen's instruction plays as the cutscene ends, skipped or not. Dec 18: skipped before
+    // her wake-up line, that comes first.
+    for (const id of linesAtEnd(skipped, this.dialogue.heard)) this.dialogue.play(id, {}, false);
     this.meta.set('introSeen', true);
     this.idle = 0;
     this.bus.emit('firstDay:opening');

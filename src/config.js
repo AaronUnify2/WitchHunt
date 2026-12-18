@@ -3035,6 +3035,7 @@ export const config = {
       junie: { name: 'Junie', color: '#e6a0c4', blipFreq: 760 },
       tom: { name: 'Tom', color: '#c8d0b8', blipFreq: 300 },
       radio: { name: 'Radio', color: '#a8b0a0', blipFreq: 440 },
+      band: { name: 'Emergency band', color: '#e08a6a', blipFreq: 300 }, // Dec 18: the broadcasts Ellen tunes through in the opening (opening.wake)
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
       amos: { name: "A man's voice", color: '#b8ae94', blipFreq: 210 }, // Session 27: the Caller in Amos Pruitt's voice (1903), at the railway cutting
@@ -3080,7 +3081,8 @@ export const config = {
     holdHour: 17,
     // Waking: in the comms room, this far east of the cabin's centre and
     // this far in from its back wall, facing Ellen at the radio.
-    wake: { dx: 1.7, fromNorthWall: 2.3 },
+    // Dec 18 (opening.wake rebuilt): nearer the desk and west of Wyatt's place (he stood in the view), so her face is close when she turns (was 1.7, 2.3).
+    wake: { dx: -1.3, fromNorthWall: 2.6 },
     // The view from the tower: the light to the south, this share of the
     // draw distance away and this high; where the look at the campsite's
     // smoke points (metres up); the smoke's wisp drawn at this share of the

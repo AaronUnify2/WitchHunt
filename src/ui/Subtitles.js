@@ -35,7 +35,7 @@ export class Subtitles {
   }
 
   // entry: { speaker (id), text, radio, urgent, line (the data line, if
-  // any), onStart(), onDone(), caller (Session 26: the Caller's tell), dir
+  // any), onStart(), onDone(), holdFor (Dec 18: seconds held once typed, in place of the words' time), caller (Session 26: the Caller's tell), dir
   // (Session 26: words under the line, e.g. "From the trees, behind you") }. Urgent entries go to the front.
   // Aaron (Nov 14: "by the time Wyatt said 'get away from it'..."): fresh (seconds): a line that's only worth
   // saying now: if it's still waiting behind others after that long, it's dropped unsaid.
@@ -119,7 +119,8 @@ export class Subtitles {
     this.tagEl.textContent = e.radio ? 'RADIO' : '';
     this.textEl.textContent = '';
     const words = e.text.split(/\s+/).filter(Boolean).length;
-    e.hold = Math.min(this.cfg.holdMax, this.cfg.holdBase + words * this.cfg.holdPerWord);
+    // Dec 18: a line can set its own hold (holdFor: seconds; the opening's snatches of the emergency band).
+    e.hold = e.holdFor > 0 ? e.holdFor : Math.min(this.cfg.holdMax, this.cfg.holdBase + words * this.cfg.holdPerWord);
     this.el.className = `subtitles${e.radio ? ' radio' : ''}${e.caller ? ' caller' : ''}`;
     if (this.dirEl) {
       this.dirEl.textContent = e.dir ?? '';

@@ -182,6 +182,7 @@ function cabinLayout(centre, c, deskCfg) {
     hinge: { x: cx + cd0, z: cz + partZ },
   };
   const desk = { x: cx + deskCfg.offsetX, z: cz - hd + deskCfg.fromNorthWall };
+  const chair = { x: desk.x, z: desk.z + 0.75 }; // Dec 18: the desk's swivel chair (render/stationInterior.js; Ellen's in the opening)
   // Round 2, step 5: Ellen's string board on the comms room's wall (the main room's side), its desk, where
   // she stands at it (facing: toward the board's middle) and where Tom stands to read it; Junie's place at
   // the comms desk, facing the monitors.
@@ -216,6 +217,7 @@ function cabinLayout(centre, c, deskCfg) {
     frontDoor,
     commsDoor,
     desk,
+    chair,
     board,
     poster,
     junieSpot,

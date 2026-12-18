@@ -7,7 +7,9 @@
 //  - stand: breathing, shifting their weight, each in their own way (Ellen
 //    with her arms folded, Wyatt with his hands in his pockets, Junie
 //    hugging her rabbit); their heads turn to look at you when you're near;
-//  - walk, kneel, down: for cutscenes (setPose); sit: a passenger (Session 33: Junie on the quad).
+//  - walk, kneel, down: for cutscenes (setPose); sit: a passenger (Session 33: Junie on the quad);
+//    desk, chair, asleep (Dec 18, the opening): at the radio in the desk chair, turned round in it, asleep
+//    sitting on the floor.
 // Lit like the world; through the heat scope they glow (setThermal).
 
 import * as THREE from 'three';
@@ -420,6 +422,79 @@ export class FamilyRenderer {
         set('kneeL', 0.7 - kick * 0.3);
         set('ankleR', 0.6);
         set('ankleL', 0.6);
+        break;
+      }
+      // Dec 18 (the opening, opening.wake; Aaron's picks): Ellen at the comms desk's radio, then turned to Tom in
+      // her swivel chair; the kids asleep on the floor. Seated poses drop the body so the hips sit on a chair's
+      // seat (about 0.5 m up) where the figure stands.
+      case 'desk': {
+        // In the desk chair, leaning in to the radio: the left hand on its tuning dial (turning it a little, now
+        // and then), the right forearm on the desk.
+        const turn = Math.sin(t * 1.3) > 0.2 ? Math.sin(t * 6) * 0.35 : 0;
+        set('hipL', -1.5, 0, 0.12);
+        set('hipR', -1.5, 0, -0.12);
+        set('kneeL', 1.45);
+        set('kneeR', 1.55);
+        set('spine', 0.3);
+        set('chest', 0.08, -0.12);
+        set('shoulderL', -1.15, -0.25, 0.1);
+        set('elbowL', -0.7);
+        set('wristL', 0, turn);
+        set('shoulderR', -0.75, 0.3, -0.1);
+        set('elbowR', -1.35);
+        set('neck', 0.1);
+        set('head', 0.12, -0.15);
+        pose[n] = -0.43 * this.heightOf(p);
+        break;
+      }
+      case 'chair': {
+        // Sat back in a chair, turned to whoever she's talking to: hands loose in her lap, leaning in a little.
+        const breath = Math.sin(t * 1.4) * 0.01;
+        set('hipL', -1.5, 0, 0.1);
+        set('hipR', -1.5, 0, -0.1);
+        set('kneeL', 1.5);
+        set('kneeR', 1.5);
+        set('spine', 0.1 + breath);
+        set('chest', 0.04);
+        set('shoulderL', -0.55, -0.2, 0.05);
+        set('elbowL', -1.0);
+        set('shoulderR', -0.55, 0.2, -0.05);
+        set('elbowR', -1.0);
+        set('head', -0.04);
+        pose[n] = -0.43 * this.heightOf(p);
+        break;
+      }
+      case 'asleep': {
+        // Asleep sitting on the floor, back to the wall: knees up, slumped, the head fallen to one side; slow
+        // breathing. Junie keeps hold of her rabbit.
+        const breath = Math.sin(t * 0.9) * 0.02;
+        set('hipL', -2.2, 0, 0.18);
+        set('hipR', -2.3, 0, -0.12);
+        set('kneeL', 1.7);
+        set('kneeR', 1.55);
+        set('ankleL', -0.3);
+        set('ankleR', -0.3);
+        set('spine', -0.32 + breath);
+        set('chest', 0.12 + breath);
+        // The head falls toward the one beside them: Junie to her right, the others to their left.
+        const side = p.idle === 'hug' ? 1 : -1;
+        set('neck', 0.55, 0, 0.3 * side);
+        set('head', 0.7, 0.1 * side, 0.45 * side);
+        if (p.idle === 'hug') {
+          set('shoulderR', -0.45, 0.75, 0.16);
+          set('elbowR', -1.5);
+          set('wristR', 0.4, 0, 0.6);
+          set('shoulderL', -0.45, -0.6, -0.18);
+          set('elbowL', -1.65);
+          set('wristL', 0.5, 0, -0.5);
+        } else {
+          // Arms limp at the sides, the hands on the floor.
+          set('shoulderR', 0.15, 0, -0.2);
+          set('elbowR', -0.25);
+          set('shoulderL', 0.1, 0, 0.22);
+          set('elbowL', -0.3);
+        }
+        pose[n] = -0.82 * this.heightOf(p);
         break;
       }
       case 'kneel':

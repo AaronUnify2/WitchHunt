@@ -18,6 +18,7 @@
 
 import * as THREE from 'three';
 import { FamilyRenderer } from './FamilyRenderer.js';
+import { AlertCrawl } from './alertCrawl.js';
 import { buildInterior } from './stationInterior.js';
 import { rackGunParts, rackSlot } from './rackGuns.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -791,6 +792,20 @@ export class StationRenderer {
     this.family = this.familyRenderer.meshes;
   }
 
+  // Dec 18 (the opening): an emergency alert on the comms room's three monitors in place of their static
+  // (render/alertCrawl.js: spec { header, cards, crawl, speed }), or null for the static again.
+  setCrawl(spec) {
+    if (this.crawl) {
+      this.screens.material = this.staticMaterial;
+      this.crawl.dispose();
+      this.crawl = null;
+    }
+    if (!spec || !this.screens) return;
+    this.staticMaterial ??= this.screens.material;
+    this.crawl = new AlertCrawl(spec);
+    this.screens.material = this.crawl.material;
+  }
+
   // Through the heat scope the family glow too.
   setThermal(on, t) {
     this.familyRenderer.setThermal(on, t);
@@ -847,6 +862,7 @@ export class StationRenderer {
     for (const light of this.interiorLights) light.intensity = il.intensity * (this.state.powered ? 1 : il.unpowered) * (0.95 + 0.05 * flame);
     this.staticUniforms.uTime.value = this.time;
     this.staticUniforms.uLevel.value = 0.55 + 0.45 * night;
+    this.crawl?.update(dt, 0.7 + 0.3 * night);
     this.familyRenderer.update(dt, cameraPosition);
     // The wires glow while charged, flickering, and flare when a battery goes in.
     this.wirePulse = Math.max(0, this.wirePulse - dt * 0.8);
@@ -859,6 +875,7 @@ export class StationRenderer {
   }
 
   dispose() {
+    this.setCrawl(null);
     this.familyRenderer.dispose();
     for (const d of this.disposables) d.dispose();
     this.group.removeFromParent();

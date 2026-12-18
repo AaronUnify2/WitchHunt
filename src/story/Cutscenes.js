@@ -110,6 +110,23 @@ export class Cutscenes {
     this.osdMark = q('.cs-osd-mark');
     this.osdExtra = q('.cs-osd-extra');
     this.skipEl = q('.cs-skip');
+    // Dec 18 (the opening): a cutscene marked handBack that ends on black fades back up after it hands back, over
+    // that many seconds (the world can change under the black: the family back in their places).
+    this.handBackEl = document.createElement('div');
+    this.handBackEl.className = 'cs-handback';
+    Object.assign(this.handBackEl.style, { position: 'absolute', inset: '0', background: '#000', opacity: '0', pointerEvents: 'none', zIndex: '4' });
+    root.appendChild(this.handBackEl);
+    this.handBack = null;
+  }
+
+  // Each frame, cutscene or not (Game): a handBack's black fading off the picture.
+  updateHandBack(dt) {
+    const h = this.handBack;
+    if (!h) return;
+    h.t += dt;
+    const k = Math.max(0, 1 - h.t / h.seconds);
+    this.handBackEl.style.opacity = String(h.from * k);
+    if (k <= 0) this.handBack = null;
   }
 
   // A trailer caption (title, an optional line under it) for seconds. Does nothing unless they're on.
@@ -170,6 +187,8 @@ export class Cutscenes {
       return false;
     }
     if (this.current) this.stop(true);
+    this.handBack = null;
+    if (this.handBackEl) this.handBackEl.style.opacity = '0';
     const cur = {
       id,
       data,
@@ -242,10 +261,18 @@ export class Cutscenes {
     this.zombieList.length = 0;
     this.zombieSprites.update(this.zombieList, this.camera.position, Infinity);
     this.renderer.setCamera(this.player.camera);
+    if (cur.baseFov !== undefined && this.player?.camera) {
+      this.player.camera.fov = cur.baseFov; // Dec 18: a 'fov' event's view put back
+      this.player.camera.updateProjectionMatrix();
+    }
     this.setLook(null);
     this.clock.setPaused(cur.clockWasPaused);
     this.el.className = 'cutscene hidden';
     document.body.classList.remove('in-cutscene');
+    if (cur.data.handBack > 0 && cur.fade > 0.01 && this.handBackEl) {
+      this.handBack = { t: 0, seconds: cur.data.handBack, from: cur.fade };
+      this.handBackEl.style.opacity = String(cur.fade);
+    }
     this.bus.emit('cutscene:ended', { id: cur.id, skipped });
     cur.opts.onDone?.(skipped);
   }
@@ -460,6 +487,20 @@ export class Cutscenes {
         }
       }
     }
+    if (cur.fov && p.camera) {
+      const f = cur.fov;
+      f.t = Math.min(f.seconds, f.t + dt);
+      const v = f.from + (f.to - f.from) * (f.seconds > 0 ? easeTurn(f.t / f.seconds) : 1);
+      if (p.camera.fov !== v) {
+        p.camera.fov = v;
+        p.camera.updateProjectionMatrix();
+      }
+    }
+    if (cur.eye && p.eyeHeight !== undefined) {
+      const e = cur.eye;
+      e.t = Math.min(e.seconds, e.t + dt);
+      p.eyeHeight = e.from + (e.to - e.from) * (e.seconds > 0 ? easeTurn(e.t / e.seconds) : 1);
+    }
     p.applyCamera?.();
     if (shake > 0) {
       p.camera.rotation.z += (Math.random() - 0.5) * shake * 0.05; // cosmetic: not gameplay
@@ -469,6 +510,12 @@ export class Cutscenes {
 
   // Where a first-person cutscene looks: the witch, the hut, or an anchor.
   targetOf(name) {
+    // Dec 18: a point, or an actor (lookAt's pos / actor).
+    if (name && typeof name === 'object') {
+      if (name.point) return name.point;
+      const m = this.current?.actors.get(name.actor)?.mesh;
+      return m ? { x: m.position.x, y: m.position.y + name.y, z: m.position.z } : null;
+    }
     if (name === 'witch') return { x: this.witch.x, y: this.world.ground.heightAt(this.witch.x, this.witch.z) + 1.8, z: this.witch.z };
     if (name === 'hut') return { x: this.hut.x, y: this.world.ground.heightAt(this.hut.x, this.hut.z) + 2, z: this.hut.z };
     // Session 32: something that moves while the view holds on it (the grey vaulting the wing): { x, y, z } now.
@@ -585,7 +632,30 @@ export class Cutscenes {
       case 'lookAt':
         // Nov 24: `seconds`: an eased turn that takes exactly that long (from wherever the view is), then holds on
         // the target; without it, a steady turn at `rate` radians a second.
-        cur.lookAt = { target: e.target, rate: e.rate ?? 2, pitch: e.pitch, seconds: e.seconds ?? 0, t: 0, fromYaw: this.player?.yaw ?? 0, fromPitch: this.player?.pitch ?? 0 };
+        // Dec 18 (the opening): or a point (`pos` in `anchor`'s frame), or an actor (`actor`, `y` metres up it).
+        cur.lookAt = {
+          target: e.pos ? { point: this.at(e.anchor ?? 'player', e.pos) } : e.actor ? { actor: e.actor, y: e.y ?? 1.2 } : e.target,
+          rate: e.rate ?? 2,
+          pitch: e.pitch,
+          seconds: e.seconds ?? 0,
+          t: 0,
+          fromYaw: this.player?.yaw ?? 0,
+          fromPitch: this.player?.pitch ?? 0,
+        };
+        break;
+      case 'fov': {
+        // Dec 18 (the opening: the monitors' crawl, Ellen's face): first person, the view narrowed (or widened) to
+        // `to` degrees over seconds; put back as it ends, skipped or not.
+        const cam = this.player?.camera;
+        if (!cam) break;
+        cur.baseFov ??= cam.fov;
+        cur.fov = { from: cam.fov, to: e.to ?? cur.baseFov, t: 0, seconds: e.seconds ?? 0 };
+        break;
+      }
+      case 'eye':
+        // Dec 18 (the opening: Tom wakes in a chair): the first-person eye height, eased over seconds. The player's
+        // own update eases it back to standing once the cutscene's over (skipped or not): he gets up.
+        cur.eye = { from: this.player?.eyeHeight ?? 1.7, to: e.height ?? 1.7, t: 0, seconds: e.seconds ?? 0 };
         break;
       case 'shake':
         cur.shake = e.amount ?? 1;
@@ -741,11 +811,15 @@ export class Cutscenes {
   // ---- actors (placeholders) ----------------------------------------------------------------------------
 
   // Nov 24: an actor turned to face another (e.toward: its id) or a point in its anchor's frame (e.to).
+  // Dec 18 (the opening: Ellen's chair swung round to Tom): toward 'player' faces Tom; seconds eases the turn.
   faceActor(a, e) {
-    const at = e.toward ? this.current.actors.get(e.toward)?.mesh.position : this.at(e.anchor ?? a.anchor, e.to);
+    const at = e.toward === 'player' ? this.player.position : e.toward ? this.current.actors.get(e.toward)?.mesh.position : this.at(e.anchor ?? a.anchor, e.to);
     if (!at) return;
     const p = a.mesh.position;
-    if (Math.hypot(at.x - p.x, at.z - p.z) > 0.01) a.mesh.rotation.y = Math.atan2(at.x - p.x, at.z - p.z);
+    if (Math.hypot(at.x - p.x, at.z - p.z) <= 0.01) return;
+    const want = Math.atan2(at.x - p.x, at.z - p.z);
+    if (e.seconds > 0) a.turn = { from: a.mesh.rotation.y, by: angleBetween(a.mesh.rotation.y, want), t: 0, seconds: e.seconds };
+    else a.mesh.rotation.y = want;
   }
 
   // spec: { id, kind: 'figure' | 'ring' | 'glow' | 'disc' | 'box' | 'eyes' | 'smoke',
@@ -955,6 +1029,12 @@ export class Cutscenes {
         if (Math.hypot(to.x - from.x, to.z - from.z) > 0.01) m.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
         a.walk += dt * 9;
         if (k >= 1) a.move = null;
+      }
+      if (a.turn) {
+        // Dec 18: an eased turn (a 'face' event with seconds).
+        a.turn.t = Math.min(a.turn.seconds, a.turn.t + dt);
+        m.rotation.y = a.turn.from + a.turn.by * easeTurn(a.turn.t / a.turn.seconds);
+        if (a.turn.t >= a.turn.seconds) a.turn = null;
       }
       if (a.burn && a.sigil) {
         a.burn.t += dt;
