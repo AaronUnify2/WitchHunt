@@ -1,6 +1,27 @@
 # Handover
 
-## Newest: back on the handover schedule (Dec 1)
+## Newest: the Act One enemy rework (Dec 9) and the plot's sweep (Dec 18)
+
+**Where things stand:** on `main` (and `ccr-eb75153a-dwf2kt`). **1723 tests pass** and the build is clean; the Dec 9 build deployed to the live page. Dec 9 was off the schedule below: Aaron's Claude Doc "Act One Enemy Rework Notes", workshopped with him, then built in one day (the Screamer, the Pile, the Hanged in two passes). DESIGN "Act One enemy rework" (under Enemies) has the design and the as-built notes; STATUS's Dec 9 entries have the detail. **Waiting on:** his play of all three (PLAYTEST rounds 117-121). Dec 18: the family plot's sweep re-checked against the willow (two camera keys moved inside the curtain; round 121), this section written.
+
+**The schedule (Dec 18):**
+1. **Aaron's notes:** rounds 85-121 open; take them when he offers (he's one-handed for now: **ask in multiple choice**).
+2. **The next opening cutscene: `opening.wake`** (Ellen at the radio, the emergency band; up to ~48 s of the opening's minute). Planned beat by beat with Aaron first (draft, critique, his picks in multiple choice), then built with headless frames after every change. Then the rest of the Dec 1 shortlist below (`campsite.horde`, `sweep.outpostEast`).
+3. **Suno:** test 3 still not uploaded. Sounds for the reworked enemies (the Pile's throw and bonus charge, the Hanged's swoop, heart and debris): **later, Aaron's call (Dec 18)**; they borrow sounds till then.
+4. **Parked:** the mothership and the runway.
+
+**What's new to know (Dec 9):**
+- **The Screamer** (`ai/Screamers.js` `risePoints`, `config.screamer.rise`): its dead rise 5-9 m round Tom, never within 70 degrees of his line to it, and chase him (`brain.chase`); with Tom inside the fence or up the tower they rise 3-7 m outside the wire nearest him and march. Hits no longer put its scream back (`hitDelayWithin: 0`). `screamer:screamed` carries `chase`. The mega night's Screamers (`MegaNight.js`) are their own and unchanged.
+- **The Pile** (`ai/Pile.js`): far off (12-30 m past its edge) it throws bodies 4-6 m behind Tom, led by his velocity (`config.pile.attacks.fling` `far`, `farRange`, `behind`, `lead`, `every`), or leaps half the time (`leapShare`); `flingCool` holds it. Close in, a slam's or grab's wind-up shows a **bonus charge** (`Pile.bonus`, `bonusCharge`, `blastBonus`; `config.pile.bonus`): shot, a full blast at half the hurt to Tom, then none for 10 s. **Tests that park Tom far off need `pile.flingCool = 99`** or the throws change the count.
+- **The Hanged** (`ai/Hanged.js`, rewritten): each swings on a rope from its own heart in a weeping willow. States hang, wake, reel, perch, swoop, dangle, heal, fall, dead. **Hearts are the targets** (`h.heart`, group `heartTarget`; reachable only from under the canopy, 6.5 m): open (at 240 damage, healing 7 s), 60 kills; shut, 200 forces it open. Ropes are no longer targets. Out of every rope's reach: thrown debris. Events `hanged:woke`, `hit`, `swoop`, `heal`, `heartOpen`, `throw`, `killed`, `allDead`.
+- **The willow** (`render/familyCemeteryModel.js` `willow`, `fronds`; `config.familyPlot.willow`): replaces the oak. The fronds are one vertex-coloured mesh swayed in its shader (`model.update(t)` from `FamilyPlot`). **The curtain hangs 2.6-6.6 m from the trunk: a camera there sees only fronds.** Keep cutscene cameras outside it or inside 2.5 m (Dec 18: `sweep.plot` fixed that way).
+- **New body poses** (`FamilyRenderer`): `haul`, `perch`, `swing`, `dangle`; `Hanged.leanOf` leans a body about its neck.
+- **Hearts are drawn in `FamilyPlot`** (`buildHeart`: core, veins, five husk petals that open), with the ropes (heart to neck) and the debris.
+- **Headless:** set `familyPlot.swept = true` to skip the sweep; `hang them again` (debug) resets it.
+
+**Logging:** PLAYTEST rounds 117-121; OPEN_QUESTIONS #909-922. Next numbers: OPEN_QUESTIONS #923, PLAYTEST round 122.
+
+## Before that: back on the handover schedule (Dec 1)
 
 **Where things stand:** on `main` (and `ccr-047469b2-w4q0hx`). **1655 tests pass** and the build is clean. Nov 25-26 were spent outside the schedule (Aaron's play-through notes, Day 3's tunnel and the Pile, the concept art, the mothership tower and runway). Dec 1 caught up the write-up and set the schedule back on its track. No game code changed on Dec 1.
 
