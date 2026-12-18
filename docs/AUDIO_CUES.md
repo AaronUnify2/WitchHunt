@@ -159,6 +159,14 @@ its death), `mutantGroan`, `breach` (heaving, blasts), `ropeSnap` (tendrils), `b
 (a wet many-throated roar, tendrils lashing, the charge's beep, the mass squelching) could join a later batch: Aaron's
 call (OPEN_QUESTIONS #864). Calls are `Pile.sound(name)` in `src/ai/Pile.js`; a new name needs a recipe in `Sfx.js`.
 
+**The opening's waking scene (Dec 18, `opening.wake`): five synthesised placeholders**, Suno later (Aaron's call, Dec 18).
+A file of the same name in `public/audio/sfx` replaces each: `bandStatic.mp3` (the emergency band's static under the
+scene, drifting as if between stations; a **loop**, add it to `config.sfx.loops`), `alertTone.mp3` (the emergency alert's
+attention signal: two tones together, 853 and 960 Hz, held about 1.5 s, through a small radio speaker), `bandTune.mp3`
+(a radio dial turned between stations: a whistle sliding down through the hiss, under a second), `bandSqueal.mp3` (the
+band howling into feedback, about a second) and `radioClick.mp3` (an old base-station radio switched off: a click, the
+hiss cut dead). Prompts to follow with the next batch.
+
 ---
 
 ## Later: guns and hits (not yet)

@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**Tom wakes in the comms room (Dec 18):** `opening.wake` rebuilt to your picks (about 20 s; the band as subtitles plus a crawl on the monitors; shelter in place, Site GZ, the cordon; the kids asleep). My calls are #923-933 below. Try it from PLAYTEST round 122.
+
 **The Act One enemy rework (Dec 9):** your notes doc and picks; the Screamer, the Pile and the Hanged (both passes) built. My calls are #909-922 below. Try them from PLAYTEST rounds 117-120.
 
 **Wyatt's mouth (Dec 4):** redone (your note: it looked odd). My calls are #907-908 below. Try it from PLAYTEST round 116.
@@ -103,6 +105,22 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | --- | --- | --- | --- |
 | 907 | **What changed.** | The stacked pink bars and the dark slot between them are gone. His lips are shaped out of the face (the lower one standing out about 3 mm, the upper 1.4 mm), painted a muted rose with soft edges, closed, with one thin line between and its corners tucked in; a soft shadow under the lower lip. | `MOUTHS.wyatt`, `mouthShade` in `render/familyLooks.js` |
 | 908 | **Ellen and Junie.** (Your ask, later the same day: done.) | Theirs are sculpted and painted the same way (`MOUTHS.ellen`, `MOUTHS.junie`), and all three lines are now fine tubes along the face's curve (`mouthLine`). All three heads are a finer sphere for it (96 x 76, about 14,600 triangles each, about 44,000 with all three in view): say if home runs slower on the tablet. | `sculptMouth`, `mouthLine` |
+
+## Tom wakes in the comms room (Dec 18)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 923 | **Its length.** | About 23 s, not 20: the beats take 12.8 s, then Ellen's line 1 needs about 10 s on screen to read (it types on and holds), and the scene waits for it. Shorter means trimming her line or the look round. | `opening.wake` in `data/cutscenes.json` |
+| 924 | **The broadcasts.** | Three fragments, each held 1.8 s once typed: "...civil emergency. Shelter in place. Stay indoors..." over black after the alert tone; "Site GZ, do you copy? Site GZ, respond..." as Ellen turns the dial; "...a cordon is in effect. Do not approach..." on the look at the monitors. Drafts: reword freely. | `opening.band.1-3` in `data/dialogue.json` (`hold`) |
+| 925 | **Who they're from.** | The name over them reads EMERGENCY BAND, in a dull orange, with the RADIO tag and the radio's green strip. | `config.story.speakers.band` |
+| 926 | **The monitors.** | All three show the same EAS-style card: a red EMERGENCY ALERT band, SHELTER IN PLACE and CIVIL EMERGENCY taking turns (3 s each), and a yellow crawl along the bottom ("A civil emergency is in effect • Stay indoors • A military cordon is in effect • Do not approach • Monitor this channel"), with scanlines and a roll. They go back to static as it ends. | the `station:crawl` event's payload in `opening.wake`; `render/alertCrawl.js` |
+| 927 | **Where the kids sleep.** | On the floor under the topo map, backs to the wall, between the desk and the filing cabinets, slumped against each other (Junie still holding her rabbit). There the desk lamp lights them and the look carries on from the monitors to them. | `opening.wake`'s actors; the `asleep` pose in `render/FamilyRenderer.js` |
+| 928 | **Ellen.** | Her back to Tom at the radio, the chair's back hiding much of her; she stays sitting, swung round to him, for her line. | the `desk` and `chair` poses |
+| 929 | **Where Tom wakes.** | 1.3 m west of the cabin's middle, 2.6 m from the back wall (was 1.7 m east, 2.3 m): 1.7 m from Ellen's chair, so her face is close, and clear of Wyatt's own place, which stood right in front of the old spot. | `config.firstDay.wake` |
+| 930 | **Sitting, and the close looks.** | Tom's eye is 1.15 m up while it plays (seated); he's on his feet as control comes back. The view narrows to 30° on the monitors (to read the crawl), 42° on the kids, 36° on Ellen's face (the game's view is 70°). | `eye` and `fov` events in `opening.wake` |
+| 931 | **The end.** | A fade to black, and the picture fades back up over 1 s as control returns: the scene's own Ellen and kids give way to the family in their usual places (Ellen standing at hers, Junie at the monitors) unseen. Line 2 plays as it comes up. The other way: keep the scene's tableau until Tom leaves the room. | `handBack` in `opening.wake` |
+| 932 | **Skipping.** | Skipped before Ellen's line 1, line 1 plays after it, then line 2 (a skip used to lose line 1). Skipped after it, only line 2, as before. | `linesAtEnd` in `story/openingWake.js` |
+| 933 | **Its sounds.** | Five synthesised placeholders: the band's static (held), the alert's two tones (853 and 960 Hz together, 1.6 s), a tuning whistle, the band's squeal and the set's click as she switches it off. Suno later (your call): `docs/AUDIO_CUES.md`. | `bandStatic`, `alertTone`, `bandTune`, `bandSqueal`, `radioClick` in `audio/Sfx.js` |
 
 ## The Act One enemy rework (Dec 9)
 

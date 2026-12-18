@@ -911,6 +911,15 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 122: Tom wakes in the comms room (Dec 18, your picks).** From the title: **New Run** (the cold open, then this; about 23 s). DESIGN "Opening cutscene" item 2; OPEN_QUESTIONS #923-933. Its sounds are placeholders.
+- [ ] **Waking:** black, static and the alert tone, the first broadcast as a subtitle; then he blinks awake to Ellen's back at the radio, turning the dial. Does the blink read as waking up?
+- [ ] **The broadcasts:** three short ones (shelter in place, Site GZ calling, the cordon), each up under 3 s. Too quick to read, or about right? Does "Site GZ" tie back to the cold open and her "the facility"?
+- [ ] **The monitors:** the view narrows in on the three CRTs. Can you read SHELTER IN PLACE and the crawl along the bottom?
+- [ ] **The kids:** asleep on the floor under the map, slumped against each other. Do they read as asleep? Too dark?
+- [ ] **Ellen:** the band squeals, she switches it off and swings her chair round; her line on her face, close. Framed well? Long enough?
+- [ ] **The end:** a fade to black and back up as you get control, on your feet, the family in their usual places, and "Climb the tower, Tom." Does the cut read, or would you rather the scene's places held until you leave the room?
+- [ ] **Skip it** (A / Enter) part way: you get control at once, the monitors back to static, and both of Ellen's lines (her first if you skipped before it).
+
 **Round 121: the family plot's sweep with the willow (Dec 18).** Debug menu: **Family plot: hang them again**, then **Family plot: take me there (the Hanged in the willow)**: the sweep plays as you arrive.
 - [ ] **The middle of the sweep:** the camera now ducks inside the curtain, next to the trunk, before tilting up, so the first Hanged under its red heart is in view by 8.8 s (it was behind the fronds). Does the move from the headstones to the trunk read, or does it feel like a cut?
 - [ ] **The low pass (1.5-3.8 s):** still runs along the outside of the curtain, so fronds fill the right of the picture. Moody, or does it need opening up?

@@ -1,14 +1,25 @@
 # Handover
 
-## Newest: the Act One enemy rework (Dec 9) and the plot's sweep (Dec 18)
+## Newest: the Act One enemy rework (Dec 9), the plot's sweep and `opening.wake` (Dec 18)
 
-**Where things stand:** on `main` (and `ccr-eb75153a-dwf2kt`). **1723 tests pass** and the build is clean; the Dec 9 build deployed to the live page. Dec 9 was off the schedule below: Aaron's Claude Doc "Act One Enemy Rework Notes", workshopped with him, then built in one day (the Screamer, the Pile, the Hanged in two passes). DESIGN "Act One enemy rework" (under Enemies) has the design and the as-built notes; STATUS's Dec 9 entries have the detail. **Waiting on:** his play of all three (PLAYTEST rounds 117-121). Dec 18: the family plot's sweep re-checked against the willow (two camera keys moved inside the curtain; round 121), this section written.
+**Where things stand:** on `main` (and `ccr-eb75153a-dwf2kt`; Dec 18's `opening.wake` is on the branch only, not merged). **1736 tests pass** and the build is clean; the Dec 9 build deployed to the live page. Dec 9 was off the schedule below: Aaron's Claude Doc "Act One Enemy Rework Notes", workshopped with him, then built in one day (the Screamer, the Pile, the Hanged in two passes). DESIGN "Act One enemy rework" (under Enemies) has the design and the as-built notes; STATUS's Dec 9 entries have the detail. **Waiting on:** his play of all three (PLAYTEST rounds 117-121). Dec 18: the family plot's sweep re-checked against the willow (two camera keys moved inside the curtain; round 121), this section written; then **`opening.wake` rebuilt** to Aaron's picks (schedule step 2; round 122).
 
 **The schedule (Dec 18):**
-1. **Aaron's notes:** rounds 85-121 open; take them when he offers (he's one-handed for now: **ask in multiple choice**).
-2. **The next opening cutscene: `opening.wake`** (Ellen at the radio, the emergency band; up to ~48 s of the opening's minute). Planned beat by beat with Aaron first (draft, critique, his picks in multiple choice), then built with headless frames after every change. Then the rest of the Dec 1 shortlist below (`campsite.horde`, `sweep.outpostEast`).
+1. **Aaron's notes:** rounds 85-122 open; take them when he offers (he's one-handed for now: **ask in multiple choice**).
+2. ~~**The next opening cutscene: `opening.wake`**~~ **Built Dec 18** (Aaron's picks: about 20 s, the band as subtitles plus a crawl on the monitors, shelter in place / Site GZ / the cordon, the kids asleep; about 23 s as built): **waiting on his play (PLAYTEST round 122; OPEN_QUESTIONS #923-933).** Next: the rest of the Dec 1 shortlist below (`campsite.horde`, `sweep.outpostEast`), planned with him the same way (beats, his picks in multiple choice, then headless frames after every change).
 3. **Suno:** test 3 still not uploaded. Sounds for the reworked enemies (the Pile's throw and bonus charge, the Hanged's swoop, heart and debris): **later, Aaron's call (Dec 18)**; they borrow sounds till then.
 4. **Parked:** the mothership and the runway.
+
+**Working method (Aaron, Dec 18):** the session directs and fresh subagents do each task (build, check, write-up); the director reviews their work and reports to Aaron.
+
+**What's new to know (Dec 18, `opening.wake`):**
+- **The scene's people are its own actors** (Ellen in the desk chair, the kids on the floor); `FirstDay.wireOpening` hides the station's family on `cutscene:started` for it and restores them exactly on `cutscene:ended` (skip included; `story/openingWake.js` `holdFamily`/`restoreFamily`). Their places, colliders and FamilyTalk are never touched. Named anchors `commsRoom` (the cabin's middle) and `ellenChair` (the layout's new `cabin.chair`), both on the floor (`dy`), so the debug menu's replay places it too.
+- **New poses** (`FamilyRenderer`): `desk` (sat at a desk, leaning in, a hand on the radio's dial), `chair` (sat back, turned to talk), `asleep` (on the floor against a wall, knees up, head fallen toward the one beside; Junie keeps her rabbit). The seated ones drop the body for a chair about 0.5 m high.
+- **New cutscene tools** (first person): `eye` { height, seconds } (Tom's eye height; the player's own update brings it back after); `fov` { to, seconds } (put back as it ends, skipped or not); `face` takes `seconds` (an eased turn) and `toward: 'player'`; `lookAt` takes a point (`anchor`, `pos`) or an actor (`actor`, `y`). A cutscene's **`handBack`** (seconds): ending on black, it fades back up after control returns (`Cutscenes.updateHandBack`, called from `Game`), so the world can change under the black.
+- **The monitors' alert crawl** (`render/alertCrawl.js`; `StationRenderer.setCrawl(spec)`): emit `station:crawl` { header, cards, crawl, speed } from a cutscene; it swaps the three screens' static for an EAS card and goes back (disposed) when any cutscene ends.
+- **A line's own `hold`** (dialogue.json; seconds up once typed, in place of its words' time): the band's fragments use 1.8. New speaker `band` (EMERGENCY BAND).
+- **Tom's waking spot** moved to 1.3 m west, 2.6 m from the back wall (`config.firstDay.wake`): Wyatt's own place stood right in front of the old one.
+- **Headless:** the scratchpad's `wakecheck` plays the real opening (`activate('new')`, the cold open stopped, `opening.wake` via FirstDay); capture at times, rendering only then.
 
 **What's new to know (Dec 9):**
 - **The Screamer** (`ai/Screamers.js` `risePoints`, `config.screamer.rise`): its dead rise 5-9 m round Tom, never within 70 degrees of his line to it, and chase him (`brain.chase`); with Tom inside the fence or up the tower they rise 3-7 m outside the wire nearest him and march. Hits no longer put its scream back (`hitDelayWithin: 0`). `screamer:screamed` carries `chase`. The mega night's Screamers (`MegaNight.js`) are their own and unchanged.
@@ -19,7 +30,7 @@
 - **Hearts are drawn in `FamilyPlot`** (`buildHeart`: core, veins, five husk petals that open), with the ropes (heart to neck) and the debris.
 - **Headless:** set `familyPlot.swept = true` to skip the sweep; `hang them again` (debug) resets it.
 
-**Logging:** PLAYTEST rounds 117-121; OPEN_QUESTIONS #909-922. Next numbers: OPEN_QUESTIONS #923, PLAYTEST round 122.
+**Logging:** PLAYTEST rounds 117-122; OPEN_QUESTIONS #909-933. Next numbers: OPEN_QUESTIONS #934, PLAYTEST round 123.
 
 ## Before that: back on the handover schedule (Dec 1)
 
