@@ -112,7 +112,40 @@ shown only while the shot has the tunnel intact.
 
 ## The series (planned, not built)
 
-- **Report 2** (Day 3 or Night 2's dawn): strained. A different anchor or Dale tired; contact lost with the Guard unit
-  at the cordon; the crawl repeats; the lights in the sky are "a weather balloon" again. Ellen stops pretending.
+- **Report 2: scripted Dec 21, waiting on Aaron's Suno take** (see "Report 2" below).
 - **Report 3** (later in Part One): the station goes off the air: PLEASE STAND BY, then the emergency card, then
   static. The family's reaction is the "nobody's coming" beat; the monitors stay on the emergency band from then on.
+
+## Report 2 (scripted Dec 21; to build once Aaron's take and timestamps are in)
+
+**Aaron's picks** (draft, critique, revise, then multiple choice): the first dawn after the tunnel (`tunnelCleared`: the
+player has seen it brought down on purpose, and the Pile was the people buried with it, so the news's "rockslide" is a
+lie they catch); a **new anchor, Linda Price** (the morning desk, mid-40s, polished, a red blazer, reading what she's
+handed; Dale "is not with us this morning": ominous, and a second Suno take wouldn't match his voice); **Ellen guarded
+in front of the kids, honest with Tom alone** (a radio line once he steps out); the hotline card kept; **Wyatt** calls
+Tom in. Strained, not broken: the studio half lit, report 1's footage replayed, the ticker repeating. The breakdown is
+report 3's.
+
+| # | Shot | Linda (the take) |
+|---|---|---|
+| Before | The yard or the cabin. | **Wyatt** (calling Tom in, flat): "Dad. The news is on. You should see this." |
+| 1 | The SPECIAL REPORT card, shorter; the studio half lit. | "Good morning. I'm Linda Price. Dale Whitcomb is... not with us this morning." |
+| 2 | Report 1's Sky 6 pictures, replayed, tagged FILE. | "Officials say the release at the federal site has now been contained." |
+| 3 | The caved-in tunnel at a long lens from far behind the army's barriers; COURTESY U.S. ARMY. | "Overnight, a rockslide closed Route 9 north at the Laurel Gap tunnel." |
+| | (The TV down under him.) | **Wyatt:** "Rockslide." |
+| 4 | A hotline card: 1-800-555-0136. | "Families who left the county by Route 9 are asked to call the number on your screen." |
+| 5 | The ticker repeating itself. | "Lights reported over the county have been identified as a weather balloon." |
+| 6 | The studio. | "The National Guard asks residents to stay in their homes. Help is on the way." |
+| 7 | The sign-off, curt. | "This is Tri-State 6. Stay inside." |
+| After | The room. | **Junie:** "Where's the other man? Dale?" **Ellen** (to the kids): "He's probably just tired, sweetheart. Everyone's tired." **Wyatt:** "It wasn't a rockslide, Mom. Someone brought it down." **Ellen** (a look to Tom, steady for the kids): "Then we stay put. Like they said. Help's on the way." |
+| Later | Tom steps out of the cabin: the radio. | **Ellen:** "Tom. It's me. The kids can't hear. ...Those families on Route 9. That was them, wasn't it? At the tunnel. ...Nobody's coming, are they." |
+
+Open when building: its window's end (the next morning's objective); the tunnel's long-lens shot (the real caved-in
+tunnel, the barrier in front, from far down the road); the hotline card's look; the half-lit studio (dim the set's
+panels); whether Linda gets her own figure (the kit's suit in red, a woman's hair).
+
+**The take (Aaron, Suno Speech mode; what worked for Dale):** one script, `[Pause]` between the lines. Tone: *A polished
+American local TV morning news anchor, a woman in her mid-forties, live on air in 2003. Smooth, composed and
+professional, but reading a prepared statement she doesn't quite believe: controlled, a little too careful, a
+tightness under the warmth. Clear diction, measured pace.* Advanced: Vocal Gender female; Background music as luck
+allows (Dale's take came with its intro folded in, and it suited).
