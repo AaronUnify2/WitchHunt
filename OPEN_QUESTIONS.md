@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**The TV news, report 1 (Dec 21):** `news.report1` built to your picks and the script we talked through. My calls are #934-945 below. Try it from PLAYTEST round 123.
+
 **Tom wakes in the comms room (Dec 18):** `opening.wake` rebuilt to your picks (about 20 s; the band as subtitles plus a crawl on the monitors; shelter in place, Site GZ, the cordon; the kids asleep). My calls are #923-933 below. Try it from PLAYTEST round 122.
 
 **The Act One enemy rework (Dec 9):** your notes doc and picks; the Screamer, the Pile and the Hanged (both passes) built. My calls are #909-922 below. Try them from PLAYTEST rounds 117-120.
@@ -105,6 +107,23 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | --- | --- | --- | --- |
 | 907 | **What changed.** | The stacked pink bars and the dark slot between them are gone. His lips are shaped out of the face (the lower one standing out about 3 mm, the upper 1.4 mm), painted a muted rose with soft edges, closed, with one thin line between and its corners tucked in; a soft shadow under the lower lip. | `MOUTHS.wyatt`, `mouthShade` in `render/familyLooks.js` |
 | 908 | **Ellen and Junie.** (Your ask, later the same day: done.) | Theirs are sculpted and painted the same way (`MOUTHS.ellen`, `MOUTHS.junie`), and all three lines are now fine tubes along the face's curve (`mouthLine`). All three heads are a finer sphere for it (96 x 76, about 14,600 triangles each, about 44,000 with all three in view): say if home runs slower on the tablet. | `sculptMouth`, `mouthLine` |
+
+## The TV news, report 1 (Dec 21)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 934 | **Its length.** | About 71 s, not 45-50: the script at the subtitles' reading pace (each line held about 0.8 s plus 0.2 s a word once typed). The anchor's seven lines are most of it. Your Suno voice will set the real timing. | `news.report1` in `data/cutscenes.json`; each line's `hold` in `data/dialogue.json` |
+| 935 | **When it's offered.** | From the first dawn after the campsite (Dawn 1) until Tom reaches the gas station; missed, it's gone. Junie calls him in after 6 quiet seconds. | `REPORTS` in `story/NewsReports.js`; `config.news.callAfter` |
+| 936 | **Where it's watched.** | Only in the comms room: the prompt ("D-pad down: watch the news") comes as he walks in and is taken back as he leaves. In there, D-pad down plays it before the weapon cross. | `NewsReports.update` |
+| 937 | **Tom's place.** | Stood 1.7 m west of the cabin's middle and 1.1 m north, behind the family, facing the middle monitor (only if he's in the comms room: a debug replay elsewhere leaves him be). | `config.news.spot` |
+| 938 | **The family's places.** | The scene's own figures: Ellen behind the desk chair (arms folded), Wyatt to her right, Junie nearest the screens; the station's family hidden while it plays and shown again as they were. | `news.report1`'s actors |
+| 939 | **The TV picture.** | 4:3 between black, the subtitles under it; the letterbox bars off for the TV shots. Graphics: Tri-State 6's red and blue, Arial, a white caption bar with a red edge. | CSS `.cs-tv` in `style.css`; `osd.tv` in the cutscene |
+| 940 | **The studio.** | Painted and unlit (the game's hour doesn't reach it): a river city at night through the glass, the big 6 on a blue wall, six monitors, the desk's TRI-STATE 6 NEWS front. Set 400 m over the station so nothing of the world gets in. Dale lit faintly (0.04: more and his navy suit goes grey). | `render/newsStudio.js`; `config.news.studioHeight`; `config.cutscenes.actorLight.broadcast` |
+| 941 | **Dale.** | The figure kit: a navy suit, pale blue shirt, red tie, side-parted hair greying at the temples; pose `anchor` (sat, forearms on the desk, small nods). No mouth movement. | `newsAnchor` in `render/familyLooks.js` and `config.people`; `anchor` in `render/FamilyRenderer.js` |
+| 942 | **Sky 6.** | Close over the compound (45 m out, sliding to 25 m), at 9 o'clock's light, tagged EARLIER: the world's view ends at the draw distance (80 m on the default preset), so a far shot was all fog. | the `home` keys in `news.report1` |
+| 943 | **Ellen's look at Tom.** | After "See? They know what it is", in Tom's own view: she turns to him (0.55 s), holds his eye about 1.4 s, and turns back to the screens. | the `face` / `gaze` events after `news1.ellen.1` |
+| 944 | **The ticker and the clock.** | Seven items (the release "contained", the Guard's roads, the airspace, the weather balloon, Bigfoot, the football, the fog); the clock by the logo is the game's own time. | `TICKER` in the build script (the cutscene's `osd.tv.ticker`) |
+| 945 | **Its sounds.** | Silent until your Suno files: `newsIntro` (music), `tvOn`, `chopper` (a loop), `dale1a`-`g` (his seven lines). His letter blips play till then; set `silent: true` on his speaker once his voice is in. | docs/AUDIO_CUES.md test 4; `config.story.speakers.dale` |
 
 ## Tom wakes in the comms room (Dec 18)
 

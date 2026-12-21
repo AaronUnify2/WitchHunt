@@ -587,6 +587,24 @@ const LOOKS = {
       },
     };
   },
+  // Dec 21 (the news, news.report1): Dale Whitcomb, Tri-State 6's morning anchor. A Man in Black's suit cut (the
+  // shirt in the jacket's V, the tie down it) without the shades: a navy suit, a red tie, his hair full and neatly
+  // side-parted, a little lift at the front, greying at the temples.
+  newsAnchor() {
+    const b = body({ sh: 1.06, hip: 1, bulk: 1.02 });
+    b.masses.push(hairCap(1.642, -0.016, [0.096, 0.094, 0.104]));
+    b.masses.push(['head', null, 0.012, 1.69, 0.05, 0.07, 0.03, 0.05, 'hair', [-0.2, 0, 0.1]]); // the lift at the front, swept over
+    for (const s of [-1, 1]) b.masses.push(['head', null, s * 0.088, 1.6, -0.012, 0.018, 0.04, 0.05, 'hairGrey']); // grey at the temples
+    return {
+      ...b,
+      paint(key, q, out, c) {
+        if (key === 'hair' && q.x < -0.02 && q.y > 1.67 && Math.abs(q.x + 0.03) < 0.004) out.multiplyScalar(0.7); // the parting
+        if (key !== 'top' || q.z < 0.05) return;
+        const v = (q.y - 1.2) * 0.2; // a narrow V: a broad one read as a bib
+        if (q.y > 1.16 && Math.abs(q.x) < v) out.copy(Math.abs(q.x) < 0.014 ? c.tie : c.shirt);
+      },
+    };
+  },
   junie() {
     // Nov 25 (Aaron's concept art): a purple knit jumper, a little big on her (was a hoodie), dark leggings, her
     // hair tied back messily with strands loose round her face.

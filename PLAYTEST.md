@@ -911,6 +911,18 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 123: the TV news, report 1 (Dec 21, your picks).** From the title: **Skip intro** (Dawn 1). Wait a few seconds: Junie calls you in. Go to the comms room and press **D-pad down** ("watch the news"). About 71 s; skip with A. DESIGN "Cutscenes" (the TV news); docs/NEWS_PLAN.md; OPEN_QUESTIONS #934-945. Its sounds are silent until your Suno files are in. Also from earlier the same day: out of ammo with nothing in reserve, the prompt says **D-pad ↓: weapons**; the willow's hearts are at a fifth of their health.
+- [ ] **Junie's call:** "Dad! The TV's working! Come and see!" a few seconds into Dawn 1 (over the radio if you're outside). Is it clear where to go?
+- [ ] **The prompt:** only in the comms room, gone when you step out. D-pad down plays it (not the weapon cross).
+- [ ] **The cut into the TV:** a 4:3 picture between black, the SPECIAL REPORT card, then the studio. Does it read as watching TV? The subtitles under the picture: easy to read?
+- [ ] **The graphics:** LIVE, the caption bar, the box over his shoulder, the ticker (the weather balloon, Bigfoot). 2003 enough? Anything too busy?
+- [ ] **Dale:** the navy suit, the desk, the city behind him. His glance off camera before Junie's line: does it land?
+- [ ] **Sky 6:** the compound and the tower in the morning fog (the view's short, so it's close). Does "That's our tower!" fit it?
+- [ ] **The family:** Ellen's "See? They know what it is" and her look at you (your own view); Wyatt's two lines; Ellen facing him; Junie close at the end. In character? Framed well?
+- [ ] **Length:** about 71 s, longer than the 45-50 s we aimed for, because of the anchor's long lines at reading pace. Too long? Which lines would you trim?
+- [ ] **Day 3:** after watching it, Ellen's tunnel call says "The news said the Laurel Gap tunnel was open." Does the sealed tunnel feel like a betrayal now?
+- [ ] **Missed:** ride to the gas station without watching. It's gone (no prompt again), and the Day 3 call is the old one.
+
 **Round 122: Tom wakes in the comms room (Dec 18, your picks).** From the title: **New Run** (the cold open, then this; about 23 s). DESIGN "Opening cutscene" item 2; OPEN_QUESTIONS #923-933. Its sounds are placeholders.
 - [ ] **Waking:** black, static and the alert tone, the first broadcast as a subtitle; then he blinks awake to Ellen's back at the radio, turning the dial. Does the blink read as waking up?
 - [ ] **The broadcasts:** three short ones (shelter in place, Site GZ calling, the cordon), each up under 3 s. Too quick to read, or about right? Does "Site GZ" tie back to the cold open and her "the facility"?

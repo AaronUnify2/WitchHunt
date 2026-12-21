@@ -6,6 +6,7 @@
 // crawl ends with it).
 
 import * as THREE from 'three';
+import { drawLogo } from './newsStudio.js';
 
 // The canvas: small, drawn without smoothing and shown with nearest filtering (the pixel-font look).
 export const CRAWL_W = 160;
@@ -51,7 +52,9 @@ void main() {
 const VERTEX = 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
 
 // spec: { header, cards: [text] (the big middle lines, taking turns), crawl: [text] (the crawl's items), speed
-// (px a second) }.
+// (px a second) }. Dec 21 (the news, news.report1): or news: 'card' | 'anchor' | 'chopper', the TV news on the
+// screens at CRT size (Tri-State 6's title card, the anchor at his desk, the helicopter's picture), its ticker the
+// crawl; the cutscene emits a new spec at each cut.
 export class AlertCrawl {
   constructor(spec = {}) {
     this.spec = spec;
@@ -77,6 +80,10 @@ export class AlertCrawl {
   }
 
   draw() {
+    if (this.spec.news) {
+      this.drawNews(this.spec.news);
+      return;
+    }
     const g = this.ctx;
     const W = CRAWL_W;
     const H = CRAWL_H;
@@ -106,6 +113,102 @@ export class AlertCrawl {
     g.font = 'bold 13px monospace';
     g.fillStyle = '#ffd84a';
     g.fillText(this.text, Math.round(crawlX(this.time, this.speed, this.textWidth, W)), H - 13);
+    this.texture.needsUpdate = true;
+  }
+
+  // Dec 21: the news, small: a picture for the shot, the ticker along the bottom.
+  drawNews(shot) {
+    const g = this.ctx;
+    const W = CRAWL_W;
+    const H = CRAWL_H;
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    if (shot === 'chopper') {
+      // The helicopter's picture: pale morning sky, rows of dark treetops, a far ridge, the lookout tower.
+      const sky = g.createLinearGradient(0, 0, 0, H * 0.45);
+      sky.addColorStop(0, '#8aa0b8');
+      sky.addColorStop(1, '#c8c4bc');
+      g.fillStyle = sky;
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = '#5a6a6a';
+      g.fillRect(0, H * 0.38, W, 8);
+      for (let r = 0; r < 6; r++) {
+        g.fillStyle = ['#3a4a38', '#33432f', '#2c3a2a', '#263424', '#212c1f', '#1c261a'][r];
+        const y = H * 0.42 + r * 11;
+        for (let x = -((this.time * 6 * (r + 1)) % 10); x < W; x += 10) {
+          g.beginPath();
+          g.arc(x + 5, y + 6, 6 + (r % 2), Math.PI, 0);
+          g.fill();
+        }
+        g.fillRect(0, y + 5, W, 12);
+      }
+      const tx = W * 0.62 - ((this.time * 3) % 40);
+      g.fillStyle = '#1a1a16';
+      g.fillRect(tx, H * 0.3, 3, 18);
+      g.fillRect(tx - 3, H * 0.28, 9, 4);
+      g.fillStyle = '#d01820';
+      g.fillRect(4, 4, 22, 10);
+      g.fillStyle = '#fff';
+      g.font = 'bold 8px monospace';
+      g.fillText('LIVE', 15, 9.5);
+    } else if (shot === 'anchor') {
+      // The anchor at his desk: the blue set, the city's lights, his suit and face, the desk's front, the caption bar.
+      const bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0a1a44');
+      bg.addColorStop(1, '#1c3c80');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 40; i++) {
+        g.fillStyle = 'rgba(255, 210, 140, 0.7)';
+        g.fillRect((i * 37) % W, 40 + ((i * 13) % 22), 2, 2);
+      }
+      drawLogo(g, W * 0.85, 28, 12);
+      const nod = Math.sin(this.time * 3.1) * 0.8;
+      g.fillStyle = '#1c2a4a';
+      g.beginPath();
+      g.ellipse(W / 2, 92, 34, 26, 0, Math.PI, 0);
+      g.fill();
+      g.fillStyle = '#c4d4ec';
+      g.fillRect(W / 2 - 5, 66, 10, 14);
+      g.fillStyle = '#9a1a22';
+      g.fillRect(W / 2 - 2, 68, 4, 14);
+      g.fillStyle = '#d0a68c';
+      g.beginPath();
+      g.ellipse(W / 2, 52 + nod, 10, 13, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#5a4c40';
+      g.beginPath();
+      g.ellipse(W / 2, 43 + nod, 10.5, 6, 0, Math.PI, 0);
+      g.fill();
+      g.fillStyle = '#8a9ab4';
+      g.fillRect(16, 84, W - 32, 4);
+      g.fillStyle = '#1a3c8a';
+      g.fillRect(16, 88, W - 32, 10);
+      g.fillStyle = '#fff';
+      g.fillRect(6, 92, W - 12, 9);
+      g.fillStyle = '#d01820';
+      g.fillRect(6, 92, 4, 9);
+    } else {
+      // The title card: the 6 in its ring, SPECIAL REPORT under it.
+      const bg = g.createRadialGradient(W / 2, H * 0.4, 4, W / 2, H * 0.4, W * 0.7);
+      bg.addColorStop(0, '#2a5ad0');
+      bg.addColorStop(1, '#06102e');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+      drawLogo(g, W / 2, H * 0.36, 26);
+      g.fillStyle = '#d01820';
+      g.fillRect(14, H * 0.66, W - 28, 16);
+      g.fillStyle = '#fff';
+      g.font = 'bold 12px monospace';
+      g.fillText(this.header, W / 2, H * 0.66 + 8.5, W - 32);
+    }
+    // The ticker.
+    g.fillStyle = '#0c2470';
+    g.fillRect(0, H - 18, W, 18);
+    g.textAlign = 'left';
+    g.font = 'bold 11px monospace';
+    g.fillStyle = '#ffffff';
+    g.fillText(this.text, Math.round(crawlX(this.time, this.speed, this.textWidth, W)), H - 9);
     this.texture.needsUpdate = true;
   }
 

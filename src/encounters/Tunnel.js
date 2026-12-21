@@ -122,7 +122,7 @@ export class Tunnel {
     this.callT += dt;
     if (this.callT < this.tc.call.after || this.cutscenes?.active || this.subtitles?.busy || this.dialogue?.pending?.length) return;
     this.set('tunnelCall');
-    this.dialogue?.play('tunnel.call.ellen');
+    this.dialogue?.play(this.has('news1Seen') ? 'tunnel.call.ellen.news' : 'tunnel.call.ellen'); // Dec 21: the news said the road was open
     this.bus.emit('tunnel:call');
   }
 

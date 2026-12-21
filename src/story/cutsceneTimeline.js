@@ -95,8 +95,8 @@ export function cutsceneLength(cs) {
   return end;
 }
 
-const STYLES = ['cctv', 'firstPerson', 'sweep', 'black'];
-const EVENTS = ['line', 'text', 'move', 'pose', 'show', 'hide', 'flare', 'glitch', 'fade', 'emit', 'lookAt', 'shake', 'osd', 'sfx', 'fly', 'beam', 'trail', 'explode', 'caption', 'portal', 'music', 'face', 'spray', 'freeze', 'smear', 'skip', 'underlight', 'burn', 'flash', 'eye', 'fov']; // Dec 18: eye (the opening: Tom wakes in a chair), fov (its close looks); Dec 1: skip, underlight (Night 1's trail cam), burn (the tunnel's sigil); Nov 24: face, spray, freeze, smear (the camcorder's tape); Nov 2026: portal (the cold open's); Session 17: fly, beam, trail and explode, things in the sky; Nov 16: caption (the trailer's)
+const STYLES = ['cctv', 'firstPerson', 'sweep', 'black', 'news']; // Dec 21: news (the TV news: keyed cameras cutting between the room and the broadcast)
+const EVENTS = ['line', 'text', 'move', 'pose', 'show', 'hide', 'flare', 'glitch', 'fade', 'emit', 'lookAt', 'shake', 'osd', 'sfx', 'fly', 'beam', 'trail', 'explode', 'caption', 'portal', 'music', 'face', 'spray', 'freeze', 'smear', 'skip', 'underlight', 'burn', 'flash', 'eye', 'fov', 'gaze']; // Dec 21: gaze (the news: a head turned to a point); Dec 18: eye (the opening: Tom wakes in a chair), fov (its close looks); Dec 1: skip, underlight (Night 1's trail cam), burn (the tunnel's sigil); Nov 24: face, spray, freeze, smear (the camcorder's tape); Nov 2026: portal (the cold open's); Session 17: fly, beam, trail and explode, things in the sky; Nov 16: caption (the trailer's)
 
 // Checks the cutscenes file: unique ids, known styles, looks and events,
 // lines that exist, actors that exist. Returns a list of problems.

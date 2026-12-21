@@ -82,6 +82,7 @@ import { UteChase } from '../encounters/UteChase.js';
 import { LandClearing } from '../world/LandClearing.js';
 import { VehicleHud } from '../ui/VehicleHud.js';
 import { FirstDay } from '../story/FirstDay.js';
+import { NewsReports } from '../story/NewsReports.js';
 import { RoadNorth } from '../world/RoadNorth.js';
 import { Interiors } from '../world/Interiors.js';
 import { InteriorHud } from '../ui/InteriorHud.js';
@@ -709,6 +710,20 @@ export class Game {
       hint: (pad, key) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds),
       flashlight: this.flashlight,
       save: () => this.autosave(),
+    });
+    // Dec 21 (Aaron's picks): Tri-State 6's news on the comms room's monitors (news.report1 at Dawn 1).
+    this.news = new NewsReports(this.cfg, this.bus);
+    this.news.init({
+      cutscenes: this.cutscenes,
+      station: this.station,
+      world: this.world,
+      player: this.player,
+      progress: this.progress,
+      dialogue: this.dialogue,
+      subtitles: this.subtitles,
+      watch: this.watch,
+      demo: this.demo,
+      inRoom: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) === 3,
     });
   }
 
@@ -2447,6 +2462,7 @@ export class Game {
     this.outpost.update(dt, controls, playing && first, !locked && !busy && !this.player.riding);
     const story = first && !this.demo.active; // Session 22: Demo mode has no story
     if (story) this.firstDay.update(dt, playing);
+    if (story) this.news.update(dt, playing && this.combat.alive); // Dec 21: the TV news
     // Dec 1 (Aaron: the railway cutting's sweep played near the end of the mothership's runway): the places out on
     // the map trigger by distance on the ground, and an interior sits right under its entrance (the ship's runway
     // reaches ~250 m from it), so inside one they hold still.
@@ -2503,6 +2519,7 @@ export class Game {
     this.nightWatch.dispose();
     this.lore.dispose();
     this.firstDay.dispose();
+    this.news?.dispose();
     this.campsite.dispose();
     this.gasStation.dispose();
     this.shelter.dispose();

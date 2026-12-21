@@ -1408,6 +1408,203 @@ body.in-viewer .final-battle {
   padding: 0.2em 0.6em;
 }
 
+/* Dec 21 (the news, news.report1): a 2003 cable-news broadcast, cut into from the comms room. Its own 4:3
+   picture between the letterbox bars (black either side: the set's frame), the station's graphics over it: a
+   title card, LIVE, the box over the anchor's shoulder, the caption bar, the logo, the clock and the ticker. */
+.cs-fade, .cs-flash { z-index: 3; }
+.cs-skip { z-index: 3; }
+.cs-tv {
+  position: absolute;
+  top: 5vh;
+  bottom: 21vh; /* the subtitles sit under the picture, clear of its ticker */
+  left: 50%;
+  transform: translateX(-50%);
+  aspect-ratio: 4 / 3;
+  max-width: 100vw;
+  box-shadow: 0 0 0 100vmax #000;
+  z-index: 1;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+  --u: 1.2vh; /* one unit: the graphics scale with the picture */
+}
+.cs-tv .hidden { display: none !important; }
+.cutscene.tv .cs-bar { display: none; } /* the picture's own frame stands in for the letterbox */
+.tv-six {
+  font-style: italic;
+  font-weight: 900;
+}
+.tv-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #2a5ad0 0%, #0c2470 55%, #050c2a 100%);
+  animation: tv-card-in 0.5s ease-out;
+}
+@keyframes tv-card-in {
+  from { transform: scale(1.25); opacity: 0; filter: blur(4px); }
+  to { transform: scale(1); opacity: 1; filter: none; }
+}
+.tv-card-logo {
+  position: relative;
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 16);
+  border-radius: 50%;
+  background: #123a8a;
+  border: calc(var(--u) * 1.4) solid #d8e2f2;
+  box-shadow: 0 0 calc(var(--u) * 3) rgba(120, 170, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tv-card-logo .tv-six { font-size: calc(var(--u) * 13); line-height: 1; }
+.tv-ring-name {
+  position: absolute;
+  bottom: calc(var(--u) * 1.6);
+  left: -8%;
+  right: -8%;
+  background: #d02a2a;
+  text-align: center;
+  font-weight: bold;
+  font-size: calc(var(--u) * 1.9);
+  letter-spacing: 0.1em;
+}
+.tv-card-title {
+  margin-top: calc(var(--u) * 3);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 3);
+  background: linear-gradient(#e8202a, #a4121a);
+  font-weight: 900;
+  font-style: italic;
+  font-size: calc(var(--u) * 4.2);
+  letter-spacing: 0.06em;
+  text-shadow: 0 calc(var(--u) * 0.2) 0 #4a0408;
+  animation: tv-wipe 0.6s ease-out 0.25s both;
+}
+@keyframes tv-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.tv-live {
+  position: absolute;
+  top: calc(var(--u) * 3);
+  left: calc(var(--u) * 3);
+  display: flex;
+  font-weight: bold;
+  font-size: calc(var(--u) * 1.9);
+}
+.tv-live-tag { background: #d01820; padding: calc(var(--u) * 0.3) calc(var(--u) * 1); letter-spacing: 0.08em; }
+.tv-live-where:not(:empty) { background: rgba(8, 20, 60, 0.82); padding: calc(var(--u) * 0.3) calc(var(--u) * 1); }
+.tv-ots {
+  position: absolute;
+  top: calc(var(--u) * 7);
+  right: calc(var(--u) * 4);
+  width: calc(var(--u) * 19);
+  border: calc(var(--u) * 0.35) solid #c8d4ea;
+  background: linear-gradient(160deg, #2a4a9a, #0a1a4a);
+  box-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 1.5) rgba(0, 0, 0, 0.6);
+}
+.tv-ots-icon {
+  height: calc(var(--u) * 10.5);
+  background: center / 60% no-repeat;
+}
+.tv-ots-icon[data-icon='hazard'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,8 95,88 5,88' fill='%23ffd200' stroke='%23111' stroke-width='6' stroke-linejoin='round'/%3E%3Crect x='44' y='34' width='12' height='32' rx='4' fill='%23111'/%3E%3Ccircle cx='50' cy='76' r='6.5' fill='%23111'/%3E%3C/svg%3E");
+}
+.tv-ots-icon[data-icon='road'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='14' y='14' width='72' height='72' rx='10' fill='%23fff' stroke='%23000' stroke-width='4'/%3E%3Cpath d='M32 26 L68 26 L68 50 Q68 70 50 78 Q32 70 32 50 Z' fill='%23fff' stroke='%23000' stroke-width='4'/%3E%3Ctext x='50' y='60' font-family='Arial' font-weight='bold' font-size='26' text-anchor='middle'%3E9%3C/text%3E%3C/svg%3E");
+}
+.tv-ots-title {
+  background: #d8e2f2;
+  color: #0a1a4a;
+  font-weight: 900;
+  font-size: calc(var(--u) * 1.7);
+  text-align: center;
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 0.6);
+  letter-spacing: 0.04em;
+}
+.tv-lower {
+  position: absolute;
+  left: calc(var(--u) * 3);
+  right: calc(var(--u) * 3);
+  bottom: calc(var(--u) * 7.2);
+  animation: tv-wipe 0.5s ease-out both;
+}
+.tv-lower-tab {
+  display: inline-block;
+  background: linear-gradient(#ee2a30, #a8121a);
+  font-weight: 900;
+  font-style: italic;
+  font-size: calc(var(--u) * 1.8);
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 1.2);
+  letter-spacing: 0.06em;
+}
+.tv-lower-title {
+  background: linear-gradient(#ffffff, #d4dcea);
+  color: #0a1a4a;
+  font-weight: 900;
+  font-size: calc(var(--u) * 2.9);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 1.2);
+  border-left: calc(var(--u) * 0.8) solid #d01820;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv-lower-sub {
+  background: rgba(10, 30, 90, 0.92);
+  font-weight: bold;
+  font-size: calc(var(--u) * 1.8);
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 1.2);
+  border-left: calc(var(--u) * 0.8) solid #d01820;
+}
+.tv-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 2.2);
+  height: calc(var(--u) * 3.6);
+  display: flex;
+  align-items: stretch;
+  background: linear-gradient(#123a8a, #081e5a);
+  border-top: calc(var(--u) * 0.25) solid #c8d4ea;
+}
+.tv-bug {
+  flex: none;
+  width: calc(var(--u) * 5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #d02a2a;
+  font-size: calc(var(--u) * 3);
+}
+.tv-clock {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--u) * 1);
+  background: #0a1a4a;
+  font-weight: bold;
+  font-size: calc(var(--u) * 1.8);
+}
+.tv-ticker {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.tv-ticker span {
+  position: absolute;
+  left: 0;
+  white-space: nowrap;
+  font-weight: bold;
+  font-size: calc(var(--u) * 1.9);
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
 .cs-skip {
   position: absolute;
   right: 1.5rem;

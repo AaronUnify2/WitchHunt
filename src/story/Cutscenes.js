@@ -36,6 +36,7 @@ import { buildPortal } from '../render/portalFx.js';
 import { Smear } from './cutsceneSmear.js';
 import { makeGlyphTexture } from '../render/SigilRenderer.js';
 import { Rng } from '../core/Rng.js';
+import { buildNewsStudio } from '../render/newsStudio.js';
 
 // Nov 25: poses that walk in their own way, so a moving actor isn't switched to the plain walk.
 const OWN_GAIT = new Set(['dead', 'shamble', 'lope']);
@@ -85,6 +86,13 @@ export class Cutscenes {
         <div class="cs-osd-mark"></div>
         <div class="cs-osd-extra"></div>
       </div>
+      <div class="cs-tv hidden">
+        <div class="tv-card"><div class="tv-card-logo"><span class="tv-six">6</span><span class="tv-ring-name">TRI-STATE</span></div><div class="tv-card-title"></div></div>
+        <div class="tv-live"><span class="tv-live-tag">LIVE</span><span class="tv-live-where"></span></div>
+        <div class="tv-ots"><div class="tv-ots-icon"></div><div class="tv-ots-title"></div></div>
+        <div class="tv-lower"><div class="tv-lower-tab"></div><div class="tv-lower-title"></div><div class="tv-lower-sub"></div></div>
+        <div class="tv-strip"><div class="tv-bug"><span class="tv-six">6</span></div><div class="tv-clock"></div><div class="tv-ticker"><span></span></div></div>
+      </div>
       <p class="cs-skip">A / Enter: skip</p>
     `;
     root.appendChild(this.el);
@@ -110,6 +118,25 @@ export class Cutscenes {
     this.osdMark = q('.cs-osd-mark');
     this.osdExtra = q('.cs-osd-extra');
     this.skipEl = q('.cs-skip');
+    // Dec 21 (the news, news.report1): a TV broadcast's graphics over its own 4:3 picture (an osd with tv: see setTv).
+    this.tvEl = q('.cs-tv');
+    this.tv = {
+      card: q('.tv-card'),
+      cardTitle: q('.tv-card-title'),
+      live: q('.tv-live'),
+      where: q('.tv-live-where'),
+      ots: q('.tv-ots'),
+      otsIcon: q('.tv-ots-icon'),
+      otsTitle: q('.tv-ots-title'),
+      lower: q('.tv-lower'),
+      tab: q('.tv-lower-tab'),
+      title: q('.tv-lower-title'),
+      sub: q('.tv-lower-sub'),
+      clock: q('.tv-clock'),
+      ticker: q('.tv-ticker span'),
+    };
+    this.tickerText = '';
+    this.tickerX = 0;
     // Dec 18 (the opening): a cutscene marked handBack that ends on black fades back up after it hands back, over
     // that many seconds (the world can change under the black: the family back in their places).
     this.handBackEl = document.createElement('div');
@@ -307,6 +334,7 @@ export class Cutscenes {
     this.updateFade(dt);
     this.updateFlash(dt);
     this.updateOsd();
+    this.updateTv(dt);
     this.updateTreatment();
     // M9.2: a looping feed (the main menu's) runs until it's stopped.
     if (cur.data.loop && cur.t >= cur.length) {
@@ -679,6 +707,11 @@ export class Cutscenes {
         cur.fx.blast({ x: at.x, y: at.y, z: at.z }, { size: e.size, color: e.color, over: Boolean(e.over) });
         break;
       }
+      case 'gaze':
+        // Dec 21: { actor, target: 'camera' | 'player' } or { actor, toward: actor id, y } or { actor, anchor, pos };
+        // none of them: eyes front again. Within config.family.look's reach and turn.
+        if (actor) actor.gaze = e.target || e.toward ? { at: e.target ?? null, toward: e.toward ?? null, y: e.y } : e.pos ? { point: this.at(e.anchor ?? actor.anchor, e.pos) } : null;
+        break;
       case 'osd':
         // A cut to another camera: its look, name and hour.
         if (e.look !== undefined) this.setLook(e.look, e.light);
@@ -742,7 +775,8 @@ export class Cutscenes {
   setOsd(osd) {
     const cur = this.current;
     if (cur) cur.osd = osd ?? null;
-    this.osdEl.classList.toggle('hidden', !osd);
+    this.setTv(osd?.tv ?? null);
+    this.osdEl.classList.toggle('hidden', !osd || Boolean(osd.tv));
     if (!osd) return;
     this.osdName.textContent = osd.name ?? '';
     this.osdRec.classList.toggle('hidden', !osd.rec);
@@ -750,10 +784,59 @@ export class Cutscenes {
     this.osdMark.classList.toggle('hidden', !osd.mark);
   }
 
+  // Dec 21 (the news): a TV broadcast's graphics, or none (null). tv: { card (a full-screen title card's words), live
+  // (where, after LIVE; true for none), tag and where (another tag in its place: EARLIER, and where), ots ({ title, icon: 'hazard' | 'chopper' | 'road' }: the box over his shoulder),
+  // lower ({ tab, title, sub }: the caption bar), ticker ([items]: the crawl along the bottom, kept running across
+  // shots while it's the same), clock (true: the time by the logo) }.
+  setTv(tv) {
+    if (!this.tvEl) return;
+    this.tvEl.classList.toggle('hidden', !tv);
+    this.el.classList.toggle('tv', Boolean(tv));
+    if (!tv) return;
+    const t = this.tv;
+    t.card.classList.toggle('hidden', !tv.card);
+    t.cardTitle.textContent = tv.card ?? '';
+    t.live.classList.toggle('hidden', !tv.live && !tv.tag);
+    t.live.querySelector('.tv-live-tag').textContent = tv.tag ?? 'LIVE'; // tag: in place of LIVE (EARLIER: old pictures)
+    t.where.textContent = typeof tv.live === 'string' ? tv.live : (tv.where ?? '');
+    t.ots.classList.toggle('hidden', !tv.ots);
+    t.otsTitle.textContent = tv.ots?.title ?? '';
+    t.otsIcon.dataset.icon = tv.ots?.icon ?? '';
+    t.lower.classList.toggle('hidden', !tv.lower);
+    t.tab.textContent = tv.lower?.tab ?? '';
+    t.tab.classList.toggle('hidden', !tv.lower?.tab);
+    t.title.textContent = tv.lower?.title ?? '';
+    t.sub.textContent = tv.lower?.sub ?? '';
+    t.sub.classList.toggle('hidden', !tv.lower?.sub);
+    t.clock.classList.toggle('hidden', !tv.clock);
+    const text = tickerText(tv.ticker);
+    t.ticker.parentElement.classList.toggle('hidden', !text);
+    if (text !== this.tickerText) {
+      this.tickerText = text;
+      this.tickerX = 0;
+      t.ticker.textContent = text;
+    }
+  }
+
+  // Dec 21: the ticker crawls (px a second, by the screen's height so it reads the same on any size), and the clock.
+  updateTv(dt) {
+    const cur = this.current;
+    if (!cur?.osd?.tv || !this.tickerText) return;
+    const t = this.tv;
+    const box = t.ticker.parentElement;
+    const w = box.clientWidth || 640;
+    const tw = t.ticker.scrollWidth || this.tickerText.length * 8;
+    this.tickerX += dt * (this.cc.tvTickerSpeed ?? 0.11) * (this.tvEl.clientHeight || 480);
+    const x = tickerAt(this.tickerX, w, tw);
+    t.ticker.style.transform = `translateX(${x.toFixed(1)}px)`;
+    if (cur.osd.tv.clock) t.clock.textContent = tvClock(this.clock.hourOfDay, cur.t); // the real time (a shot's hour is its light)
+  }
+
   updateOsd() {
     const cur = this.current;
     const osd = cur.osd;
     if (!osd) return;
+    if (osd.tv) return;
     const hour = cur.hour ?? this.clock.hourOfDay;
     const base = osd.time === 'clock' || !osd.time ? this.clockText(hour, cur.t) : osd.time;
     const look = this.osdEl.dataset.look;
@@ -829,7 +912,9 @@ export class Cutscenes {
     const model = spec.kind === 'figure' ? this.makeModel(spec) : null; // Session 13
     // Dec 1: the witch's sigil, huge, burned into the ground ('burn' reveals it from the middle out).
     const sigil = spec.kind === 'sigil' ? buildSigil(spec, this.cfg.sigils.look) : null;
-    const mesh = model ? model.mesh : (sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
+    // Dec 21 (the news): Tri-State 6's studio, a whole set (render/newsStudio.js).
+    const studio = spec.kind === 'studio' ? buildNewsStudio() : null;
+    const mesh = model ? model.mesh : (studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
     const anchor = this.anchor(spec.anchor);
     mesh.position.set(pos.x, pos.y, pos.z);
@@ -870,6 +955,7 @@ export class Cutscenes {
         : () => {
             mesh.traverse((o) => o.geometry?.dispose());
             for (const m of materials) m.dispose();
+            mesh.userData.dispose?.(); // Dec 21: a set's own textures (the news studio)
           },
     };
   }
@@ -993,12 +1079,28 @@ export class Cutscenes {
         // Nov 24: any pose the family renderer knows (log, wave, cower, dead...), at the event's rate.
         // Nov 25: a pose with its own gait (the risen dead, the Hanged's shamble and lope) keeps it while moving.
         r.setPose(0, a.move && !OWN_GAIT.has(a.pose) ? 'walk' : a.pose ?? 'stand', a.poseRate);
-        r.update(dt, null);
+        // Dec 21 (the news): their head turned to a point ('gaze' events), measured from the way the actor faces.
+        r.people[0].facing = mesh.rotation.y;
+        r.update(dt, this.gazePoint(a));
       },
       // The camera's lamp on them: a grey glow (their colours are in the vertices).
       light: (k) => material.emissive.setScalar(k * (this.peopleCfg.albedo + this.cc.actorLightGrey)),
       dispose: () => r.dispose(),
     };
+  }
+
+  // Dec 21 (the news: the anchor's glance off camera, Ellen's at Tom): where an actor's head turns ('gaze' events):
+  // the cutscene's camera, Tom's eye, a point in an anchor's frame, another actor's head, or nowhere (null).
+  gazePoint(a) {
+    const g = a.gaze;
+    if (!g) return null;
+    if (g.at === 'camera') return this.camera.position;
+    if (g.at === 'player') return this.player.camera?.position ?? null;
+    if (g.toward) {
+      const m = this.current?.actors.get(g.toward)?.mesh;
+      return m ? { x: m.position.x, y: m.position.y + (g.y ?? 1.5), z: m.position.z } : null;
+    }
+    return g.point ?? null;
   }
 
   updateActors(dt) {
@@ -1125,6 +1227,26 @@ function box(w, h, d, x, y, z, color, emissive = false) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), mat);
   mesh.position.set(x, y, z);
   return mesh;
+}
+
+// Dec 21 (the news): the ticker's text from its items, upper case, between the bullets broadcasters use.
+export function tickerText(items) {
+  return (items ?? []).map((i) => String(i).trim().toUpperCase()).filter(Boolean).join('   \u25C6   ');
+}
+
+// Where the ticker's text sits (px from the strip's left) once it has run `run` px: in from the right, round again
+// once it's all gone off the left. width: the strip's; textWidth: the text's.
+export function tickerAt(run, width, textWidth) {
+  const lap = width + textWidth;
+  return width - (Math.max(0, run) % lap);
+}
+
+// The broadcast's clock by the logo: "7:14 AM" from the hour and seconds into it.
+export function tvClock(hour, seconds) {
+  const total = Math.floor(hour * 3600 + Math.max(0, seconds));
+  const h24 = Math.floor(total / 3600) % 24;
+  const h12 = h24 % 12 || 12;
+  return `${h12}:${String(Math.floor(total / 60) % 60).padStart(2, '0')} ${h24 < 12 ? 'AM' : 'PM'}`;
 }
 
 export function buildActor(spec, cc) {

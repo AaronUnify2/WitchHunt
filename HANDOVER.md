@@ -1,6 +1,24 @@
 # Handover
 
-## Newest: the Act One enemy rework (Dec 9), the plot's sweep and `opening.wake` (Dec 18)
+## Newest: the TV news, report 1 (Dec 21)
+
+**Where things stand:** on `claude/nifty-turing-916eib`. **1751 tests pass**, the build is clean. Earlier the same day (on `main`): the out-of-ammo prompt names the weapon cross; the Hanged's hearts at a fifth of their health. Then Aaron asked for cutscene work: a breaking-news routine at the comms terminal with the family commenting. Planned with him (draft, critique, revise, his picks in multiple choice, then the script talked through before building: his ask), then built: **`news.report1`** (docs/NEWS_PLAN.md). **Waiting on:** his play (PLAYTEST round 123; OPEN_QUESTIONS #934-945) and **his Suno files** (the intro sting and the anchor's voice: docs/AUDIO_CUES.md test 4). When they come: set `silent: true` on `config.story.speakers.dale` and retime the scene to the takes.
+
+**Next:** his notes on report 1; then reports 2 (strained) and 3 (off the air), planned the same way (NEWS_PLAN "The series"). The Dec 18 schedule below still stands for the rest (`campsite.horde`, `sweep.outpostEast`).
+
+**What's new to know (Dec 21):**
+- **Cutscene style `news`:** keyed cameras like a sweep's, no sweep grade; cut between anchors in other frames freely.
+- **TV graphics:** an `osd` with `tv` { card, live | tag + where, ots { title, icon }, lower { tab, title, sub }, ticker, clock } (`Cutscenes.setTv`, `updateTv`); hides the CCTV OSD and the letterbox bars and shows a 4:3 picture (CSS `.cs-tv`; subtitles sit under it). Use look `broadcast` with it. An `osd` with no `tv` (and `look: null`, `hour: null`) is back in the room.
+- **`gaze`** { actor, target: 'camera' | 'player' } / { toward, y } / { anchor, pos } / {} (eyes front): a figure's head, within `config.family.look` (5 m, 63°). Behind someone, turn them too (`face` toward 'player').
+- **The studio** (actor kind `studio`, `render/newsStudio.js`) is unlit; anchor it at `newsStudio` (400 m over the station). Lit figures in it need a low actor light (`actorLight.broadcast` 0.04) and the osd's `hour: 12`.
+- **The world's view ends at the draw distance** (80 m on the default preset; fog to it): an aerial shot must be within about 50 m of what it shows.
+- **The monitors** take `station:crawl` { news: 'card' | 'anchor' | 'chopper', header, crawl }; emit one at each cut.
+- **`story/NewsReports.js`** holds the report list (`REPORTS`: flag, window, call, cutscene); add reports 2 and 3 there.
+- **Headless:** the scratchpad's `news/shots.cjs` (Skip intro, Tom into the comms room, `cutscenes.play('news.report1')`, step and render only when capturing) and `news/build.py` (writes the cutscene into `cutscenes.json` as text: the file's formatting is mixed, so never re-dump it whole). Neither is in the repo.
+
+**Logging:** PLAYTEST round 123; OPEN_QUESTIONS #934-945. Next numbers: OPEN_QUESTIONS #946, PLAYTEST round 124.
+
+## Before that: the Act One enemy rework (Dec 9), the plot's sweep and `opening.wake` (Dec 18)
 
 **Where things stand:** on `main` (and `ccr-eb75153a-dwf2kt`; Dec 18's `opening.wake` is on the branch only, not merged). **1736 tests pass** and the build is clean; the Dec 9 build deployed to the live page. Dec 9 was off the schedule below: Aaron's Claude Doc "Act One Enemy Rework Notes", workshopped with him, then built in one day (the Screamer, the Pile, the Hanged in two passes). DESIGN "Act One enemy rework" (under Enemies) has the design and the as-built notes; STATUS's Dec 9 entries have the detail. **Waiting on:** his play of all three (PLAYTEST rounds 117-121). Dec 18: the family plot's sweep re-checked against the willow (two camera keys moved inside the curtain; round 121), this section written; then **`opening.wake` rebuilt** to Aaron's picks (schedule step 2; round 122).
 
@@ -30,7 +48,7 @@
 - **Hearts are drawn in `FamilyPlot`** (`buildHeart`: core, veins, five husk petals that open), with the ropes (heart to neck) and the debris.
 - **Headless:** set `familyPlot.swept = true` to skip the sweep; `hang them again` (debug) resets it.
 
-**Logging:** PLAYTEST rounds 117-122; OPEN_QUESTIONS #909-933. Next numbers: OPEN_QUESTIONS #934, PLAYTEST round 123.
+**Logging:** PLAYTEST rounds 117-122; OPEN_QUESTIONS #909-933.
 
 ## Before that: back on the handover schedule (Dec 1)
 

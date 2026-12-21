@@ -12,6 +12,7 @@
     {"id": "day1Battery", "about": "Day 1: a battery is in the fence box (M9.2, FirstDay). Lets Day 1's clock run on to dusk; Junie has her line."},
     {"id": "night1Planted", "about": "Night 1's scripted sigil is planted at the storm shelter (M9.2, FirstDay)."},
     {"id": "day2", "about": "Day 2, after the campsite: the first dawn once Tom has been there (M9.2). Opens the trail to the gas station.", "standIn": false, "trigger": {"on": "dawn", "after": ["campsiteVisited"]}},
+    {"id": "news1Seen", "about": "Dec 21 (the news, Aaron's picks): Tom has watched Tri-State 6's report on the comms room's monitors at Dawn 1 (story/NewsReports.js sets it as news.report1 ends, skipped or not). Ellen's tunnel call then remembers the road north was said to be open (tunnel.call.ellen.news)."},
     {"id": "gasStationVisited", "about": "Tom has been to the gas station (M9.3: encounters/GasStation.js sets it on arrival; the visit trigger stays as a back-up).", "standIn": false, "trigger": {"on": "visit", "clearing": "gasStation"}},
     {"id": "gasMutantKilled", "about": "The gas station's authored first mutant is down (M9.3, GasStation)."},
     {"id": "earlNoteRead", "about": "Earl's note on the gas station's office desk has been read: the Pruitts went to the shelter, the rifle's in the safe, the combination's on his keys (M9.3, GasStation)."},

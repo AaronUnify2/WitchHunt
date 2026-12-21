@@ -464,6 +464,27 @@ export class FamilyRenderer {
         pose[n] = -0.43 * this.heightOf(p);
         break;
       }
+      case 'anchor': {
+        // Dec 21 (the news, news.report1): a newsreader at his desk: sat upright, both forearms on the desk and the
+        // hands together on his script, the small nods and tilts of someone reading to camera.
+        const nod = Math.sin(t * 3.1) * 0.035 + Math.sin(t * 1.7 + 0.6) * 0.025;
+        set('hipL', -1.5, 0, 0.1);
+        set('hipR', -1.5, 0, -0.1);
+        set('kneeL', 1.5);
+        set('kneeR', 1.5);
+        set('spine', 0.08);
+        set('chest', 0.02);
+        set('shoulderL', -0.62, -0.32, 0.12);
+        set('elbowL', -1.38);
+        set('wristL', 0, 0.3);
+        set('shoulderR', -0.62, 0.32, -0.12);
+        set('elbowR', -1.38);
+        set('wristR', 0, -0.3);
+        set('neck', 0.02);
+        set('head', 0.02 + nod, Math.sin(t * 0.9) * 0.05, Math.sin(t * 1.3) * 0.03);
+        pose[n] = -0.43 * this.heightOf(p);
+        break;
+      }
       case 'asleep': {
         // Asleep sitting on the floor, back to the wall: knees up, slumped, the head fallen to one side; slow
         // breathing. Junie keeps hold of her rabbit.

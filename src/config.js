@@ -197,6 +197,9 @@ export const config = {
       // Nov 2026 (Aaron: Roswell blue overrun by the witches' green): the cold open's camera, colour enough for both.
       groundZero: { tint: 0xd4e2ff, saturation: 0.85, contrast: 1.15, gain: 1.6, noise: 0.08, scanlines: 0.12, lines: 360, bend: 0.05, vignette: 0.5, tear: 0.03, dropout: 0.0, chroma: 1.0, mask: 0, blow: 0.6, blowAt: 0.8 },
       government: { tint: 0xb8d0ff, saturation: 0.3, contrast: 1.1, gain: 1.7, noise: 0.06, scanlines: 0.1, lines: 360, bend: 0.04, vignette: 0.45, tear: 0.0, dropout: 0.0, chroma: 0.4, mask: 0 },
+      // Dec 21 (the news, news.report1): 2003 cable news through the comms room's set: clean, bright and a touch over-
+      // saturated, faint scanlines and a little colour bleed (the HTML overlay, ui in story/Cutscenes.js, is the graphics).
+      broadcast: { tint: 0xf4f6ff, saturation: 1.12, contrast: 1.06, gain: 1.15, noise: 0.025, scanlines: 0.07, lines: 480, bend: 0.02, vignette: 0.25, tear: 0, dropout: 0, chroma: 0.9, mask: 0, soft: 0.08 },
       scope: { tint: 0xffffff, saturation: 0.9, contrast: 1.05, gain: 1.3, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.6, mask: 1, sway: 1, milDots: 1, edgeDark: 0.55 },
     },
     // Session 19 (style pass 2): the new look numbers (each off when left
@@ -2916,7 +2919,7 @@ export const config = {
     // Nov 2026: files that loop (played whole, not trimmed, so they join up).
     // Each made seamless: Suno's fade in and out cut off, its end blended into its start over loopFade
     // seconds (an engine's short loops over less).
-    loops: ['portalHum', 'ambDay', 'ambNight', 'ambShopInside', 'campFire', { name: 'quadIdle', fade: 0.08, steady: false }, { name: 'quadRev', fade: 0.06, steady: false }],
+    loops: ['portalHum', 'ambDay', 'ambNight', 'ambShopInside', 'campFire', 'chopper', { name: 'quadIdle', fade: 0.08, steady: false }, { name: 'quadRev', fade: 0.06, steady: false }],
     loopFade: 1.5,
     // Nov 23 (Aaron, playing: the combat sounds a little over the top): the enemies' files 40% quieter.
     fileGain: { groan: 0.6, charge: 0.6, swipe: 0.6, rise: 0.6, kill: 0.6, mutantGroan: 0.6, mutantRoar: 0.6, mutantSlam: 0.6, bodyThud: 0.6 },
@@ -3036,6 +3039,9 @@ export const config = {
       tom: { name: 'Tom', color: '#c8d0b8', blipFreq: 300 },
       radio: { name: 'Radio', color: '#a8b0a0', blipFreq: 440 },
       band: { name: 'Emergency band', color: '#e08a6a', blipFreq: 300 }, // Dec 18: the broadcasts Ellen tunes through in the opening (opening.wake)
+      // Dec 21 (the news, news.report1; Aaron's picks): the TV's anchor. His voice is to come from Suno (docs/AUDIO_CUES.md,
+      // dale1a-g); set silent: true once it's in, so the blips don't play over it.
+      dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210 },
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
       amos: { name: "A man's voice", color: '#b8ae94', blipFreq: 210 }, // Session 27: the Caller in Amos Pruitt's voice (1903), at the railway cutting
@@ -3070,6 +3076,12 @@ export const config = {
 
   // The first day (M9.2; story/FirstDay.js, DESIGN.md "Opening and first
   // run", agreed with Aaron in Session 15).
+  // Dec 21 (the TV news, story/NewsReports.js; Aaron's picks): Tri-State 6's reports on the comms room's monitors.
+  // studioHeight: metres over the station the studio set stands (nothing of the world in its shots); callAfter:
+  // quiet seconds into Dawn 1 before Junie calls Tom in; spot: where Tom stands to watch and screens: the middle
+  // monitor, both [x east, z north] from the cabin's middle (the newsRoom anchor's frame).
+  news: { studioHeight: 400, callAfter: 6, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
+
   firstDay: {
     // Day 1 can't be failed: Tom's health stops at this share of full.
     cantFail: true,
@@ -4330,7 +4342,7 @@ export const config = {
     // colour, by look, so a clip at night shows them. A cutscene's "light"
     // overrides it. (A real light would recompile every shader as it came
     // and went: a stutter on the tablet.)
-    actorLight: { trailcam: 0.3, camcorder: 0.35, cctv: 0.3, military: 0.3, government: 0.3, scope: 0.2, default: 0.1 },
+    actorLight: { trailcam: 0.3, camcorder: 0.35, cctv: 0.3, military: 0.3, government: 0.3, scope: 0.2, broadcast: 0.04, default: 0.1 }, // Dec 21: broadcast (the news studio's lights: low, or the anchor's navy suit goes grey)
     actorLightGrey: 0.18, // and this x the same in grey
     // Session 13: the real models in cutscenes.
     zombieCap: 16, // most zombies one cutscene shows
@@ -5884,6 +5896,14 @@ export const config = {
       height: 1.76,
       head: 1.04,
       colours: { skin: 0xc8a08a, top: 0x8a6a2a, sleeve: 0x8a6a2a, forearm: 0x8a6a2a, trousers: 0x3a3a30, shoes: 0x4a3a2a, hair: 0x6a4a2a, eyes: 0x1a1410, brows: 0x4a3018 },
+    },
+    // Dec 21 (the news, news.report1): Dale Whitcomb, Tri-State 6's morning anchor: a navy suit, a pale blue shirt, a
+    // red tie, his hair neat and greying at the sides (render/familyLooks.js newsAnchor).
+    newsAnchor: {
+      height: 1.8,
+      head: 1.04,
+      idle: 'clasped',
+      colours: { skin: 0xd0a68c, top: 0x1c2a4a, sleeve: 0x1c2a4a, forearm: 0x1c2a4a, shirt: 0xc4d4ec, tie: 0x9a1a22, trousers: 0x1c2a4a, shoes: 0x0e0e10, hair: 0x5a4c40, hairGrey: 0x9a948c, eyes: 0x2a2018, brows: 0x4a3e34 },
     },
     mib: {
       height: 1.86,
