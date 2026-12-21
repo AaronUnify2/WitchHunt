@@ -2444,7 +2444,9 @@ export class Game {
     if (first) this.familyTalk.update(dt, controls, playing && this.combat.alive && !locked);
     this.dialogue.update(dt, playing);
     this.trailCams.update(dt, playing);
-    this.station.update(dt, input, playing, this.clock.phase, this.player.camera.position, daylight);
+    // Dec 21: drawn round the camera that's looking: a cutscene's at home while Tom's far off (the aliens' Western) finds the station there.
+    const seenFrom = this.cutscenes.ownCamera ? this.cutscenes.camera : this.player.camera;
+    this.station.update(dt, input, playing, this.clock.phase, seenFrom.position, daylight);
     if (this.station.shovelOnQuad) this.quad.shovelVisible = this.station.shovelAtDoor; // Nov 15: strapped to the rack till he has it
     this.vehicles.update(dt, input, playing && !locked);
     if (!this.demo.active) this.nightWatch.update(dt, this.clock.phase, playing); // Session 22: the demo sends its own

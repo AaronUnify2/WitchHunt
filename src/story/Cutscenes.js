@@ -37,6 +37,8 @@ import { Smear } from './cutsceneSmear.js';
 import { makeGlyphTexture } from '../render/SigilRenderer.js';
 import { Rng } from '../core/Rng.js';
 import { buildNewsStudio } from '../render/newsStudio.js';
+import { buildWesternFilm } from '../render/westernFilm.js';
+import { filmCard } from '../ui/filmCards.js';
 
 // Nov 25: poses that walk in their own way, so a moving actor isn't switched to the plain walk.
 const OWN_GAIT = new Set(['dead', 'shamble', 'lope']);
@@ -87,6 +89,7 @@ export class Cutscenes {
         <div class="cs-osd-extra"></div>
       </div>
       <div class="cs-tv hidden">
+        <div class="tv-film"></div>
         <div class="tv-card"><div class="tv-card-logo"><span class="tv-six">6</span><span class="tv-ring-name">TRI-STATE</span></div><div class="tv-card-title"></div></div>
         <div class="tv-live"><span class="tv-live-tag">LIVE</span><span class="tv-live-where"></span></div>
         <div class="tv-ots"><div class="tv-ots-icon"></div><div class="tv-ots-title"></div></div>
@@ -125,6 +128,8 @@ export class Cutscenes {
     this.tv = {
       card: q('.tv-card'),
       cardTitle: q('.tv-card-title'),
+      film: q('.tv-film'),
+      strip: q('.tv-strip'),
       live: q('.tv-live'),
       where: q('.tv-live-where'),
       ots: q('.tv-ots'),
@@ -811,6 +816,13 @@ export class Cutscenes {
     this.el.classList.toggle('tv', Boolean(tv));
     if (!tv) return;
     const t = this.tv;
+    // Dec 21 (the aliens' Western): film: a picture with nothing of the station's on it, only its own lettering
+    // (ui/filmCards.js: 'title', 'end'...; '' for none) or, live: 'above', the corners of a view from the sky.
+    const film = tv.film !== undefined;
+    this.tvEl.classList.toggle('film', film);
+    this.tvEl.dataset.film = tv.film ?? '';
+    t.strip.classList.toggle('hidden', film);
+    t.film.innerHTML = film ? filmCard(tv.film) : '';
     t.card.classList.toggle('hidden', !tv.card);
     t.cardTitle.textContent = tv.card ?? '';
     t.live.classList.toggle('hidden', !tv.live && !tv.tag);
@@ -944,7 +956,10 @@ export class Cutscenes {
     const sigil = spec.kind === 'sigil' ? buildSigil(spec, this.cfg.sigils.look) : null;
     // Dec 21 (the news): Tri-State 6's studio, a whole set (render/newsStudio.js).
     const studio = spec.kind === 'studio' ? buildNewsStudio({ dim: spec.dim ?? 1, dead: spec.dead ?? [] }) : null;
-    const mesh = model ? model.mesh : (studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
+    // Dec 21 (the aliens' Western): the film's whole set, played from its own clock (render/westernFilm.js; start: the
+    // cutscene's time its take begins).
+    const western = spec.kind === 'western' ? buildWesternFilm(this.cfg) : null;
+    const mesh = model ? model.mesh : (western ?? studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
     // Dec 21 (the news: a horde on a road far from its anchor): ground: on the ground where it stands, not the anchor's.
     if (spec.ground) pos.y = this.world.ground.heightAt(pos.x, pos.z) + (spec.pos?.[1] ?? 0);
@@ -1139,6 +1154,7 @@ export class Cutscenes {
     this.zombieList.length = 0;
     for (const a of this.current.actors.values()) {
       const m = a.mesh;
+      if (m.visible) m.userData.film?.(this.current.t - (a.spec.start ?? 0));
       if (a.portal) a.portal.update(dt);
       if (a.fly) {
         // Session 17: flying (no ground under it), facing the way it's going.
@@ -1329,6 +1345,14 @@ export function buildActor(spec, cc) {
       const r = spec.size ?? 1;
       const mesh = new THREE.Mesh(new THREE.CircleGeometry(r, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: spec.color ?? 0xb4ff8c, fog: false, transparent: true, opacity: spec.opacity ?? 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); // Nov 24: opacity (the firelight's pool)
       mesh.position.y = 0.04;
+      if (spec.soft) {
+        // Dec 21: a torch's pool: bright in its middle, nothing at its edge.
+        const n = mesh.geometry.attributes.position.count;
+        const shade = new Float32Array(n * 3);
+        shade.fill(1, 0, 3); // the circle's middle is its first vertex
+        mesh.geometry.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+        mesh.material.vertexColors = true;
+      }
       g.add(mesh);
       break;
     }

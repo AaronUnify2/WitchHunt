@@ -911,6 +911,16 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 126: the aliens' Western (Dec 21, your script and take).** Debug menu, **First day & campsite > The aliens' Western: watch it now** (from anywhere). In a run it plays by itself after the Mothman knocks you out, before END OF PART ONE. About 97 s. OPEN_QUESTIONS #962-967; docs/NEWS_PLAN.md has the detail.
+- [ ] **Your take:** does every shot land on its line? Mostly: the title on "Howdy", the bang on "iron bird", the hat on "He knew what it was for", the star on "very big star", the draw on "They drew".
+- [ ] **The title screen:** is that the Western lettering you meant? The credits' jokes: keep, cut, change?
+- [ ] **Technicolor:** too rich, too soft, enough old film to it?
+- [ ] **The milk,** the crewman cranking the scenery, the tape measure, the BANG flag: do they read without explaining?
+- [ ] **"The Ranger fell down."** He's still standing, looks off camera, then lies down on the second one. Funny? Long enough?
+- [ ] **The turn:** the film stopping on the station from above. Do you get that it's your family, and that it's now? Does "See you soon, Ranger" chill?
+- [ ] **The start:** 9 s of the empty comms room before it. Too long after the knockdown?
+- [ ] **Real run:** knockdown, black, Western, END OF PART ONE, with no hitch between them on the tablet?
+
 **Round 125: the news, report 2 (Dec 21, your take).** Debug menu, **First day & campsite > News: watch news2 now** (from anywhere; it puts you in the comms room). In a run it's on as you ride home from the tunnel on Day 3: Wyatt calls you in near home, and it's gone once you reach the Pruitts' farm. *Is there time to stop and watch it before the farm?* About 51 s. OPEN_QUESTIONS #954-961; docs/NEWS_PLAN.md has the shot table.
 - [ ] **Your take:** the card, then Linda from 2.8 s. Does every shot land on its line (Sky 6 on "Officials", the tunnel on "Overnight", the hotline on "Families", the balloon on "Lights", tighter on "The National Guard", wide on "This is Tri-State 6")?
 - [ ] **Linda:** red blazer, auburn bob. Does she read as a polished morning anchor? The studio half lit with two monitors dark: strained, or just broken?

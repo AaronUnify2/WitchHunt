@@ -181,6 +181,9 @@ mode added it; it suited). That take is `public/audio/sfx/news1.mp3` (cut 0.5 s 
 fade, not cut), played whole by `news.report2` from its title card, timed to Aaron's timestamps. Her speaker `linda`
 is silent.
 
+**The aliens' Western (Dec 21):** the narrator and his music in one take, `public/audio/sfx/western.mp3` (88.03 s), played whole
+by `western.finale` (Part One's last scene), timed to Aaron's timestamps (docs/NEWS_PLAN.md). Speaker `western`, silent.
+
 What worked in Suno's Speech mode (Aaron's 20 downloads a month: preview free, download only the keeper): the lines as
 one script, `[Pause]` between them, and a Tone with energy (the first, "measured and reassuring", came out robotic):
 *An upbeat, energetic American local TV morning news anchor in his fifties, live on air in 2003. Bright, confident and

@@ -55,6 +55,11 @@ export const REPORTS = [
   },
 ];
 
+// Dec 21 (Aaron): Part One's last scene, the aliens' Western (render/westernFilm.js; docs/NEWS_PLAN.md): after the
+// Mothman's knocked Tom out (encounters/CrashedPlane.js), the comms room with nobody in it (the family have gone out
+// after his voice on the radio), so the family are hidden for it as for the reports. Not a report: no flag, no call.
+export const FINALE = 'western.finale';
+
 // Where a report stands: 'waiting' (not yet), 'on' (it can be watched), 'seen', or 'gone' (missed). has(flag).
 export function reportState(report, has) {
   if (has(report.flag)) return 'seen';
@@ -95,17 +100,22 @@ export class NewsReports {
       const c = this.station.layout.centre;
       return { x: c.x, z: c.z, yaw: 0, dy: this.nc.studioHeight };
     });
+    // Dec 21: the aliens' Western's sets, higher still, clear of the studio's.
+    this.cutscenes?.namedAnchors?.set('westernStage', () => {
+      const c = this.station.layout.centre;
+      return { x: c.x, z: c.z, yaw: 0, dy: this.nc.westernHeight };
+    });
     // Looking into the tunnel from the road: the headwall's face, north ahead (into the rock).
     const rn = this.world?.map?.roadNorth;
     if (rn) this.cutscenes?.namedAnchors?.set('newsTunnel', () => ({ x: rn.portal.x, z: rn.portal.face, yaw: 0 }));
-    const ids = new Set(REPORTS.map((r) => r.cutscene));
+    const ids = new Set([...REPORTS.map((r) => r.cutscene), FINALE]);
     this.unsubscribers = [
       this.bus.on('news:tunnel', ({ intact }) => this.world?.roadNorthProps?.setIntact?.(Boolean(intact))),
       this.bus.on('cutscene:started', ({ id }) => {
         if (!ids.has(id)) return;
         this.playing = id;
         if (!this.familyHeld) this.familyHeld = holdFamily(this.station.renderer?.family);
-        this.standTom();
+        if (id !== FINALE) this.standTom();
       }),
       this.bus.on('cutscene:ended', ({ id }) => {
         if (!ids.has(id)) return;
@@ -207,6 +217,11 @@ export class NewsReports {
     for (const r of REPORTS) {
       cat.addItem(() => `News: watch ${r.id} now, from the comms room (${reportState(r, (f) => this.progress.has(f))})`, () => this.debugWatch(r));
     }
+    cat.addItem("The aliens' Western: watch it now (Part One's last scene)", () => this.playFinale());
+  }
+
+  playFinale() {
+    if (!this.cutscenes?.active) this.cutscenes?.play(FINALE);
   }
 
   debugWatch(report) {

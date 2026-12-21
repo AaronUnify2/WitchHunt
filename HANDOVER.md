@@ -1,17 +1,28 @@
 # Handover
 
-## Newest: the TV news, report 2 (Dec 21)
+## Newest: the aliens' Western, Part One's last scene (Dec 21)
+
+`western.finale` (97 s), built to Aaron's script, take (`western.mp3`) and timestamps, in Technicolor with Western title
+cards as he asked: docs/NEWS_PLAN.md, "As built". It plays from `CrashedPlane.blackout` between `plane.blackout` and END OF
+PART ONE. **What's new to know:** `render/westernFilm.js` is one actor holding four sets, every pose a function of the
+film's time (`userData.film(t)`, called by `Cutscenes.updateActors` with the cutscene's time less the actor's `start`): change a
+beat there, a camera in `cutscenes.json`. `ui/filmCards.js` is the lettering (osd `tv.film`). A cutscene filmed at home while
+Tom's far off now finds the station drawn (`Game.update`, `seenFrom`); a `face` line in one needs `radio: false`. Headless
+frames: set `postFX.staticFlash = 0` before the capture, or a glitch's static stays on the picture. **Waiting on:** his play
+(PLAYTEST round 126; OPEN_QUESTIONS #962-967). **Next numbers: OPEN_QUESTIONS #968, PLAYTEST round 127.**
+
+## Before that: the TV news, report 2 (Dec 21)
 
 `news.report2` (about 51 s), built to Aaron's Suno take of the new anchor Linda Price (`public/audio/sfx/news2.mp3`,
 played whole from the card) and his timestamps; the shot table is in docs/NEWS_PLAN.md ("Report 2 as built"). It's on
 from the farm call (`farmCall`) till the Pruitts' farm (`farmVisited`) on Day 3, Part One's last time at home (it was
 the dawn after the tunnel: hardly anyone would be home for it); Wyatt calls Tom in within 130 m of home (`news2.call`,
-`callWithin`). **Next: the aliens' Western**, scripted in docs/NEWS_PLAN.md, locked by Aaron, waiting on his Suno take (`western.mp3`) and timestamps. After it, once Tom's out of the cabin (`outside()`, zoneOf <= 1) for `config.news.tellAfter` seconds
+`callWithin`).  After it, once Tom's out of the cabin (`outside()`, zoneOf <= 1) for `config.news.tellAfter` seconds
 with the world quiet, Ellen's radio line plays (`REPORTS[].after`, `news2Told`). Each report's call now waits its own
 quiet moment (`quietFor`). New: `familyLooks.lindaPrice` (`config.people.lindaPrice`), `buildNewsStudio({ dim, dead })`
 (actor `dim`, `dead`), `osd.tv.hotline` (CSS `.tv-hotline`), the OTS `balloon` icon, speaker `linda` (silent). Build
 script: the scratchpad's `news/build3.py` (holds written into dialogue.json, as build2.py). Debug: "News: watch news2
-now". PLAYTEST round 125; OPEN_QUESTIONS #954-961. **Next numbers: OPEN_QUESTIONS #962, PLAYTEST round 126.**
+now". PLAYTEST round 125; OPEN_QUESTIONS #954-961.
 
 ## Before that: the TV news, report 1 (Dec 21), rebuilt to Aaron's take
 

@@ -123,6 +123,10 @@ export class AlertCrawl {
     const H = CRAWL_H;
     g.textBaseline = 'middle';
     g.textAlign = 'center';
+    if (shot === 'standby' || shot === 'hat') {
+      this.drawOffAir(shot);
+      return;
+    }
     if (shot === 'chopper') {
       // The helicopter's picture: pale morning sky, rows of dark treetops, a far ridge, the lookout tower.
       const sky = g.createLinearGradient(0, 0, 0, H * 0.45);
@@ -209,6 +213,54 @@ export class AlertCrawl {
     g.font = 'bold 11px monospace';
     g.fillStyle = '#ffffff';
     g.fillText(this.text, Math.round(crawlX(this.time, this.speed, this.textWidth, W)), H - 9);
+    this.texture.needsUpdate = true;
+  }
+
+  // Dec 21 (the aliens' Western, Part One's end): Tri-State 6 off the air (bars, PLEASE STAND BY); then, in the
+  // snow, a shape: a big smooth head with two black eyes, and a cowboy hat on it.
+  drawOffAir(shot) {
+    const g = this.ctx;
+    const W = CRAWL_W;
+    const H = CRAWL_H;
+    if (shot === 'standby') {
+      ['#c4c4c4', '#c4c400', '#00c4c4', '#00c400', '#c400c4', '#c40000', '#0000c4'].forEach((c, i) => {
+        g.fillStyle = c;
+        g.fillRect(Math.floor((i * W) / 7), 0, Math.ceil(W / 7), H);
+      });
+      g.fillStyle = '#05060c';
+      g.fillRect(14, 40, W - 28, 44);
+      g.fillStyle = '#f2f2f2';
+      g.font = 'bold 18px monospace';
+      g.fillText('PLEASE', W / 2, 53);
+      g.fillText('STAND BY', W / 2, 73);
+    } else {
+      const k = Math.min(1, this.time / 1.4);
+      for (let y = 0; y < H; y += 3)
+        for (let x = 0; x < W; x += 3) {
+          const v = Math.floor(Math.random() * 150); // cosmetic: not gameplay
+          g.fillStyle = `rgb(${v}, ${v}, ${v + 14})`;
+          g.fillRect(x, y, 3, 3);
+        }
+      g.globalAlpha = 0.25 + 0.7 * k;
+      g.fillStyle = '#d8d2b8';
+      g.beginPath();
+      g.ellipse(W / 2, 72, 27, 34, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#050508';
+      for (const s of [-1, 1]) {
+        g.beginPath();
+        g.ellipse(W / 2 + s * 12, 78, 10, 6, s * -0.5, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = '#1a100a';
+      g.beginPath();
+      g.ellipse(W / 2, 44, 44, 7, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillRect(W / 2 - 21, 18, 42, 25);
+      g.fillStyle = '#c02018';
+      g.fillRect(W / 2 - 21, 36, 42, 5);
+      g.globalAlpha = 1;
+    }
     this.texture.needsUpdate = true;
   }
 

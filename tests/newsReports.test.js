@@ -279,7 +279,7 @@ describe('NewsReports (the game side)', () => {
     flags.delete('day2'); // not even its window
     const items = [];
     n.addDebugItems({ category: () => ({ addItem: (label, run) => items.push({ label, run }) }) });
-    expect(items.length).toBe(REPORTS.length);
+    expect(items.length).toBe(REPORTS.length + 1); // and the aliens' Western (westernFinale.test.js)
     expect(items[0].label()).toMatch(/News: watch news1 now/);
     expect(items[1].label()).toMatch(/News: watch news2 now/);
     items[0].run();

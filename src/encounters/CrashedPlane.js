@@ -744,7 +744,11 @@ export class CrashedPlane {
     this.cutscenes?.namedAnchors?.set('downedEyes', () => ({ x: p.x - Math.sin(yaw) * 1.2, z: p.z - Math.cos(yaw) * 1.2, yaw: 0, dy: 1.9 }));
     // Nov 17: while only Part One is out, this is the end of it (Game shows the card); he doesn't wake here.
     const wake = () => (partOneEndsHere(this.cfg.release) ? this.bus.emit('release:partOneEnded') : this.wake());
-    if (!this.cutscenes?.play('plane.blackout', { onDone: wake })) wake();
+    // Dec 21 (Aaron): then the aliens' Western, on the monitors at home with nobody there: Part One's last scene.
+    const western = () => {
+      if (!this.cutscenes?.play('western.finale', { onDone: wake })) wake();
+    };
+    if (!this.cutscenes?.play('plane.blackout', { onDone: western })) wake();
   }
 
   wake() {

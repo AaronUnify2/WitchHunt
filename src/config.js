@@ -199,6 +199,11 @@ export const config = {
       government: { tint: 0xb8d0ff, saturation: 0.3, contrast: 1.1, gain: 1.7, noise: 0.06, scanlines: 0.1, lines: 360, bend: 0.04, vignette: 0.45, tear: 0.0, dropout: 0.0, chroma: 0.4, mask: 0 },
       // Dec 21 (the news, news.report1): 2003 cable news through the comms room's set: clean, bright and a touch over-
       // saturated, faint scanlines and a little colour bleed (the HTML overlay, ui in story/Cutscenes.js, is the graphics).
+      // Dec 21 (the aliens' Western; Aaron: "old school Technicolor film"): warm, rich, its three strips a hair out of
+      // register at the edges, soft, grained, weaving in the gate. (Its colours themselves are painted: westernFilm.js.)
+      technicolor: { tint: 0xfff2dc, saturation: 1, contrast: 1.16, gain: 1.1, noise: 0.035, scanlines: 0.02, lines: 480, bend: 0.01, vignette: 0.34, tear: 0, dropout: 0, chroma: 1.1, mask: 0, soft: 0.12, wobble: 0.0009 },
+      // ...and what they see when the film stops: the station from above, now. Cold, clean, closer than it should be.
+      fromAbove: { tint: 0xc4d8ff, saturation: 0.62, contrast: 1.08, gain: 3.2, noise: 0.05, scanlines: 0.05, lines: 480, bend: 0.03, vignette: 0.4, tear: 0.04, dropout: 0, chroma: 0.6, mask: 0, soft: 0 },
       broadcast: { tint: 0xf4f6ff, saturation: 1.12, contrast: 1.06, gain: 1.15, noise: 0.025, scanlines: 0.07, lines: 480, bend: 0.02, vignette: 0.25, tear: 0, dropout: 0, chroma: 0.9, mask: 0, soft: 0.08 },
       scope: { tint: 0xffffff, saturation: 0.9, contrast: 1.05, gain: 1.3, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.6, mask: 1, sway: 1, milDots: 1, edgeDark: 0.55 },
     },
@@ -3042,6 +3047,7 @@ export const config = {
       // Dec 21 (the news, news.report1; Aaron's picks): the TV's anchor. His voice is Aaron's Suno take (news1.mp3: all
       // seven lines and the intro music in one), so no blips.
       dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210, silent: true }, // Dec 21: his voice is in (news1.mp3)
+      western: { name: 'The narrator', color: '#ffc84a', blipFreq: 180, silent: true }, // Dec 21: the greys' Western (his voice: western.mp3)
       linda: { name: 'Linda Price, Tri-State 6', color: '#ffc8c0', blipFreq: 320, silent: true }, // Dec 21: report 2's anchor (her voice: news2.mp3)
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
@@ -3082,7 +3088,8 @@ export const config = {
   // quiet seconds into Dawn 1 before Junie calls Tom in; spot: where Tom stands to watch and screens: the middle
   // monitor, both [x east, z north] from the cabin's middle (the newsRoom anchor's frame).
   // Dec 21: tellAfter: seconds outside the cabin before a report's after-line (report 2: Ellen to Tom alone, the radio).
-  news: { studioHeight: 400, callAfter: 6, tellAfter: 2, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
+  // westernHeight: the aliens' Western's sets, above the studio's.
+  news: { studioHeight: 400, westernHeight: 600, callAfter: 6, tellAfter: 2, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
 
   firstDay: {
     // Day 1 can't be failed: Tom's health stops at this share of full.

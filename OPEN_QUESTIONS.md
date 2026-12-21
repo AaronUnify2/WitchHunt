@@ -122,6 +122,12 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 959 | **Her eyes on "weather balloon".** | She looks down at the desk at 21.6 s and back to the camera at 22.5: reading what she's handed. | the `gaze` events for `linda` |
 | 960 | **The family after.** | Close on Junie ("Where's the other man? Dale?"), Ellen to Junie ("He's probably just tired..."), Wyatt to his mother ("It wasn't a rockslide..."), then your view: Ellen's "Then we stay put...", turning to you at the end. Fade at 14.2 s after the room. About 51 s in all. | the room keys in the build script |
 | 961 | **Ellen's radio after.** | Once it's watched and you've been out of the cabin (its yard or beyond) for 2 seconds, with nothing else being said, she calls you on the radio: "Tom. It's me. The kids can't hear..." Once (`news2Told`). | `config.news.tellAfter`; `NewsReports.updateAfter` |
+| 962 | **The title cards' words.** | Aaron asked for a proper Western title screen; the wording round the title is mine: "We, the people from above, have made a motion picture", "a true story", "in all of the colors", "starring The Hero as the Hero", "and Tom Hale as the Ranger (he was not available)", "The End (of the Ranger)". | `src/ui/filmCards.js` |
+| 963 | **How the greys know Tom's name.** | The credits name Tom Hale. It suits "See you soon, Ranger" and the Caller using his voice, but it does say they know who he is. | `src/ui/filmCards.js`, card `ranger` |
+| 964 | **The quiet before the film.** | 9 s in the empty comms room first (stand by, then the hat in the snow). | `western.finale`; `T0` in the build script |
+| 965 | **Skippable.** | The Western can be skipped like any cutscene (the blackout before it can't). | `western.finale` `skippable` |
+| 966 | **The gun.** | The hero's gun pops out a flag reading BANG (the script had a flag of smoke). | `westernFilm.js` `filmStreet` |
+| 967 | **The last shot's light.** | From above at night the ground was black, so it's lit as just before dawn and graded blue, with bright pools round the torches. | `postFX.looks.fromAbove`; `western.finale`'s last `osd` event |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 

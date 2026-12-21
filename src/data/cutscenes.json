@@ -3016,6 +3016,1120 @@
       "duration": 50.8
     },
     {
+      "id": "western.finale",
+      "name": "Part One's end: the aliens' Western, 'The Ranger Falls Down', on the comms room's monitors",
+      "style": "news",
+      "light": 0.06,
+      "startBlack": true,
+      "rewatch": true,
+      "_note": "Dec 21, 2026 (Aaron's idea, picks and script, docs/NEWS_PLAN.md): Part One's last scene, after plane.blackout (encounters/CrashedPlane.js) and before END OF PART ONE. The comms room, nobody in it; PLEASE STAND BY, then in the snow a cowboy hat; then the Western the greys made themselves (actor kind 'western': render/westernFilm.js, played from its own clock, start = this cutscene's time as the take begins), old Technicolor with a Western's lettering (ui/filmCards.js, osd tv.film). Timed to Aaron's take (sfx western: narrator and music in one file) and his timestamps. At 80.3 the film stops: the station from above, now, three torches going out of the gate into the trees (the family, after Tom's voice). Anchors: newsRoom, westernStage, home. Built by a script kept out of the repo.",
+      "actors": [
+        {
+          "id": "film",
+          "kind": "western",
+          "anchor": "westernStage",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "start": 9.0
+        },
+        {
+          "id": "ellen",
+          "kind": "figure",
+          "look": "ellen",
+          "anchor": "home",
+          "pos": [
+            0,
+            0,
+            -26.5
+          ],
+          "yaw": 180,
+          "ground": true
+        },
+        {
+          "id": "tellen",
+          "kind": "glow",
+          "anchor": "home",
+          "pos": [
+            0.25,
+            1.15,
+            -26.85
+          ],
+          "size": 0.2,
+          "color": 16770736,
+          "ground": true
+        },
+        {
+          "id": "pellen",
+          "kind": "disc",
+          "anchor": "home",
+          "pos": [
+            0.15,
+            0.12,
+            -28.1
+          ],
+          "size": 2.8,
+          "soft": true,
+          "color": 16765072,
+          "opacity": 0.16,
+          "ground": true
+        },
+        {
+          "id": "wyatt",
+          "kind": "figure",
+          "look": "wyatt",
+          "anchor": "home",
+          "pos": [
+            1.1,
+            0,
+            -24.9
+          ],
+          "yaw": 180,
+          "ground": true
+        },
+        {
+          "id": "twyatt",
+          "kind": "glow",
+          "anchor": "home",
+          "pos": [
+            1.35,
+            1.15,
+            -25.25
+          ],
+          "size": 0.2,
+          "color": 16770736,
+          "ground": true
+        },
+        {
+          "id": "pwyatt",
+          "kind": "disc",
+          "anchor": "home",
+          "pos": [
+            1.25,
+            0.12,
+            -26.5
+          ],
+          "size": 2.8,
+          "soft": true,
+          "color": 16765072,
+          "opacity": 0.16,
+          "ground": true
+        },
+        {
+          "id": "junie",
+          "kind": "figure",
+          "look": "junie",
+          "anchor": "home",
+          "pos": [
+            -0.7,
+            0,
+            -23.9
+          ],
+          "yaw": 180,
+          "ground": true
+        },
+        {
+          "id": "tjunie",
+          "kind": "glow",
+          "anchor": "home",
+          "pos": [
+            -0.44999999999999996,
+            1.15,
+            -24.25
+          ],
+          "size": 0.2,
+          "color": 16770736,
+          "ground": true
+        },
+        {
+          "id": "pjunie",
+          "kind": "disc",
+          "anchor": "home",
+          "pos": [
+            -0.5499999999999999,
+            0.12,
+            -25.5
+          ],
+          "size": 2.8,
+          "soft": true,
+          "color": 16765072,
+          "opacity": 0.16,
+          "ground": true
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "anchor": "newsRoom",
+          "pos": [
+            -0.75,
+            1.62,
+            0.75
+          ],
+          "look": [
+            -2.55,
+            1.25,
+            3.6
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 5.3,
+          "anchor": "newsRoom",
+          "pos": [
+            -1.25,
+            1.55,
+            1.5
+          ],
+          "look": [
+            -2.55,
+            1.2,
+            3.6
+          ],
+          "fov": 42
+        },
+        {
+          "at": 5.4,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.35,
+            1.5,
+            2.55
+          ],
+          "look": [
+            -2.5,
+            1.45,
+            3.5
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 8.95,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.45,
+            1.47,
+            2.85
+          ],
+          "look": [
+            -2.5,
+            1.45,
+            3.5
+          ],
+          "fov": 30
+        },
+        {
+          "at": 9.0,
+          "anchor": "westernStage",
+          "pos": [
+            0,
+            1.5,
+            -5.4
+          ],
+          "look": [
+            0,
+            2.3,
+            2
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 22.85,
+          "anchor": "westernStage",
+          "pos": [
+            0,
+            1.5,
+            -4.9
+          ],
+          "look": [
+            0,
+            2.3,
+            2
+          ],
+          "fov": 40
+        },
+        {
+          "at": 22.9,
+          "anchor": "westernStage",
+          "pos": [
+            -0.6,
+            1.9,
+            -4.6
+          ],
+          "look": [
+            -0.7,
+            2.05,
+            0
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 28.95,
+          "anchor": "westernStage",
+          "pos": [
+            -0.7,
+            1.95,
+            -3.9
+          ],
+          "look": [
+            -0.9,
+            2.15,
+            0
+          ],
+          "fov": 38
+        },
+        {
+          "at": 29.0,
+          "anchor": "westernStage",
+          "pos": [
+            0,
+            1.7,
+            -4.9
+          ],
+          "look": [
+            0.1,
+            1.6,
+            0
+          ],
+          "fov": 44,
+          "cut": true
+        },
+        {
+          "at": 33.0,
+          "anchor": "westernStage",
+          "pos": [
+            -0.7,
+            0.95,
+            -2.7
+          ],
+          "look": [
+            -1.05,
+            0.6,
+            0
+          ],
+          "fov": 42,
+          "cut": true
+        },
+        {
+          "at": 35.75,
+          "anchor": "westernStage",
+          "pos": [
+            -0.75,
+            0.95,
+            -2.5
+          ],
+          "look": [
+            -1.05,
+            0.6,
+            0
+          ],
+          "fov": 42
+        },
+        {
+          "at": 35.8,
+          "anchor": "westernStage",
+          "pos": [
+            40.1,
+            1.35,
+            -3.0
+          ],
+          "look": [
+            40.05,
+            1.25,
+            0
+          ],
+          "fov": 42,
+          "cut": true
+        },
+        {
+          "at": 38.6,
+          "anchor": "westernStage",
+          "pos": [
+            41.35,
+            1.7,
+            -6.8
+          ],
+          "look": [
+            41.35,
+            1.5,
+            0
+          ],
+          "fov": 44,
+          "cut": true
+        },
+        {
+          "at": 40.8,
+          "anchor": "westernStage",
+          "pos": [
+            80,
+            1.75,
+            -2.3
+          ],
+          "look": [
+            80,
+            1.22,
+            0
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 45.65,
+          "anchor": "westernStage",
+          "pos": [
+            80,
+            1.75,
+            -2.1
+          ],
+          "look": [
+            80,
+            1.22,
+            0
+          ],
+          "fov": 38
+        },
+        {
+          "at": 45.7,
+          "anchor": "westernStage",
+          "pos": [
+            80.1,
+            1.5,
+            -1.5
+          ],
+          "look": [
+            80,
+            1.4,
+            0
+          ],
+          "fov": 32,
+          "cut": true
+        },
+        {
+          "at": 47.0,
+          "anchor": "westernStage",
+          "pos": [
+            120.0,
+            0.35,
+            -1.05
+          ],
+          "look": [
+            121.75,
+            0.15,
+            0
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 49.95,
+          "anchor": "westernStage",
+          "pos": [
+            120.0,
+            0.75,
+            -1.05
+          ],
+          "look": [
+            121.75,
+            1.2,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "at": 50.0,
+          "anchor": "westernStage",
+          "pos": [
+            120.25,
+            1.1,
+            -0.95
+          ],
+          "look": [
+            121.7,
+            1.08,
+            -0.02
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 54.95,
+          "anchor": "westernStage",
+          "pos": [
+            120.45,
+            1.08,
+            -0.85
+          ],
+          "look": [
+            121.7,
+            1.1,
+            -0.02
+          ],
+          "fov": 38
+        },
+        {
+          "at": 55.0,
+          "anchor": "westernStage",
+          "pos": [
+            120,
+            1.3,
+            -5.6
+          ],
+          "look": [
+            120,
+            1.2,
+            0
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 57.6,
+          "anchor": "westernStage",
+          "pos": [
+            119.45,
+            1.25,
+            -0.75
+          ],
+          "look": [
+            118.25,
+            1.25,
+            0
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 58.9,
+          "anchor": "westernStage",
+          "pos": [
+            120.55,
+            1.25,
+            -0.75
+          ],
+          "look": [
+            121.75,
+            1.2,
+            0
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 60.0,
+          "anchor": "westernStage",
+          "pos": [
+            120,
+            1.2,
+            -5.2
+          ],
+          "look": [
+            120,
+            1.05,
+            0
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 63.0,
+          "anchor": "westernStage",
+          "pos": [
+            119.05,
+            1.24,
+            -0.35
+          ],
+          "look": [
+            118.25,
+            1.26,
+            0
+          ],
+          "fov": 22,
+          "cut": true
+        },
+        {
+          "at": 63.5,
+          "anchor": "westernStage",
+          "pos": [
+            120.95,
+            1.2,
+            -0.35
+          ],
+          "look": [
+            121.7,
+            1.2,
+            0
+          ],
+          "fov": 22,
+          "cut": true
+        },
+        {
+          "at": 64.0,
+          "anchor": "westernStage",
+          "pos": [
+            120,
+            1.2,
+            -5.4
+          ],
+          "look": [
+            120,
+            1.1,
+            0
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 66.2,
+          "anchor": "westernStage",
+          "pos": [
+            119.25,
+            1.15,
+            -2.5
+          ],
+          "look": [
+            119.05,
+            1.08,
+            0
+          ],
+          "fov": 44,
+          "cut": true
+        },
+        {
+          "at": 67.7,
+          "anchor": "westernStage",
+          "pos": [
+            118.4,
+            1.35,
+            -1.5
+          ],
+          "look": [
+            118.3,
+            1.3,
+            0
+          ],
+          "fov": 36,
+          "cut": true
+        },
+        {
+          "at": 70.95,
+          "anchor": "westernStage",
+          "pos": [
+            118.35,
+            1.35,
+            -1.2
+          ],
+          "look": [
+            118.3,
+            1.3,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "at": 71.0,
+          "anchor": "westernStage",
+          "pos": [
+            120.65,
+            1.15,
+            -2.3
+          ],
+          "look": [
+            121.7,
+            1.0,
+            0
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 76.95,
+          "anchor": "westernStage",
+          "pos": [
+            120.8,
+            1.15,
+            -2.1
+          ],
+          "look": [
+            121.7,
+            1.0,
+            0
+          ],
+          "fov": 38
+        },
+        {
+          "at": 77.0,
+          "anchor": "westernStage",
+          "pos": [
+            121.85,
+            1.15,
+            -3.3
+          ],
+          "look": [
+            122.05,
+            0.75,
+            0
+          ],
+          "fov": 42,
+          "cut": true
+        },
+        {
+          "at": 81.95,
+          "anchor": "westernStage",
+          "pos": [
+            122.3,
+            1.05,
+            -2.9
+          ],
+          "look": [
+            122.35,
+            0.5,
+            0
+          ],
+          "fov": 42
+        },
+        {
+          "at": 82.0,
+          "anchor": "westernStage",
+          "pos": [
+            120,
+            1.35,
+            -5.4
+          ],
+          "look": [
+            120,
+            1.2,
+            0
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 89.25,
+          "anchor": "westernStage",
+          "pos": [
+            120,
+            1.6,
+            -6.2
+          ],
+          "look": [
+            120,
+            1.6,
+            0
+          ],
+          "fov": 46
+        },
+        {
+          "at": 89.3,
+          "anchor": "home",
+          "pos": [
+            4,
+            16,
+            -18
+          ],
+          "look": [
+            0.3,
+            0,
+            -27
+          ],
+          "fov": 46,
+          "cut": true,
+          "linear": true
+        },
+        {
+          "at": 96.0,
+          "anchor": "home",
+          "pos": [
+            2.5,
+            17,
+            -27
+          ],
+          "look": [
+            0.3,
+            1,
+            -47
+          ],
+          "fov": 52,
+          "linear": true
+        }
+      ],
+      "tracks": [
+        {
+          "at": 0,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "standby",
+            "header": "Tri-State 6",
+            "crawl": [
+              "Please stand by"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 0.2,
+          "do": "fade",
+          "to": 0,
+          "seconds": 1.6
+        },
+        {
+          "at": 4.9,
+          "do": "sfx",
+          "sfx": "tvOn"
+        },
+        {
+          "at": 5.4,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "hat",
+            "header": "Tri-State 6",
+            "crawl": [
+              "Please stand by"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 5.4,
+          "do": "glitch",
+          "amount": 0.5,
+          "seconds": 0.4
+        },
+        {
+          "at": 9.0,
+          "do": "sfx",
+          "sfx": "western",
+          "offset": 0
+        },
+        {
+          "at": 9.0,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": ""
+            }
+          }
+        },
+        {
+          "at": 9.7,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": "present"
+            }
+          }
+        },
+        {
+          "at": 13.0,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": "title"
+            }
+          }
+        },
+        {
+          "at": 13.0,
+          "do": "line",
+          "line": "western.1",
+          "radio": false
+        },
+        {
+          "at": 18.0,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": ""
+            }
+          }
+        },
+        {
+          "at": 18.3,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": "hero"
+            }
+          }
+        },
+        {
+          "at": 20.7,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": "ranger"
+            }
+          }
+        },
+        {
+          "at": 22.9,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": ""
+            }
+          }
+        },
+        {
+          "at": 23.0,
+          "do": "line",
+          "line": "western.2",
+          "radio": false
+        },
+        {
+          "at": 29.0,
+          "do": "line",
+          "line": "western.3",
+          "radio": false
+        },
+        {
+          "at": 35.8,
+          "do": "line",
+          "line": "western.4",
+          "radio": false
+        },
+        {
+          "at": 40.8,
+          "do": "line",
+          "line": "western.5",
+          "radio": false
+        },
+        {
+          "at": 42.0,
+          "do": "line",
+          "line": "western.6",
+          "radio": false
+        },
+        {
+          "at": 47.0,
+          "do": "line",
+          "line": "western.7",
+          "radio": false
+        },
+        {
+          "at": 50.0,
+          "do": "line",
+          "line": "western.8",
+          "radio": false
+        },
+        {
+          "at": 55.0,
+          "do": "line",
+          "line": "western.9",
+          "radio": false
+        },
+        {
+          "at": 60.0,
+          "do": "line",
+          "line": "western.10",
+          "radio": false
+        },
+        {
+          "at": 61.6,
+          "do": "line",
+          "line": "western.11",
+          "radio": false
+        },
+        {
+          "at": 64.0,
+          "do": "line",
+          "line": "western.12",
+          "radio": false
+        },
+        {
+          "at": 68.0,
+          "do": "line",
+          "line": "western.13",
+          "radio": false
+        },
+        {
+          "at": 71.0,
+          "do": "line",
+          "line": "western.14",
+          "radio": false
+        },
+        {
+          "at": 77.0,
+          "do": "line",
+          "line": "western.15",
+          "radio": false
+        },
+        {
+          "at": 82.0,
+          "do": "line",
+          "line": "western.16",
+          "radio": false
+        },
+        {
+          "at": 85.0,
+          "do": "osd",
+          "look": "technicolor",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": "end"
+            }
+          }
+        },
+        {
+          "at": 85.0,
+          "do": "line",
+          "line": "western.17",
+          "radio": false
+        },
+        {
+          "at": 89.3,
+          "do": "glitch",
+          "amount": 0.8,
+          "seconds": 0.35
+        },
+        {
+          "at": 89.3,
+          "do": "osd",
+          "look": "fromAbove",
+          "hour": 5.4,
+          "osd": {
+            "tv": {
+              "film": "above"
+            }
+          }
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "ellen",
+          "to": [
+            0.0,
+            0,
+            -51.5
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "tellen",
+          "to": [
+            0.25,
+            1.15,
+            -51.85
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "wyatt",
+          "to": [
+            1.7600000000000002,
+            0,
+            -49.9
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "twyatt",
+          "to": [
+            2.0100000000000002,
+            1.15,
+            -50.25
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "junie",
+          "to": [
+            -1.1199999999999999,
+            0,
+            -48.9
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "tjunie",
+          "to": [
+            -0.8699999999999999,
+            1.15,
+            -49.25
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "pellen",
+          "to": [
+            0.15,
+            0.12,
+            -53.1
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "pwyatt",
+          "to": [
+            1.9100000000000001,
+            0.12,
+            -51.5
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 89.32,
+          "do": "move",
+          "actor": "pjunie",
+          "to": [
+            -0.9699999999999999,
+            0.12,
+            -50.5
+          ],
+          "seconds": 9.0
+        },
+        {
+          "at": 90.0,
+          "do": "line",
+          "line": "western.18",
+          "radio": false
+        },
+        {
+          "at": 94.2,
+          "do": "fade",
+          "to": 1,
+          "seconds": 1.8
+        }
+      ],
+      "duration": 97.2
+    },
+    {
       "id": "day1.nightfall",
       "name": "Day 1: nightfall (the day fades to night)",
       "style": "firstPerson",

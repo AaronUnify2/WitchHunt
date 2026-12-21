@@ -176,7 +176,7 @@ cabin `config.news.tellAfter` (2) seconds, the world quiet; once (`news2Told`). 
 (`familyLooks.lindaPrice`), the studio's `dim` and `dead` monitors, `osd.tv.hotline`, the OTS `balloon` icon. Built by
 the scratchpad's `news/build3.py` (it writes the lines' holds too).
 
-## The aliens' Western: "The Ranger Falls Down" (script locked by Aaron, Dec 21; waiting on his take; not built)
+## The aliens' Western: "The Ranger Falls Down" (built Dec 21 to Aaron's script and take)
 
 **Aaron's idea and picks:** the greys, obsessed with Westerns, broadcast one they made themselves, to round out Part
 One. It's the **final scene** (after `plane.blackout`, before the END OF PART ONE card: nobody misses it), a **combo** of the
@@ -187,7 +187,8 @@ the army shot first and their man won the duel. The player was at both. Tom's a 
 lawman. It ends on what they really see: the station, live, from above.
 
 **The look:** greys in the kit's cowboy stages; a cardboard frontier town, two painted suns, strings showing; the staring
-donkey as the horse (it never moves: the scenery does); 4:3, scratched, sepia going purple. Silly, and played dead straight.
+donkey as the horse (it never moves: the scenery does); 4:3. It was to be scratched sepia; Aaron, with his take: "old
+school Technicolor film ... the title screen of a Western, they're very particular", so it's that. Silly, and played dead straight.
 
 | # | Shot | Narrator (the take) |
 |---|---|---|
@@ -202,7 +203,7 @@ donkey as the horse (it never moves: the scenery does); 4:3, scratched, sepia go
 | 8 | The draw. The hero's gun pops a flag of smoke. | "They drew. Our hero was faster. Remember that." |
 | 9 | The Ranger's still standing. He looks off camera. | "The Ranger fell down." (a pause) "The Ranger... fell down." |
 | 10 | He lies down, carefully, and folds his hands. THE END. | "And so the town was ours. The end." |
-| 11 | No sepia: the real station from above, live. Three torches going out of the gate, south, into the trees. | "See you soon, Ranger." |
+| 11 | The film stops: the real station from above, live. Three torches going out of the gate, south, into the trees. | "See you soon, Ranger." |
 | After | Black. END OF PART ONE. | |
 
 The last shot is Aaron's pick. The torches are the family going out after "Tom's voice" on the radio: Part Two's opening (`junieTaken`) already says so.
@@ -212,3 +213,28 @@ otherworldly narrator telling a campfire tale, imitating an old Western movie co
 Slow, gravelly Southern drawl, deadpan and completely sincere, with odd stresses on the wrong words and a slight
 metallic warble. Proud of the story. The last line is quiet, calm and cold.* Vocal Gender male; twangy guitar and
 theremin under it if it comes. Save as `public/audio/sfx/western.mp3`, with the time of each line's first word.
+
+### As built (Dec 21: `western.finale`, 97 s; the film's 80.3 s of it start at 9)
+
+Aaron's take is `western.mp3` (88.03 s, music all through, played whole). His first-word timestamps, in seconds into it:
+howdy 4; sky wagon 14; iron bird 20; horse 26.8; one milk 31.8; what it was for 33; a Ranger 38; big star 41; this
+county 46; four hundred 51; we measured 52.6; they drew 55 (run straight into "our hero was faster", 56: he liked it
+rushed, so it's one line); remember that 59; fell down 62; fell down 68; ours 73; the end 76; see you soon 81.
+
+- **When:** `CrashedPlane.blackout`: `plane.blackout`, then this, then END OF PART ONE (or the wake, with Part Two
+  out). Skippable. Seen from Tom's miles away, so the station is now drawn round the camera that's looking (`Game.update`,
+  `seenFrom`), and the narrator's lines are marked `radio: false`.
+- **Before the film (9 s):** the empty comms room, colour bars and PLEASE STAND BY (`station:crawl` news `standby`),
+  then in the snow a big smooth head in a cowboy hat (`hat`). Family hidden (`NewsReports`, `FINALE`).
+- **The film:** `render/westernFilm.js` (actor kind `western`, `start`: the cutscene's time the take begins). Four sets side
+  by side, unlit, high over the station (anchor `westernStage`, `config.news.westernHeight`); all of it a function of the
+  film's time, on the `FILM` table (his timestamps). Look `technicolor` (warm, soft, a little fringing and weave).
+- **The lettering:** `ui/filmCards.js` (SVG; osd `tv: { film: '<card>' }`), in the Rye font (`src/fonts`, SIL Open Font
+  License). Cards: "We, the people from above, have made a motion picture"; the title, "a true story", "in all of the colors";
+  "starring The Hero as the Hero"; "and Tom Hale as the Ranger (he was not available)"; "The End (of the Ranger)".
+- **Jokes added in the building:** the ray the saucer fires back, which the narrator leaves out; a grey hand from above sets
+  the crashed saucer straight; the shot pulls back to the crewman cranking the scenery; milk runs down the hero's face;
+  a crewman measures the street with a tape; the gun's flag says BANG; the signs (MORE SALOON, BANK (MONEY), JAIL (BAD)); the
+  Ranger looks off camera for help, and the hero points at the ground with his gun; the bank falls over.
+- **The last shot:** 80.3, look `fromAbove`: the station's gate, three torches going south to the trees.
+- Built by the scratchpad's `news/build4.py` (camera, events, and the lines' holds).
