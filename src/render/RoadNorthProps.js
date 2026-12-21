@@ -30,6 +30,56 @@ import { bakeParts, noise3, weatherFor } from './propKit.js';
 import { makeCanvas, toTexture, css } from './proceduralTextures.js';
 import { ChunkCuller } from './ChunkCuller.js';
 
+// Dec 21: the open bore's painting (a canvas, w x h): black, a faint far portal at the vanishing point, two rows of
+// lamps along the walls shrinking toward it, and the road's edges.
+// The bore's shape (the arch: straight sides up to the springline, a half circle over), its UVs 0..1 across it.
+export function boreGeometry(hw, spring) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw, 0);
+  shape.lineTo(hw, 0);
+  shape.lineTo(hw, spring);
+  shape.absarc(0, spring, hw, 0, Math.PI, false);
+  shape.lineTo(-hw, 0);
+  const geo = new THREE.ShapeGeometry(shape, 16);
+  const pos = geo.getAttribute('position');
+  const uv = geo.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + hw) / (2 * hw), pos.getY(i) / (spring + hw));
+  return geo;
+}
+
+export function paintBore(ctx, w, h) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, w, h);
+  const vx = w * 0.5;
+  const vy = h * 0.6;
+  const glow = ctx.createRadialGradient(vx, vy, 0, vx, vy, w * 0.09);
+  glow.addColorStop(0, 'rgba(150, 160, 170, 0.55)');
+  glow.addColorStop(1, 'rgba(150, 160, 170, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(70, 66, 60, 0.6)';
+  ctx.lineWidth = 2;
+  for (const sx of [0.08, 0.92]) {
+    ctx.beginPath();
+    ctx.moveTo(w * sx, h);
+    ctx.lineTo(vx, vy);
+    ctx.stroke();
+  }
+  for (const sx of [0.1, 0.9]) {
+    for (const t of [0.0, 0.38, 0.6, 0.73, 0.82, 0.88]) {
+      const x = w * sx + (vx - w * sx) * t;
+      const y = h * 0.34 + (vy - h * 0.34) * t;
+      const r = 7 * (1 - t) + 1;
+      const lamp = ctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+      lamp.addColorStop(0, 'rgba(255, 196, 110, 0.95)');
+      lamp.addColorStop(0.4, 'rgba(255, 170, 80, 0.45)');
+      lamp.addColorStop(1, 'rgba(255, 170, 80, 0)');
+      ctx.fillStyle = lamp;
+      ctx.fillRect(x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4);
+    }
+  }
+}
+
 export class RoadNorthProps {
   // cfg: config.map.roadNorth (look inside). weather: config.props.weather.
   constructor(cfg, weather = null) {
@@ -118,6 +168,7 @@ export class RoadNorthProps {
   // the barrier and its lamps and boards hidden (on), or back (off).
   setIntact(on) {
     if (this.damage) this.damage.visible = !on;
+    if (this.openBore) this.openBore.visible = Boolean(on);
   }
 
   // ---- the tunnel ----------------------------------------------------------------------------------
@@ -175,8 +226,13 @@ export class RoadNorthProps {
         this.box(p.wing.length / steps + 0.1, 0.3, 1.1, wx, base + h, wz, k.concreteDark, yaw);
       }
     }
-    // Dec 21: the bore's far end, black (the tunnel going on into the dark, when the fall's hidden: setIntact).
-    this.box(o.width, o.spring + half, 0.2, x0, base, p.back + 0.1, k.boreDark ?? 0x060606);
+    // Dec 21 (Aaron: it still looked caved in): the bore open, for the news's pictures (setIntact): its far end painted
+    // as the tunnel going on into the dark, its lamps running away to a glimmer of the far portal. Unlit and out of the
+    // fog (fogged, it read as a wall of grey stone). Hidden in play: the fall fills the bore.
+    this.openBore = new THREE.Mesh(this.hold(boreGeometry(half - 0.12, o.spring)), this.hold(new THREE.MeshBasicMaterial({ map: this.texture(256, 256, paintBore), fog: false })));
+    this.openBore.position.set(x0, base, p.face - 0.8); // in front of the cliff's face (the bore's back is behind it)
+    this.openBore.visible = false;
+    this.group.add(this.openBore);
     // The fall: rock and broken lining heaped in the bore to the crown, a little way in.
     this.bucket = this.damageParts;
     const fallZ = p.back + 0.6;

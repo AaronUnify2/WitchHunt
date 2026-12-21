@@ -105,7 +105,10 @@ prompt only in the comms room and taken back outside it, the family hidden and b
 Dec 21, rebuilt to the take: the outpost's first framings were fog (moved in close: the compound's flatbeds from 12-15 m,
 Sky 6 at 11-12 m up over the motor pool); a container hid the horde (moved up the road past the first helmet); the pan
 on "um" missed the man in black and showed the sky past the set (he moved to the desk's camera-left end, the lens
-widened to 38, and the studio got a dark surround).
+widened to 38, and the studio got a dark surround). After Aaron's play: the tunnel "still appeared to be caved in": with the fall
+hidden, the arch showed the cliff's rock face behind the headwall, fogged pale grey. The arch now takes a painted open
+bore (`RoadNorthProps.openBore`, `paintBore`: black, unlit and out of the fog, lamps receding to the far portal),
+shown only while the shot has the tunnel intact.
 
 ## The series (planned, not built)
 

@@ -12,6 +12,7 @@ import { tickerText, tickerAt, tvClock } from '../src/story/Cutscenes.js';
 import { validateCutscenes, cutsceneLength, localToWorld } from '../src/story/cutsceneTimeline.js';
 import { stationLayout, zoneOf } from '../src/base/stationLayout.js';
 import { STUDIO } from '../src/render/newsStudio.js';
+import { boreGeometry } from '../src/render/RoadNorthProps.js';
 import cutsceneData from '../src/data/cutscenes.json';
 import dialogueData from '../src/data/dialogue.json';
 import progressData from '../src/data/progress.json';
@@ -313,6 +314,22 @@ describe("the broadcast's pure parts", () => {
     expect(tvClock(6, 75)).toBe('6:01 AM');
     expect(tvClock(13.5, 0)).toBe('1:30 PM');
     expect(tvClock(0, 0)).toBe('12:00 AM');
+  });
+
+  it("paints the open tunnel's bore as the arch: up to the springline, a half circle over, its picture across it", () => {
+    const g = boreGeometry(3.6, 3.4);
+    const pos = g.getAttribute('position');
+    const uv = g.getAttribute('uv');
+    let top = 0;
+    for (let i = 0; i < pos.count; i++) {
+      top = Math.max(top, pos.getY(i));
+      expect(Math.abs(pos.getX(i))).toBeLessThanOrEqual(3.6 + 1e-6);
+      expect(uv.getX(i)).toBeGreaterThanOrEqual(-1e-6);
+      expect(uv.getX(i)).toBeLessThanOrEqual(1 + 1e-6);
+      expect(uv.getY(i)).toBeGreaterThanOrEqual(-1e-6);
+      expect(uv.getY(i)).toBeLessThanOrEqual(1 + 1e-6);
+    }
+    expect(top).toBeCloseTo(7, 5);
   });
 
   it("sets the desk's top under the anchor's forearms and the backdrop behind him", () => {
