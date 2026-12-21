@@ -6149,7 +6149,7 @@ export const config = {
       dangle: { seconds: 2.4, follow: 2.5, snap: 1.5 },
       heal: { seconds: 7 },
       regen: 15,
-      hearts: { canopy: 6.5, shell: 200, hp: 60, hitRadius: 0.4, pulse: 1.2 }, // (pass 2: 0.4, was 0.32: seen from under the canopy)
+      hearts: { canopy: 6.5, shell: 40, hp: 12, hitRadius: 0.4, pulse: 1.2 }, // (pass 2: 0.4, was 0.32: seen from under the canopy) (Dec 21, Aaron's playtest: shell 40, hp 12, a fifth of 200 / 60)
       debris: { every: [2.4, 3.8], flight: 1.1, reach: 1.4, damage: 8, lead: 0.5 },
       sway: { amount: 0.06, rate: 0.5 },
     },
