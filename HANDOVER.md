@@ -6,7 +6,7 @@
 played whole from the card) and his timestamps; the shot table is in docs/NEWS_PLAN.md ("Report 2 as built"). It's on
 from the farm call (`farmCall`) till the Pruitts' farm (`farmVisited`) on Day 3, Part One's last time at home (it was
 the dawn after the tunnel: hardly anyone would be home for it); Wyatt calls Tom in within 130 m of home (`news2.call`,
-`callWithin`). **Next: the aliens' Western**, scripted in docs/NEWS_PLAN.md, waiting on Aaron's OK and his take. After it, once Tom's out of the cabin (`outside()`, zoneOf <= 1) for `config.news.tellAfter` seconds
+`callWithin`). **Next: the aliens' Western**, scripted in docs/NEWS_PLAN.md, locked by Aaron, waiting on his Suno take (`western.mp3`) and timestamps. After it, once Tom's out of the cabin (`outside()`, zoneOf <= 1) for `config.news.tellAfter` seconds
 with the world quiet, Ellen's radio line plays (`REPORTS[].after`, `news2Told`). Each report's call now waits its own
 quiet moment (`quietFor`). New: `familyLooks.lindaPrice` (`config.people.lindaPrice`), `buildNewsStudio({ dim, dead })`
 (actor `dim`, `dead`), `osd.tv.hotline` (CSS `.tv-hotline`), the OTS `balloon` icon, speaker `linda` (silent). Build

@@ -176,7 +176,7 @@ cabin `config.news.tellAfter` (2) seconds, the world quiet; once (`news2Told`). 
 (`familyLooks.lindaPrice`), the studio's `dim` and `dead` monitors, `osd.tv.hotline`, the OTS `balloon` icon. Built by
 the scratchpad's `news/build3.py` (it writes the lines' holds too).
 
-## The aliens' Western: "The Ranger Falls Down" (draft script, Dec 21; not built)
+## The aliens' Western: "The Ranger Falls Down" (script locked by Aaron, Dec 21; waiting on his take; not built)
 
 **Aaron's idea and picks:** the greys, obsessed with Westerns, broadcast one they made themselves, to round out Part
 One. It's the **final scene** (after `plane.blackout`, before the END OF PART ONE card: nobody misses it), a **combo** of the
@@ -205,7 +205,7 @@ donkey as the horse (it never moves: the scenery does); 4:3, scratched, sepia go
 | 11 | No sepia: the real station from above, live. Three torches going out of the gate, south, into the trees. | "See you soon, Ranger." |
 | After | Black. END OF PART ONE. | |
 
-The torches are the family going out after "Tom's voice" on the radio: Part Two's opening (`junieTaken`) already says so.
+The last shot is Aaron's pick. The torches are the family going out after "Tom's voice" on the radio: Part Two's opening (`junieTaken`) already says so.
 
 **The Suno take:** one script, `[Pause]` between the lines, a longer one before the second "The Ranger". Tone: *An
 otherworldly narrator telling a campfire tale, imitating an old Western movie cowboy he has only heard on television.
