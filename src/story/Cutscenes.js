@@ -90,6 +90,7 @@ export class Cutscenes {
         <div class="tv-card"><div class="tv-card-logo"><span class="tv-six">6</span><span class="tv-ring-name">TRI-STATE</span></div><div class="tv-card-title"></div></div>
         <div class="tv-live"><span class="tv-live-tag">LIVE</span><span class="tv-live-where"></span></div>
         <div class="tv-ots"><div class="tv-ots-icon"></div><div class="tv-ots-title"></div></div>
+        <div class="tv-route"><div class="tv-route-icon"></div><div class="tv-route-text"><div class="tv-route-row"></div><div class="tv-route-row"></div><div class="tv-route-status"></div></div></div>
         <div class="tv-lower"><div class="tv-lower-tab"></div><div class="tv-lower-title"></div><div class="tv-lower-sub"></div></div>
         <div class="tv-strip"><div class="tv-bug"><span class="tv-six">6</span></div><div class="tv-clock"></div><div class="tv-ticker"><span></span></div></div>
       </div>
@@ -128,6 +129,9 @@ export class Cutscenes {
       ots: q('.tv-ots'),
       otsIcon: q('.tv-ots-icon'),
       otsTitle: q('.tv-ots-title'),
+      route: q('.tv-route'),
+      routeRows: [...this.el.querySelectorAll('.tv-route-row')],
+      routeStatus: q('.tv-route-status'),
       lower: q('.tv-lower'),
       tab: q('.tv-lower-tab'),
       title: q('.tv-lower-title'),
@@ -575,7 +579,11 @@ export class Cutscenes {
       case 'move':
         // Session 15b: to a point in another anchor's frame if the event names one.
         // Dec 1: lift: its height above the ground eases too (the dirt heaving), where a move's usually snaps to the end's.
-        if (actor) actor.move = { from: { ...actor.pos }, to: this.at(e.anchor ?? actor.anchor, e.to), t: 0, seconds: e.seconds ?? 1, lift: Boolean(e.lift) };
+        if (actor) {
+          const to = this.at(e.anchor ?? actor.anchor, e.to);
+          if (actor.spec.ground) to.y = this.world.ground.heightAt(to.x, to.z) + (e.to?.[1] ?? 0); // Dec 21: as its start
+          actor.move = { from: { ...actor.pos }, to, t: 0, seconds: e.seconds ?? 1, lift: Boolean(e.lift) };
+        }
         break;
       case 'pose':
         if (actor) {
@@ -724,16 +732,20 @@ export class Cutscenes {
     // Nov 2026: its sounds go through its own bus (a skip silences them); loop: held until it ends
     // (or a stop event: { do: 'sfx', stop: name, seconds }). Timed to the picture (files): offset
     // (seconds into the file), fadeIn, until (the cutscene's time it's silent by) and fade.
+    // Dec 21 (the news): a timed sound can be turned up or down as it plays: { do: 'sfx', level: name, to, seconds }.
     if (e.stop) {
       cur.loops.get(e.stop)?.stop(e.seconds ?? 0.3);
       cur.loops.delete(e.stop);
+    } else if (e.level) {
+      cur.loops.get(e.level)?.level?.(e.to ?? 1, e.seconds ?? 0.2);
     } else if (e.sfx && e.loop) {
       const held = this.sfx?.loop?.(e.sfx, cur.bus);
       if (held) cur.loops.set(e.sfx, held);
     } else if (e.sfx) {
       const timed = e.offset !== undefined || e.until !== undefined || e.fadeIn !== undefined;
       const timing = timed ? { offset: e.offset ?? 0, fadeIn: e.fadeIn ?? 0, stopAfter: e.until !== undefined ? e.until - e.at : null, fade: e.fade } : null;
-      this.sfx?.play(e.sfx, undefined, { bus: cur.bus, timing });
+      const played = this.sfx?.play(e.sfx, undefined, { bus: cur.bus, timing });
+      if (played && timed) cur.loops.set(e.sfx, played);
     }
   }
 
@@ -802,6 +814,14 @@ export class Cutscenes {
     t.ots.classList.toggle('hidden', !tv.ots);
     t.otsTitle.textContent = tv.ots?.title ?? '';
     t.otsIcon.dataset.icon = tv.ots?.icon ?? '';
+    // Dec 21 (Aaron: built word by word as Dale says it): a travel board, its rows and status each shown as given.
+    t.route.classList.toggle('hidden', !tv.route);
+    t.routeRows.forEach((row, i) => {
+      row.textContent = tv.route?.rows?.[i] ?? '';
+      row.classList.toggle('hidden', !tv.route?.rows?.[i]);
+    });
+    t.routeStatus.textContent = tv.route?.status ?? '';
+    t.routeStatus.classList.toggle('hidden', !tv.route?.status);
     t.lower.classList.toggle('hidden', !tv.lower);
     t.tab.textContent = tv.lower?.tab ?? '';
     t.tab.classList.toggle('hidden', !tv.lower?.tab);
@@ -916,6 +936,8 @@ export class Cutscenes {
     const studio = spec.kind === 'studio' ? buildNewsStudio() : null;
     const mesh = model ? model.mesh : (studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
+    // Dec 21 (the news: a horde on a road far from its anchor): ground: on the ground where it stands, not the anchor's.
+    if (spec.ground) pos.y = this.world.ground.heightAt(pos.x, pos.z) + (spec.pos?.[1] ?? 0);
     const anchor = this.anchor(spec.anchor);
     mesh.position.set(pos.x, pos.y, pos.z);
     mesh.rotation.y = anchor.yaw + ((spec.yaw ?? 0) * Math.PI) / 180;

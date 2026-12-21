@@ -37,6 +37,8 @@ export class RoadNorthProps {
     this.k = cfg.look;
     this.weather = weather ? weatherFor(weather, this.k.weather) : null;
     this.parts = new Map();
+    this.damageParts = new Map(); // Dec 21: the fall, the barrier: hidden for the news's pictures of it open (setIntact)
+    this.bucket = null;
     this.keep = [];
     this.seed = 21;
   }
@@ -49,11 +51,16 @@ export class RoadNorthProps {
     this.root.name = 'roadNorth';
     this.group = new THREE.Group(); // the road's end (culled as one)
     this.root.add(this.group);
+    this.damage = new THREE.Group(); // Dec 21: what the army did to it (setIntact hides it)
+    this.group.add(this.damage);
     this.culler = new ChunkCuller(64, 8);
     this.portal();
+    this.bucket = this.damageParts;
     this.barrier();
+    this.bucket = null;
     this.armyPost();
     this.flush();
+    this.flush(this.damageParts, this.damage);
     this.buildPostLights();
     this.rock(rockMaterial);
     this.mouthDark();
@@ -84,8 +91,9 @@ export class RoadNorthProps {
     if (g !== geo) geo.dispose();
     if (g.getAttribute('uv')) g.deleteAttribute('uv');
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rotX, yaw, rotZ, 'YXZ')), new THREE.Vector3(1, 1, 1)));
-    if (!this.parts.has(color)) this.parts.set(color, []);
-    this.parts.get(color).push(g);
+    const parts = this.bucket ?? this.parts;
+    if (!parts.has(color)) parts.set(color, []);
+    parts.get(color).push(g);
   }
 
   // A box whose base centre is at (x, y, z).
@@ -93,17 +101,23 @@ export class RoadNorthProps {
     this.put(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), color, x, y, z, yaw, rotX, rotZ);
   }
 
-  flush() {
+  flush(parts = this.parts, into = this.group) {
     const baseAt = (x, y, z) => this.ground.heightAt(x, z);
-    const geo = bakeParts(this.parts, { weather: this.weather, baseAt, seed: 21 });
-    this.parts.clear();
+    const geo = bakeParts(parts, { weather: this.weather, baseAt, seed: 21 });
+    parts.clear();
     if (!geo) return;
-    this.material = this.hold(new THREE.MeshLambertMaterial({ vertexColors: true }));
+    this.material ??= this.hold(new THREE.MeshLambertMaterial({ vertexColors: true }));
     const mesh = new THREE.Mesh(this.hold(geo), this.material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
-    this.group.add(mesh);
+    into.add(mesh);
+  }
+
+  // Dec 21 (the news: the tunnel shown open, before the army brought it down): the fall, the rubble on the road,
+  // the barrier and its lamps and boards hidden (on), or back (off).
+  setIntact(on) {
+    if (this.damage) this.damage.visible = !on;
   }
 
   // ---- the tunnel ----------------------------------------------------------------------------------
@@ -161,7 +175,10 @@ export class RoadNorthProps {
         this.box(p.wing.length / steps + 0.1, 0.3, 1.1, wx, base + h, wz, k.concreteDark, yaw);
       }
     }
+    // Dec 21: the bore's far end, black (the tunnel going on into the dark, when the fall's hidden: setIntact).
+    this.box(o.width, o.spring + half, 0.2, x0, base, p.back + 0.1, k.boreDark ?? 0x060606);
     // The fall: rock and broken lining heaped in the bore to the crown, a little way in.
+    this.bucket = this.damageParts;
     const fallZ = p.back + 0.6;
     for (let i = 0; i < 26; i++) {
       const fx = (this.rand() * 2 - 1) * (half - 0.4);
@@ -177,6 +194,7 @@ export class RoadNorthProps {
       const size = 0.25 + this.rand() * 0.5;
       this.put(new THREE.IcosahedronGeometry(size, 0), k.rubble, x0 + fx, this.ground.heightAt(x0 + fx, p.face) + size * 0.2, p.back + 2.2 + this.rand() * (depth - 1.6), this.rand() * 6, this.rand() * 6);
     }
+    this.bucket = null;
     // An old tunnel lamp on its bracket over the arch, and a conduit along the face.
     this.box(0.12, 0.12, 0.6, x0, base + o.spring + r + 1.1, p.face + 0.3, k.metal);
     this.box(0.5, 0.3, 0.35, x0, base + o.spring + r + 0.85, p.face + 0.62, k.metal);
@@ -689,10 +707,10 @@ export class RoadNorthProps {
     this.lamps = (this.lampSpots ?? []).map((s, i) => {
       const h = new THREE.Mesh(housing, hMat);
       h.position.set(s.x, s.y, s.z - 0.02);
-      this.group.add(h);
+      this.damage.add(h); // the barricades' lamps
       const lens = new THREE.Mesh(g, this.lampOff);
       lens.position.set(s.x, s.y, s.z + 0.06);
-      this.group.add(lens);
+      this.damage.add(lens);
       return { lens, phase: i % 2 ? 0.5 : 0 };
     });
     this.time = 0;
@@ -722,7 +740,7 @@ export class RoadNorthProps {
     });
     for (const s of [-1, 1]) {
       const cx = b.x + s * 2.15;
-      this.board(roadClosed, 1.5, 0.75, cx, y(cx, b.z) + 2.0, b.z + 0.1, 0);
+      this.board(roadClosed, 1.5, 0.75, cx, y(cx, b.z) + 2.0, b.z + 0.1, 0, 0, this.damage);
     }
     // The army's notice, wired to the middle of the jersey barriers.
     const notice = this.texture(512, 384, (ctx, w, h) => {
@@ -745,7 +763,7 @@ export class RoadNorthProps {
       ctx.fillText('VIOLATORS WILL BE DETAINED', w / 2, h * 0.86);
       grime(ctx, w, h, 160);
     });
-    this.board(notice, 1.2, 0.9, b.x, y(b.x, b.jersey) + 0.95, b.jersey + 0.2, 0, 0.04);
+    this.board(notice, 1.2, 0.9, b.x, y(b.x, b.jersey) + 0.95, b.jersey + 0.2, 0, 0.04, this.damage);
     // The tunnel's plaque, cast into the headwall over the arch.
     const p = l.portal;
     const plaque = this.texture(512, 128, (ctx, w, h) => {
@@ -805,11 +823,11 @@ export class RoadNorthProps {
     return this.hold(toTexture(canvas));
   }
 
-  board(texture, w, h, x, y, z, yaw, tilt = 0) {
+  board(texture, w, h, x, y, z, yaw, tilt = 0, parent = this.group) {
     const mesh = new THREE.Mesh(this.hold(new THREE.PlaneGeometry(w, h)), this.hold(new THREE.MeshLambertMaterial({ map: texture })));
     mesh.position.set(x, y, z);
     mesh.rotation.set(-tilt, yaw, 0);
-    this.group.add(mesh);
+    parent.add(mesh);
   }
 
   // ---- prints --------------------------------------------------------------------------------------

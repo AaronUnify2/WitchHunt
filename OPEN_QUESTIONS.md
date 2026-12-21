@@ -2,6 +2,8 @@
 
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
+**The news rebuilt to your take (Dec 21, later):** your Suno take and timestamps; my calls are #946-953. Try it from PLAYTEST round 124.
+
 **The TV news, report 1 (Dec 21):** `news.report1` built to your picks and the script we talked through. My calls are #934-945 below. Try it from PLAYTEST round 123.
 
 **Tom wakes in the comms room (Dec 18):** `opening.wake` rebuilt to your picks (about 20 s; the band as subtitles plus a crawl on the monitors; shelter in place, Site GZ, the cordon; the kids asleep). My calls are #923-933 below. Try it from PLAYTEST round 122.
@@ -107,6 +109,19 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | --- | --- | --- | --- |
 | 907 | **What changed.** | The stacked pink bars and the dark slot between them are gone. His lips are shaped out of the face (the lower one standing out about 3 mm, the upper 1.4 mm), painted a muted rose with soft edges, closed, with one thin line between and its corners tucked in; a soft shadow under the lower lip. | `MOUTHS.wyatt`, `mouthShade` in `render/familyLooks.js` |
 | 908 | **Ellen and Junie.** (Your ask, later the same day: done.) | Theirs are sculpted and painted the same way (`MOUTHS.ellen`, `MOUTHS.junie`), and all three lines are now fine tubes along the face's curve (`mouthLine`). All three heads are a finer sphere for it (96 x 76, about 14,600 triangles each, about 44,000 with all three in view): say if home runs slower on the tablet. | `sculptMouth`, `mouthLine` |
+
+## The news rebuilt to Aaron's take (Dec 21, later)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 946 | **Where line 7 starts.** | 36 s into the take (your list stops at 34; "...to the wider public" ends about there). Only its subtitle depends on it. | `say(T(36.0), "news1.dale.7")` in the build script; the line's `hold` |
+| 947 | **The TV under Junie.** | Down to 35% over 0.15 s as she speaks (19.45 s), back up over 0.4 s at 20.9; the chopper to 20% and back to 45%. | the `level` events in `news.report1` |
+| 948 | **The chopper loop.** | At 45% under Dale, from 13.5 s to 22 s (the outpost and the station). | the `level` / `stop` events for `chopper` |
+| 949 | **The outpost shots.** | From the ground: 12-15 m from the compound's flatbeds, drifting toward a truck. Sky 6: 11-12 m up over the motor pool, 20 m out. Both tagged EARLIER, at 9 o'clock's light (fog: the world's view ends at the draw distance). | the `outpost` keys at 10 and 13.5 s |
+| 950 | **The horde.** | 14 of the dead (two police) on the outpost's road beyond the first helmet, walking 2.4-3.2 m at a long lens (fov 24) with a little shake; tagged VIEWER VIDEO. | the `h1`-`h14` actors; the build script's `HC`, `HCAM` |
+| 951 | **The tunnel shot.** | FILE footage, 11 o'clock's light; its fall, the rubble on the road, the barricades, their lamps and both notices hidden from 24.9 s to 31 s (and on any end); the army's post on the shoulder stays (a checkpoint). The bore's end is black. | `RoadNorthProps.setIntact`; the `news:tunnel` events |
+| 952 | **The travel board.** | Top right: the Route 9 shield, ROUTE 9 NORTH (27), LAUREL GAP TUNNEL (28), a green OPEN (30), each popping in. A lower third under it: TRAVEL / For residents leaving the area. | `osd.tv.route`; CSS `.tv-route` |
+| 953 | **The man in black.** | The mib figure, standing in the dark off the desk's camera-left end, watching Dale. Dale glances at him at 33.1 s; the camera drifts to him from 34 to 34.55 (widening to 38) and cuts back to Dale at 34.9. The studio's surround is dark blue-black. | the `agent` actor; the build script's `MIB`; `newsStudio.js` |
 
 ## The TV news, report 1 (Dec 21)
 

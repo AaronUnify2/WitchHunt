@@ -189,6 +189,9 @@ export function buildNewsStudio() {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), basic({ color: 0x0a1428 }));
   floor.rotation.x = -Math.PI / 2;
   group.add(floor);
+  // Dec 21 (the man in black, just off the set): the studio's dark beyond the set, not the sky it's built in.
+  const dark = new THREE.Mesh(new THREE.BoxGeometry(24, 12, 24).translate(0, 5.9, 0), basic({ color: 0x0e1420, side: THREE.BackSide }));
+  group.add(dark);
   // The desk: its painted front, a top with a pale edge, a dark body behind.
   const d = S.desk;
   const front = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), basic({ map: tex(paintDeskFront()) }));

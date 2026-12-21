@@ -590,7 +590,7 @@
       "light": 0.1,
       "handBack": 1.0,
       "rewatch": true,
-      "_note": "Dec 21, 2026 (Aaron's picks, docs/NEWS_PLAN.md): the first of a planned series of TV news reports. Dawn 1, on the watch button in the comms room (story/NewsReports.js). Cuts between the room (the family gathered at the three CRTs; newsRoom: the cabin's middle, on its floor, the comms room ahead) and the broadcast (its own 4:3 picture and graphics: osd.tv; the studio set high over the station: newsStudio; the helicopter's pictures over the real forest: home). The cover story (a chemical release at a federal research site); Ellen guarded in front of the kids (a look at Tom, his own view); the road north said to be open (Day 3's tunnel); Dale's crack and Junie noticing; a normal sign-off. The anchor's voice and the intro sting are to come from Suno (docs/AUDIO_CUES.md: newsIntro, dale1a-g, tvOn, chopper): silent until they're uploaded; retime to them then. Built by a script kept out of the repo. Its people are its own (the station's family hidden while it plays); Tom is stood behind them.",
+      "_note": "Dec 21, 2026 (Aaron's picks, docs/NEWS_PLAN.md): the first of a planned series of TV news reports. Dawn 1, on the watch button in the comms room (story/NewsReports.js). Timed to Aaron's take (sfx news1: Dale's seven lines with the intro music under them, one file, played whole and turned down under Junie's line) and his shot list on its timestamps: the card (0), Dale (1.5), the outpost's compound and its trucks (10), Sky 6 over the outpost (13.5), the station (19; Junie: 'That's our tower!'), a horde on the outpost's road (22), the Laurel Gap tunnel open (25; the travel board built on 27, 28, 30; news:tunnel hides its fall and barrier), the studio (31), the man in black just off the set on Dale's 'um' (34), the sign-off (36). Before it the TV comes on (tvOn); after it the family talk in the room (Ellen's look at Tom; the tunnel; 'Gas station first'). Anchors: newsRoom (the cabin's middle, the comms room ahead), newsStudio (the studio, high over the station), outpost, home, newsTunnel (the tunnel's headwall). Built by a script kept out of the repo. Its people are its own (the station's family hidden while it plays); Tom is stood behind them.",
       "actors": [
         {
           "id": "studio",
@@ -612,6 +612,18 @@
             0,
             0
           ]
+        },
+        {
+          "id": "agent",
+          "kind": "figure",
+          "look": "mib",
+          "anchor": "newsStudio",
+          "pos": [
+            -2.0,
+            0,
+            -0.3
+          ],
+          "yaw": 98.5
         },
         {
           "id": "ellen",
@@ -648,6 +660,202 @@
             2.75
           ],
           "yaw": 152.1
+        },
+        {
+          "id": "h1",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            49.63,
+            0,
+            -39.07
+          ],
+          "yaw": -133.1
+        },
+        {
+          "id": "h2",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            51.72,
+            0,
+            -37.49
+          ],
+          "yaw": -121.2
+        },
+        {
+          "id": "h3",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "police",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            52.01,
+            0,
+            -39.17
+          ],
+          "yaw": -126.6
+        },
+        {
+          "id": "h4",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            53.83,
+            0,
+            -37.64
+          ],
+          "yaw": -117.4
+        },
+        {
+          "id": "h5",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            52.05,
+            0,
+            -41.53
+          ],
+          "yaw": -133.6
+        },
+        {
+          "id": "h6",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            54.16,
+            0,
+            -39.59
+          ],
+          "yaw": -123.1
+        },
+        {
+          "id": "h7",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            53.89,
+            0,
+            -41.36
+          ],
+          "yaw": -128.8
+        },
+        {
+          "id": "h8",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            55.88,
+            0,
+            -39.58
+          ],
+          "yaw": -120.0
+        },
+        {
+          "id": "h9",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "police",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            55.5,
+            0,
+            -41.51
+          ],
+          "yaw": -126.0
+        },
+        {
+          "id": "h10",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            54.8,
+            0,
+            -43.71
+          ],
+          "yaw": -132.7
+        },
+        {
+          "id": "h11",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            57.39,
+            0,
+            -41.26
+          ],
+          "yaw": -122.1
+        },
+        {
+          "id": "h12",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            56.89,
+            0,
+            -43.36
+          ],
+          "yaw": -127.9
+        },
+        {
+          "id": "h13",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            58.29,
+            0,
+            -42.76
+          ],
+          "yaw": -124.2
+        },
+        {
+          "id": "h14",
+          "kind": "figure",
+          "look": "zombie",
+          "variant": "citizen",
+          "anchor": "outpost",
+          "ground": true,
+          "pos": [
+            59.98,
+            0,
+            -41.75
+          ],
+          "yaw": -119.5
         }
       ],
       "camera": [
@@ -668,7 +876,7 @@
           "cut": true
         },
         {
-          "at": 2.4,
+          "at": 2.15,
           "anchor": "newsRoom",
           "pos": [
             -0.95,
@@ -683,7 +891,7 @@
           "fov": 44
         },
         {
-          "at": 2.4,
+          "at": 2.2,
           "anchor": "newsStudio",
           "pos": [
             0.35,
@@ -699,7 +907,7 @@
           "cut": true
         },
         {
-          "at": 5.6,
+          "at": 3.7,
           "anchor": "newsStudio",
           "pos": [
             0.4,
@@ -715,7 +923,7 @@
           "cut": true
         },
         {
-          "at": 10.2,
+          "at": 7.55,
           "anchor": "newsStudio",
           "pos": [
             0.0,
@@ -730,7 +938,7 @@
           "fov": 30
         },
         {
-          "at": 10.69,
+          "at": 7.6,
           "anchor": "newsStudio",
           "pos": [
             -0.35,
@@ -746,39 +954,72 @@
           "cut": true
         },
         {
-          "at": 17.27,
-          "anchor": "newsRoom",
+          "at": 12.2,
+          "anchor": "outpost",
           "pos": [
-            -1.55,
-            1.5,
-            3.05
+            -7,
+            2.0,
+            5
           ],
           "look": [
-            -2.3000000000000003,
-            1.5,
-            1.9
-          ],
-          "fov": 34,
-          "cut": true
-        },
-        {
-          "at": 19.27,
-          "anchor": "newsRoom",
-          "pos": [
-            -1.7,
-            1.68,
-            1.1
-          ],
-          "look": [
-            -2.25,
-            1.5,
-            2.1
+            -19,
+            1.6,
+            13
           ],
           "fov": 42,
           "cut": true
         },
         {
-          "at": 20.19,
+          "at": 15.65,
+          "anchor": "outpost",
+          "pos": [
+            -8,
+            2.0,
+            7
+          ],
+          "look": [
+            -15,
+            1.8,
+            20
+          ],
+          "fov": 42,
+          "linear": true
+        },
+        {
+          "at": 15.7,
+          "anchor": "outpost",
+          "pos": [
+            4,
+            12,
+            -6
+          ],
+          "look": [
+            0,
+            0,
+            14
+          ],
+          "fov": 42,
+          "cut": true,
+          "linear": true
+        },
+        {
+          "at": 21.15,
+          "anchor": "outpost",
+          "pos": [
+            -10,
+            11,
+            -1
+          ],
+          "look": [
+            -8,
+            0,
+            16
+          ],
+          "fov": 42,
+          "linear": true
+        },
+        {
+          "at": 21.2,
           "anchor": "home",
           "pos": [
             30,
@@ -795,15 +1036,15 @@
           "linear": true
         },
         {
-          "at": 26.73,
+          "at": 24.15,
           "anchor": "home",
           "pos": [
-            16,
-            21,
-            -25
+            18,
+            21.5,
+            -27
           ],
           "look": [
-            9,
+            8,
             6,
             0
           ],
@@ -811,103 +1052,117 @@
           "linear": true
         },
         {
-          "at": 26.74,
-          "anchor": "newsStudio",
+          "at": 24.2,
+          "anchor": "outpost",
           "pos": [
-            0.0,
-            1.12,
-            -2.9
+            41.0,
+            1.9,
+            -31.0
           ],
           "look": [
-            0.0,
-            0.98,
-            0.0
+            53.0,
+            0.4,
+            -39.5
           ],
-          "fov": 30,
+          "fov": 24,
           "cut": true
         },
         {
-          "at": 33.66,
-          "anchor": "newsRoom",
+          "at": 27.15,
+          "anchor": "outpost",
           "pos": [
-            -2.2,
-            1.45,
-            3.05
+            41.4,
+            1.85,
+            -31.3
           ],
           "look": [
-            -1.45,
-            1.5,
-            2.25
+            52.0,
+            0.4,
+            -38.5
+          ],
+          "fov": 22,
+          "linear": true
+        },
+        {
+          "at": 27.2,
+          "anchor": "newsTunnel",
+          "pos": [
+            3.0,
+            2.3,
+            -30
+          ],
+          "look": [
+            0,
+            3.6,
+            0
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 33.15,
+          "anchor": "newsTunnel",
+          "pos": [
+            1.6,
+            2.5,
+            -21
+          ],
+          "look": [
+            0,
+            3.8,
+            0
+          ],
+          "fov": 38,
+          "linear": true
+        },
+        {
+          "at": 33.2,
+          "anchor": "newsStudio",
+          "pos": [
+            0.9,
+            1.3,
+            -3.2
+          ],
+          "look": [
+            0,
+            1.1,
+            0
           ],
           "fov": 34,
           "cut": true
         },
         {
-          "at": 36.99,
-          "anchor": "newsRoom",
-          "pos": [
-            -1.0,
-            1.5,
-            3.1
-          ],
-          "look": [
-            -1.8250000000000002,
-            1.45,
-            2.075
-          ],
-          "fov": 40,
-          "cut": true
-        },
-        {
-          "at": 40.72,
+          "at": 36.15,
           "anchor": "newsStudio",
           "pos": [
-            -0.35,
-            1.2,
-            -2.4
+            0.8,
+            1.28,
+            -2.95
           ],
           "look": [
-            0.25,
-            1.08,
+            0,
+            1.1,
             0
           ],
-          "fov": 28,
-          "cut": true
+          "fov": 34
         },
         {
-          "at": 46.66,
-          "anchor": "newsRoom",
+          "at": 36.75,
+          "anchor": "newsStudio",
           "pos": [
-            -0.9,
-            1.55,
-            1.3
+            0.8,
+            1.28,
+            -2.95
           ],
           "look": [
-            -2.15,
+            -1.2,
             1.4,
-            2.4
+            -0.5
           ],
-          "fov": 42,
-          "cut": true
+          "fov": 38
         },
         {
-          "at": 49.87,
-          "anchor": "newsRoom",
-          "pos": [
-            -1.35,
-            1.5,
-            3.0
-          ],
-          "look": [
-            -2.2,
-            1.52,
-            1.9
-          ],
-          "fov": 36,
-          "cut": true
-        },
-        {
-          "at": 54.19,
+          "at": 37.1,
           "anchor": "newsStudio",
           "pos": [
             0.0,
@@ -923,38 +1178,7 @@
           "cut": true
         },
         {
-          "at": 59.19,
-          "anchor": "newsStudio",
-          "pos": [
-            0.0,
-            1.2,
-            -1.55
-          ],
-          "look": [
-            0.0,
-            1.12,
-            0.0
-          ],
-          "fov": 30
-        },
-        {
-          "at": 59.44,
-          "anchor": "newsRoom",
-          "pos": [
-            -2.1,
-            1.15,
-            3.2
-          ],
-          "look": [
-            -2.95,
-            1.1,
-            2.75
-          ],
-          "fov": 36,
-          "cut": true
-        },
-        {
-          "at": 62.86,
+          "at": 38.2,
           "anchor": "newsStudio",
           "pos": [
             0.0,
@@ -970,7 +1194,7 @@
           "cut": true
         },
         {
-          "at": 68.46,
+          "at": 41.65,
           "anchor": "newsStudio",
           "pos": [
             0.35,
@@ -985,7 +1209,7 @@
           "fov": 34
         },
         {
-          "at": 68.7,
+          "at": 41.7,
           "anchor": "newsRoom",
           "pos": [
             -0.75,
@@ -998,6 +1222,86 @@
             3.6
           ],
           "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 43.0,
+          "anchor": "newsRoom",
+          "pos": [
+            -1.7,
+            1.68,
+            1.1
+          ],
+          "look": [
+            -2.25,
+            1.5,
+            2.1
+          ],
+          "fov": 42,
+          "cut": true
+        },
+        {
+          "at": 45.2,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.2,
+            1.45,
+            3.05
+          ],
+          "look": [
+            -1.45,
+            1.5,
+            2.25
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 48.3,
+          "anchor": "newsRoom",
+          "pos": [
+            -1.0,
+            1.5,
+            3.1
+          ],
+          "look": [
+            -1.83,
+            1.45,
+            2.08
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 51.6,
+          "anchor": "newsRoom",
+          "pos": [
+            -0.9,
+            1.55,
+            1.3
+          ],
+          "look": [
+            -2.15,
+            1.4,
+            2.4
+          ],
+          "fov": 42,
+          "cut": true
+        },
+        {
+          "at": 54.4,
+          "anchor": "newsRoom",
+          "pos": [
+            -1.7,
+            1.68,
+            1.1
+          ],
+          "look": [
+            -2.25,
+            1.45,
+            2.0
+          ],
+          "fov": 40,
           "cut": true
         }
       ],
@@ -1038,7 +1342,7 @@
           "line": "news1.junie.1"
         },
         {
-          "at": 2.4,
+          "at": 2.2,
           "do": "osd",
           "look": "broadcast",
           "hour": 12,
@@ -1049,12 +1353,20 @@
           }
         },
         {
-          "at": 2.4,
-          "do": "music",
-          "sting": "newsIntro"
+          "at": 2.2,
+          "do": "sfx",
+          "sfx": "news1",
+          "offset": 0
         },
         {
-          "at": 5.6,
+          "at": 2.2,
+          "do": "gaze",
+          "actor": "agent",
+          "toward": "dale",
+          "y": 1.1
+        },
+        {
+          "at": 3.7,
           "do": "osd",
           "look": "broadcast",
           "hour": 12,
@@ -1080,7 +1392,7 @@
           }
         },
         {
-          "at": 5.6,
+          "at": 3.7,
           "do": "emit",
           "event": "station:crawl",
           "payload": {
@@ -1099,27 +1411,12 @@
           }
         },
         {
-          "at": 5.8,
+          "at": 3.7,
           "do": "line",
           "line": "news1.dale.1"
         },
         {
-          "at": 5.8,
-          "do": "sfx",
-          "sfx": "dale1a"
-        },
-        {
-          "at": 10.69,
-          "do": "line",
-          "line": "news1.dale.2"
-        },
-        {
-          "at": 10.69,
-          "do": "sfx",
-          "sfx": "dale1b"
-        },
-        {
-          "at": 10.69,
+          "at": 7.6,
           "do": "osd",
           "look": "broadcast",
           "hour": 12,
@@ -1149,39 +1446,19 @@
           }
         },
         {
-          "at": 17.27,
-          "do": "osd",
-          "look": null,
-          "hour": null,
-          "osd": null
-        },
-        {
-          "at": 17.37,
+          "at": 7.6,
           "do": "line",
-          "line": "news1.ellen.1"
+          "line": "news1.dale.2"
         },
         {
-          "at": 19.47,
-          "do": "face",
-          "actor": "ellen",
-          "toward": "player",
-          "seconds": 0.55
-        },
-        {
-          "at": 19.57,
-          "do": "gaze",
-          "actor": "ellen",
-          "target": "camera"
-        },
-        {
-          "at": 20.19,
+          "at": 12.2,
           "do": "osd",
           "look": "broadcast",
           "hour": 9,
           "osd": {
             "tv": {
               "tag": "Earlier",
-              "where": "Sky 6",
+              "where": "Alder County",
               "clock": true,
               "ticker": [
                 "Federal officials: chemical release 'contained'",
@@ -1193,14 +1470,15 @@
                 "Weather: fog this morning, clearing by afternoon"
               ],
               "lower": {
-                "title": "Laurel Gap: the view from Sky 6",
-                "sub": "Airspace now closed"
+                "tab": "Breaking news",
+                "title": "Federal site: northern Alder County",
+                "sub": "Officials: 'an industrial chemical'"
               }
             }
           }
         },
         {
-          "at": 20.19,
+          "at": 12.2,
           "do": "emit",
           "event": "station:crawl",
           "payload": {
@@ -1219,56 +1497,63 @@
           }
         },
         {
-          "at": 20.19,
+          "at": 15.5,
           "do": "line",
           "line": "news1.dale.3"
         },
         {
-          "at": 20.19,
-          "do": "sfx",
-          "sfx": "dale1c"
+          "at": 15.7,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 9,
+          "osd": {
+            "tv": {
+              "tag": "Earlier",
+              "where": "Sky 6",
+              "clock": true,
+              "ticker": [
+                "Federal officials: chemical release 'contained'",
+                "National Guard closes roads into northern Alder County",
+                "FAA restricts airspace over the county until further notice",
+                "Air Force: lights seen over county Tuesday 'a weather balloon'",
+                "Local man repeats Bigfoot claims to reporters",
+                "High school football: Friday's game postponed",
+                "Weather: fog this morning, clearing by afternoon"
+              ],
+              "lower": {
+                "title": "Northern Alder County from Sky 6",
+                "sub": "Airspace now closed"
+              }
+            }
+          }
         },
         {
-          "at": 20.19,
+          "at": 15.7,
           "do": "sfx",
           "sfx": "chopper",
           "loop": true
         },
         {
-          "at": 20.97,
-          "do": "gaze",
-          "actor": "ellen"
-        },
-        {
-          "at": 21.02,
-          "do": "face",
-          "actor": "ellen",
-          "to": [
-            -2.5,
-            0,
-            3.6
-          ],
-          "seconds": 0.6
-        },
-        {
-          "at": 24.71,
-          "do": "line",
-          "line": "news1.junie.2"
-        },
-        {
-          "at": 26.74,
+          "at": 15.7,
           "do": "sfx",
-          "stop": "chopper",
-          "seconds": 0.2
+          "level": "chopper",
+          "to": 0.45,
+          "seconds": 0
         },
         {
-          "at": 26.74,
+          "at": 20.1,
+          "do": "line",
+          "line": "news1.dale.4"
+        },
+        {
+          "at": 21.2,
           "do": "osd",
           "look": "broadcast",
-          "hour": 12,
+          "hour": 9,
           "osd": {
             "tv": {
-              "live": true,
+              "tag": "Earlier",
+              "where": "Sky 6",
               "clock": true,
               "ticker": [
                 "Federal officials: chemical release 'contained'",
@@ -1281,90 +1566,264 @@
               ],
               "lower": {
                 "tab": "Breaking news",
-                "title": "Residents told: stay indoors",
-                "sub": "Do not approach affected persons"
+                "title": "Residents told: stay indoors"
               }
             }
           }
         },
         {
-          "at": 26.74,
-          "do": "emit",
-          "event": "station:crawl",
-          "payload": {
-            "news": "anchor",
-            "header": "Special report",
-            "crawl": [
-              "Federal officials: chemical release 'contained'",
-              "National Guard closes roads into northern Alder County",
-              "FAA restricts airspace over the county until further notice",
-              "Air Force: lights seen over county Tuesday 'a weather balloon'",
-              "Local man repeats Bigfoot claims to reporters",
-              "High school football: Friday's game postponed",
-              "Weather: fog this morning, clearing by afternoon"
-            ],
-            "speed": 26
+          "at": 21.65,
+          "do": "sfx",
+          "level": "news1",
+          "to": 0.35,
+          "seconds": 0.15
+        },
+        {
+          "at": 21.65,
+          "do": "sfx",
+          "level": "chopper",
+          "to": 0.2,
+          "seconds": 0.15
+        },
+        {
+          "at": 21.7,
+          "do": "line",
+          "line": "news1.junie.2"
+        },
+        {
+          "at": 23.1,
+          "do": "sfx",
+          "level": "news1",
+          "to": 1,
+          "seconds": 0.4
+        },
+        {
+          "at": 23.1,
+          "do": "sfx",
+          "level": "chopper",
+          "to": 0.45,
+          "seconds": 0.4
+        },
+        {
+          "at": 23.2,
+          "do": "line",
+          "line": "news1.dale.4b"
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h1",
+          "to": [
+            47.67,
+            0,
+            -37.68
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h2",
+          "to": [
+            49.56,
+            0,
+            -35.96
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h3",
+          "to": [
+            49.64,
+            0,
+            -37.49
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h4",
+          "to": [
+            51.26,
+            0,
+            -35.82
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h5",
+          "to": [
+            50.1,
+            0,
+            -40.14
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h6",
+          "to": [
+            52.0,
+            0,
+            -38.06
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h7",
+          "to": [
+            51.52,
+            0,
+            -39.68
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h8",
+          "to": [
+            53.31,
+            0,
+            -37.76
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h9",
+          "to": [
+            53.54,
+            0,
+            -40.13
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h10",
+          "to": [
+            52.63,
+            0,
+            -42.18
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h11",
+          "to": [
+            55.02,
+            0,
+            -39.59
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h12",
+          "to": [
+            54.32,
+            0,
+            -41.53
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h13",
+          "to": [
+            56.33,
+            0,
+            -41.37
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.1,
+          "do": "move",
+          "actor": "h14",
+          "to": [
+            57.82,
+            0,
+            -40.22
+          ],
+          "seconds": 3.2
+        },
+        {
+          "at": 24.2,
+          "do": "sfx",
+          "stop": "chopper",
+          "seconds": 0.2
+        },
+        {
+          "at": 24.2,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 9,
+          "osd": {
+            "tv": {
+              "tag": "Viewer video",
+              "where": "",
+              "clock": true,
+              "ticker": [
+                "Federal officials: chemical release 'contained'",
+                "National Guard closes roads into northern Alder County",
+                "FAA restricts airspace over the county until further notice",
+                "Air Force: lights seen over county Tuesday 'a weather balloon'",
+                "Local man repeats Bigfoot claims to reporters",
+                "High school football: Friday's game postponed",
+                "Weather: fog this morning, clearing by afternoon"
+              ],
+              "lower": {
+                "tab": "Breaking news",
+                "title": "Reports of confused, violent people",
+                "sub": "Do not approach them"
+              }
+            }
           }
         },
         {
-          "at": 26.84,
+          "at": 24.2,
+          "do": "shake",
+          "amount": 0.25,
+          "seconds": 3.0
+        },
+        {
+          "at": 27.1,
+          "do": "emit",
+          "event": "news:tunnel",
+          "payload": {
+            "intact": true
+          }
+        },
+        {
+          "at": 27.2,
           "do": "line",
-          "line": "news1.dale.4"
+          "line": "news1.dale.5"
         },
         {
-          "at": 26.84,
-          "do": "sfx",
-          "sfx": "dale1d"
-        },
-        {
-          "at": 33.66,
-          "do": "osd",
-          "look": null,
-          "hour": null,
-          "osd": null
-        },
-        {
-          "at": 33.76,
-          "do": "line",
-          "line": "news1.wyatt.1"
-        },
-        {
-          "at": 36.79,
-          "do": "gaze",
-          "actor": "ellen",
-          "toward": "wyatt",
-          "y": 1.45
-        },
-        {
-          "at": 36.79,
-          "do": "gaze",
-          "actor": "wyatt",
-          "toward": "ellen",
-          "y": 1.5
-        },
-        {
-          "at": 37.09,
-          "do": "line",
-          "line": "news1.ellen.2"
-        },
-        {
-          "at": 40.72,
-          "do": "gaze",
-          "actor": "ellen"
-        },
-        {
-          "at": 40.72,
-          "do": "gaze",
-          "actor": "wyatt"
-        },
-        {
-          "at": 40.72,
+          "at": 27.2,
           "do": "osd",
           "look": "broadcast",
-          "hour": 12,
+          "hour": 11,
           "osd": {
             "tv": {
-              "live": true,
+              "tag": "File",
+              "where": "Laurel Gap tunnel",
               "clock": true,
               "ticker": [
                 "Federal officials: chemical release 'contained'",
@@ -1377,69 +1836,117 @@
               ],
               "lower": {
                 "tab": "Travel",
-                "title": "Route 9 north open via Laurel Gap",
-                "sub": "For residents leaving the area"
-              },
-              "ots": {
-                "title": "Route 9 north",
-                "icon": "road"
+                "title": "For residents leaving the area"
               }
             }
           }
         },
         {
-          "at": 40.82,
-          "do": "line",
-          "line": "news1.dale.5"
-        },
-        {
-          "at": 40.82,
-          "do": "sfx",
-          "sfx": "dale1e"
-        },
-        {
-          "at": 46.66,
+          "at": 29.2,
           "do": "osd",
-          "look": null,
-          "hour": null,
-          "osd": null
+          "look": "broadcast",
+          "hour": 11,
+          "osd": {
+            "tv": {
+              "tag": "File",
+              "where": "Laurel Gap tunnel",
+              "clock": true,
+              "ticker": [
+                "Federal officials: chemical release 'contained'",
+                "National Guard closes roads into northern Alder County",
+                "FAA restricts airspace over the county until further notice",
+                "Air Force: lights seen over county Tuesday 'a weather balloon'",
+                "Local man repeats Bigfoot claims to reporters",
+                "High school football: Friday's game postponed",
+                "Weather: fog this morning, clearing by afternoon"
+              ],
+              "lower": {
+                "tab": "Travel",
+                "title": "For residents leaving the area"
+              },
+              "route": {
+                "rows": [
+                  "Route 9 North"
+                ]
+              }
+            }
+          }
         },
         {
-          "at": 46.66,
-          "do": "gaze",
-          "actor": "wyatt",
-          "toward": "ellen",
-          "y": 1.5
+          "at": 30.2,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 11,
+          "osd": {
+            "tv": {
+              "tag": "File",
+              "where": "Laurel Gap tunnel",
+              "clock": true,
+              "ticker": [
+                "Federal officials: chemical release 'contained'",
+                "National Guard closes roads into northern Alder County",
+                "FAA restricts airspace over the county until further notice",
+                "Air Force: lights seen over county Tuesday 'a weather balloon'",
+                "Local man repeats Bigfoot claims to reporters",
+                "High school football: Friday's game postponed",
+                "Weather: fog this morning, clearing by afternoon"
+              ],
+              "lower": {
+                "tab": "Travel",
+                "title": "For residents leaving the area"
+              },
+              "route": {
+                "rows": [
+                  "Route 9 North",
+                  "Laurel Gap Tunnel"
+                ]
+              }
+            }
+          }
         },
         {
-          "at": 46.76,
-          "do": "line",
-          "line": "news1.wyatt.2"
+          "at": 32.2,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 11,
+          "osd": {
+            "tv": {
+              "tag": "File",
+              "where": "Laurel Gap tunnel",
+              "clock": true,
+              "ticker": [
+                "Federal officials: chemical release 'contained'",
+                "National Guard closes roads into northern Alder County",
+                "FAA restricts airspace over the county until further notice",
+                "Air Force: lights seen over county Tuesday 'a weather balloon'",
+                "Local man repeats Bigfoot claims to reporters",
+                "High school football: Friday's game postponed",
+                "Weather: fog this morning, clearing by afternoon"
+              ],
+              "lower": {
+                "tab": "Travel",
+                "title": "For residents leaving the area"
+              },
+              "route": {
+                "rows": [
+                  "Route 9 North",
+                  "Laurel Gap Tunnel"
+                ],
+                "status": "Open"
+              }
+            }
+          }
         },
         {
-          "at": 49.77,
-          "do": "gaze",
-          "actor": "ellen",
-          "toward": "wyatt",
-          "y": 1.45
+          "at": 33.2,
+          "do": "emit",
+          "event": "news:tunnel",
+          "payload": {
+            "intact": false
+          }
         },
         {
-          "at": 49.97,
-          "do": "line",
-          "line": "news1.ellen.3"
-        },
-        {
-          "at": 54.19,
-          "do": "gaze",
-          "actor": "ellen"
-        },
-        {
-          "at": 54.19,
-          "do": "gaze",
-          "actor": "wyatt"
-        },
-        {
-          "at": 54.19,
+          "at": 33.2,
           "do": "osd",
           "look": "broadcast",
           "hour": 12,
@@ -1464,46 +1971,53 @@
           }
         },
         {
-          "at": 54.29,
+          "at": 33.2,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "anchor",
+            "header": "Special report",
+            "crawl": [
+              "Federal officials: chemical release 'contained'",
+              "National Guard closes roads into northern Alder County",
+              "FAA restricts airspace over the county until further notice",
+              "Air Force: lights seen over county Tuesday 'a weather balloon'",
+              "Local man repeats Bigfoot claims to reporters",
+              "High school football: Friday's game postponed",
+              "Weather: fog this morning, clearing by afternoon"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 33.2,
           "do": "line",
           "line": "news1.dale.6"
         },
         {
-          "at": 54.29,
-          "do": "sfx",
-          "sfx": "dale1f"
-        },
-        {
-          "at": 56.39,
+          "at": 35.3,
           "do": "gaze",
           "actor": "dale",
           "anchor": "newsStudio",
           "pos": [
-            -2.2,
-            1.6,
-            -2.0
+            -2.0,
+            1.72,
+            -0.3
           ]
         },
         {
-          "at": 57.49,
+          "at": 37.05,
           "do": "gaze",
           "actor": "dale",
           "target": "camera"
         },
         {
-          "at": 59.44,
-          "do": "osd",
-          "look": null,
-          "hour": null,
-          "osd": null
-        },
-        {
-          "at": 59.54,
+          "at": 38.2,
           "do": "line",
-          "line": "news1.junie.3"
+          "line": "news1.dale.7"
         },
         {
-          "at": 62.86,
+          "at": 38.2,
           "do": "osd",
           "look": "broadcast",
           "hour": 12,
@@ -1527,24 +2041,14 @@
           }
         },
         {
-          "at": 62.96,
-          "do": "line",
-          "line": "news1.dale.7"
-        },
-        {
-          "at": 62.96,
-          "do": "sfx",
-          "sfx": "dale1g"
-        },
-        {
-          "at": 68.7,
+          "at": 41.7,
           "do": "osd",
           "look": null,
           "hour": null,
           "osd": null
         },
         {
-          "at": 68.7,
+          "at": 41.7,
           "do": "emit",
           "event": "station:crawl",
           "payload": {
@@ -1563,24 +2067,99 @@
           }
         },
         {
-          "at": 69.3,
+          "at": 42.1,
+          "do": "line",
+          "line": "news1.ellen.1"
+        },
+        {
+          "at": 43.2,
+          "do": "face",
+          "actor": "ellen",
+          "toward": "player",
+          "seconds": 0.55
+        },
+        {
+          "at": 43.3,
+          "do": "gaze",
+          "actor": "ellen",
+          "target": "camera"
+        },
+        {
+          "at": 44.7,
+          "do": "gaze",
+          "actor": "ellen"
+        },
+        {
+          "at": 44.75,
           "do": "face",
           "actor": "ellen",
           "to": [
-            0.5,
+            -2.5,
             0,
-            0.6
+            3.6
           ],
-          "seconds": 1.0
+          "seconds": 0.6
         },
         {
-          "at": 70.5,
+          "at": 45.3,
+          "do": "line",
+          "line": "news1.wyatt.1"
+        },
+        {
+          "at": 48.1,
+          "do": "gaze",
+          "actor": "ellen",
+          "toward": "wyatt",
+          "y": 1.45
+        },
+        {
+          "at": 48.1,
+          "do": "gaze",
+          "actor": "wyatt",
+          "toward": "ellen",
+          "y": 1.5
+        },
+        {
+          "at": 48.4,
+          "do": "line",
+          "line": "news1.ellen.2"
+        },
+        {
+          "at": 51.7,
+          "do": "line",
+          "line": "news1.wyatt.2"
+        },
+        {
+          "at": 54.4,
+          "do": "gaze",
+          "actor": "wyatt"
+        },
+        {
+          "at": 54.5,
+          "do": "line",
+          "line": "news1.ellen.3"
+        },
+        {
+          "at": 55.4,
+          "do": "face",
+          "actor": "ellen",
+          "toward": "player",
+          "seconds": 0.6
+        },
+        {
+          "at": 55.5,
+          "do": "gaze",
+          "actor": "ellen",
+          "target": "camera"
+        },
+        {
+          "at": 57.9,
           "do": "fade",
           "to": 1,
           "seconds": 0.8
         }
       ],
-      "duration": 71.4
+      "duration": 58.9
     },
     {
       "id": "day1.nightfall",

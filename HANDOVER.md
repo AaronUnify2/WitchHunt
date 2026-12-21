@@ -1,6 +1,17 @@
 # Handover
 
-## Newest: the TV news, report 1 (Dec 21)
+## Newest: the TV news, report 1 (Dec 21), rebuilt to Aaron's take
+
+**Later on Dec 21:** Aaron's sounds are in (`tvOn`, `chopper`, and Dale's seven lines as one Suno take with the
+intro music under it: `news1.mp3`, cut 0.5 s from its end), and he gave a shot list on the take's timestamps.
+`news.report1` was rebuilt to it (about 59 s; the shot table: docs/NEWS_PLAN.md). His picks: the family "Hybrid"
+(Junie's cry over the broadcast, the rest after), the army base = the outpost up close, the tunnel shown open, Junie's
+off-camera line cut. New: `{ do: 'sfx', level: name, to, seconds }` (a timed sound turned up or down as it plays;
+`Sfx.playSample` returns a handle); actor `ground: true`; `RoadNorthProps.setIntact` (the `news:tunnel` event);
+`osd.tv.route` (the travel board); the studio's dark surround. The build script is the scratchpad's
+`news/build2.py` (it also writes the lines' holds into dialogue.json so each subtitle's gone before the next is due).
+PLAYTEST round 124; OPEN_QUESTIONS #946-953. **Next numbers: OPEN_QUESTIONS #954, PLAYTEST round 125.**
+
 
 **Where things stand:** on `claude/nifty-turing-916eib`. **1751 tests pass**, the build is clean. Earlier the same day (on `main`): the out-of-ammo prompt names the weapon cross; the Hanged's hearts at a fifth of their health. Then Aaron asked for cutscene work: a breaking-news routine at the comms terminal with the family commenting. Planned with him (draft, critique, revise, his picks in multiple choice, then the script talked through before building: his ask), then built: **`news.report1`** (docs/NEWS_PLAN.md). **Waiting on:** his play (PLAYTEST round 123; OPEN_QUESTIONS #934-945) and **his Suno files** (the intro sting and the anchor's voice: docs/AUDIO_CUES.md test 4). When they come: set `silent: true` on `config.story.speakers.dale` and retime the scene to the takes.
 
@@ -16,7 +27,7 @@
 - **`story/NewsReports.js`** holds the report list (`REPORTS`: flag, window, call, cutscene); add reports 2 and 3 there.
 - **Headless:** the scratchpad's `news/shots.cjs` (Skip intro, Tom into the comms room, `cutscenes.play('news.report1')`, step and render only when capturing) and `news/build.py` (writes the cutscene into `cutscenes.json` as text: the file's formatting is mixed, so never re-dump it whole). Neither is in the repo.
 
-**Logging:** PLAYTEST round 123; OPEN_QUESTIONS #934-945. Next numbers: OPEN_QUESTIONS #946, PLAYTEST round 124.
+**Logging:** PLAYTEST round 123; OPEN_QUESTIONS #934-945.
 
 ## Before that: the Act One enemy rework (Dec 9), the plot's sweep and `opening.wake` (Dec 18)
 

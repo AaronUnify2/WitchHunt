@@ -3039,9 +3039,9 @@ export const config = {
       tom: { name: 'Tom', color: '#c8d0b8', blipFreq: 300 },
       radio: { name: 'Radio', color: '#a8b0a0', blipFreq: 440 },
       band: { name: 'Emergency band', color: '#e08a6a', blipFreq: 300 }, // Dec 18: the broadcasts Ellen tunes through in the opening (opening.wake)
-      // Dec 21 (the news, news.report1; Aaron's picks): the TV's anchor. His voice is to come from Suno (docs/AUDIO_CUES.md,
-      // dale1a-g); set silent: true once it's in, so the blips don't play over it.
-      dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210 },
+      // Dec 21 (the news, news.report1; Aaron's picks): the TV's anchor. His voice is Aaron's Suno take (news1.mp3: all
+      // seven lines and the intro music in one), so no blips.
+      dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210, silent: true }, // Dec 21: his voice is in (news1.mp3)
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
       amos: { name: "A man's voice", color: '#b8ae94', blipFreq: 210 }, // Session 27: the Caller in Amos Pruitt's voice (1903), at the railway cutting

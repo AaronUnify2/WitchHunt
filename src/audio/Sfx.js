@@ -157,6 +157,27 @@ export class Sfx {
       env.gain.linearRampToValueAtTime(0, end);
       src.stop(end + 0.02);
     }
+    // Dec 21 (the news: Dale's take, turned down under the family's lines): a handle, as a loop's.
+    return {
+      level: (to, seconds = 0) => {
+        const now = ctx.currentTime;
+        env.gain.cancelScheduledValues(now);
+        env.gain.setValueAtTime(env.gain.value, now);
+        if (seconds <= 0) env.gain.setValueAtTime(to, now);
+        else env.gain.linearRampToValueAtTime(to, now + seconds);
+      },
+      stop: (seconds = 0.3) => {
+        const now = ctx.currentTime;
+        env.gain.cancelScheduledValues(now);
+        env.gain.setValueAtTime(env.gain.value, now);
+        env.gain.linearRampToValueAtTime(0, now + seconds);
+        try {
+          src.stop(now + seconds + 0.02);
+        } catch {
+          // already stopped
+        }
+      },
+    };
   }
 
   // A controller press doesn't let a page start audio; the next tap or key does.

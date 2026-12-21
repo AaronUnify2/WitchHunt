@@ -16,6 +16,12 @@
 //    studio, high over the station where nothing of the world gets into the shot), named so the debug menu's
 //    replay places it too.
 //
+//  - Dec 21 (Aaron's take: Dale's voice and the intro music in one file, news1.mp3, his shot list on its timestamps):
+//    the broadcast's pictures are the real places: the outpost (its compound up close, then from Sky 6), the
+//    station, a horde on the outpost's road, and the Laurel Gap tunnel (anchor newsTunnel: the headwall's face, the
+//    road ahead to the south) shown open, as it was before the army brought it down: the cutscene emits
+//    'news:tunnel' { intact } and the fall and the barrier are hidden till it says otherwise (or it ends).
+//
 // Saved through its flag (news1Seen, data/progress.json). Events: 'news:offered' { id }, 'news:seen' { id }.
 
 import { holdFamily, restoreFamily, wakeAnchors } from './openingWake.js';
@@ -61,8 +67,12 @@ export class NewsReports {
       const c = this.station.layout.centre;
       return { x: c.x, z: c.z, yaw: 0, dy: this.nc.studioHeight };
     });
+    // Looking into the tunnel from the road: the headwall's face, north ahead (into the rock).
+    const rn = this.world?.map?.roadNorth;
+    if (rn) this.cutscenes?.namedAnchors?.set('newsTunnel', () => ({ x: rn.portal.x, z: rn.portal.face, yaw: 0 }));
     const ids = new Set(REPORTS.map((r) => r.cutscene));
     this.unsubscribers = [
+      this.bus.on('news:tunnel', ({ intact }) => this.world?.roadNorthProps?.setIntact?.(Boolean(intact))),
       this.bus.on('cutscene:started', ({ id }) => {
         if (!ids.has(id)) return;
         this.playing = id;
@@ -72,6 +82,7 @@ export class NewsReports {
       this.bus.on('cutscene:ended', ({ id }) => {
         if (!ids.has(id)) return;
         this.playing = null;
+        this.world?.roadNorthProps?.setIntact?.(false); // skipped mid-shot: the tunnel's fallen in again
         restoreFamily(this.station.renderer?.family, this.familyHeld);
         this.familyHeld = null;
         const report = REPORTS.find((r) => r.cutscene === id);

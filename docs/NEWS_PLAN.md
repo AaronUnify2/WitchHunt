@@ -33,30 +33,35 @@ lines; the anchor polished, small cracks showing; **a normal sign-off** (the pic
 names kept (Tri-State 6, Dale Whitcomb, Alder County, Route 9). He'll make the intro sting and the anchor's voice in
 Suno (docs/AUDIO_CUES.md, test 4).
 
-## The script (as built; every line a draft)
+## The script (rebuilt Dec 21 to Aaron's take; every line a draft)
 
-| Shot | What happens / what's said |
-|---|---|
-| Room | The monitors flick from static to the SPECIAL REPORT card. **Junie:** "Mom! It's coming on!" |
-| TV | The title card (the 6 in its ring, SPECIAL REPORT wiping in) and the sting. |
-| Studio | LIVE; BREAKING NEWS: CHEMICAL RELEASE AT FEDERAL SITE. **Dale:** "Good morning. We're following a developing story in northern Alder County." |
-| Studio | The hazard box over his shoulder. **Dale:** "Overnight, an accident at a federal research site released what officials are calling an industrial chemical." |
-| Room, Ellen | **Ellen** (to the kids, steady): "See? They know what it is." |
-| Room, Tom's view | She turns to him, a look only he sees, and back to the screens. |
-| Sky 6 | EARLIER, over the compound in the morning fog, the tower. **Dale:** "Our helicopter took these pictures before the airspace was closed." **Junie:** "That's our tower!" |
-| Studio | RESIDENTS TOLD: STAY INDOORS. **Dale:** "Residents should stay indoors. There are reports of people acting confused, even violent. Do not approach them." |
-| Room, Wyatt | **Wyatt:** "Confused. ...Is anyone coming to get us?" |
-| Room | Ellen turns to him. **Ellen:** "When it's safe. They'll come when it's safe." |
-| Studio | The Route 9 shield. **Dale:** "If you're leaving the area, Route 9 north through the Laurel Gap tunnel remains open." |
-| Room | **Wyatt:** "The tunnel, Mom. We could get out." **Ellen:** "Not with those things on the road. Gas station first." |
-| Studio, close | **Dale:** "Officials stress there is no danger to the wider... to the wider public." He glances off camera. |
-| Room, Junie | **Junie:** "He keeps looking at someone off camera." |
-| Studio | **Dale:** "Stay indoors, and stay with Tri-State 6. We'll bring you more as we have it." |
-| Room | The card again; Ellen turns away first. Black, and back up with everyone in their places. |
+Aaron made the anchor's voice in Suno as one take, with the intro music folded under it ("despite the fact that I
+requested the speech not to have any music in the background ... it's worked out in our favor"), and gave a shot list
+on its timestamps. The take (`public/audio/sfx/news1.mp3`) plays whole from the title card, cut 0.5 s from its end
+(noise). It has no gaps, so the family's reactions moved (his pick, "Hybrid"): only Junie's cry plays over the
+broadcast, the TV turned down under it; the rest is a conversation in the room after the sign-off. Junie's
+"He keeps looking at someone off camera" is cut (his pick: the shot of the man in black says it).
 
-About 71 s at the subtitles' reading pace (the anchor's lines are long; the voice will set the real timing). Before
-it: Junie's call ("Dad! The TV's working! Come and see!") a few quiet seconds into Dawn 1. After it, on Day 3, Ellen's
-tunnel call remembers it ("The news said the Laurel Gap tunnel was open...").
+| Take time | Shot | What's said |
+|---|---|---|
+| (before) | The room: the monitors come on (`tvOn`). | **Junie:** "Mom! It's coming on!" |
+| 0 | The SPECIAL REPORT card, over the take's intro music. | |
+| 1.5 | The studio, LIVE: CHEMICAL RELEASE AT FEDERAL SITE. | **Dale:** "Good morning! We're following a developing story in northern Alder County." |
+| 5.4 | Closer; the hazard box over his shoulder. | **Dale:** "Overnight, an accident at a federal research site released what officials are calling an industrial chemical." |
+| 10 | EARLIER: the outpost's compound from the ground, its flatbeds, containers and trucks. | |
+| 13.5 | EARLIER, Sky 6: over the outpost (the chopper loop). | **Dale:** "Our helicopter took these pictures before the airspace was closed." |
+| 17.9 / 19 | Sky 6 over the station. | **Dale:** "Residents should stay indoors." **Junie** (19.5, the TV down under her): "That's our tower!" |
+| 22 | VIEWER VIDEO, handheld: a horde shuffling up the outpost's road toward the camera. | **Dale:** "There are reports of people acting confused, even violent. Do not approach them." |
+| 25 | FILE: the Laurel Gap tunnel, open (its fall and the barrier hidden for the shot); the travel board builds as he says it: ROUTE 9 NORTH (27), LAUREL GAP TUNNEL (28), OPEN (30). | **Dale:** "If you're leaving the area, Route 9 north, through the Laurel Gap tunnel, remains open." |
+| 31 | The studio. He glances off to camera-left (33). On "um" (34) the camera drifts off him to a man in black standing in the dark just off the set; a cut back for "to the wider public". | **Dale:** "Officials stress there is no danger to the wider... um... to the wider public." |
+| 36 | The sign-off, widening. | **Dale:** "Stay indoors, and stay with Tri-State 6. We'll bring you more as we have it!" |
+| 39.5 | The room, the card on the monitors. | **Ellen** (to the kids): "See? They know what it is." Then, in Tom's view, her look at him. **Wyatt:** "Confused. ...Is anyone coming to get us?" **Ellen:** "When it's safe. They'll come when it's safe." **Wyatt:** "The tunnel, Mom. We could get out." **Ellen** (turning to Tom): "Not with those things on the road. Gas station first." Black. |
+
+About 59 s. Line 7's start (36) is estimated (Aaron's list stops at 34); the rest are his. Before it: Junie's call
+("Dad! The TV's working! Come and see!") a few quiet seconds into Dawn 1. After it, on Day 3, Ellen's tunnel call
+remembers it ("The news said the Laurel Gap tunnel was open...").
+
+The first build's script (before the take; about 71 s at reading pace) cut to the family between Dale's lines.
 
 ## As built
 
@@ -77,8 +82,15 @@ tunnel call remembers it ("The news said the Laurel Gap tunnel was open...").
   eyes front. Turns a figure's head (within `config.family.look`).
 - **The monitors** (`render/alertCrawl.js`): a spec with `news: 'card' | 'anchor' | 'chopper'` draws the report at
   CRT size (the title card, the anchor at his desk, the helicopter's treetops), the ticker as its crawl.
-- **Sounds:** `newsIntro` (a sting), `tvOn`, `chopper` (a loop) and the anchor's lines `dale1a`-`g`: Suno, to come;
-  silent until then.
+- **Sounds (Aaron's, Suno):** `news1` (the take: the intro music and Dale's seven lines, played whole, timed: no
+  random pitch), `tvOn`, `chopper` (a loop, at 0.45 under him). A timed cutscene sound can be turned up or down as it
+  plays (`{ do: 'sfx', level: name, to, seconds }`; `Sfx.playSample` returns a handle). Dale's speaker is `silent`.
+- **Dec 21, the take's shots:** the outpost (its anchor), the station (`home`), the horde (zombie actors marked
+  `ground`: stood on the ground where they are, not at their anchor's height), the tunnel (`newsTunnel`: the
+  headwall's face, from `world.map.roadNorth`; the cutscene emits `news:tunnel` { intact } and
+  `RoadNorthProps.setIntact` hides its fall, the rubble on the road, the barricades, their lamps and boards; the
+  bore's end is black), the travel board (`osd.tv.route` { rows, status }), the man in black (`mib`, in the studio,
+  which now has a dark surround: off the set isn't sky).
 
 ## Checked headless
 
@@ -89,6 +101,11 @@ anchor's suit washed grey (the studio's actor light, 0.04); the helicopter shot 
 draw distance, 80 m on the default preset: the shot is close over the compound, 25-45 m out, at 9 o'clock's light);
 the desk below his forearms (0.9 m); his shirt front a bib (a narrow V). A flow check: the call heard in the yard, the
 prompt only in the comms room and taken back outside it, the family hidden and back, the flag, never offered again.
+
+Dec 21, rebuilt to the take: the outpost's first framings were fog (moved in close: the compound's flatbeds from 12-15 m,
+Sky 6 at 11-12 m up over the motor pool); a container hid the horde (moved up the road past the first helmet); the pan
+on "um" missed the man in black and showed the sky past the set (he moved to the desk's camera-left end, the lens
+widened to 38, and the studio got a dark surround).
 
 ## The series (planned, not built)
 

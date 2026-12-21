@@ -169,35 +169,20 @@ hiss cut dead). Prompts to follow with the next batch.
 
 ---
 
-## Test 4: the TV news (Dec 21, `news.report1`)
+## Test 4: the TV news (Dec 21, `news.report1`): done
 
-Aaron (Dec 21): "I'll use Suno to make us a news intro song, as well as for the voice of the anchor." The scene
-(Dawn 1, the comms room's monitors; docs/NEWS_PLAN.md) already plays each file at its moment; until a file is
-uploaded that sound is silent (the subtitles carry it). **Once the voice is in:** set `silent: true` on
-`config.story.speakers.dale` (so the letter blips stop) and retime the scene to the takes (`news.report1` in
-`src/data/cutscenes.json`: each line starts when the one before it has been said).
+Aaron (Dec 21): "I'll use Suno to make us a news intro song, as well as for the voice of the anchor." Uploaded the same
+day: `tvOn.mp3`, `chopper.mp3` (a loop) and the anchor in **one take**, the intro music folded under it (Suno's Speech
+mode added it; it suited). That take is `public/audio/sfx/news1.mp3` (cut 0.5 s from its end: noise; the upload,
+`dale1_full.mp3`, is in git history). The scene plays it whole and is timed to Aaron's timestamps (docs/NEWS_PLAN.md);
+`newsIntro` and `dale1a`-`g` aren't needed. Dale's speaker is `silent` (no blips).
 
-| File | Folder | Suno tool | Prompt |
-|---|---|---|---|
-| `newsIntro.mp3` (4-6 s) | `public/audio/music` | Normal song, **instrumental** (trim to the sting) | Early 2000s local TV news intro sting, urgent breaking news theme, punchy brass stabs and timpani hits over driving synth strings and a ticking clock pulse, bright and dramatic, ends on a big held chord, no vocals |
-| `tvOn.mp3` (under 1 s) | `public/audio/sfx` | **Sounds**, one-shot | An old CRT television switching on: a sharp electrical pop, a rising high-pitched whine and the crackle of static charge on the glass, small room |
-| `chopper.mp3` LOOP, 6-10 s | `public/audio/sfx` | **Sounds**, loop | A news helicopter heard from its own cabin camera feed, steady rotor thump and turbine whine, slightly muffled and compressed like a TV broadcast, no music, seamless loop |
-
-**Dale Whitcomb, Tri-State 6's anchor** (seven lines; one file each, in `public/audio/sfx`). The same voice for all
-seven: **Suno, spoken word**, with this style: *Spoken word, no music, a warm baritone American local TV news anchor
-in his fifties reading live on air in a studio in 2003, measured and reassuring, crisp diction, slight broadcast
-compression, dry room.* Put the line in as the lyrics. Line 6 is where he cracks: he loses his place for a beat
-and starts again.
-
-| File | His line |
-|---|---|
-| `dale1a.mp3` | Good morning. We're following a developing story in northern Alder County. |
-| `dale1b.mp3` | Overnight, an accident at a federal research site released what officials are calling an industrial chemical. |
-| `dale1c.mp3` | Our helicopter took these pictures before the airspace was closed. |
-| `dale1d.mp3` | Residents should stay indoors. There are reports of people acting confused, even violent. Do not approach them. |
-| `dale1e.mp3` | If you're leaving the area, Route 9 north through the Laurel Gap tunnel remains open. |
-| `dale1f.mp3` | Officials stress there is no danger to the wider... (a pause, a glance away) ...to the wider public. |
-| `dale1g.mp3` | Stay indoors, and stay with Tri-State 6. We'll bring you more as we have it. |
+What worked in Suno's Speech mode (Aaron's 20 downloads a month: preview free, download only the keeper): the lines as
+one script, `[Pause]` between them, and a Tone with energy (the first, "measured and reassuring", came out robotic):
+*An upbeat, energetic American local TV morning news anchor in his fifties, live on air in 2003. Bright, confident and
+polished, with a smile in his voice. Punchy, natural delivery with lively pitch and strong emphasis on key words, like
+a seasoned showman who loves the camera. Warm baritone.* Punctuation steers it ("Good morning!", "um..." for the
+stumble). Advanced: Vocal Gender male, Background music off, Variety up a step.
 
 ---
 
