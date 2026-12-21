@@ -25,6 +25,7 @@
 // Saved through its flag (news1Seen, data/progress.json). Events: 'news:offered' { id }, 'news:seen' { id }.
 
 import { holdFamily, restoreFamily, wakeAnchors } from './openingWake.js';
+import { DEBUG } from '../debug/DebugMenu.js';
 
 // The reports, in order. flag: set as it's watched; from / until: the flags that open and close its window;
 // call: the line that calls Tom in; cutscene: what plays.
@@ -62,7 +63,8 @@ export class NewsReports {
     this.familyHeld = null;
     this.playing = null;
     const anchors = () => wakeAnchors(this.station.layout.cabin, this.station.floorY, (x, z) => this.world.ground.heightAt(x, z));
-    this.cutscenes?.namedAnchors?.set('newsRoom', () => anchors().comms);
+    this.roomAnchor = () => anchors().comms; // the cutscene's own lookup needs one playing: the debug button uses this
+    this.cutscenes?.namedAnchors?.set('newsRoom', this.roomAnchor);
     this.cutscenes?.namedAnchors?.set('newsStudio', () => {
       const c = this.station.layout.centre;
       return { x: c.x, z: c.z, yaw: 0, dy: this.nc.studioHeight };
@@ -148,6 +150,27 @@ export class NewsReports {
     if (!this.offered) return;
     this.watch?.cancel(this.offered);
     this.offered = null;
+  }
+
+  // Dec 21 (Aaron): a button to watch it now, whatever the day: Tom's put in his place in the comms room first, so
+  // the room's shots are framed on him (as the watch button would). Watching it sets its flag, as ever.
+  addDebugItems(menu) {
+    const cat = menu.category(DEBUG.firstDay);
+    for (const r of REPORTS) {
+      cat.addItem(() => `News: watch ${r.id} now, from the comms room (${reportState(r, (f) => this.progress.has(f))})`, () => this.debugWatch(r));
+    }
+  }
+
+  debugWatch(report) {
+    if (this.cutscenes?.active) return;
+    const a = this.roomAnchor();
+    if (a && this.player?.teleport) {
+      const s = viewSpot(this.nc);
+      this.player.teleport(a.x + s.x, a.z - s.z, s.yaw);
+      this.player.pitch = 0;
+    }
+    this.withdraw();
+    this.cutscenes.play(report.cutscene);
   }
 
   // Debug: the window's state for the overlay line.

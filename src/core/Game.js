@@ -1355,6 +1355,7 @@ export class Game {
     this.trailCams.addDebugItems(menu);
     this.lore.addDebugItems(menu);
     this.firstDay.addDebugItems(menu);
+    this.news?.addDebugItems(menu); // Dec 21 (Aaron): watch the news now
     this.campsite.addDebugItems(menu);
     this.gasStation.addDebugItems(menu);
     this.shelter.addDebugItems(menu);

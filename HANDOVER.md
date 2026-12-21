@@ -11,6 +11,7 @@ off-camera line cut. New: `{ do: 'sfx', level: name, to, seconds }` (a timed sou
 `osd.tv.route` (the travel board); the studio's dark surround. The build script is the scratchpad's
 `news/build2.py` (it also writes the lines' holds into dialogue.json so each subtitle's gone before the next is due).
 PLAYTEST round 124; OPEN_QUESTIONS #946-953. **Next numbers: OPEN_QUESTIONS #954, PLAYTEST round 125.**
+Debug menu (Aaron): First day & campsite > "News: watch news1 now, from the comms room" (`NewsReports.debugWatch`: puts Tom at his place in the comms room and plays it, whatever the day; it sets the seen flag, as watching does).
 
 
 **Where things stand:** on `claude/nifty-turing-916eib`. **1751 tests pass**, the build is clean. Earlier the same day (on `main`): the out-of-ammo prompt names the weapon cross; the Hanged's hearts at a fifth of their health. Then Aaron asked for cutscene work: a breaking-news routine at the comms terminal with the family commenting. Planned with him (draft, critique, revise, his picks in multiple choice, then the script talked through before building: his ask), then built: **`news.report1`** (docs/NEWS_PLAN.md). **Waiting on:** his play (PLAYTEST round 123; OPEN_QUESTIONS #934-945) and **his Suno files** (the intro sting and the anchor's voice: docs/AUDIO_CUES.md test 4). When they come: set `silent: true` on `config.story.speakers.dale` and retime the scene to the takes.

@@ -272,6 +272,19 @@ describe('NewsReports (the game side)', () => {
     expect(watch.has('news1')).toBe(false); // seen: never offered again
   });
 
+  it("has a debug button that puts Tom in the comms room and plays it now, whatever the day", () => {
+    const { n, flags, played, player } = rig();
+    flags.delete('day2'); // not even its window
+    const items = [];
+    n.addDebugItems({ category: () => ({ addItem: (label, run) => items.push({ label, run }) }) });
+    expect(items.length).toBe(REPORTS.length);
+    expect(items[0].label()).toMatch(/News: watch news1 now/);
+    items[0].run();
+    expect(played).toEqual(['news.report1']);
+    const s = viewSpot(config.news);
+    expect(player.teleports[0]).toEqual([s.x, -s.z, s.yaw]); // the anchor's at 0, 0 in the rig
+  });
+
   it("is gone, unoffered, once Tom's reached the gas station without watching", () => {
     const { n, flags, watch, room } = rig();
     run(n, config.news.callAfter + 1);

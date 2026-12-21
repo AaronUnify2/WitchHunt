@@ -911,7 +911,7 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
-**Round 124: the news, rebuilt to your take (Dec 21, later).** As round 123: **Skip intro**, wait for Junie, comms room, **D-pad down**. About 59 s. OPEN_QUESTIONS #946-953; docs/NEWS_PLAN.md has the shot table.
+**Round 124: the news, rebuilt to your take (Dec 21, later).** As round 123: **Skip intro**, wait for Junie, comms room, **D-pad down**. Or from anywhere: debug menu, **First day & campsite > News: watch news1 now**. About 59 s. OPEN_QUESTIONS #946-953; docs/NEWS_PLAN.md has the shot table.
 - [ ] **Your take:** the intro music under the card, Dale from 1.5 s. Does every shot land on your timestamps (the trucks on "research site", Sky 6 on "helicopter", the station on "indoors", the horde on "confused", the tunnel on "If you're")?
 - [ ] **Line 7:** I put "Stay indoors, and stay with Tri-State 6..." at 36 s (your list stops at 34). Do his subtitles keep up with him all the way?
 - [ ] **Junie over the broadcast:** "That's our tower!" as the station comes up, the TV dipping under her. Too quiet, too loud, lost?
