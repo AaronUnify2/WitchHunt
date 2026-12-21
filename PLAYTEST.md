@@ -911,7 +911,7 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
-**Round 126: the aliens' Western (Dec 21, your script and take).** Debug menu, **First day & campsite > The aliens' Western: watch it now** (from anywhere). In a run it plays by itself after the Mothman knocks you out, before END OF PART ONE. About 97 s. OPEN_QUESTIONS #962-967; docs/NEWS_PLAN.md has the detail.
+**Round 126: the aliens' Western (Dec 21, your script and take).** *Played (Aaron): "You nailed it ... hilarious and great". One fix since: the gate slides open before the family walk out (they went through it shut).* Debug menu, **First day & campsite > The aliens' Western: watch it now** (from anywhere). In a run it plays by itself after the Mothman knocks you out, before END OF PART ONE. About 97 s. OPEN_QUESTIONS #962-967; docs/NEWS_PLAN.md has the detail.
 - [ ] **Your take:** does every shot land on its line? Mostly: the title on "Howdy", the bang on "iron bird", the hat on "He knew what it was for", the star on "very big star", the draw on "They drew".
 - [ ] **The title screen:** is that the Western lettering you meant? The credits' jokes: keep, cut, change?
 - [ ] **Technicolor:** too rich, too soft, enough old film to it?

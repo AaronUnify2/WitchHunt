@@ -500,7 +500,7 @@ export class StationRenderer {
       gl.position.set(p.ax, y, p.az);
       gl.rotation.set(-1.45, yaw, 0, 'YXZ');
     } else {
-      const slide = g.openAmount * this.gateLen * 0.92;
+      const slide = (this.gateShown?.open ?? g.openAmount) * this.gateLen * 0.92;
       gl.position.set(p.ax + Math.cos(yaw) * slide, y, p.az - Math.sin(yaw) * slide);
       gl.rotation.set(-this.leanFor(g) * 0.5, yaw, 0, 'YXZ');
     }
@@ -792,6 +792,12 @@ export class StationRenderer {
     this.family = this.familyRenderer.meshes;
   }
 
+  // Dec 21 (the aliens' Western's last shot: the family going out): the gate drawn sliding open for a cutscene, from
+  // `from` (0 shut, 1 open) over `seconds`, whatever it's really doing; null: as it is. The picture only.
+  setGateShown(spec) {
+    this.gateShown = spec ? { open: spec.from ?? 0, seconds: Math.max(0.01, spec.seconds ?? 1) } : null;
+  }
+
   // Dec 18 (the opening): an emergency alert on the comms room's three monitors in place of their static
   // (render/alertCrawl.js: spec { header, cards, crawl, speed }), or null for the static again.
   setCrawl(spec) {
@@ -839,11 +845,12 @@ export class StationRenderer {
     this.group.visible = near;
     if (!near) return;
     this.refresh();
+    if (this.gateShown) this.gateShown.open = Math.min(1, this.gateShown.open + dt / this.gateShown.seconds);
     this.updateGateAndDoors();
     if (this.towerRifle) this.towerRifle.visible = Boolean(this.towerRifleVisible);
     if (this.shovelMesh) this.shovelMesh.visible = Boolean(this.shovelVisible);
     this.updateRackGuns();
-    if (this.gateChain) this.gateChain.visible = Boolean(this.gateLocked) && this.state.gate.health > 0;
+    if (this.gateChain) this.gateChain.visible = Boolean(this.gateLocked) && !this.gateShown && this.state.gate.health > 0;
     this.updateTurret(turret);
     const night = 1 - daylight;
     const lit = night > 0.35 && this.state.powered;

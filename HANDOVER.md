@@ -8,8 +8,8 @@ PART ONE. **What's new to know:** `render/westernFilm.js` is one actor holding f
 film's time (`userData.film(t)`, called by `Cutscenes.updateActors` with the cutscene's time less the actor's `start`): change a
 beat there, a camera in `cutscenes.json`. `ui/filmCards.js` is the lettering (osd `tv.film`). A cutscene filmed at home while
 Tom's far off now finds the station drawn (`Game.update`, `seenFrom`); a `face` line in one needs `radio: false`. Headless
-frames: set `postFX.staticFlash = 0` before the capture, or a glitch's static stays on the picture. **Waiting on:** his play
-(PLAYTEST round 126; OPEN_QUESTIONS #962-967). **Next numbers: OPEN_QUESTIONS #968, PLAYTEST round 127.**
+frames: set `postFX.staticFlash = 0` before the capture, or a glitch's static stays on the picture. **Played: "You nailed it"** (one fix since: the gate opens for the family, `station:gate`;
+PLAYTEST round 126; OPEN_QUESTIONS #962-967). **Next numbers: OPEN_QUESTIONS #968, PLAYTEST round 127.**
 
 ## Before that: the TV news, report 2 (Dec 21)
 

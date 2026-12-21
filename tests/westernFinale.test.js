@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { FILM, SETS, setAt, ease } from '../src/render/westernFilm.js';
 import { filmCard, FILM_CARDS } from '../src/ui/filmCards.js';
 import { NewsReports, REPORTS, FINALE } from '../src/story/NewsReports.js';
+import { StationRenderer } from '../src/render/StationRenderer.js';
 import { CrashedPlane } from '../src/encounters/CrashedPlane.js';
 import { validateCutscenes, cutsceneLength, cameraAt } from '../src/story/cutsceneTimeline.js';
 import cutsceneData from '../src/data/cutscenes.json';
@@ -93,6 +94,23 @@ describe('western.finale (Dec 21)', () => {
       expect(go.to[2]).toBeLessThan(a.pos[2] - 15); // south, out of the gate
       expect(cs.actors.some((x) => x.id === `t${n}` && x.kind === 'glow')).toBe(true);
     }
+  });
+
+  it('slides the gate open before the first of them reaches it, and only in the picture (Aaron: they walked through it shut)', () => {
+    const gate = cs.tracks.find((e) => e.event === 'station:gate');
+    const { from, seconds } = gate.payload;
+    const open = gate.at + (1 - from) * seconds;
+    for (const n of ['ellen', 'wyatt', 'junie']) {
+      const z0 = cs.actors.find((x) => x.id === n).pos[2];
+      const go = cs.tracks.find((e) => e.do === 'move' && e.actor === n);
+      const reaches = go.at + ((z0 + config.station.layout.fenceRadius) / (z0 - go.to[2])) * go.seconds;
+      expect(reaches).toBeGreaterThan(open + 0.2);
+    }
+    const r = Object.create(StationRenderer.prototype);
+    r.setGateShown(gate.payload);
+    expect(r.gateShown).toEqual({ open: from, seconds });
+    r.setGateShown(null); // as the cutscene ends, skipped or not
+    expect(r.gateShown).toBeNull();
   });
 
   it("hides the family for it, leaves Tom where he fell, and isn't one of the reports", () => {

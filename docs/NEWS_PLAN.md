@@ -236,5 +236,6 @@ rushed, so it's one line); remember that 59; fell down 62; fell down 68; ours 73
   the crashed saucer straight; the shot pulls back to the crewman cranking the scenery; milk runs down the hero's face;
   a crewman measures the street with a tape; the gun's flag says BANG; the signs (MORE SALOON, BANK (MONEY), JAIL (BAD)); the
   Ranger looks off camera for help, and the hero points at the ground with his gun; the bank falls over.
-- **The last shot:** 80.3, look `fromAbove`: the station's gate, three torches going south to the trees.
+- **The last shot:** 80.3, look `fromAbove`: the station's gate, three torches going south to the trees. The gate slides open for them (`station:gate`,
+  `StationRenderer.setGateShown`: the picture only, whatever the real gate's doing; Aaron saw them walk through it shut).
 - Built by the scratchpad's `news/build4.py` (camera, events, and the lines' holds).
