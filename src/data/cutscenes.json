@@ -2162,6 +2162,856 @@
       "duration": 58.9
     },
     {
+      "id": "news.report2",
+      "name": "The dawn after the tunnel: Tri-State 6's morning report on the comms room's monitors",
+      "style": "news",
+      "light": 0.1,
+      "handBack": 1.0,
+      "rewatch": true,
+      "_note": "Dec 21, 2026 (Aaron's picks, docs/NEWS_PLAN.md): the second TV news report, strained. The first dawn after the tunnel (news2Dawn) till that dusk, on the watch button in the comms room (story/NewsReports.js; Wyatt calls Tom in). Timed to Aaron's take (sfx news2: Linda Price's seven lines with music under them, one file, played whole and turned down under Wyatt's line) and his timestamps: the card (0), Linda in the half-lit studio, two monitors dark (2.8), Sky 6's outpost pictures again, 'contained' (5), the tunnel's fall through the army's long lens, 'a rockslide' (10; Wyatt: 'Rockslide.'), the hotline for the families who left by Route 9 (14.5), the weather balloon (19; her eyes drop to the page), the Guard (23), the sign-off (29). After it the family in the room: Junie asks after Dale, Ellen keeps it gentle, Wyatt says it was brought down, Ellen holds the line (a look to Tom). Her real answer comes over the radio once Tom steps out (news2.ellen.radio). Anchors: newsRoom, newsStudio, outpost, newsTunnel. Built by a script kept out of the repo.",
+      "actors": [
+        {
+          "id": "studio",
+          "kind": "studio",
+          "anchor": "newsStudio",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "dim": 0.5,
+          "dead": [
+            0,
+            4
+          ]
+        },
+        {
+          "id": "linda",
+          "kind": "figure",
+          "look": "lindaPrice",
+          "anchor": "newsStudio",
+          "pos": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "ellen",
+          "kind": "figure",
+          "look": "ellen",
+          "anchor": "newsRoom",
+          "pos": [
+            -2.2,
+            0,
+            1.9
+          ],
+          "yaw": -170.0
+        },
+        {
+          "id": "wyatt",
+          "kind": "figure",
+          "look": "wyatt",
+          "anchor": "newsRoom",
+          "pos": [
+            -1.45,
+            0,
+            2.25
+          ],
+          "yaw": -142.1
+        },
+        {
+          "id": "junie",
+          "kind": "figure",
+          "look": "junie",
+          "anchor": "newsRoom",
+          "pos": [
+            -2.95,
+            0,
+            2.75
+          ],
+          "yaw": 152.1
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "anchor": "newsRoom",
+          "pos": [
+            -0.75,
+            1.62,
+            0.75
+          ],
+          "look": [
+            -2.55,
+            1.25,
+            3.6
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 1.95,
+          "anchor": "newsRoom",
+          "pos": [
+            -0.95,
+            1.6,
+            0.95
+          ],
+          "look": [
+            -2.55,
+            1.3,
+            3.6
+          ],
+          "fov": 44
+        },
+        {
+          "at": 4.8,
+          "anchor": "newsStudio",
+          "pos": [
+            0.35,
+            1.5,
+            -4.4
+          ],
+          "look": [
+            -0.2,
+            1.0,
+            0.0
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 6.95,
+          "anchor": "newsStudio",
+          "pos": [
+            0.3,
+            1.4,
+            -3.9
+          ],
+          "look": [
+            -0.1,
+            1.02,
+            0
+          ],
+          "fov": 32
+        },
+        {
+          "at": 7.0,
+          "anchor": "outpost",
+          "pos": [
+            4,
+            12,
+            -6
+          ],
+          "look": [
+            0,
+            0,
+            14
+          ],
+          "fov": 42,
+          "cut": true,
+          "linear": true
+        },
+        {
+          "at": 11.95,
+          "anchor": "outpost",
+          "pos": [
+            -10,
+            11,
+            -1
+          ],
+          "look": [
+            -8,
+            0,
+            16
+          ],
+          "fov": 42,
+          "linear": true
+        },
+        {
+          "at": 12.0,
+          "anchor": "newsTunnel",
+          "pos": [
+            1.0,
+            2.0,
+            -25
+          ],
+          "look": [
+            0,
+            2.8,
+            0
+          ],
+          "fov": 30,
+          "cut": true,
+          "linear": true
+        },
+        {
+          "at": 16.45,
+          "anchor": "newsTunnel",
+          "pos": [
+            0.6,
+            2.0,
+            -24
+          ],
+          "look": [
+            0,
+            2.9,
+            0
+          ],
+          "fov": 28,
+          "linear": true
+        },
+        {
+          "at": 16.5,
+          "anchor": "newsStudio",
+          "pos": [
+            0.0,
+            1.12,
+            -2.9
+          ],
+          "look": [
+            0.0,
+            0.98,
+            0.0
+          ],
+          "fov": 30,
+          "cut": true
+        },
+        {
+          "at": 21.0,
+          "anchor": "newsStudio",
+          "pos": [
+            -0.35,
+            1.2,
+            -2.4
+          ],
+          "look": [
+            0.25,
+            1.08,
+            0
+          ],
+          "fov": 28,
+          "cut": true
+        },
+        {
+          "at": 24.95,
+          "anchor": "newsStudio",
+          "pos": [
+            -0.3,
+            1.18,
+            -2.2
+          ],
+          "look": [
+            0.22,
+            1.08,
+            0
+          ],
+          "fov": 28
+        },
+        {
+          "at": 25.0,
+          "anchor": "newsStudio",
+          "pos": [
+            0.0,
+            1.2,
+            -1.75
+          ],
+          "look": [
+            0.0,
+            1.1,
+            0.0
+          ],
+          "fov": 30,
+          "cut": true
+        },
+        {
+          "at": 30.95,
+          "anchor": "newsStudio",
+          "pos": [
+            0,
+            1.18,
+            -1.55
+          ],
+          "look": [
+            0,
+            1.12,
+            0
+          ],
+          "fov": 29
+        },
+        {
+          "at": 31.0,
+          "anchor": "newsStudio",
+          "pos": [
+            0.0,
+            1.12,
+            -2.9
+          ],
+          "look": [
+            0.0,
+            0.98,
+            0.0
+          ],
+          "fov": 30,
+          "cut": true
+        },
+        {
+          "at": 35.55,
+          "anchor": "newsStudio",
+          "pos": [
+            0.35,
+            1.5,
+            -4.4
+          ],
+          "look": [
+            -0.2,
+            1.0,
+            0.0
+          ],
+          "fov": 34
+        },
+        {
+          "at": 35.6,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.45,
+            1.2,
+            3.3
+          ],
+          "look": [
+            -2.95,
+            1.1,
+            2.75
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 38.5,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.0,
+            1.4,
+            3.35
+          ],
+          "look": [
+            -2.6,
+            1.3,
+            2.3
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 42.1,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.2,
+            1.45,
+            3.05
+          ],
+          "look": [
+            -1.45,
+            1.5,
+            2.25
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 45.9,
+          "anchor": "newsRoom",
+          "pos": [
+            -1.7,
+            1.68,
+            1.1
+          ],
+          "look": [
+            -2.25,
+            1.45,
+            2.0
+          ],
+          "fov": 40,
+          "cut": true
+        }
+      ],
+      "tracks": [
+        {
+          "at": 0,
+          "do": "pose",
+          "actor": "linda",
+          "pose": "anchor"
+        },
+        {
+          "at": 0,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "card",
+            "header": "Tri-State 6",
+            "crawl": [
+              "Officials: chemical release at federal site 'contained'",
+              "Route 9 north closed at Laurel Gap tunnel by rockslide",
+              "Families who left by Route 9: call 1-800-555-0136",
+              "Air Force: lights over the county 'a weather balloon'",
+              "National Guard: stay in your homes",
+              "Schools closed until further notice",
+              "Weather: fog, clearing by afternoon"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 0,
+          "do": "sfx",
+          "sfx": "tvOn"
+        },
+        {
+          "at": 2.0,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "card": "Morning news"
+            }
+          }
+        },
+        {
+          "at": 2.0,
+          "do": "sfx",
+          "sfx": "news2",
+          "offset": 0
+        },
+        {
+          "at": 4.8,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "live": true,
+              "clock": true,
+              "ticker": [
+                "Officials: chemical release at federal site 'contained'",
+                "Route 9 north closed at Laurel Gap tunnel by rockslide",
+                "Families who left by Route 9: call 1-800-555-0136",
+                "Air Force: lights over the county 'a weather balloon'",
+                "National Guard: stay in your homes",
+                "Schools closed until further notice",
+                "Weather: fog, clearing by afternoon"
+              ],
+              "lower": {
+                "title": "Linda Price",
+                "sub": "Tri-State 6 Morning News"
+              }
+            }
+          }
+        },
+        {
+          "at": 4.8,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "anchor",
+            "header": "Tri-State 6",
+            "crawl": [
+              "Officials: chemical release at federal site 'contained'",
+              "Route 9 north closed at Laurel Gap tunnel by rockslide",
+              "Families who left by Route 9: call 1-800-555-0136",
+              "Air Force: lights over the county 'a weather balloon'",
+              "National Guard: stay in your homes",
+              "Schools closed until further notice",
+              "Weather: fog, clearing by afternoon"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 4.8,
+          "do": "line",
+          "line": "news2.linda.1"
+        },
+        {
+          "at": 7.0,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 9,
+          "osd": {
+            "tv": {
+              "tag": "File",
+              "where": "Sky 6",
+              "clock": true,
+              "ticker": [
+                "Officials: chemical release at federal site 'contained'",
+                "Route 9 north closed at Laurel Gap tunnel by rockslide",
+                "Families who left by Route 9: call 1-800-555-0136",
+                "Air Force: lights over the county 'a weather balloon'",
+                "National Guard: stay in your homes",
+                "Schools closed until further notice",
+                "Weather: fog, clearing by afternoon"
+              ],
+              "lower": {
+                "title": "Officials: release contained",
+                "sub": "Federal site, northern Alder County"
+              }
+            }
+          }
+        },
+        {
+          "at": 7.0,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "chopper",
+            "header": "Tri-State 6",
+            "crawl": [
+              "Officials: chemical release at federal site 'contained'",
+              "Route 9 north closed at Laurel Gap tunnel by rockslide",
+              "Families who left by Route 9: call 1-800-555-0136",
+              "Air Force: lights over the county 'a weather balloon'",
+              "National Guard: stay in your homes",
+              "Schools closed until further notice",
+              "Weather: fog, clearing by afternoon"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 7.0,
+          "do": "line",
+          "line": "news2.linda.2"
+        },
+        {
+          "at": 12.0,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 8,
+          "osd": {
+            "tv": {
+              "tag": "Courtesy",
+              "where": "U.S. Army",
+              "clock": true,
+              "ticker": [
+                "Officials: chemical release at federal site 'contained'",
+                "Route 9 north closed at Laurel Gap tunnel by rockslide",
+                "Families who left by Route 9: call 1-800-555-0136",
+                "Air Force: lights over the county 'a weather balloon'",
+                "National Guard: stay in your homes",
+                "Schools closed until further notice",
+                "Weather: fog, clearing by afternoon"
+              ],
+              "lower": {
+                "tab": "Travel",
+                "title": "Rockslide closes Route 9 north",
+                "sub": "Laurel Gap tunnel"
+              }
+            }
+          }
+        },
+        {
+          "at": 12.0,
+          "do": "shake",
+          "amount": 0.06,
+          "seconds": 4.4
+        },
+        {
+          "at": 12.0,
+          "do": "line",
+          "line": "news2.linda.3"
+        },
+        {
+          "at": 15.45,
+          "do": "sfx",
+          "level": "news2",
+          "to": 0.35,
+          "seconds": 0.15
+        },
+        {
+          "at": 15.5,
+          "do": "line",
+          "line": "news2.wyatt.1"
+        },
+        {
+          "at": 16.3,
+          "do": "sfx",
+          "level": "news2",
+          "to": 1,
+          "seconds": 0.3
+        },
+        {
+          "at": 16.5,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "clock": true,
+              "ticker": [
+                "Officials: chemical release at federal site 'contained'",
+                "Route 9 north closed at Laurel Gap tunnel by rockslide",
+                "Families who left by Route 9: call 1-800-555-0136",
+                "Air Force: lights over the county 'a weather balloon'",
+                "National Guard: stay in your homes",
+                "Schools closed until further notice",
+                "Weather: fog, clearing by afternoon"
+              ],
+              "hotline": {
+                "title": "Families who left by Route 9",
+                "number": "1-800-555-0136",
+                "sub": "Tri-State 6 family hotline"
+              }
+            }
+          }
+        },
+        {
+          "at": 16.5,
+          "do": "line",
+          "line": "news2.linda.4"
+        },
+        {
+          "at": 21.0,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "live": true,
+              "clock": true,
+              "ticker": [
+                "Officials: chemical release at federal site 'contained'",
+                "Route 9 north closed at Laurel Gap tunnel by rockslide",
+                "Families who left by Route 9: call 1-800-555-0136",
+                "Air Force: lights over the county 'a weather balloon'",
+                "National Guard: stay in your homes",
+                "Schools closed until further notice",
+                "Weather: fog, clearing by afternoon"
+              ],
+              "lower": {
+                "title": "Air Force: lights were a weather balloon"
+              },
+              "ots": {
+                "title": "Weather balloon",
+                "icon": "balloon"
+              }
+            }
+          }
+        },
+        {
+          "at": 21.0,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "anchor",
+            "header": "Tri-State 6",
+            "crawl": [
+              "Officials: chemical release at federal site 'contained'",
+              "Route 9 north closed at Laurel Gap tunnel by rockslide",
+              "Families who left by Route 9: call 1-800-555-0136",
+              "Air Force: lights over the county 'a weather balloon'",
+              "National Guard: stay in your homes",
+              "Schools closed until further notice",
+              "Weather: fog, clearing by afternoon"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 21.0,
+          "do": "line",
+          "line": "news2.linda.5"
+        },
+        {
+          "at": 23.6,
+          "do": "gaze",
+          "actor": "linda",
+          "anchor": "newsStudio",
+          "pos": [
+            0.05,
+            0.92,
+            -0.4
+          ]
+        },
+        {
+          "at": 24.5,
+          "do": "gaze",
+          "actor": "linda",
+          "target": "camera"
+        },
+        {
+          "at": 25.0,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "live": true,
+              "clock": true,
+              "ticker": [
+                "Officials: chemical release at federal site 'contained'",
+                "Route 9 north closed at Laurel Gap tunnel by rockslide",
+                "Families who left by Route 9: call 1-800-555-0136",
+                "Air Force: lights over the county 'a weather balloon'",
+                "National Guard: stay in your homes",
+                "Schools closed until further notice",
+                "Weather: fog, clearing by afternoon"
+              ],
+              "lower": {
+                "tab": "National Guard",
+                "title": "Stay in your homes",
+                "sub": "Help is on the way"
+              }
+            }
+          }
+        },
+        {
+          "at": 25.0,
+          "do": "line",
+          "line": "news2.linda.6"
+        },
+        {
+          "at": 31.0,
+          "do": "osd",
+          "look": "broadcast",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "live": true,
+              "clock": true,
+              "ticker": [
+                "Officials: chemical release at federal site 'contained'",
+                "Route 9 north closed at Laurel Gap tunnel by rockslide",
+                "Families who left by Route 9: call 1-800-555-0136",
+                "Air Force: lights over the county 'a weather balloon'",
+                "National Guard: stay in your homes",
+                "Schools closed until further notice",
+                "Weather: fog, clearing by afternoon"
+              ],
+              "lower": {
+                "title": "Tri-State 6",
+                "sub": "Stay inside"
+              }
+            }
+          }
+        },
+        {
+          "at": 31.0,
+          "do": "line",
+          "line": "news2.linda.7"
+        },
+        {
+          "at": 35.6,
+          "do": "osd",
+          "look": null,
+          "hour": null,
+          "osd": null
+        },
+        {
+          "at": 35.6,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "card",
+            "header": "Tri-State 6",
+            "crawl": [
+              "Officials: chemical release at federal site 'contained'",
+              "Route 9 north closed at Laurel Gap tunnel by rockslide",
+              "Families who left by Route 9: call 1-800-555-0136",
+              "Air Force: lights over the county 'a weather balloon'",
+              "National Guard: stay in your homes",
+              "Schools closed until further notice",
+              "Weather: fog, clearing by afternoon"
+            ],
+            "speed": 26
+          }
+        },
+        {
+          "at": 35.6,
+          "do": "gaze",
+          "actor": "linda"
+        },
+        {
+          "at": 36.0,
+          "do": "line",
+          "line": "news2.junie.1"
+        },
+        {
+          "at": 38.3,
+          "do": "gaze",
+          "actor": "ellen",
+          "toward": "junie",
+          "y": 1.1
+        },
+        {
+          "at": 38.3,
+          "do": "gaze",
+          "actor": "junie",
+          "toward": "ellen",
+          "y": 1.5
+        },
+        {
+          "at": 38.6,
+          "do": "line",
+          "line": "news2.ellen.1"
+        },
+        {
+          "at": 41.9,
+          "do": "gaze",
+          "actor": "wyatt",
+          "toward": "ellen",
+          "y": 1.5
+        },
+        {
+          "at": 42.1,
+          "do": "gaze",
+          "actor": "junie"
+        },
+        {
+          "at": 42.2,
+          "do": "line",
+          "line": "news2.wyatt.2"
+        },
+        {
+          "at": 45.7,
+          "do": "gaze",
+          "actor": "ellen",
+          "toward": "wyatt",
+          "y": 1.5
+        },
+        {
+          "at": 46.0,
+          "do": "line",
+          "line": "news2.ellen.2"
+        },
+        {
+          "at": 47.6,
+          "do": "face",
+          "actor": "ellen",
+          "toward": "player",
+          "seconds": 0.6
+        },
+        {
+          "at": 47.7,
+          "do": "gaze",
+          "actor": "ellen",
+          "target": "camera"
+        },
+        {
+          "at": 47.7,
+          "do": "gaze",
+          "actor": "wyatt"
+        },
+        {
+          "at": 49.8,
+          "do": "fade",
+          "to": 1,
+          "seconds": 0.8
+        }
+      ],
+      "duration": 50.8
+    },
+    {
       "id": "day1.nightfall",
       "name": "Day 1: nightfall (the day fades to night)",
       "style": "firstPerson",

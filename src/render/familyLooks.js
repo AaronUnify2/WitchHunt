@@ -605,6 +605,25 @@ const LOOKS = {
       },
     };
   },
+  // Dec 21 (the news, news.report2; Aaron's pick): Linda Price, Tri-State 6's morning anchor, on the desk the morning
+  // after the tunnel with Dale gone. A red blazer over a cream blouse (the blouse in its V), an auburn bob to her jaw
+  // with a side-swept fringe.
+  lindaPrice() {
+    const b = body({ sh: 0.9, hip: 1.04, waist: 0.84, female: true, legs: 'fitted' });
+    b.masses.push(hairCap(1.642, -0.014, [0.099, 0.098, 0.106]));
+    for (const s of [-1, 1]) b.masses.push(['head', null, s * 0.084, 1.585, -0.008, 0.032, 0.068, 0.078, 'hair']); // the bob's sides, to her jaw
+    b.masses.push(['head', null, 0, 1.588, -0.07, 0.088, 0.066, 0.045, 'hair']); // and round the back
+    b.masses.push(['head', null, -0.028, 1.688, 0.062, 0.064, 0.024, 0.036, 'hair', [0.3, 0, -0.35]]); // the fringe, swept to one side
+    return {
+      ...b,
+      paint(key, q, out, c) {
+        if (key === 'hair' && Math.sin(q.y * 380 + q.x * 60) > 0.7) out.multiplyScalar(0.86); // its fall, in fine lines
+        if (key !== 'top' || q.z < 0.05) return;
+        const v = (q.y - 1.24) * 0.42; // the blazer's V, the blouse in it
+        if (q.y > 1.24 && Math.abs(q.x) < v) out.copy(c.blouse);
+      },
+    };
+  },
   junie() {
     // Nov 25 (Aaron's concept art): a purple knit jumper, a little big on her (was a hoodie), dark leggings, her
     // hair tied back messily with strands loose round her face.

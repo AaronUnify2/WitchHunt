@@ -90,6 +90,7 @@ export class Cutscenes {
         <div class="tv-card"><div class="tv-card-logo"><span class="tv-six">6</span><span class="tv-ring-name">TRI-STATE</span></div><div class="tv-card-title"></div></div>
         <div class="tv-live"><span class="tv-live-tag">LIVE</span><span class="tv-live-where"></span></div>
         <div class="tv-ots"><div class="tv-ots-icon"></div><div class="tv-ots-title"></div></div>
+        <div class="tv-hotline"><div class="tv-hotline-title"></div><div class="tv-hotline-number"></div><div class="tv-hotline-sub"></div></div>
         <div class="tv-route"><div class="tv-route-icon"></div><div class="tv-route-text"><div class="tv-route-row"></div><div class="tv-route-row"></div><div class="tv-route-status"></div></div></div>
         <div class="tv-lower"><div class="tv-lower-tab"></div><div class="tv-lower-title"></div><div class="tv-lower-sub"></div></div>
         <div class="tv-strip"><div class="tv-bug"><span class="tv-six">6</span></div><div class="tv-clock"></div><div class="tv-ticker"><span></span></div></div>
@@ -129,6 +130,10 @@ export class Cutscenes {
       ots: q('.tv-ots'),
       otsIcon: q('.tv-ots-icon'),
       otsTitle: q('.tv-ots-title'),
+      hotline: q('.tv-hotline'),
+      hotlineTitle: q('.tv-hotline-title'),
+      hotlineNumber: q('.tv-hotline-number'),
+      hotlineSub: q('.tv-hotline-sub'),
       route: q('.tv-route'),
       routeRows: [...this.el.querySelectorAll('.tv-route-row')],
       routeStatus: q('.tv-route-status'),
@@ -814,6 +819,11 @@ export class Cutscenes {
     t.ots.classList.toggle('hidden', !tv.ots);
     t.otsTitle.textContent = tv.ots?.title ?? '';
     t.otsIcon.dataset.icon = tv.ots?.icon ?? '';
+    // Dec 21 (report 2): a full-frame card with a number to call.
+    t.hotline.classList.toggle('hidden', !tv.hotline);
+    t.hotlineTitle.textContent = tv.hotline?.title ?? '';
+    t.hotlineNumber.textContent = tv.hotline?.number ?? '';
+    t.hotlineSub.textContent = tv.hotline?.sub ?? '';
     // Dec 21 (Aaron: built word by word as Dale says it): a travel board, its rows and status each shown as given.
     t.route.classList.toggle('hidden', !tv.route);
     t.routeRows.forEach((row, i) => {
@@ -933,7 +943,7 @@ export class Cutscenes {
     // Dec 1: the witch's sigil, huge, burned into the ground ('burn' reveals it from the middle out).
     const sigil = spec.kind === 'sigil' ? buildSigil(spec, this.cfg.sigils.look) : null;
     // Dec 21 (the news): Tri-State 6's studio, a whole set (render/newsStudio.js).
-    const studio = spec.kind === 'studio' ? buildNewsStudio() : null;
+    const studio = spec.kind === 'studio' ? buildNewsStudio({ dim: spec.dim ?? 1, dead: spec.dead ?? [] }) : null;
     const mesh = model ? model.mesh : (studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
     // Dec 21 (the news: a horde on a road far from its anchor): ground: on the ground where it stands, not the anchor's.

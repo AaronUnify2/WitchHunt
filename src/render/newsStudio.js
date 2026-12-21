@@ -169,8 +169,10 @@ export function paintMonitor(c = canvas(128, 96)) {
 }
 
 // The set, as a Group in the actor's frame. Its textures and materials go with dispose (the actor's: it disposes
-// every geometry and material it holds; the textures are freed here).
-export function buildNewsStudio() {
+// every geometry and material it holds; the textures are freed here). Dec 21 (report 2: the studio half lit, the
+// morning after): dim (the set's light, 0..1: the backdrop takes it all, the desk and floor half) and dead (the
+// monitors that are off, by index, row by row).
+export function buildNewsStudio({ dim = 1, dead = [] } = {}) {
   const group = new THREE.Group();
   const textures = [];
   const basic = (opts) => new THREE.MeshBasicMaterial({ fog: false, ...opts });
@@ -184,6 +186,7 @@ export function buildNewsStudio() {
   const b = S.backdrop;
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(b.radius, b.radius, b.height, 32, 1, true, Math.PI - b.arc / 2, b.arc), basic({ map: tex(paintBackdrop()), side: THREE.BackSide }));
   wall.position.set(0, b.height / 2, b.z + b.radius);
+  wall.material.color.multiplyScalar(dim);
   group.add(wall);
   // The floor: dark, glossy-looking blue.
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), basic({ color: 0x0a1428 }));
@@ -217,12 +220,15 @@ export function buildNewsStudio() {
   frame.position.set(-m.x, m.y, m.z - 0.04);
   group.add(frame);
   const screen = basic({ map: tex(paintMonitor()) });
+  screen.color.multiplyScalar(dim);
+  const off = basic({ color: 0x06080e });
   for (let r = 0; r < m.rows; r++)
     for (let c = 0; c < m.cols; c++) {
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(m.w, m.h), screen);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(m.w, m.h), dead.includes(r * m.cols + c) ? off : screen);
       s.position.set(-m.x + (c - (m.cols - 1) / 2) * (m.w + m.gap), m.y + (r - (m.rows - 1) / 2) * (m.h + m.gap), m.z);
       group.add(s);
     }
+  if (dim < 1) for (const mesh of [floor, front, top, edge, body, paper, frame]) mesh.material.color.multiplyScalar((1 + dim) / 2);
   group.userData.dispose = () => textures.forEach((t) => t.dispose());
   return group;
 }

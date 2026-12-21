@@ -112,11 +112,11 @@ shown only while the shot has the tunnel intact.
 
 ## The series (planned, not built)
 
-- **Report 2: scripted Dec 21, waiting on Aaron's Suno take** (see "Report 2" below).
+- **Report 2: built Dec 21 to Aaron's take** (`news.report2`; see "Report 2" below).
 - **Report 3** (later in Part One): the station goes off the air: PLEASE STAND BY, then the emergency card, then
   static. The family's reaction is the "nobody's coming" beat; the monitors stay on the emergency band from then on.
 
-## Report 2 (scripted Dec 21; to build once Aaron's take and timestamps are in)
+## Report 2 (scripted Dec 21; built the same day to Aaron's take)
 
 **Aaron's picks** (draft, critique, revise, then multiple choice): the first dawn after the tunnel (`tunnelCleared`: the
 player has seen it brought down on purpose, and the Pile was the people buried with it, so the news's "rockslide" is a
@@ -149,3 +149,28 @@ American local TV morning news anchor, a woman in her mid-forties, live on air i
 professional, but reading a prepared statement she doesn't quite believe: controlled, a little too careful, a
 tightness under the warmth. Clear diction, measured pace.* Advanced: Vocal Gender female; Background music as luck
 allows (Dale's take came with its intro folded in, and it suited).
+
+### Report 2 as built (Dec 21)
+
+Aaron's take, `public/audio/sfx/news2.mp3` (35.06 s; music under Linda all through, the last 1.5 s a fade: not cut).
+He cut the Dale clause from line 1 (Suno wasn't delivering it), so it's just "Good morning. I'm Linda Price."; Junie
+still asks after Dale in the room. His timestamps (each line's first word) and the shots on them:
+
+| Take | Shot | Graphics | Line |
+|---|---|---|---|
+| (before) | The room, wide, the TV coming on (2 s). | | |
+| 0 | The title card. | MORNING NEWS | |
+| 2.8 | The studio, half lit, two monitors dark; wide, easing in. | Linda Price / Tri-State 6 Morning News | Linda 1 |
+| 5 | Sky 6's outpost pictures (report 1's), replayed. | FILE, Sky 6; Officials: release contained | Linda 2 |
+| 10 | The tunnel's fall from 25 m down the road, the barricades and boards in front, a slight shake. | COURTESY U.S. ARMY; TRAVEL / Rockslide closes Route 9 north | Linda 3; Wyatt "Rockslide." at 13.5 (the take down to 35%) |
+| 14.5 | The hotline, full frame. | FAMILIES WHO LEFT BY ROUTE 9 / 1-800-555-0136 / Tri-State 6 family hotline | Linda 4 |
+| 19 | The studio, the box over her shoulder; her eyes drop to the desk at 21.6 and back. | Weather balloon (a balloon icon); Air Force: lights were a weather balloon | Linda 5 |
+| 23 | Tighter on her. | NATIONAL GUARD / Stay in your homes / Help is on the way | Linda 6 |
+| 29 | The set, wide, pulling back. | Tri-State 6 / Stay inside | Linda 7 |
+| 33.6 | The room (the take fading under it). | | Junie, Ellen, Wyatt, Ellen; fade at +14.2 |
+
+About 51 s. The window: `news2Dawn` (the first dawn after `tunnelCleared`) to `news2Dusk` (that dusk). Wyatt's call
+(`news2.call`) waits its own quiet moment. Ellen's radio (`news2.ellen.radio`) once it's seen and Tom's been out of the
+cabin `config.news.tellAfter` (2) seconds, the world quiet; once (`news2Told`). New: Linda's figure
+(`familyLooks.lindaPrice`), the studio's `dim` and `dead` monitors, `osd.tv.hotline`, the OTS `balloon` icon. Built by
+the scratchpad's `news/build3.py` (it writes the lines' holds too).

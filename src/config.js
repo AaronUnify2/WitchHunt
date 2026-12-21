@@ -3042,6 +3042,7 @@ export const config = {
       // Dec 21 (the news, news.report1; Aaron's picks): the TV's anchor. His voice is Aaron's Suno take (news1.mp3: all
       // seven lines and the intro music in one), so no blips.
       dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210, silent: true }, // Dec 21: his voice is in (news1.mp3)
+      linda: { name: 'Linda Price, Tri-State 6', color: '#ffc8c0', blipFreq: 320, silent: true }, // Dec 21: report 2's anchor (her voice: news2.mp3)
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
       amos: { name: "A man's voice", color: '#b8ae94', blipFreq: 210 }, // Session 27: the Caller in Amos Pruitt's voice (1903), at the railway cutting
@@ -3080,7 +3081,8 @@ export const config = {
   // studioHeight: metres over the station the studio set stands (nothing of the world in its shots); callAfter:
   // quiet seconds into Dawn 1 before Junie calls Tom in; spot: where Tom stands to watch and screens: the middle
   // monitor, both [x east, z north] from the cabin's middle (the newsRoom anchor's frame).
-  news: { studioHeight: 400, callAfter: 6, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
+  // Dec 21: tellAfter: seconds outside the cabin before a report's after-line (report 2: Ellen to Tom alone, the radio).
+  news: { studioHeight: 400, callAfter: 6, tellAfter: 2, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
 
   firstDay: {
     // Day 1 can't be failed: Tom's health stops at this share of full.
@@ -5899,6 +5901,13 @@ export const config = {
     },
     // Dec 21 (the news, news.report1): Dale Whitcomb, Tri-State 6's morning anchor: a navy suit, a pale blue shirt, a
     // red tie, his hair neat and greying at the sides (render/familyLooks.js newsAnchor).
+    lindaPrice: {
+      // Dec 21 (the news, news.report2): Tri-State 6's morning anchor, the morning Dale's gone.
+      height: 1.68,
+      head: 1.06,
+      idle: 'clasped',
+      colours: { skin: 0xdcb49c, top: 0x9a1e26, sleeve: 0x9a1e26, forearm: 0x9a1e26, blouse: 0xe8dfcc, trousers: 0x2a2028, shoes: 0x1a1214, hair: 0x7a3a22, eyes: 0x2a2018, brows: 0x5a3020 },
+    },
     newsAnchor: {
       height: 1.8,
       head: 1.04,

@@ -1,6 +1,18 @@
 # Handover
 
-## Newest: the TV news, report 1 (Dec 21), rebuilt to Aaron's take
+## Newest: the TV news, report 2 (Dec 21)
+
+`news.report2` (about 51 s), built to Aaron's Suno take of the new anchor Linda Price (`public/audio/sfx/news2.mp3`,
+played whole from the card) and his timestamps; the shot table is in docs/NEWS_PLAN.md ("Report 2 as built"). It comes
+on the first dawn after the tunnel (`news2Dawn`) and is gone at that dusk (`news2Dusk`); Wyatt calls Tom in
+(`news2.call`). After it, once Tom's out of the cabin (`outside()`, zoneOf <= 1) for `config.news.tellAfter` seconds
+with the world quiet, Ellen's radio line plays (`REPORTS[].after`, `news2Told`). Each report's call now waits its own
+quiet moment (`quietFor`). New: `familyLooks.lindaPrice` (`config.people.lindaPrice`), `buildNewsStudio({ dim, dead })`
+(actor `dim`, `dead`), `osd.tv.hotline` (CSS `.tv-hotline`), the OTS `balloon` icon, speaker `linda` (silent). Build
+script: the scratchpad's `news/build3.py` (holds written into dialogue.json, as build2.py). Debug: "News: watch news2
+now". PLAYTEST round 125; OPEN_QUESTIONS #954-961. **Next numbers: OPEN_QUESTIONS #962, PLAYTEST round 126.**
+
+## Before that: the TV news, report 1 (Dec 21), rebuilt to Aaron's take
 
 **Later on Dec 21:** Aaron's sounds are in (`tvOn`, `chopper`, and Dale's seven lines as one Suno take with the
 intro music under it: `news1.mp3`, cut 0.5 s from its end), and he gave a shot list on the take's timestamps.
@@ -10,7 +22,7 @@ off-camera line cut. New: `{ do: 'sfx', level: name, to, seconds }` (a timed sou
 `Sfx.playSample` returns a handle); actor `ground: true`; `RoadNorthProps.setIntact` (the `news:tunnel` event);
 `osd.tv.route` (the travel board); the studio's dark surround. The build script is the scratchpad's
 `news/build2.py` (it also writes the lines' holds into dialogue.json so each subtitle's gone before the next is due).
-PLAYTEST round 124; OPEN_QUESTIONS #946-953. **Next numbers: OPEN_QUESTIONS #954, PLAYTEST round 125.**
+PLAYTEST round 124; OPEN_QUESTIONS #946-953.
 Debug menu (Aaron): First day & campsite > "News: watch news1 now, from the comms room" (`NewsReports.debugWatch`: puts Tom at his place in the comms room and plays it, whatever the day; it sets the seen flag, as watching does).
 
 

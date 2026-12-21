@@ -911,6 +911,16 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
+**Round 125: the news, report 2 (Dec 21, your take).** Debug menu, **First day & campsite > News: watch news2 now** (from anywhere; it puts you in the comms room). In a run it comes on the first dawn after the tunnel, Wyatt calls you in, and it's gone at dusk. About 51 s. OPEN_QUESTIONS #954-961; docs/NEWS_PLAN.md has the shot table.
+- [ ] **Your take:** the card, then Linda from 2.8 s. Does every shot land on its line (Sky 6 on "Officials", the tunnel on "Overnight", the hotline on "Families", the balloon on "Lights", tighter on "The National Guard", wide on "This is Tri-State 6")?
+- [ ] **Linda:** red blazer, auburn bob. Does she read as a polished morning anchor? The studio half lit with two monitors dark: strained, or just broken?
+- [ ] **The tunnel:** the real fall, the barricades and ROAD CLOSED in front, the army's pictures. After Day 3, does "rockslide" sting?
+- [ ] **"Rockslide.":** Wyatt over the tunnel, the TV dipping under him. Heard?
+- [ ] **The hotline card:** full frame, the number big. Too long on screen, too plain?
+- [ ] **Her glance** down at the desk on "weather balloon". Noticeable?
+- [ ] **The family after:** Junie asking after Dale, Ellen gentle, Wyatt "Someone brought it down", Ellen's "Then we stay put" and her look at you.
+- [ ] **Ellen's radio:** step out of the cabin after watching it: a couple of seconds later she calls you. Does it land as the truth she couldn't say in front of the kids?
+
 **Round 124: the news, rebuilt to your take (Dec 21, later).** As round 123: **Skip intro**, wait for Junie, comms room, **D-pad down**. Or from anywhere: debug menu, **First day & campsite > News: watch news1 now**. About 59 s. OPEN_QUESTIONS #946-953; docs/NEWS_PLAN.md has the shot table.
 - [ ] **Your take:** the intro music under the card, Dale from 1.5 s. Does every shot land on your timestamps (the trucks on "research site", Sky 6 on "helicopter", the station on "indoors", the horde on "confused", the tunnel on "If you're")?
 - [ ] **Line 7:** I put "Stay indoors, and stay with Tri-State 6..." at 36 s (your list stops at 34). Do his subtitles keep up with him all the way?

@@ -1525,6 +1525,41 @@ body.in-viewer .final-battle {
   padding: calc(var(--u) * 0.4) calc(var(--u) * 0.6);
   letter-spacing: 0.04em;
 }
+.tv-hotline {
+  position: absolute;
+  inset: 0 0 calc(var(--u) * 6) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.4);
+  background: radial-gradient(circle at 50% 40%, #2a4a9a, #071644 75%);
+  text-align: center;
+  animation: tv-pop 0.35s ease-out both;
+}
+.tv-hotline-title {
+  font-weight: 900;
+  font-size: calc(var(--u) * 3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tv-hotline-number {
+  background: #f2f2f2;
+  color: #0a1a4a;
+  font-weight: 900;
+  font-size: calc(var(--u) * 5.4);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 2.4);
+  border-left: calc(var(--u) * 1) solid #d01820;
+  letter-spacing: 0.04em;
+}
+.tv-hotline-sub {
+  font-weight: bold;
+  font-size: calc(var(--u) * 2);
+  color: #c8d4ea;
+}
+.tv-ots-icon[data-icon='balloon'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='36' rx='24' ry='27' fill='%23f2f2f2' stroke='%23111' stroke-width='4'/%3E%3Cpath d='M50 63 Q46 74 52 82 Q56 88 50 94' fill='none' stroke='%23f2f2f2' stroke-width='3'/%3E%3Crect x='44' y='86' width='12' height='9' fill='%23d8c890' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E");
+}
 .tv-route {
   position: absolute;
   top: calc(var(--u) * 6);

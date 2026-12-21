@@ -110,6 +110,19 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 907 | **What changed.** | The stacked pink bars and the dark slot between them are gone. His lips are shaped out of the face (the lower one standing out about 3 mm, the upper 1.4 mm), painted a muted rose with soft edges, closed, with one thin line between and its corners tucked in; a soft shadow under the lower lip. | `MOUTHS.wyatt`, `mouthShade` in `render/familyLooks.js` |
 | 908 | **Ellen and Junie.** (Your ask, later the same day: done.) | Theirs are sculpted and painted the same way (`MOUTHS.ellen`, `MOUTHS.junie`), and all three lines are now fine tubes along the face's curve (`mouthLine`). All three heads are a finer sphere for it (96 x 76, about 14,600 triangles each, about 44,000 with all three in view): say if home runs slower on the tablet. | `sculptMouth`, `mouthLine` |
 
+## The news, report 2 (Dec 21)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 954 | **When it's on.** | The first dawn after the tunnel (`news2Dawn`: dawn, after `tunnelCleared`) until that day's dusk (`news2Dusk`). Missed, it's gone. Wyatt calls you in a few quiet seconds after it comes on (each report waits its own quiet moment). | `data/progress.json`; `REPORTS` in `story/NewsReports.js` |
+| 955 | **Linda Price.** | Her own figure: the kit's woman, a dark red blazer, a cream blouse in the V, an auburn bob with a fringe, hands clasped on the desk. Her speaker is silent (her voice is the take). | `familyLooks.lindaPrice`; `config.people.lindaPrice`; `speakers.linda` |
+| 956 | **The half-lit studio.** | The backdrop and monitors at half light, the desk and floor at three quarters; two of the six monitors dark (top left, bottom middle). | the `studio` actor's `dim` and `dead`; `buildNewsStudio` |
+| 957 | **The shots on your timestamps.** | Title card MORNING NEWS (0); Linda, wide, her name on the caption bar (2.8); Sky 6's outpost pictures again, tagged FILE, "Officials: release contained" (5); the tunnel's fall, the barricades and ROAD CLOSED boards in front, from 25 m down the road, COURTESY U.S. ARMY, a slight shake (10); the hotline, full frame (14.5); the studio with the weather balloon over her shoulder (19); tighter on her, NATIONAL GUARD / Stay in your homes (23); the set, wide, pulling back (29). The room from 33.6 s, the take's fade under it. | the build script (`news/build3.py`, scratchpad) |
+| 958 | **"Rockslide."** | Wyatt at 13.5 s, over the tunnel shot, the take down to 35% under him and back up by 14.6 (before line 4). | the `level` events for `news2` |
+| 959 | **Her eyes on "weather balloon".** | She looks down at the desk at 21.6 s and back to the camera at 22.5: reading what she's handed. | the `gaze` events for `linda` |
+| 960 | **The family after.** | Close on Junie ("Where's the other man? Dale?"), Ellen to Junie ("He's probably just tired..."), Wyatt to his mother ("It wasn't a rockslide..."), then your view: Ellen's "Then we stay put...", turning to you at the end. Fade at 14.2 s after the room. About 51 s in all. | the room keys in the build script |
+| 961 | **Ellen's radio after.** | Once it's watched and you've been out of the cabin (its yard or beyond) for 2 seconds, with nothing else being said, she calls you on the radio: "Tom. It's me. The kids can't hear..." Once (`news2Told`). | `config.news.tellAfter`; `NewsReports.updateAfter` |
+
 ## The news rebuilt to Aaron's take (Dec 21, later)
 
 | # | Question | What it does now | Where to change it |

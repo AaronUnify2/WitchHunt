@@ -2,7 +2,8 @@
 // and Tri-State 6's broadcast; timed to Aaron's take and his shot list), its lines (drafts, the anchor's own speaker),
 // the report's window and Junie's call,
 // the watch button only in the comms room, the family hidden and shown again, Tom stood behind them, the flag,
-// the tunnel's call that remembers it, and the broadcast's pure parts.
+// the tunnel's call that remembers it, and the broadcast's pure parts. And news.report2 (the dawn after the tunnel,
+// Linda Price, Aaron's second take): its timings, shots and graphics, its window, Wyatt's call, Ellen's radio after.
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { NewsReports, REPORTS, reportState, viewSpot } from '../src/story/NewsReports.js';
@@ -204,9 +205,9 @@ describe('NewsReports (the game side)', () => {
         bus.emit('cutscene:started', { id });
         return true;
       },
-      end(skipped) {
+      end(skipped, id = 'news.report1') {
         this.active = false;
-        bus.emit('cutscene:ended', { id: 'news.report1', skipped });
+        bus.emit('cutscene:ended', { id, skipped });
       },
     };
     const cabin = { x: 0, z: 0, halfD: 4, desk: { x: -2.5, z: -3.3 }, chair: { x: -2.5, z: -2.55 } };
@@ -214,9 +215,9 @@ describe('NewsReports (the game side)', () => {
     const intact = [];
     const world = { ground: { heightAt: () => 0 }, map: { roadNorth: { portal: { x: 30, face: -50 } } }, roadNorthProps: { setIntact: (on) => intact.push(on) } };
     const player = { teleports: [], teleport(x, z, yaw) { this.teleports.push([x, z, yaw]); }, pitch: 0.4 };
-    const room = { in: false };
+    const room = { in: false, out: false };
     const n = new NewsReports(config, bus);
-    n.init({ cutscenes, station, world, player, progress, dialogue: { play: (id) => playedLines.push(id), pending: [] }, subtitles: { busy: false }, watch, inRoom: () => room.in });
+    n.init({ cutscenes, station, world, player, progress, dialogue: { play: (id) => playedLines.push(id), pending: [] }, subtitles: { busy: false }, watch, inRoom: () => room.in, outside: () => room.out });
     return { n, bus, flags, watch, playedLines, family, played, cutscenes, player, room, intact };
   }
   const run = (n, seconds) => {
@@ -280,6 +281,7 @@ describe('NewsReports (the game side)', () => {
     n.addDebugItems({ category: () => ({ addItem: (label, run) => items.push({ label, run }) }) });
     expect(items.length).toBe(REPORTS.length);
     expect(items[0].label()).toMatch(/News: watch news1 now/);
+    expect(items[1].label()).toMatch(/News: watch news2 now/);
     items[0].run();
     expect(played).toEqual(['news.report1']);
     const s = viewSpot(config.news);
@@ -295,6 +297,167 @@ describe('NewsReports (the game side)', () => {
     flags.add('gasStationVisited');
     run(n, 0.2);
     expect(watch.has('news1')).toBe(false);
+  });
+});
+
+describe('NewsReports: report 2 (the game side)', () => {
+  function rig2() {
+    const bus = new EventBus();
+    const flags = new Set(['day2', 'news1Seen', 'gasStationVisited']);
+    const progress = { has: (f) => flags.has(f), setFlag: (f) => flags.add(f) };
+    const watch = new WatchQueue(bus);
+    const playedLines = [];
+    const subtitles = { busy: false };
+    const cutscenes = { active: false, namedAnchors: new Map(), anchor: () => ({ x: 0, y: 0, z: 0, yaw: 0 }), play: () => true };
+    const station = { layout: { cabin: { x: 0, z: 0 }, centre: { x: 0, z: 0 } }, floorY: 1, renderer: { family: [] } };
+    const world = { ground: { heightAt: () => 0 } };
+    const room = { in: false, out: false };
+    const n = new NewsReports(config, bus);
+    n.init({ cutscenes, station, world, player: {}, progress, dialogue: { play: (id) => playedLines.push(id), pending: [] }, subtitles, watch, inRoom: () => room.in, outside: () => room.out });
+    return { n, flags, playedLines, room, subtitles, watch };
+  }
+  const run = (n, seconds) => {
+    for (let t = 0; t < seconds; t += 0.1) n.update(0.1, true);
+  };
+
+  it("has Wyatt call Tom in after its own quiet moment (not straight away on report 1's)", () => {
+    const { n, flags, playedLines } = rig2();
+    flags.delete('news1Seen');
+    flags.delete('gasStationVisited');
+    run(n, config.news.callAfter + 1);
+    expect(playedLines).toEqual(['news1.call']);
+    flags.add('news1Seen');
+    flags.add('gasStationVisited');
+    flags.add('news2Dawn');
+    run(n, 0.3);
+    expect(playedLines).toEqual(['news1.call']);
+    run(n, config.news.callAfter + 0.5);
+    expect(playedLines).toEqual(['news1.call', 'news2.call']);
+  });
+
+  it("is gone at dusk if it wasn't watched", () => {
+    const { n, flags, watch, room } = rig2();
+    flags.add('news2Dawn');
+    run(n, config.news.callAfter + 1);
+    room.in = true;
+    run(n, 0.2);
+    expect(watch.has('news2')).toBe(true);
+    flags.add('news2Dusk');
+    run(n, 0.2);
+    expect(watch.has('news2')).toBe(false);
+  });
+
+  it("has Ellen tell Tom, alone, over the radio once he's been out of the cabin a moment after watching it (once)", () => {
+    const { n, flags, playedLines, room, subtitles } = rig2();
+    flags.add('news2Dawn');
+    flags.add('news2Seen');
+    run(n, 5);
+    expect(playedLines).toEqual([]); // still in the cabin
+    room.out = true;
+    subtitles.busy = true;
+    run(n, 5);
+    expect(playedLines).toEqual([]); // not over someone else
+    subtitles.busy = false;
+    run(n, config.news.tellAfter - 0.5);
+    expect(playedLines).toEqual([]);
+    run(n, 1);
+    expect(playedLines).toEqual(['news2.ellen.radio']);
+    expect(flags.has('news2Told')).toBe(true);
+    run(n, 10);
+    expect(playedLines).toEqual(['news2.ellen.radio']);
+    expect(lines['news2.ellen.radio'].channel).toBe('radio');
+    expect(lines['news2.ellen.radio'].text).toMatch(/Nobody's coming/);
+  });
+});
+
+describe('news.report2 (Dec 21: the dawn after the tunnel)', () => {
+  const r2 = cutsceneData.cutscenes.find((c) => c.id === 'news.report2');
+  const said2 = r2.tracks.filter((e) => e.do === 'line');
+  const take = r2.tracks.find((e) => e.sfx === 'news2');
+  const T0 = take.at;
+  const at = (id) => said2.find((e) => e.line === id).at;
+  const has = (...flags) => (f) => flags.includes(f);
+
+  it('comes on the first dawn after the tunnel and is gone that dusk (its flags)', () => {
+    const r = REPORTS.find((x) => x.id === 'news2');
+    expect(r.cutscene).toBe('news.report2');
+    expect(reportState(r, has('tunnelCleared'))).toBe('waiting');
+    expect(reportState(r, has('news2Dawn'))).toBe('on');
+    expect(reportState(r, has('news2Dawn', 'news2Dusk'))).toBe('gone');
+    expect(reportState(r, has('news2Dawn', 'news2Seen', 'news2Dusk'))).toBe('seen');
+    const flag = (id) => progressData.flags.find((f) => f.id === id);
+    expect(flag('news2Dawn').trigger).toEqual({ on: 'dawn', after: ['tunnelCleared'] });
+    expect(flag('news2Dusk').trigger.on).toBe('dusk');
+    expect(flag('news2Dusk').trigger.after).toEqual(['news2Dawn']);
+    expect(flag('news2Seen') && flag('news2Told')).toBeTruthy();
+    expect(lines['news2.call'].speaker).toBe('wyatt');
+  });
+
+  it('is valid, runs under a minute, ends on black and hands back', () => {
+    expect(validateCutscenes([r2], { looks: config.postFX.looks, lineIds: new Set(Object.keys(lines)) })).toEqual([]);
+    expect(r2.style).toBe('news');
+    const length = cutsceneLength(r2);
+    expect(length).toBeGreaterThanOrEqual(45);
+    expect(length).toBeLessThanOrEqual(60);
+    const fades = r2.tracks.filter((e) => e.do === 'fade');
+    expect(fades[fades.length - 1].to).toBe(1);
+    expect(r2.handBack).toBeGreaterThan(0);
+    expect(r2.rewatch).toBe(true);
+  });
+
+  it("says Linda's lines on Aaron's timestamps, Wyatt's under the take, then the family, each line gone before the next", () => {
+    expect(said2.map((e) => e.line)).toEqual([
+      'news2.linda.1', 'news2.linda.2', 'news2.linda.3', 'news2.wyatt.1', 'news2.linda.4', 'news2.linda.5', 'news2.linda.6', 'news2.linda.7',
+      'news2.junie.1', 'news2.ellen.1', 'news2.wyatt.2', 'news2.ellen.2',
+    ]);
+    expect(take.offset).toBe(0);
+    expect(existsSync(new URL('../public/audio/sfx/news2.mp3', import.meta.url))).toBe(true);
+    const stamps = [2.8, 5, 10, 14.5, 19, 23, 29];
+    stamps.forEach((s, i) => expect(at(`news2.linda.${i + 1}`) - T0).toBeCloseTo(s, 5));
+    expect(lines['news2.linda.1'].text).toBe("Good morning. I'm Linda Price."); // Aaron cut the Dale clause
+    expect(config.story.speakers.linda.silent).toBe(true);
+    const levels = r2.tracks.filter((e) => e.level === 'news2');
+    expect(levels.map((e) => e.to)).toEqual([0.35, 1]);
+    expect(levels[0].at).toBeLessThanOrEqual(at('news2.wyatt.1'));
+    expect(levels[1].at).toBeLessThan(at('news2.linda.4'));
+    const sc = config.story.subtitles ?? {};
+    const lps = sc.lettersPerSecond ?? 45;
+    const gap = sc.gapSeconds ?? 0.25;
+    for (let i = 1; i < said2.length; i++) {
+      const prev = lines[said2[i - 1].line];
+      expect(said2[i].at, said2[i].line).toBeGreaterThanOrEqual(said2[i - 1].at + prev.text.length / lps + prev.hold + gap - 1e-6);
+    }
+    const room = r2.tracks.find((e) => e.do === 'osd' && e.osd === null && e.at > T0);
+    expect(at('news2.junie.1')).toBeGreaterThan(room.at);
+    for (const id of said2.map((e) => e.line)) expect(lines[id].draft && lines[id].cued).toBe(true);
+  });
+
+  it("cuts to the shots: Sky 6's file pictures, the fallen tunnel (left fallen), the hotline, the balloon, the half-lit studio", () => {
+    const keyAt = (t) => r2.camera.find((k) => Math.abs(k.at - (T0 + t)) < 1e-6 && k.cut);
+    expect(keyAt(2.8).anchor).toBe('newsStudio');
+    expect(keyAt(5).anchor).toBe('outpost');
+    expect(keyAt(5).pos[1]).toBeGreaterThan(8);
+    expect(keyAt(10).anchor).toBe('newsTunnel');
+    expect(r2.tracks.some((e) => e.event === 'news:tunnel')).toBe(false); // the army's pictures: the fall as it is
+    const tvAt = (t) => r2.tracks.find((e) => e.do === 'osd' && Math.abs(e.at - (T0 + t)) < 1e-6).osd.tv;
+    expect(tvAt(10).tag).toBe('Courtesy');
+    expect(tvAt(10).lower.title).toMatch(/Rockslide/);
+    expect(tvAt(14.5).hotline.number).toMatch(/^1-800-555-\d{4}$/);
+    expect(tvAt(14.5).lower).toBeUndefined();
+    expect(tvAt(19).ots).toEqual({ title: 'Weather balloon', icon: 'balloon' });
+    const studio = r2.actors.find((a) => a.kind === 'studio');
+    expect(studio.dim).toBeLessThan(1);
+    expect(studio.dead.length).toBeGreaterThan(0);
+    expect(r2.actors.find((a) => a.look === 'lindaPrice')).toBeTruthy();
+    expect(r2.actors.some((a) => a.look === 'newsAnchor')).toBe(false); // Dale's not on
+    expect(config.people.lindaPrice).toBeTruthy();
+    // Her eyes drop to the page on the weather balloon, and back.
+    const glance = r2.tracks.find((e) => e.do === 'gaze' && e.actor === 'linda' && e.pos);
+    expect(glance.at).toBeGreaterThan(at('news2.linda.5'));
+    expect(glance.at).toBeLessThan(at('news2.linda.6'));
+    // Ellen holds the line for the kids, and looks at Tom.
+    const toTom = r2.tracks.find((e) => e.do === 'face' && e.actor === 'ellen' && e.toward === 'player');
+    expect(toTom.at).toBeGreaterThan(at('news2.ellen.2'));
   });
 });
 

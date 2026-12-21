@@ -724,6 +724,7 @@ export class Game {
       watch: this.watch,
       demo: this.demo,
       inRoom: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) === 3,
+      outside: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) <= 1,
     });
   }
 
