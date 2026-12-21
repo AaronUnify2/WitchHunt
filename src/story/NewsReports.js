@@ -22,8 +22,10 @@
 //    road ahead to the south) shown open, as it was before the army brought it down: the cutscene emits
 //    'news:tunnel' { intact } and the fall and the barrier are hidden till it says otherwise (or it ends).
 //
-//  - Dec 21 (Aaron's take: Linda Price's voice, news2.mp3): report 2 (news.report2) comes at the first dawn after
-//    the tunnel (news2Dawn) and is gone at that day's dusk (news2Dusk). Wyatt calls Tom in. Linda's on the desk (Dale's
+//  - Dec 21 (Aaron's take: Linda Price's voice, news2.mp3): report 2 (news.report2) is on as Tom comes home from
+//    the tunnel on Day 3: from the farm call (farmCall) till he's at the Pruitts' farm (farmVisited), Part One's last
+//    time at home (it was the dawn after, when he's far off or Part One's over). A repeat of the morning's report, so
+//    she still says good morning. Wyatt calls Tom in once he's near home (callWithin). Linda's on the desk (Dale's
 //    not), the studio's half lit, and the story's moved on: the release 'contained', the tunnel a 'rockslide' (the army's
 //    own pictures), a hotline for the families who left by Route 9, the lights a weather balloon. In front of the kids
 //    Ellen holds the line; once Tom steps out of the cabin she tells him, alone, over the radio (news2.ellen.radio,
@@ -36,15 +38,18 @@ import { DEBUG } from '../debug/DebugMenu.js';
 
 // The reports, in order. flag: set as it's watched; from / until: the flags that open and close its window;
 // call: the line that calls Tom in; cutscene: what plays; after: a line once it's seen and Tom's stepped out of the
-// cabin (its flag set as it plays).
+// cabin (its flag set as it plays). callWithin: metres from home the call waits for (else anywhere); callAfter: its own
+// quiet seconds (else nc.callAfter).
 export const REPORTS = [
   { id: 'news1', flag: 'news1Seen', from: 'day2', until: 'gasStationVisited', call: 'news1.call', cutscene: 'news.report1' },
   {
     id: 'news2',
     flag: 'news2Seen',
-    from: 'news2Dawn',
-    until: 'news2Dusk',
+    from: 'farmCall',
+    until: 'farmVisited',
     call: 'news2.call',
+    callWithin: 130,
+    callAfter: 1.5,
     cutscene: 'news.report2',
     after: { line: 'news2.ellen.radio', flag: 'news2Told' },
   },
@@ -73,7 +78,7 @@ export class NewsReports {
   }
 
   // ctx: { cutscenes, station, world, player, progress, dialogue, subtitles, watch, inRoom() (Tom's in the comms
-  // room), outside() (Tom's out of the cabin: its yard or beyond), demo }.
+  // room), outside() (Tom's out of the cabin: its yard or beyond), homeDistance() (metres from the station's centre), demo }.
   init(ctx) {
     Object.assign(this, ctx);
     this.quiet = 0; // seconds of quiet since a report came on (the call comes after nc.callAfter)
@@ -149,8 +154,9 @@ export class NewsReports {
         this.quiet = 0;
       }
       if (!playing || busy) return;
+      if (report.callWithin && (this.homeDistance?.() ?? 0) > report.callWithin) return;
       this.quiet += dt;
-      if (this.quiet < this.nc.callAfter) return;
+      if (this.quiet < (report.callAfter ?? this.nc.callAfter)) return;
       this.called.add(report.id);
       this.dialogue?.play(report.call);
       this.bus.emit('news:offered', { id: report.id });

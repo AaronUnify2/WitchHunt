@@ -2163,12 +2163,12 @@
     },
     {
       "id": "news.report2",
-      "name": "The dawn after the tunnel: Tri-State 6's morning report on the comms room's monitors",
+      "name": "Day 3, home from the tunnel: Tri-State 6's morning report, repeated on the comms room's monitors",
       "style": "news",
       "light": 0.1,
       "handBack": 1.0,
       "rewatch": true,
-      "_note": "Dec 21, 2026 (Aaron's picks, docs/NEWS_PLAN.md): the second TV news report, strained. The first dawn after the tunnel (news2Dawn) till that dusk, on the watch button in the comms room (story/NewsReports.js; Wyatt calls Tom in). Timed to Aaron's take (sfx news2: Linda Price's seven lines with music under them, one file, played whole and turned down under Wyatt's line) and his timestamps: the card (0), Linda in the half-lit studio, two monitors dark (2.8), Sky 6's outpost pictures again, 'contained' (5), the tunnel's fall through the army's long lens, 'a rockslide' (10; Wyatt: 'Rockslide.'), the hotline for the families who left by Route 9 (14.5), the weather balloon (19; her eyes drop to the page), the Guard (23), the sign-off (29). After it the family in the room: Junie asks after Dale, Ellen keeps it gentle, Wyatt says it was brought down, Ellen holds the line (a look to Tom). Her real answer comes over the radio once Tom steps out (news2.ellen.radio). Anchors: newsRoom, newsStudio, outpost, newsTunnel. Built by a script kept out of the repo.",
+      "_note": "Dec 21, 2026 (Aaron's picks, docs/NEWS_PLAN.md): the second TV news report, strained. On as Tom comes home from the tunnel on Day 3 (farmCall) till he's at the farm (farmVisited), a repeat of the morning's report, on the watch button in the comms room (story/NewsReports.js; Wyatt calls Tom in). Timed to Aaron's take (sfx news2: Linda Price's seven lines with music under them, one file, played whole and turned down under Wyatt's line) and his timestamps: the card (0), Linda in the half-lit studio, two monitors dark (2.8), Sky 6's outpost pictures again, 'contained' (5), the tunnel's fall through the army's long lens, 'a rockslide' (10; Wyatt: 'Rockslide.'), the hotline for the families who left by Route 9 (14.5), the weather balloon (19; her eyes drop to the page), the Guard (23), the sign-off (29). After it the family in the room: Junie asks after Dale, Ellen keeps it gentle, Wyatt says it was brought down, Ellen holds the line (a look to Tom). Her real answer comes over the radio once Tom steps out (news2.ellen.radio). Anchors: newsRoom, newsStudio, outpost, newsTunnel. Built by a script kept out of the repo.",
       "actors": [
         {
           "id": "studio",
@@ -2591,7 +2591,8 @@
           "hour": 12,
           "osd": {
             "tv": {
-              "live": true,
+              "tag": "Repeat",
+              "where": "Morning news",
               "clock": true,
               "ticker": [
                 "Officials: chemical release at federal site 'contained'",
@@ -2777,7 +2778,8 @@
           "hour": 12,
           "osd": {
             "tv": {
-              "live": true,
+              "tag": "Repeat",
+              "where": "Morning news",
               "clock": true,
               "ticker": [
                 "Officials: chemical release at federal site 'contained'",
@@ -2846,7 +2848,8 @@
           "hour": 12,
           "osd": {
             "tv": {
-              "live": true,
+              "tag": "Repeat",
+              "where": "Morning news",
               "clock": true,
               "ticker": [
                 "Officials: chemical release at federal site 'contained'",
@@ -2877,7 +2880,8 @@
           "hour": 12,
           "osd": {
             "tv": {
-              "live": true,
+              "tag": "Repeat",
+              "where": "Morning news",
               "clock": true,
               "ticker": [
                 "Officials: chemical release at federal site 'contained'",

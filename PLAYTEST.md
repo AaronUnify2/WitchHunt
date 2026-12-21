@@ -911,7 +911,7 @@ Round 55 (Session 26: the whole stretch in one go). From the plane's end to Juni
 - [ ] **Speed:** the hall drawn all the way across. Any slowdown on the tablet on the runway?
 - [ ] **No train:** the railway cutting's sweep shouldn't play near the runway's end any more (nor any other place's, aboard).
 
-**Round 125: the news, report 2 (Dec 21, your take).** Debug menu, **First day & campsite > News: watch news2 now** (from anywhere; it puts you in the comms room). In a run it comes on the first dawn after the tunnel, Wyatt calls you in, and it's gone at dusk. About 51 s. OPEN_QUESTIONS #954-961; docs/NEWS_PLAN.md has the shot table.
+**Round 125: the news, report 2 (Dec 21, your take).** Debug menu, **First day & campsite > News: watch news2 now** (from anywhere; it puts you in the comms room). In a run it's on as you ride home from the tunnel on Day 3: Wyatt calls you in near home, and it's gone once you reach the Pruitts' farm. *Is there time to stop and watch it before the farm?* About 51 s. OPEN_QUESTIONS #954-961; docs/NEWS_PLAN.md has the shot table.
 - [ ] **Your take:** the card, then Linda from 2.8 s. Does every shot land on its line (Sky 6 on "Officials", the tunnel on "Overnight", the hotline on "Families", the balloon on "Lights", tighter on "The National Guard", wide on "This is Tri-State 6")?
 - [ ] **Linda:** red blazer, auburn bob. Does she read as a polished morning anchor? The studio half lit with two monitors dark: strained, or just broken?
 - [ ] **The tunnel:** the real fall, the barricades and ROAD CLOSED in front, the army's pictures. After Day 3, does "rockslide" sting?

@@ -113,8 +113,7 @@ shown only while the shot has the tunnel intact.
 ## The series (planned, not built)
 
 - **Report 2: built Dec 21 to Aaron's take** (`news.report2`; see "Report 2" below).
-- **Report 3** (later in Part One): the station goes off the air: PLEASE STAND BY, then the emergency card, then
-  static. The family's reaction is the "nobody's coming" beat; the monitors stay on the emergency band from then on.
+- **Report 3** is now the opening of the aliens' Western (below): the station goes off the air, PLEASE STAND BY, static.
 
 ## Report 2 (scripted Dec 21; built the same day to Aaron's take)
 
@@ -169,8 +168,47 @@ still asks after Dale in the room. His timestamps (each line's first word) and t
 | 29 | The set, wide, pulling back. | Tri-State 6 / Stay inside | Linda 7 |
 | 33.6 | The room (the take fading under it). | | Junie, Ellen, Wyatt, Ellen; fade at +14.2 |
 
-About 51 s. The window: `news2Dawn` (the first dawn after `tunnelCleared`) to `news2Dusk` (that dusk). Wyatt's call
-(`news2.call`) waits its own quiet moment. Ellen's radio (`news2.ellen.radio`) once it's seen and Tom's been out of the
+About 51 s. The window (moved Dec 21, Aaron's pick; it was the dawn after the tunnel, when Tom's never home): `farmCall` to
+`farmVisited`, Day 3 on the way home from the tunnel; a repeat of the morning's report (tag REPEAT). Wyatt's call
+(`news2.call`: "Dad, before you go. They're repeating the morning news. You should see this.") waits till Tom's within
+130 m of home. Ellen's radio (`news2.ellen.radio`) once it's seen and Tom's been out of the
 cabin `config.news.tellAfter` (2) seconds, the world quiet; once (`news2Told`). New: Linda's figure
 (`familyLooks.lindaPrice`), the studio's `dim` and `dead` monitors, `osd.tv.hotline`, the OTS `balloon` icon. Built by
 the scratchpad's `news/build3.py` (it writes the lines' holds too).
+
+## The aliens' Western: "The Ranger Falls Down" (draft script, Dec 21; not built)
+
+**Aaron's idea and picks:** the greys, obsessed with Westerns, broadcast one they made themselves, to round out Part
+One. It's the **final scene** (after `plane.blackout`, before the END OF PART ONE card: nobody misses it), a **combo** of the
+dogfight, the duel with Tom, and a badly understood Western, told by an **alien narrator** (one Suno take).
+
+**What it's about:** all the broadcasts lie. The news lied for the government; this one lies for the greys. In their film
+the army shot first and their man won the duel. The player was at both. Tom's a *park* ranger; they think that means a
+lawman. It ends on what they really see: the station, live, from above.
+
+**The look:** greys in the kit's cowboy stages; a cardboard frontier town, two painted suns, strings showing; the staring
+donkey as the horse (it never moves: the scenery does); 4:3, scratched, sepia going purple. Silly, and played dead straight.
+
+| # | Shot | Narrator (the take) |
+|---|---|---|
+| Before | The comms room at night, nobody in it, the door open. Tri-State 6: PLEASE STAND BY. Static. Then a cowboy hat. | |
+| 1 | The title card, hand-lettered: THE RANGER FALLS DOWN. | "Howdy, humans. This here is a true story." |
+| 2 | A model saucer on a string, in a tiny cowboy hat, over cardboard mountains. | "There once was a sky wagon, minding its own business." |
+| 3 | A toy plane on a string shoots it. Sparks. Both fall over. | "Then come an iron bird, and shot it in the saddle." |
+| 4 | The hero, black hat, on the donkey. The scenery's cranked past. The donkey stares at us. | "So our hero got on his horse, and rode into town." |
+| 5 | The saloon. A glass of milk. He pours it carefully into his hat. | "He ordered one milk. He knew what it was for." |
+| 6 | The Ranger: a grey in Tom's ranger hat, leaning under an enormous tin star. | "But this town had a Ranger. And the Ranger had a very big star." |
+| 7 | The street, wide, the two of them at either end; close on eyes, closer. | "This county ain't big enough, said the Ranger. It is four hundred square miles. We measured." |
+| 8 | The draw. The hero's gun pops a flag of smoke. | "They drew. Our hero was faster. Remember that." |
+| 9 | The Ranger's still standing. He looks off camera. | "The Ranger fell down." (a pause) "The Ranger... fell down." |
+| 10 | He lies down, carefully, and folds his hands. THE END. | "And so the town was ours. The end." |
+| 11 | No sepia: the real station from above, live. Three torches going out of the gate, south, into the trees. | "See you soon, Ranger." |
+| After | Black. END OF PART ONE. | |
+
+The torches are the family going out after "Tom's voice" on the radio: Part Two's opening (`junieTaken`) already says so.
+
+**The Suno take:** one script, `[Pause]` between the lines, a longer one before the second "The Ranger". Tone: *An
+otherworldly narrator telling a campfire tale, imitating an old Western movie cowboy he has only heard on television.
+Slow, gravelly Southern drawl, deadpan and completely sincere, with odd stresses on the wrong words and a slight
+metallic warble. Proud of the story. The last line is quiet, calm and cold.* Vocal Gender male; twangy guitar and
+theremin under it if it comes. Save as `public/audio/sfx/western.mp3`, with the time of each line's first word.
