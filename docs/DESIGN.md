@@ -147,6 +147,10 @@ The game runs on a repeating day/night cycle. Each night the witch plants more s
 - **The save stores** (as built: seed, clock, player, inventory and armour, the station, vehicles, sigils, the witch, story flags, heard lines and milestones, lore, the opening's encounters, Earl's quad, the outpost's state, and the experimental dozer's felled trees and cut trails; not yet zombies, pickups or the random streams). As designed: seed, clock and night number, player stats and inventory, armour bars, revealed map, station state (defences, damage, fence charge, turret ammo and mode), sigils, enemies, witch state and wounds, looted containers and vehicles, prizes secured, documents found, dialogue lines heard, Mothman attention, Men in Black state.
 - **Persistent across runs** (stored with settings, never deleted): achievements, unlocked modifiers, Skip intro. **As built:** only Skip intro (whether the opening has been seen on this device).
 
+## Tone
+
+**The game plays it straight (Aaron, Dec 21, 2026):** "For the most part the game takes itself very seriously. If players want to make jokes while playing it's fine, but the game itself plays it straight." No jokes, winks or gag signs in its scenes and dialogue. The few funny things (Milo, the greys' Western) are funny because the world means every word of them.
+
 ## Player
 
 The player is **Ranger Tom Hale**, a park ranger and a silent protagonist. First-person.
