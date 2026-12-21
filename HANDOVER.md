@@ -2,8 +2,8 @@
 
 ## In progress: the opening's upgrade pass (Dec 21)
 
-Script and shots drafted in docs/OPENING_PLAN.md to Aaron's picks (both scenes, just the trees, something answers on the radio,
-no jokes). **Waiting on:** his lock or changes, then his one Suno take (`opening1.mp3`) and timestamps. Nothing's built. DESIGN has a
+Script and shots locked by Aaron in docs/OPENING_PLAN.md to Aaron's picks (both scenes, just the trees, something answers on the radio,
+no jokes). **Waiting on:** his one Suno take (`opening1.mp3`, no music: cut apart here, no timestamps needed; backups in the plan). Nothing's built. DESIGN has a
 new "Tone" section: the game plays it straight.
 
 ## Newest: the aliens' Western, Part One's last scene (Dec 21)

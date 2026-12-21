@@ -1,4 +1,4 @@
-# The opening, upgrade pass (Dec 21; drafted for Aaron, script not locked, nothing built)
+# The opening, upgrade pass (Dec 21; script locked by Aaron; waiting on his take; not built)
 
 **Aaron's picks:** both scenes (`opening.coldOpen`, `opening.wake`); the last camera shows just the trees; something answers on
 the radio; **dread, no jokes** ("the game itself plays it straight").
@@ -39,8 +39,21 @@ wakes; and something out there has already learned to talk like him (the Caller,
 | 9 | Her hand on the dead phone; the kids getting up behind her. | "I tried my old lab line. Nothing. Every channel's static except the emergency band." |
 | 10 | Tom stands, and the player has him: no fade, everyone where they are. | "Climb the tower, Tom. Tell me what's out there." |
 
-Ellen never says what she heard. Her words are unchanged, only split across the shots.
+Locked (Aaron): Ellen never says what she heard, then or later; the technician's last line at Ground Zero is cut off mid-sentence. Her words are unchanged, only split across the shots.
 
 ## The take (one Suno speech download; `public/audio/sfx/opening1.mp3`)
 
-Everything the technician says, in order, music off. The "other" voice is made here from his own last lines.
+Everything the technician says, in order, music off. With silence between the lines they're cut apart here and placed one by one,
+so no timestamps are needed and Suno's pacing doesn't matter. The "other" voice is made here from his own "Is anyone there?" and
+"Who is this?" (slower, closer, slightly wrong).
+
+Script: Site GZ control. Test forty-one. The field is open. [Pause] Holding steady. [Pause] Wait. That isn't us. [Pause] Shut it down.
+Shut it down! [Pause] Power is off. [Pause] It's still open. [Pause] Get away from it! Get them away from it! [Long pause] This is Site GZ. Is
+anyone there? [Pause] Please. Is anyone there? [Pause] Who is this?
+
+(He says "from it!" whole; the surge cuts him off in the edit.)
+
+**If Suno can't do it:** (1) music under him: ask again with the music off, or use it for Ground Zero only (the hum covers it) and
+get the radio lines clean another way; (2) the wrong mood in the last lines: a second script of only those three; (3) Aaron, or anyone,
+records the ten lines on a phone: the PA and radio treatment hides the room and the microphone; (4) no voice: subtitles with the
+PA's crackle, and the other voice's lines as text a beat too slow. The scene's built so any of these drops in.
