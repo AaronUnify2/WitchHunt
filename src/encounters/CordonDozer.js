@@ -17,7 +17,8 @@
 //     (dozerKey), the spare battery by the generator fitted to the machine
 //     (dozerBattery). Until both, the Dozer is locked (world/Dozer.js).
 //  4. He climbs up (dozerTaken) and drives it home (dozerHome): the dozer
-//     inside, or just outside, the fence.
+//     inside, or just outside, the fence. The alien quad he came on, if he
+//     left it here, comes home behind it and is stood by the gate (tow).
 //
 // Saved through story flags; the dozer's own place is saved by the Dozer
 // (Game: save.dozer). reset() works the rest out from the flags. Off in Demo mode.
@@ -52,6 +53,21 @@ export function dozerIsHome(dozer, layout, margin) {
   return Math.hypot(dozer.x - layout.centre.x, dozer.z - layout.centre.z) < layout.radius + margin;
 }
 
+// What's towed, a step on: dragged along by its nose from the hitch, no further round than `swing` either side of
+// straight behind. at { x, z, heading }: written to. hitch: { x, z }; heading: the machine's. Returns how far it rolled.
+export function towStep(at, hitch, heading, reach, swing) {
+  let a = Math.atan2(-(hitch.x - at.x), -(hitch.z - at.z)) - heading;
+  a -= Math.round(a / (Math.PI * 2)) * Math.PI * 2;
+  a = heading + Math.max(-swing, Math.min(swing, a));
+  const x = hitch.x + Math.sin(a) * reach;
+  const z = hitch.z + Math.cos(a) * reach;
+  const rolled = -(x - at.x) * Math.sin(a) - (z - at.z) * Math.cos(a);
+  at.x = x;
+  at.z = z;
+  at.heading = a;
+  return rolled;
+}
+
 export const DOZER_FLAGS = ['familyPlan', 'earlMaps', 'dozerSeen', 'dozerKey', 'dozerBattery', 'dozerTaken', 'dozerHome'];
 
 export class CordonDozer {
@@ -62,7 +78,7 @@ export class CordonDozer {
     this.hud = { prompt: '', progress: 0 };
   }
 
-  // ctx: { site (DozerCampSite), dozer (world/Dozer.js), player, combat, station, cutscenes, dialogue,
+  // ctx: { site (DozerCampSite), dozer (world/Dozer.js), alienQuad (world/AlienQuad.js: comes home behind it), player, combat, station, cutscenes, dialogue,
   // subtitles, progress, paper, enemies, demo, notify, sfx }.
   init(ctx) {
     Object.assign(this, ctx);
@@ -122,6 +138,7 @@ export class CordonDozer {
     const d = this.dozer;
     if (!d.stored) this.last = { x: d.x, z: d.z, heading: d.heading };
     if (playing) this.updateStory(dt);
+    this.tow();
     const p = this.player.position;
     const near = Math.hypot(p.x - this.site.place.x, p.z - this.site.place.z) < this.cfg.dozerCamp.radius + 6 || (d.locked && Math.hypot(p.x - d.x, p.z - d.z) < 6);
     if (canInteract && input && playing && near && !this.player.riding) this.updateInteraction(dt, input);
@@ -167,6 +184,45 @@ export class CordonDozer {
       this.notify?.('The dozer is home');
       this.bus.emit('dozer:home');
     }
+  }
+
+  // The alien quad, left here when he climbed up into the dozer: it's behind the machine while he drives it home. Off
+  // the machine, or home, it's stood where it's got to. Left anywhere else, it stays there.
+  hitch() {
+    const q = this.alienQuad;
+    const T = this.ec.tow;
+    const d = this.dozer;
+    if (!q || q.stored || q.riding || q.carried || this.has('dozerHome')) return;
+    if (Math.hypot(q.x - d.x, q.z - d.z) > T.within) return;
+    q.carried = true;
+    if (q.collider) q.collider.off = true;
+    Object.assign(q, d.toWorld(0, T.hitch + T.reach));
+    this.tow();
+  }
+
+  tow() {
+    const q = this.alienQuad;
+    if (!q?.carried) return;
+    const T = this.ec.tow;
+    const d = this.dozer;
+    if (!d.riding || this.has('dozerHome')) {
+      this.setDown();
+      return;
+    }
+    q.spin -= towStep(q, (this.hitchAt = d.toWorld(0, T.hitch, this.hitchAt)), d.heading, T.reach, T.swing) / q.qc.wheel.radius;
+    q.pose(0);
+    // Nose up, on its back wheels.
+    q.mesh.rotateX(T.lift);
+    q.mesh.position.y += Math.sin(T.lift) * 0.62;
+    q.glow();
+  }
+
+  setDown() {
+    const q = this.alienQuad;
+    let at = q;
+    const g = this.has('dozerHome') ? this.station?.layout?.gate?.mid : null;
+    if (g && Math.hypot(q.x - g.x, q.z - g.z) > this.ec.tow.gate) at = { x: g.x + 5.5, z: g.z + 4, heading: 0 }; // (it came in another way)
+    q.place(at.x, at.z, at.heading);
   }
 
   // The clearing crew: engineers in fatigues, standing about the camp where they were left. Once per reset.
@@ -262,6 +318,7 @@ export class CordonDozer {
   }
 
   onMounted() {
+    if (this.ready && !this.dozer.locked) this.hitch();
     if (this.has('dozerTaken') || !this.ready || this.dozer.locked) return;
     this.set('dozerTaken');
     this.dialogue?.play('dozer.taken.wyatt');

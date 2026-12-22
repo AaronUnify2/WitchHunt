@@ -1,16 +1,22 @@
 // The Bigfoot cave (build queue item 3; story spine, beat 7, stage 2;
-// DESIGN.md "Bigfoot cave and the Mothman fight"). SCAFFOLDING: the beat plays
-// from start to end in a fixed, roughly dressed cave with draft lines; the
-// seeded tunnels, the moths, the nest closing in and the last chamber's
-// staging are for the encounter's own design session.
+// DESIGN.md "Bigfoot cave and the Mothman fight"). The cave's shape and its
+// dressing are still SCAFFOLDING (a fixed, roughly dressed one), as are the
+// lines.
 //
 //  1. The way in: the dozer clears the brush at the road's north end
 //     (world/RoadNorth.js, as built); with the Mothman zapped, hold X at the
-//     mouth to go in (an interior: world/Interiors.js). The torch comes on.
+//     mouth to go in (an interior: world/Interiors.js), and a checkpoint
+//     there. The torch comes on.
 //  2. The eggs: as Tom passes each clutch (world/bigfootCaveShape.js), beetles
-//     hatch round him (the mine's Beetles, inside the cave's space).
-//  3. The last chamber: the Mothman, wounded, on the ground: it drags itself
-//     at him and rakes when he's close. It can die here. Flag mothmanDead.
+//     hatch round him (the mine's Beetles, inside the cave's space). Each one
+//     killed in here puts a little back in the alien shield (beetleCharge).
+//  3. The last chamber (Dec 22): the Mothman lies where he fell, and she's
+//     standing over him (cutscene cave.lair: the same arms and the same look
+//     as on the night of the flares). She's gone, the green goes into him, he
+//     gets up. The fight's ai/lairMoth.js: a leap, a rake, a gust, a drop off
+//     the roof, every one seen coming; the shield throws him off it, and
+//     he's down. The chamber's own clutches hatch when he shrieks for them.
+//     Tom can die here. Flag mothmanDead.
 //  4. Bigfoot, bound in the cocoon at the back: hold X to cut him free. He
 //     slumps out, gets his breath, stands, and holds out the Blessing (hold X
 //     to take it): flag bigfootFreed, and his nature armour.
@@ -23,11 +29,14 @@
 // blessingBuried). Saved inside, Tom's put back at the mouth; a fight under
 // way starts over. Off in Demo mode.
 //
-// Events: 'cave:entered', 'cave:mothmanDead', 'cave:freed', 'cave:blessing'.
+// Events: 'cave:entered', 'cave:mothmanDead', 'cave:freed', 'cave:blessing'; from her scene: 'lair:glow' { k }
+// (the floor round him lights green), 'lair:pour' (it goes into him), 'lair:rise' { to } ('perch', 'mantle').
 
 import * as THREE from 'three';
 import { HoldAction } from '../player/HoldAction.js';
+import { LairMoth, inLair } from '../ai/lairMoth.js';
 import { MothmanRenderer } from '../render/MothmanRenderer.js';
+import { MothGaze, GreenStream, WitchFire } from '../render/mothmanFx.js';
 import { PosedFigure } from '../render/PosedFigure.js';
 import { bigfootSpec, bigfootPose, buildCocoon } from '../render/bigfootModel.js';
 import { buildBigfootCave } from '../render/bigfootCaveModel.js';
@@ -46,18 +55,6 @@ export function freedPose(t, f) {
   if (t < f.slump + f.kneel) return 'kneel';
   if (t < f.slump + f.kneel + f.stand) return 'stand';
   return 'give';
-}
-
-// The wounded Mothman's next step toward Tom (cave frame): it drags itself at `speed`, stays in the last
-// chamber, and stops `reach` short of him. Returns { x, z, close }.
-export function crawlStep(m, tom, dt, speed, reach) {
-  const dx = tom.x - m.x;
-  const dz = tom.z - m.z;
-  const d = Math.hypot(dx, dz) || 1;
-  if (d <= reach) return { x: m.x, z: m.z, close: true };
-  const step = Math.min(d - reach, speed * dt);
-  const at = confine(m.x + (dx / d) * step, Math.max(45.5, m.z + (dz / d) * step), 1.2);
-  return { x: at.x, z: at.z, close: false };
 }
 
 // Where the Blessing goes in the ground at home: open yard inside the fence (not in the cabin), two thirds of
@@ -84,7 +81,7 @@ export class BigfootCave {
   }
 
   // ctx: { scene, world, roadNorth, interiors, player, combat, station, beetles, flashlight, cutscenes,
-  // dialogue, subtitles, progress, demo, notify, sfx, rng() }.
+  // dialogue, subtitles, progress, demo, sfx, rng() }.
   init(ctx) {
     Object.assign(this, ctx);
     this.rng ??= Math.random;
@@ -92,8 +89,23 @@ export class BigfootCave {
     this.hold.init();
     this.mouth = this.roadNorth?.layout?.mouth ?? null;
     const f = this.cfg.spikes.flyer;
-    this.target = { x: 0, y: 0, z: 0, targetable: false, alive: true, hitRadius: f.hitRadius * 1.2, height: 2.0, headBottom: 1.5, headRadius: f.headRadius, headshotMultiplier: f.headshotMultiplier, takeHit: (amount) => this.hitMothman(amount) };
+    this.target = { x: 0, y: 0, z: 0, targetable: false, alive: true, hitRadius: f.hitRadius * 1.1, height: 2.1, headBottom: 1.6, headRadius: f.headRadius, headshotMultiplier: f.headshotMultiplier, takeHit: (amount, part, weapon, at) => this.hitMothman(amount, part, at) };
     this.combat?.weapons?.extraTargets?.push(this.target);
+    this.fight = new LairMoth(this.cc.mothman, {
+      hurt: (damage, dir) => this.strike(damage, dir),
+      shielded: () => Boolean(this.combat.alienShield?.up),
+      dashing: () => Boolean(this.player.dashing),
+      gust: (dir, push) => this.player.push?.(dir.x * push, dir.z * push),
+      torchOut: (seconds) => this.blowOut(seconds),
+      sound: (name) => this.sfx?.play(name, this.moth),
+      landed: (x, z) => this.landed(x, z),
+      brood: () => this.brood(),
+    }, this.rng);
+    this.bus.on('beetle:killed', ({ beetle }) => this.fed(beetle));
+    this.bus.on('lair:glow', ({ k }) => this.moth && this.glow(k));
+    this.bus.on('lair:pour', () => this.moth && this.pour());
+    this.bus.on('lair:rise', ({ to }) => this.moth && this.rise(to));
+    this.cutscenes?.liveTargets?.set('lairMoth', () => ({ x: this.moth.x, y: this.moth.y + (this.moth.state === 'corpse' ? 0.3 : 1.3), z: this.moth.z }));
     if (this.ready) {
       this.interiors.define({
         id: ID,
@@ -104,7 +116,7 @@ export class BigfootCave {
         platform: (floorY) => this.platformAt(floorY),
         spawn: () => ({ ...this.toWorld(0, 1.5), yaw: Math.PI }), // facing in (+z)
         exit: () => ({ x: this.mouth.x, z: this.mouth.z + this.cc.exitBack, yaw: 0 }),
-        light: this.cc.light,
+        light: (this.light = { ...this.cc.light }),
         onEnter: () => this.onEnter(),
         onLeave: () => this.onLeave(),
       });
@@ -163,7 +175,18 @@ export class BigfootCave {
     // The Mothman, on the ground.
     this.mothRenderer = new MothmanRenderer(this.cfg.mothman);
     this.mothRenderer.init(scene, 1);
-    this.moth = { active: true, x: 0, y: floorY, z: 0, facing: Math.PI, state: 'wounded', timer: 0, flap: 0, pitch: 0, roll: 0, flash: 0 };
+    this.moth = { active: true, x: 0, y: floorY, z: 0, facing: Math.PI, state: 'corpse', timer: 0, pitch: 0, roll: 0, look: 0, eyes: 1, beat: 0, flash: 0 };
+    this.gaze = new MothGaze(this.cfg.mothman.colours.eyes);
+    this.gaze.init(scene);
+    this.green = new GreenStream(this.cc.raise.color, this.cc.raise.streamSeconds);
+    this.green.init(scene);
+    this.feed = new GreenStream(this.cfg.alienShield.color, 0.7); // what a killed beetle gives the shield
+    this.feed.init(scene);
+    this.fire = new WitchFire(this.cc.raise.color);
+    this.fire.init(scene);
+    this.deep = 0; // how far Tom's eyes are into the last chamber's light
+    this.shine = { x: 0, y: 0, z: 0 }; // where her light is, this strong
+    this.shineK = 0;
     // Bigfoot and his cocoon.
     const bc = this.cfg.bigfoot;
     this.figure = new PosedFigure({ spec: bigfootSpec(bc), pose: bigfootPose, albedo: bc.albedo, poseRate: bc.poseRate, thermalGlow: bc.thermalGlow });
@@ -184,6 +207,10 @@ export class BigfootCave {
         this.model = null;
         this.mothRenderer?.dispose?.();
         this.mothRenderer = null;
+        for (const fx of [this.gaze, this.green, this.feed, this.fire]) fx?.dispose();
+        this.gaze = this.green = this.feed = this.fire = null;
+        this.combat.flares?.renderer?.lend?.(null);
+        this.flashlight?.gutter?.(0);
         this.figure?.dispose();
         this.figure = null;
         for (const c of this.cocoons ?? []) {
@@ -196,15 +223,16 @@ export class BigfootCave {
     };
   }
 
-  // The fight as the flags say: the Mothman there and whole, or dead where it fell.
+  // The fight as the flags say: the Mothman lying where he fell, or dead there.
   resetFight() {
     if (!this.moth) return;
     const at = this.toWorld(CAVE.mothman.x, CAVE.mothman.z);
-    const dead = this.has('mothmanDead');
-    Object.assign(this.moth, { x: at.x, z: at.z, y: this.floorY, state: dead ? 'corpse' : 'wounded', timer: dead ? 99 : 0, facing: Math.PI });
-    this.mothHealth = this.cc.mothman.health;
-    this.attack = { phase: 'rest', t: this.cc.mothman.attackEvery };
-    this.target.targetable = !dead;
+    Object.assign(this.moth, { x: at.x, z: at.z, y: this.floorY, state: 'corpse', timer: 99, facing: Math.PI, pitch: 0, roll: 0, eyes: 1, mothPose: null });
+    this.gaze?.off();
+    this.fire?.burn(0);
+    this.shineK = 0;
+    this.stage = this.has('mothmanDead') ? 'dead' : 'lying'; // 'lying' | 'scene' | 'fight' | 'dead'
+    this.target.targetable = false;
     this.big.state = this.has('bigfootFreed') ? 'stand' : 'bound';
     this.freedAt = null;
   }
@@ -215,7 +243,6 @@ export class BigfootCave {
     this.flashlight?.setOn?.(true);
     if (this.sfx) this.sfx.muffled = 1; // things happen in here
     this.bus.emit('cave:entered');
-    this.notify?.(this.has('mothmanDead') ? 'The cave. It is quiet now' : 'The cave. Wet fur, and something sweet and rotten. Eggs, everywhere');
   }
 
   onLeave() {
@@ -225,6 +252,8 @@ export class BigfootCave {
   enter() {
     if (!this.ready || this.inside) return false;
     this.player.riding?.dismount?.();
+    // Out here, before he goes in: a death in there tries again from the mouth.
+    if (!this.has('mothmanDead')) this.bus.emit('checkpoint:here', { label: 'the cave', x: this.player.position.x, z: this.player.position.z, yaw: Math.PI });
     return this.interiors.enter(ID);
   }
 
@@ -251,52 +280,26 @@ export class BigfootCave {
 
   updateInside(dt) {
     const tom = this.toCave(this.player.position);
-    // 2: the eggs hatch as he comes level with each clutch.
+    // 2: the eggs hatch as he comes level with each clutch. (The last chamber's are the Mothman's to wake.)
     if (!this.has('mothmanDead')) {
       this.model.eggs.forEach((e, i) => {
-        if (this.hatched.has(i) || Math.hypot(tom.x - e.x, tom.z - e.z) > this.cc.hatchWithin) return;
+        if (this.hatched.has(i) || inLair(e.z) || Math.hypot(tom.x - e.x, tom.z - e.z) > this.cc.hatchWithin) return;
         this.hatched.add(i);
         this.hatch(e);
       });
     }
-    this.beetles?.update(dt, true); // (the interiors' pool is stepped by whoever's using it)
+    if (this.stage !== 'scene') this.beetles?.update(dt, true); // (the interiors' pool is stepped by whoever's using it)
     // 3: the Mothman.
     const m = this.moth;
-    const M = this.cc.mothman;
     m.timer += dt;
     m.flash = Math.max(0, m.flash - dt);
-    if (!this.has('mothmanDead') && sectionAt(tom.z).id === 'lair') {
-      const c = this.toCave(m);
-      const a = this.attack;
-      if (a.phase === 'rest') {
-        const s = crawlStep(c, tom, dt, M.crawl, M.reach);
-        const w = this.toWorld(s.x, s.z);
-        m.x = w.x;
-        m.z = w.z;
-        m.facing = Math.atan2(this.player.position.x - m.x, this.player.position.z - m.z);
-        if (m.state !== 'flinch' || m.timer > 0.35) m.state = 'wounded';
-        a.t -= dt;
-        if (s.close && a.t <= 0) {
-          a.phase = 'windup';
-          a.t = M.windup;
-          m.state = 'mantle';
-          m.timer = 0;
-          this.sfx?.play('screech', m);
-        }
-      } else if (a.phase === 'windup') {
-        a.t -= dt;
-        if (a.t <= 0) {
-          m.state = 'strike';
-          m.timer = 0;
-          if (Math.hypot(tom.x - c.x, tom.z - c.z) < M.reach + 1.2) this.combat.hurtPlayer(M.damage, 1.4);
-          a.phase = 'rest';
-          a.t = M.attackEvery;
-        }
-      }
+    if (this.stage === 'lying' && tom.z >= this.cc.raise.from) this.raise();
+    if (this.stage === 'fight') {
+      this.fight.update(dt, tom);
+      this.show();
+      if (this.relight > 0 && (this.relight -= dt) <= 0) this.fire?.burn(1);
     }
-    this.target.x = m.x;
-    this.target.y = m.y;
-    this.target.z = m.z;
+    this.lightUp(dt, tom);
     // Tom's kept off the cocoon, and back from Bigfoot once he's out of it (he comes out where Tom stood).
     const limit = CAVE.cocoon.z - (this.big.state === 'bound' ? this.cc.cocoonClear : this.cc.freed.ahead + this.cc.bigfootClear);
     if (tom.z > limit && Math.abs(tom.x - CAVE.cocoon.x) < 2.2) this.player.position.z = this.mouth.z + limit;
@@ -309,6 +312,9 @@ export class BigfootCave {
 
   draw(dt) {
     this.mothRenderer.update([this.moth], dt);
+    this.green.update(dt);
+    this.feed.update(dt);
+    this.fire.update(dt);
     const b = this.big;
     b.timer += dt;
     b.look = 0;
@@ -343,24 +349,178 @@ export class BigfootCave {
     this.sfx?.play('crateBreak', this.toWorld(egg.x, egg.z));
   }
 
-  hitMothman(amount) {
-    if (!this.inside || this.has('mothmanDead')) return false;
-    const m = this.moth;
-    this.mothHealth -= amount;
-    m.flash = this.cfg.mothman.hitFlashSeconds ?? 0.12;
-    if (this.mothHealth > 0) {
-      if (this.attack.phase === 'rest') {
-        m.state = 'flinch';
-        m.timer = 0;
-      }
-      return false;
+  // ---- the last chamber -----------------------------------------------------------------------------
+
+  // Her, standing over him, and he gets up. Seen once: back in again (he went out for breath), he's up already.
+  raise() {
+    const at = this.toWorld(CAVE.mothman.x, CAVE.mothman.z);
+    if (this.seen) {
+      this.begin();
+      return;
     }
-    m.state = 'dying';
+    this.stage = 'scene';
+    this.seen = true;
+    this.glow(0);
+    const dy = this.floorY - this.world.ground.heightAt(at.x, at.z);
+    const dyHer = this.floorY - this.world.ground.heightAt(at.x, at.z + this.cc.raise.herBack);
+    const anchors = {
+      caveMoth: { x: at.x, z: at.z, yaw: 0, dy },
+      caveHer: { x: at.x, z: at.z + this.cc.raise.herBack, yaw: Math.PI, dy: dyHer }, // behind him, facing Tom
+    };
+    if (!this.cutscenes?.play('cave.lair', { anchors, onDone: () => this.begin() })) this.begin();
+  }
+
+  // Her light behind her, stronger as her arms go up, and the floor round him.
+  glow(k) {
+    const m = this.moth;
+    this.green?.glow(k, m.x, this.floorY, m.z);
+    const R = this.cc.raise;
+    this.lightAt(m.x, 2.7, m.z + R.herBack + 1.8, R.dim + (1 - R.dim) * k);
+  }
+
+  lightAt(x, up, z, k) {
+    this.shine.x = x;
+    this.shine.y = this.floorY + up;
+    this.shine.z = z;
+    this.shineK = k;
+  }
+
+  // His wings: the torch, and the fire with it.
+  blowOut(seconds) {
+    this.flashlight?.gutter?.(seconds);
+    this.fire?.snuff();
+    this.fire?.burn(0);
+    this.relight = seconds;
+  }
+
+  // Off where she stood and up out of the rock, into him.
+  pour() {
+    const m = this.moth;
+    this.lightAt(m.x, 1.3, m.z, 0.5);
+    this.green?.glow(0, m.x, this.floorY, m.z);
+    this.green?.pour({ x: m.x, y: this.floorY, z: m.z + this.cc.raise.herBack }, { x: m.x, y: this.floorY + 0.45, z: m.z });
+  }
+
+  rise(to) {
+    const m = this.moth;
+    if (this.stage !== 'scene' || m.state === to) return;
+    m.state = to;
     m.timer = 0;
+    m.eyes = to === 'mantle' ? this.cc.mothman.eyes : 2;
+    this.shineK = 0; // it's all in him
+  }
+
+  // The chamber's own light, and hers in it.
+  lightUp(dt, tom) {
+    const from = this.cc.light;
+    const to = this.cc.lairLight;
+    this.deep += ((tom.z > 42 ? 1 : 0) - this.deep) * Math.min(1, dt * 1.5);
+    const k = this.deep;
+    this.light.ambientDay = this.light.ambientNight = from.ambientDay + (to.ambient - from.ambientDay) * k;
+    this.light.fogFar = from.fogFar + (to.fogFar - from.fogFar) * k;
+    this.light.ambientColor = (this.c0 ??= new THREE.Color()).setHex(from.ambientColor).lerp((this.c1 ??= new THREE.Color()).setHex(to.color), k).getHex();
+    const R = this.cc.raise;
+    let on = this.shineK;
+    if (this.fire && this.fire.k > 0.02 && on === 0) {
+      const f = this.fire.at;
+      this.shine.x = f.x;
+      this.shine.y = f.y + 1.5;
+      this.shine.z = f.z;
+      on = R.fire * this.fire.flicker;
+    }
+    this.combat.flares?.renderer?.lend?.(on > 0 ? this.shine : null, R.light, on);
+  }
+
+  // Up, and at him.
+  begin() {
+    if (!this.inside || !this.moth || this.has('mothmanDead')) return;
+    this.green?.glow(0, this.moth.x, this.floorY, this.moth.z);
+    this.stage = 'fight';
+    this.shineK = 0;
+    this.relight = 0;
+    const h = this.toWorld(CAVE.hearth.x, CAVE.hearth.z);
+    this.fire?.burn(1, h.x, this.floorY, h.z);
+    this.fight.reset(CAVE.mothman.x, CAVE.mothman.z);
+    this.target.targetable = true;
+    this.show();
+  }
+
+  // The fight's Mothman into the world's: where he is, how he looks, what can be hit of him, the red on the floor.
+  show() {
+    const f = this.fight;
+    const m = this.moth;
+    const at = this.toWorld(f.x, f.z);
+    m.x = at.x;
+    m.y = this.floorY + f.y;
+    m.z = at.z;
+    m.facing = f.facing;
+    f.look(m);
+    const s = Math.sin(m.facing);
+    const c = Math.cos(m.facing);
+    // On the roof he's stretched out behind his own feet: he's hit about the middle of that.
+    const flat = m.state === 'cling';
+    const t = this.target;
+    t.targetable = f.alive && !f.hidden;
+    t.noRam = !f.open; // a flit goes clear of him while he's coming; into him when he's down
+    t.x = m.x - (flat ? s : 0);
+    t.y = m.y - (flat ? 1.1 : m.state === 'dive' ? 0.6 : 0);
+    t.z = m.z - (flat ? c : 0);
+    const h = this.cfg.mothman.height;
+    const wind = f.wind;
+    if (flat) this.gaze.eyes(wind, m.x - s * h * 0.9, m.y - 0.35, m.z - c * h * 0.9);
+    else this.gaze.eyes(wind, m.x + s * 0.45, m.y + h * (m.state === 'perch' ? 0.55 : 0.9), m.z + c * 0.45);
+    const k = f.mark;
+    this.gaze.spot(k.k, this.mouth.x + k.x, this.floorY, this.mouth.z + k.z, k.r, k.locked);
+  }
+
+  // One of his gets Tom (dir: which way it throws him), or his shield (dir null).
+  strike(damage, dir) {
+    const M = this.cc.mothman;
+    this.combat.hurtPlayer(damage, dir ? 1.8 : 1, { x: this.moth.x, z: this.moth.z });
+    if (dir) this.player.push?.(dir.x * M.push, dir.z * M.push, 2.5);
+  }
+
+  landed(x, z) {
+    const at = this.toWorld(x, z);
+    for (let i = 0; i < 3; i++) this.combat.fx?.dust?.(at.x, this.floorY, at.z);
+    const d = Math.hypot(this.player.position.x - at.x, this.player.position.z - at.z);
+    if (d < 9) this.player.shake?.(0.5 * (1 - d / 9));
+  }
+
+  // His shriek: the next clutch in the chamber.
+  brood() {
+    const i = this.model.eggs.findIndex((e, n) => inLair(e.z) && !this.hatched.has(n));
+    if (i < 0) return;
+    this.hatched.add(i);
+    this.hatch(this.model.eggs[i]);
+  }
+
+  // A beetle killed in here: what was in it goes into the shield.
+  fed(beetle) {
+    const s = this.combat?.alienShield;
+    if (!this.inside || !s?.has) return;
+    s.charge = Math.min(s.cfg.battery.capacity, s.charge + this.cc.beetleCharge);
+    const p = this.player.position;
+    this.feed?.pour({ x: beetle.x, y: this.floorY + 0.2, z: beetle.z }, { x: p.x, y: this.floorY + 1.1, z: p.z });
+  }
+
+  hitMothman(amount, part = null, at = null) {
+    if (!this.inside || this.stage !== 'fight') return false;
+    const m = this.moth;
+    const { dealt, killed } = this.fight.hit(amount);
+    // (Off his shut wings it's no more than dust.)
+    if (dealt > amount * 0.5) {
+      m.flash = this.cfg.mothman.hitFlashSeconds ?? 0.12;
+      if (at) this.bus.emit('enemy:hit', { x: at.x, y: at.y, z: at.z, part: part === 'head' ? 'head' : 'body', killed });
+    } else if (at) this.combat.fx?.dust?.(at.x, at.y, at.z);
+    if (!killed) return false;
+    this.stage = 'dead';
+    Object.assign(m, { y: this.floorY, state: 'dying', timer: 0, pitch: 0, roll: 0, look: 0, eyes: 1 });
+    this.gaze.off();
+    this.fire?.burn(0); // it goes out with him
     this.target.targetable = false;
     this.set('mothmanDead');
     this.sfx?.play('screech', m);
-    this.notify?.('It folds up on itself and is still. The red goes out of its eyes');
     this.bus.emit('cave:mothmanDead');
     return true;
   }
@@ -377,26 +537,25 @@ export class BigfootCave {
     const dist = (q) => Math.hypot(p.x - q.x, p.z - q.z);
     if (this.inside) {
       const tom = this.toCave(p);
-      if (tom.z < 2.6) return { key: 'out', prompt: `Hold ${X}: back out to the road`, seconds: 0.8, act: () => this.leave() };
+      if (tom.z < 2.6) return { key: 'out', prompt: `Hold ${X}: go out`, seconds: 0.8, act: () => this.leave() };
       const cocoon = this.toWorld(CAVE.cocoon.x, CAVE.cocoon.z - 2.4);
       if (dist(cocoon) < this.cc.interactRange + 1.2) {
-        if (!this.has('mothmanDead')) return { key: 'cocoon-info', prompt: 'Something huge, bound in silk, breathing. Not while that thing is alive', act: null };
-        if (this.freedAt === null && !this.has('bigfootFreed')) return { key: 'cut', prompt: `Hold ${X}: cut him out of the silk`, busy: 'Cutting…', seconds: this.cc.cutSeconds, act: () => this.cutFree() };
-        if (this.freedAt !== null && !this.given && this.big.state === 'give') return { key: 'take', prompt: `Hold ${X}: take what he's holding out`, seconds: 0.8, act: () => this.takeBlessing() };
+        if (!this.has('mothmanDead')) return null; // (the prompt's not there while he's alive)
+        if (this.freedAt === null && !this.has('bigfootFreed')) return { key: 'cut', prompt: `Hold ${X}: cut him free`, busy: 'Cutting…', seconds: this.cc.cutSeconds, act: () => this.cutFree() };
+        if (this.freedAt !== null && !this.given && this.big.state === 'give') return { key: 'take', prompt: `Hold ${X}: take it`, seconds: 0.8, act: () => this.takeBlessing() };
       }
       return null;
     }
     if (this.player.riding) return null;
     // Out in the world: the mouth, and the spot at home.
-    if (this.roadNorth?.brushCleared && this.has('mothmanZapped') && dist(this.mouth) < this.cc.mouthRange) return { key: 'in', prompt: `Hold ${X}: go into the cave`, seconds: 1.0, act: () => this.enter() };
-    if (this.has('bigfootFreed') && !this.has('blessingBuried') && this.station && dist(this.burySpot) < this.cc.interactRange) return { key: 'bury', prompt: `Hold ${X}: bury the Blessing here`, busy: 'Digging…', seconds: this.cc.burySeconds, act: () => this.bury() };
+    if (this.roadNorth?.brushCleared && this.has('mothmanZapped') && dist(this.mouth) < this.cc.mouthRange) return { key: 'in', prompt: `Hold ${X}: go in`, seconds: 1.0, act: () => this.enter() };
+    if (this.has('bigfootFreed') && !this.has('blessingBuried') && this.station && dist(this.burySpot) < this.cc.interactRange) return { key: 'bury', prompt: `Hold ${X}: bury the Blessing`, busy: 'Digging…', seconds: this.cc.burySeconds, act: () => this.bury() };
     return null;
   }
 
   cutFree() {
     this.freedAt = 0;
     this.sfx?.play('pickup');
-    this.notify?.('The silk parts like wet paper. He comes out of it all at once, onto his hands');
   }
 
   takeBlessing() {
@@ -404,7 +563,7 @@ export class BigfootCave {
     this.set('bigfootFreed');
     this.combat?.armour?.add?.('nature', this.cc.natureArmour);
     this.sfx?.play('pickup');
-    this.combat?.hud?.pickup?.(`The Blessing: his sign, cut in a river stone. Bury it at home. And a coat of moss and bark: nature armour +${this.cc.natureArmour}`);
+    this.combat?.hud?.pickup?.(`The Blessing. Nature armour +${this.cc.natureArmour}`);
     this.bus.emit('cave:freed');
   }
 
@@ -412,7 +571,6 @@ export class BigfootCave {
     this.set('blessingBuried');
     this.station.state.blessing = true;
     this.sfx?.play('pickup');
-    this.notify?.(`The Blessing is in the ground. Security +${this.cfg.station.security.blessing}, for good`);
     this.dialogue?.play('cave.blessing.ellen');
     this.bus.emit('cave:blessing');
   }
@@ -425,7 +583,23 @@ export class BigfootCave {
       this.set('mothmanZapped');
       this.enter();
     });
-    cat.addItem('The Bigfoot cave: kill the Mothman', () => this.inside && this.hitMothman(1e6));
+    cat.addItem('The Bigfoot cave: her, over the Mothman (the last chamber)', () => {
+      this.set('mothmanZapped');
+      this.progress?.setFlag('mothmanDead', false);
+      this.seen = false;
+      if (!this.inside) this.enter();
+      else this.resetFight();
+      const at = this.toWorld(0, this.cc.raise.from - 1.2);
+      this.player.position.x = at.x;
+      this.player.position.z = at.z;
+      this.player.yaw = Math.PI;
+    });
+    cat.addItem('The Bigfoot cave: kill the Mothman', () => {
+      if (!this.inside) return;
+      if (this.stage !== 'fight') this.begin();
+      this.fight.broods = this.cc.mothman.broodAt.length;
+      this.hitMothman(1e6);
+    });
     cat.addItem('The Bigfoot cave: start it again (flags cleared)', () => {
       this.leave();
       for (const f of CAVE_FLAGS) this.progress?.setFlag(f, false);
@@ -434,7 +608,7 @@ export class BigfootCave {
   }
 
   overlayLine() {
-    return `cave ${this.inside ? `in moth ${Math.max(0, Math.round(this.mothHealth ?? 0))} ${this.attack?.phase ?? ''}` : '-'}${this.has('bigfootFreed') ? ' freed' : ''}`;
+    return `cave ${this.inside ? `in ${this.stage} ${this.fight.move} ${this.fight.phase} ${Math.round(this.fight.health)}` : '-'}${this.has('bigfootFreed') ? ' freed' : ''}`;
   }
 
   dispose() {

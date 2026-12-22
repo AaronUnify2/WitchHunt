@@ -3002,7 +3002,7 @@ export const config = {
         // The crashed plane's small alien power cell (Session 25; the debug menu until then).
         planeCell: { name: "the plane's alien power cell", capacity: 1000, charge: 500 },
         // Build queue item 5: the mothership's big core (the fence's store trebled, and full).
-        shipCore: { name: "the ship's core", capacity: 3000, charge: 3000 },
+        shipCore: { name: "the ship's core", capacity: 3000, charge: 3000, refill: { seconds: 600, night: 0 } }, // refill: with it in, the store comes back by itself: empty to full in this many seconds (dawn to dusk); night: x that after dark (none: the wire's using it)
       },
       fullSecurityCharge: 100, // charge that gives the fence its full security value
       nightDrain: 40, // drained steadily over each night
@@ -5473,7 +5473,39 @@ export const config = {
     interactRange: 1.9,
     hatchWithin: 5.5, // metres from a clutch of eggs: its beetles hatch
     hatch: 2, // beetles a clutch
-    mothman: { health: 320, crawl: 1.5, reach: 3.2, attackEvery: 2.6, windup: 0.75, damage: 20 }, // wounded, on the ground: it drags itself at Tom (m/s), rakes within reach
+    // The fight in the last chamber (ai/lairMoth.js). He's got up again and he can't fly in there: he goes for Tom on
+    // foot, one move at a time, each with its wind-up (his eyes flare; where he's coming down is lit red on the floor,
+    // and stops following Tom `lock` seconds before he goes). Metres, metres a second, seconds.
+    mothman: {
+      health: 960, // a service rifle round is 25, x headshotMultiplier to the head
+      wings: 0.2, // of a hit gets through while his wings are shut round him (between moves); all of it once they're open
+      broodAt: [0.67, 0.34], // of his health: he can't be hurt past here till he's broken off and shrieked and a clutch in the chamber's hatched. After the last...
+      quick: 0.74, // ...he's quicker: every wind-up, rest and recovery times this
+      breakAt: 0.13, // of his health lost in one move (a wind-up, a recovery, a stun): he tears himself out of it and leaps away...
+      wary: 1.3, // ...and keeps his wings shut round him this much longer before the next (seconds)
+      radius: 1.1, // kept this far off the rock
+      stalkSpeed: 3.4, // between moves
+      stalk: [0.9, 1.6], // ...for this long
+      keepOff: 4.5, // he prowls at about this distance
+      lock: 0.32, // the red on the floor stops following Tom this long before he goes
+      turn: 5, // radians a second
+      leap: { windup: 0.95, speed: 19, least: 0.42, height: 2.2, reach: 2.1, damage: 32, shield: 75, recover: 1.0, from: 5 }, // speed over the ground; least: the shortest leap (seconds); height: of its arc; reach: of where he lands; shield: what the shield's charged as (a third of it off the battery); from: not nearer than this
+      rake: { windup: 0.62, within: 4.6, lunge: 2.4, seconds: 0.2, reach: 2.3, damage: 24, shield: 54, recover: 0.75 }, // lunge: metres in front of him it lands; reach: round that
+      gust: { windup: 0.8, seconds: 0.9, beats: 3, push: 8, within: 13, torch: 2.4, damage: 4, shield: 12, recover: 0.25, every: 15 }, // three beats of his wings: Tom's thrown back and the torch blows out for `torch` seconds; not again for `every`
+      drop: { up: 0.55, hang: 1.25, fall: 0.36, y: 5.6, reach: 2.4, damage: 36, shield: 80, recover: 1.25, every: 11 }, // up to the roof, hangs there watching, and down on him
+      stun: 2.7, // a move that meets the shield: he's thrown off it and down for this long
+      thrown: 3.2, // metres
+      push: 12, // a leap or a drop that lands throws Tom this hard (m/s)
+      waitAt: { x: 0, z: 45.8, y: 4.9 }, // Tom back out in the passage: he goes up over its mouth and waits
+      eyes: 5, // his eyes' glow at the end of a wind-up (1: as ever)
+    },
+    beetleCharge: 9, // of the shield's battery (100): back in it for each beetle killed in here
+    // Her, standing over him as Tom comes in (cutscene cave.lair), and how he gets up.
+    raise: { from: 45.2, herBack: 1.9, streamSeconds: 1.7, color: 0x8cff6a,
+      // The light in there is hers: the flares' own one light, lent, green. Behind her (dim: x light, till her arms go up);
+      // for the fight it's a witchfire in Bigfoot's dead hearth (fire), which his wings blow out and which dies with him.
+      light: { color: 0x7dff5c, intensity: 330, distance: 34, decay: 1.5 }, dim: 0.4, fire: 0.9 },
+    lairLight: { ambient: 1.7, color: 0x5f7a5c, fogFar: 52 }, // the last chamber, eased to from `light` below as Tom comes in, // from: Tom's z in the cave as it starts; herBack: metres behind him she stands; streamSeconds: her green (color) going into him
     cutSeconds: 3, // the cocoon
     cocoonClear: 1.5, // metres in front of the cocoon Tom's held to; and in front of Bigfoot once he's out:
     bigfootClear: 1.9,
@@ -5491,13 +5523,39 @@ export const config = {
     needCharge: 0.5, // of the fence's capacity it has to hold before the family will call it down (DESIGN: "charged to full"; half, until the batteries a run gives are counted)
     promptRange: 2.2, // metres from the spot in the yard: "fire the lure flares"
     spotFromDoor: 5, // metres from the cabin's door toward the fence box: that spot
-    floor: 0.1, // Tom can't drop below this fraction of his health: a set piece doesn't end the run
-    script: ['flyover', 'flyover', 'dive', 'dive', 'dive', 'dive', 'dive', 'dive', 'dive', 'dive'], // its last move repeats (it's unbeatable until hooked)
-    hookSlack: 0.35, // radians off the crosshair the hook still takes it (it's fast)
+    script: ['dive', 'dive', 'flyover', 'dive'], // round and round: it's unbeatable until it's hooked
+    // Its flight in this fight (Flyer.send tune; anything not here is config.spikes.flyer's). It circles outside the
+    // winch's reach (config.dozer.winch.range); every dive starts with a wind-up: it stops in the air, wings wide, its
+    // eyes flare, it shrieks, and where it's going to strike is lit red on the ground.
+    tune: {
+      circleRadius: 31, circleHeight: 13, circleSpeed: 21, circleSeconds: [1.6, 3.2],
+      flyoverHeight: 5.5, flyoverPast: 34, flyoverSpeed: 30, // low over the yard
+      windup: 1.35, // seconds hanging there before it comes
+      lock: 0.35, // the red stops following Tom this long before it comes: then it's the line it takes, whatever he does
+      hangRange: 27, hangHeight: 11, // where it hangs: metres off, metres up
+      diveSpeed: 33, // straight down the line
+      strikeRange: 1.9, // its reach either side of the line
+      strikeDamage: 46, // hits him without the shield...
+      strikePush: 14, strikeHop: 4.5, // ...and carries him off his feet (m/s along the line; up). On a machine: out of the seat
+      shieldStrike: 84, // meets the shield instead: charged as this much (a third of it off the battery)
+      thrownBack: 7, thrownUp: 5, fall: 20, // stopped dead on the shield and thrown off it (m/s; how fast it comes down, m/s a second)
+      stunSeconds: 3.4, // down on the ground, shaking its head: time to get up on the dozer and put the hook in it
+      climbSpeed: 24, climbDistance: 26, steer: 4.2,
+      eyes: 7, // its eyes' glow at the end of a wind-up (1: as ever)
+      glint: 0.14, // the halo at its eyes the rest of the time (of a wind-up's): he can be followed across a dark sky
+    },
+    hookSlack: 0.02, // radians past the winch's own cone the hook still takes it, on the wing
+    stunSlack: 0.5, // ...and while it's down
     tether: { radius: 9, height: 7, speed: 13 }, // hooked: round the dozer on the cable (metres, metres up, m/s)
-    hookedHealth: 240, // once it's on the cable (a service rifle round is 25)
+    hookedHealth: 420, // once it's on the cable (a service rifle round is 25), less what Tom did to it before...
+    hookedLeast: 170, // ...but never under this
+    // Her, at the treeline in the flares' light (cutscene zapper.flares).
+    her: { past: 12, level: 5, clear: 0.13 }, // metres outside the fence she stands; the ground there within this many metres of his; radians either side of her that have to be clear too
+    // The lure flares: three, hung over the yard while the fight's on. light: the flares' own one light, lent to them
+    // (never one more), `up` metres over the yard.
+    flares: { up: 34, spread: 9, sink: 0.35, burn: 150, size: 5, color: 0xff3a24, light: { intensity: 1700, distance: 85, decay: 1.5, up: 17, her: 0.8 } }, // metres up; apart; sinking (m/s); seconds they burn; her: x the light, close behind her
     wyattEvery: [2.6, 4.4], // seconds between Wyatt's shots from the tower
-    wyattDamage: 14, // each, once it's hooked (so the fight always ends: about a minute if Tom never fires)
+    wyattDamage: 14, // each, once it's hooked (so the fight always ends)
   },
 
   // Build queue item 1: the clearing crew's camp at the end of the cordon strip, and the dozer's beat (story
@@ -5515,6 +5573,11 @@ export const config = {
       interactRange: 1.9,
       boxScrap: 8, // in the job box with the keys
       homeMargin: 16, // metres outside the fence's ring that still counts as the dozer home
+      // The alien quad, left at the camp, comes home behind it: nose up on the back of the machine. within: metres from
+      // the dozer it's taken along from; hitch: metres behind the dozer's middle it hangs from; reach: from there to its
+      // own middle; lift: radians its nose is up; swing: radians either side; gate: set down where it is, this near the
+      // gate (else beside it).
+      tow: { within: 45, hitch: 2.05, reach: 1.15, lift: 0.34, swing: 0.9, gate: 20 },
     },
     look: {
       weather: { rust: [0x3a3c3a, 0x2c2e2c, 0x4a4a30, 0x4a2a22], grimeHeight: 0.3, keepBright: [] },

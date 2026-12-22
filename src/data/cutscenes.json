@@ -7557,196 +7557,39 @@
     },
     {
       "id": "zapper.flares",
-      "name": "The bug-zapper night: the lure flares (first person)",
+      "name": "The bug-zapper night: the lure flares, and her at the treeline (first person)",
       "style": "firstPerson",
       "world": "run",
       "unseen": true,
-      "_note": "Build queue item 2 (scaffolding; a placeholder scene): anchor zapperYard (where Tom stands at the fence box). Three flares go up from the yard, one after another, and hang red over the station. The encounter sends the Mothman as it ends.",
+      "_note": "Dec 22 (the owner's idea: he's a beast, not hers to command; she turns up and drives him at Tom). Pictures, no words, no sound of hers but the gesture's. Tom's own view: the three flares go up over the yard (BugZapper draws them: render/mothmanFx.js; 'zapper:fire') and hang there, red, and nothing comes. Then the treeline past the fence, in their light (their one light's put behind her: 'zapper:light'): she's standing in it. Her arms go up. Close: she looks straight at him. The same treeline, empty. The view goes up, and he drops in out of the dark ('zapper:comes': the real one, already flying). Anchors from BugZapper: zapperHer (the first spot in clear sight of him past the fence), facing him. The same arms and the same look as cave.lair.",
       "actors": [
-        {
-          "id": "f1",
-          "kind": "glow",
-          "anchor": "zapperYard",
-          "pos": [
-            0,
-            1.6,
-            0
-          ],
-          "size": 0.3,
-          "color": 16726564
-        },
-        {
-          "id": "f2",
-          "kind": "glow",
-          "anchor": "zapperYard",
-          "pos": [
-            0,
-            1.6,
-            0
-          ],
-          "size": 0.3,
-          "color": 16726564
-        },
-        {
-          "id": "f3",
-          "kind": "glow",
-          "anchor": "zapperYard",
-          "pos": [
-            0,
-            1.6,
-            0
-          ],
-          "size": 0.3,
-          "color": 16726564
-        }
+        {"id": "her", "kind": "figure", "look": "witch", "anchor": "zapperHer", "pos": [0, 0, 0], "yaw": 0, "hidden": true}
       ],
       "tracks": [
-        {
-          "at": 0,
-          "do": "line",
-          "line": "zapper.flares.ellen"
-        },
-        {
-          "at": 0.4,
-          "do": "sfx",
-          "sfx": "flareGun"
-        },
-        {
-          "at": 0.4,
-          "do": "fly",
-          "actor": "f1",
-          "path": [
-            {
-              "at": 0,
-              "p": [
-                0,
-                1.6,
-                0
-              ]
-            },
-            {
-              "at": 0.8,
-              "p": [
-                3,
-                24,
-                6
-              ]
-            },
-            {
-              "at": 2.4,
-              "p": [
-                6,
-                50,
-                12
-              ]
-            },
-            {
-              "at": 6,
-              "p": [
-                7,
-                54,
-                13
-              ]
-            }
-          ]
-        },
-        {
-          "at": 0.4,
-          "do": "lookAt",
-          "target": "zapperYard",
-          "rate": 1.2,
-          "pitch": 0.9
-        },
-        {
-          "at": 1.8,
-          "do": "sfx",
-          "sfx": "flareGun"
-        },
-        {
-          "at": 1.8,
-          "do": "fly",
-          "actor": "f2",
-          "path": [
-            {
-              "at": 0,
-              "p": [
-                0,
-                1.6,
-                0
-              ]
-            },
-            {
-              "at": 0.8,
-              "p": [
-                -4,
-                22,
-                3
-              ]
-            },
-            {
-              "at": 2.4,
-              "p": [
-                -9,
-                46,
-                6
-              ]
-            },
-            {
-              "at": 5,
-              "p": [
-                -10,
-                50,
-                7
-              ]
-            }
-          ]
-        },
-        {
-          "at": 3.2,
-          "do": "sfx",
-          "sfx": "flareGun"
-        },
-        {
-          "at": 3.2,
-          "do": "fly",
-          "actor": "f3",
-          "path": [
-            {
-              "at": 0,
-              "p": [
-                0,
-                1.6,
-                0
-              ]
-            },
-            {
-              "at": 0.8,
-              "p": [
-                1,
-                23,
-                -5
-              ]
-            },
-            {
-              "at": 2.4,
-              "p": [
-                2,
-                48,
-                -11
-              ]
-            },
-            {
-              "at": 4,
-              "p": [
-                2,
-                52,
-                -12
-              ]
-            }
-          ]
-        }
+        {"at": 0, "do": "lookAt", "target": "zapperHer", "seconds": 1.4, "pitch": 0.82},
+        {"at": 0.15, "do": "emit", "event": "zapper:fire"},
+        {"at": 0.15, "do": "sfx", "sfx": "flareGun"},
+        {"at": 0.47, "do": "sfx", "sfx": "flareGun"},
+        {"at": 0.79, "do": "sfx", "sfx": "flareGun"},
+        {"at": 2.9, "do": "emit", "event": "zapper:light", "payload": {"at": "her"}},
+        {"at": 2.9, "do": "show", "actor": "her"},
+        {"at": 2.9, "do": "lookAt", "actor": "her", "y": 1.6, "seconds": 1.1},
+        {"at": 3.0, "do": "fov", "to": 13, "seconds": 1.1},
+        {"at": 4.9, "do": "pose", "actor": "her", "pose": "summon"},
+        {"at": 4.9, "do": "sfx", "sfx": "witchSummon"},
+        {"at": 6.2, "do": "pose", "actor": "her", "pose": "stand"},
+        {"at": 6.2, "do": "lookAt", "actor": "her", "y": 1.75, "rate": 50},
+        {"at": 6.2, "do": "fov", "to": 5, "seconds": 0},
+        {"at": 7.0, "do": "hide", "actor": "her"},
+        {"at": 7.0, "do": "fov", "to": 13, "seconds": 0},
+        {"at": 7.0, "do": "sfx", "sfx": "witchRush"},
+        {"at": 7.5, "do": "emit", "event": "zapper:comes"},
+        {"at": 7.5, "do": "sfx", "sfx": "screech"},
+        {"at": 7.5, "do": "fov", "to": 42, "seconds": 0.3},
+        {"at": 8.5, "do": "fov", "seconds": 0.35},
+        {"at": 7.5, "do": "lookAt", "target": "zapperMoth", "rate": 9}
       ],
-      "duration": 6.2
+      "duration": 8.9
     },
     {
       "id": "zapper.fence",
@@ -7754,83 +7597,57 @@
       "style": "firstPerson",
       "world": "run",
       "unseen": true,
-      "_note": "Build queue item 2 (scaffolding; a placeholder scene: the Mothman isn't staged falling yet): anchor zapperFence (the fence nearest where it came down). Tom's view is pulled to the fence; the wire arcs three times; the eyes lift off it and go north.",
-      "actors": [
-        {
-          "id": "eyes",
-          "kind": "eyes",
-          "anchor": "zapperFence",
-          "pos": [
-            0,
-            0.4,
-            0
-          ],
-          "color": 16718352
-        }
-      ],
+      "_note": "Build queue item 2; Dec 22: he's staged (BugZapper.updateFall moves him on this clock): off the cable and onto the wire nearest him, held there spread on it, white with it; then he tears off it and goes north over the yard. The view's on him throughout (live target zapperMoth).",
       "tracks": [
-        {
-          "at": 0,
-          "do": "lookAt",
-          "target": "zapperFence",
-          "rate": 4
-        },
-        {
-          "at": 0.2,
-          "do": "shake",
-          "amount": 1.4,
-          "seconds": 0.5
-        },
-        {
-          "at": 0.3,
-          "do": "sfx",
-          "sfx": "zap"
-        },
-        {
-          "at": 0.4,
-          "do": "line",
-          "line": "zapper.fence.wyatt"
-        },
-        {
-          "at": 0.9,
-          "do": "sfx",
-          "sfx": "zap"
-        },
-        {
-          "at": 1.0,
-          "do": "shake",
-          "amount": 1.0,
-          "seconds": 0.4
-        },
-        {
-          "at": 1.6,
-          "do": "sfx",
-          "sfx": "zap"
-        },
-        {
-          "at": 2.2,
-          "do": "sfx",
-          "sfx": "screech"
-        },
-        {
-          "at": 3.0,
-          "do": "move",
-          "actor": "eyes",
-          "anchor": "zapperFence",
-          "to": [
-            0,
-            26,
-            -70
-          ],
-          "seconds": 3.2
-        },
-        {
-          "at": 4.4,
-          "do": "line",
-          "line": "zapper.fence.junie"
-        }
+        {"at": 0, "do": "lookAt", "target": "zapperMoth", "rate": 7},
+        {"at": 0.6, "do": "shake", "amount": 1.6, "seconds": 0.6},
+        {"at": 0.6, "do": "sfx", "sfx": "zap"},
+        {"at": 0.6, "do": "sfx", "sfx": "mothThud"},
+        {"at": 0.8, "do": "line", "line": "zapper.fence.wyatt"},
+        {"at": 1.1, "do": "sfx", "sfx": "zap"},
+        {"at": 1.5, "do": "shake", "amount": 1.0, "seconds": 0.5},
+        {"at": 1.6, "do": "sfx", "sfx": "zap"},
+        {"at": 2.1, "do": "sfx", "sfx": "zap"},
+        {"at": 2.5, "do": "sfx", "sfx": "zap"},
+        {"at": 2.9, "do": "sfx", "sfx": "screech"},
+        {"at": 5.2, "do": "line", "line": "zapper.fence.junie"}
       ],
       "duration": 7.4
+    },
+    {
+      "id": "cave.lair",
+      "name": "The Bigfoot cave's last chamber: her, over the Mothman where he fell (first person)",
+      "style": "firstPerson",
+      "world": "run",
+      "unseen": true,
+      "indoors": true,
+      "_note": "Dec 22 (the owner's idea: he's a beast, not hers to command; she turns up and drives him at Tom). The same arms and the same look as zapper.flares, no words. Tom's own view as he comes into the chamber: the Mothman on the floor, his eyes out, and her feet behind him. Up her: she's standing over him. Her arms go up; the floor round him lights green. Close: she looks straight at Tom. Gone; the green runs into him off where she stood and up out of the rock. He gets up. Anchors from BigfootCave.raise: caveMoth, caveHer (behind him, facing Tom); live target lairMoth. The encounter moves him ('lair:glow', 'lair:pour', 'lair:rise').",
+      "actors": [
+        {"id": "her", "kind": "figure", "look": "witch", "anchor": "caveHer", "pos": [0, 0, 0], "yaw": 0}
+      ],
+      "tracks": [
+        {"at": 0, "do": "lookAt", "target": "lairMoth", "rate": 50},
+        {"at": 0, "do": "fov", "to": 26, "seconds": 0},
+        {"at": 1.3, "do": "lookAt", "actor": "her", "y": 1.35, "seconds": 0.9},
+        {"at": 2.7, "do": "pose", "actor": "her", "pose": "summon"},
+        {"at": 2.7, "do": "sfx", "sfx": "witchSummon"},
+        {"at": 3.1, "do": "emit", "event": "lair:glow", "payload": {"k": 0.5}},
+        {"at": 3.5, "do": "emit", "event": "lair:glow", "payload": {"k": 1}},
+        {"at": 4.0, "do": "pose", "actor": "her", "pose": "stand"},
+        {"at": 4.0, "do": "lookAt", "actor": "her", "y": 1.75, "rate": 50},
+        {"at": 4.0, "do": "fov", "to": 10, "seconds": 0},
+        {"at": 4.8, "do": "hide", "actor": "her"},
+        {"at": 4.8, "do": "fov", "to": 34, "seconds": 0},
+        {"at": 4.8, "do": "lookAt", "target": "lairMoth", "rate": 50},
+        {"at": 4.8, "do": "sfx", "sfx": "witchRush"},
+        {"at": 4.8, "do": "emit", "event": "lair:pour"},
+        {"at": 6.2, "do": "emit", "event": "lair:rise", "payload": {"to": "perch"}},
+        {"at": 6.9, "do": "emit", "event": "lair:rise", "payload": {"to": "mantle"}},
+        {"at": 6.9, "do": "sfx", "sfx": "screech"},
+        {"at": 6.9, "do": "shake", "amount": 0.5, "seconds": 0.5},
+        {"at": 7.2, "do": "fov", "seconds": 0.4}
+      ],
+      "duration": 7.8
     },
     {"id": "day2.screamer", "name": "Day 2: the thing at the campers' fire (sweep)", "style": "sweep", "world": "run", "linesAfter": true, "_note": "Aaron (Nov 14: 'why don't we have one of the new types of zombies standing at the campground at the campfire and do another little cutscene just to show it off? I love a cutscene which gives you a chance to look at the new enemy'). The Screamer's first sighting, on Day 2's ride out to Earl's. Anchor campScreamer (encounters/Campsite.js): its feet, z ahead out of the camp's open side (the way Tom comes), the fire and the lean-tos behind it. Its back to us, across the open ground; in and low; it turns round (campsite:turn) and screams (campsite:scream: Campsite.figureScream; the dead come up out of the dirt either side of it; the world runs on); held on its face. Dec 22 (Aaron, playing: 'like a flashlight in the cutscene so you can see what you're looking at clearly'): Tom's torch on it from the camera, the whole way in (sweep:torch, Game). Afterwards (skipped or not) it goes back into the ground and Ellen says what it did.", "camera": [{"at": 0, "anchor": "campScreamer", "pos": [0.8, 1.7, 11], "look": [0, 1.5, 0]}, {"at": 1.6, "anchor": "campScreamer", "pos": [1.6, 1.3, 4.8], "look": [0, 1.7, 0]}, {"at": 2.8, "anchor": "campScreamer", "pos": [1.0, 0.95, 2.8], "look": [0, 1.95, 0]}, {"at": 4.8, "anchor": "campScreamer", "pos": [0.5, 1.1, 3.2], "look": [0, 1.9, 0]}], "tracks": [{"at": 0.2, "do": "sfx", "sfx": "windGust"}, {"at": 0.05, "do": "emit", "event": "sweep:torch", "payload": {"bright": 1.7}}, {"at": 1.5, "do": "emit", "event": "campsite:turn"}, {"at": 2.1, "do": "emit", "event": "campsite:scream"}], "duration": 5.0},
     {"id": "day2.mutant", "name": "Day 2: the mutant at the campers' fire (sweep)", "style": "sweep", "world": "run", "_note": "Nov 16 (Aaron: 'our third zombie mutant by the campfire surrounded by 5 zombies. Again, quick sweep cutscene, showing off the mutant variant as the focus of the scene'). In place of day2.screamer. Anchor campMutant (encounters/Campsite.js): its feet, z ahead toward the path (its back, and the glowing weak spot, toward Tom). Opens tight on the weak spot throbbing on its crouched back; it unfolds (campsite:mutantRise); cut low in front as it turns on us (campsite:mutantTurn), the dead round the fire behind it; held looking up at it. The trailer's caption (debug). Then a fight: they all come.", "camera": [{"at": 0, "anchor": "campMutant", "pos": [0.55, 1.45, 2.1], "look": [0, 1.15, 0.25]}, {"at": 1.3, "anchor": "campMutant", "pos": [0.4, 1.5, 1.6], "look": [0, 1.3, 0.2], "linear": true}, {"at": 1.35, "anchor": "campMutant", "pos": [1.2, 0.6, 3.4], "look": [0, 1.7, 0], "cut": true}, {"at": 2.55, "anchor": "campMutant", "pos": [1.0, 0.7, 2.8], "look": [0, 2.0, 0], "linear": true}, {"at": 2.6, "anchor": "campMutant", "pos": [-0.9, 0.45, 3.6], "look": [0, 2.0, 0], "cut": true}, {"at": 4.8, "anchor": "campMutant", "pos": [-0.6, 0.5, 3.0], "look": [0, 2.15, 0]}], "tracks": [{"at": 0.1, "do": "sfx", "sfx": "windGust"}, {"at": 0.9, "do": "emit", "event": "campsite:mutantRise"}, {"at": 2.58, "do": "emit", "event": "campsite:mutantTurn"}, {"at": 2.6, "do": "shake", "amount": 0.6, "seconds": 0.3}, {"at": 2.9, "do": "caption", "text": "Mutant", "sub": "Day 2 · The Campground", "seconds": 2.2}], "duration": 5.0},

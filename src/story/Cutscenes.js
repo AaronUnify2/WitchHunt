@@ -322,6 +322,7 @@ export class Cutscenes {
     this.zombieList.length = 0;
     this.zombieSprites.update(this.zombieList, this.camera.position, Infinity);
     this.renderer.setCamera(this.player.camera);
+    if (this.player) this.player.fovHeld = null;
     if (cur.baseFov !== undefined && this.player?.camera) {
       this.player.camera.fov = cur.baseFov; // Dec 18: a 'fov' event's view put back
       this.player.camera.updateProjectionMatrix();
@@ -607,6 +608,7 @@ export class Cutscenes {
       const f = cur.fov;
       f.t = Math.min(f.seconds, f.t + dt);
       const v = f.from + (f.to - f.from) * (f.seconds > 0 ? easeTurn(f.t / f.seconds) : 1);
+      p.fovHeld = v; // (or the player's own update puts it back, in one the world runs on under)
       if (p.camera.fov !== v) {
         p.camera.fov = v;
         p.camera.updateProjectionMatrix();

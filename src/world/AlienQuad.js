@@ -82,6 +82,7 @@ export class AlienQuad extends Quad {
     if (this.riding) this.leave();
     this.riding = false;
     this.stored = true;
+    this.carried = false;
     this.mesh.visible = false;
     if (this.collider) this.collider.off = true;
     this.setLamp(false);
@@ -127,6 +128,7 @@ export class AlienQuad extends Quad {
   place(x, z, heading) {
     this.ensureLights();
     this.stored = false;
+    this.carried = false;
     this.mesh.visible = true;
     super.place(x, z, heading);
   }
@@ -148,7 +150,7 @@ export class AlienQuad extends Quad {
     this.daylight = daylight;
     this.device = input.activeDevice;
     this.time += dt;
-    if (this.stored) {
+    if (this.stored || this.carried) { // (carried: behind the army's dozer, which places it: encounters/CordonDozer.js)
       this.hud.prompt = '';
       this.hud.progress = 0;
       return;

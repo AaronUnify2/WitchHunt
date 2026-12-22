@@ -200,6 +200,14 @@ export class StationState {
     return cell ? fitCell(this, cell) : 0;
   }
 
+  // With the ship's core in, the store comes back by itself (power.cells.shipCore.refill). share: how much of the
+  // rate: 1 by day, less at night, none with the dead at the wire (Station).
+  refill(dt, share = 1) {
+    const core = this.cfg.power.cells?.shipCore;
+    if (!core?.refill || share <= 0 || this.capacity < core.capacity) return 0;
+    return addCharge(this, (this.capacity / core.refill.seconds) * share * dt);
+  }
+
   get chargeFull() {
     return isFull(this);
   }

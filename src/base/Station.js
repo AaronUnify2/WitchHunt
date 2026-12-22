@@ -674,6 +674,7 @@ export class Station {
       this.time += dt;
       this.updateDoors(dt);
       if (phase === 'night' && this.state.charge > 0) this.state.drain(this.state.nightDrainPerSecond(this.nightSeconds) * dt);
+      if (this.clawing === 0) this.state.refill(dt, phase === 'night' ? this.sc.power.cells.shipCore.refill.night : 1); // the ship's core
       this.updateSpikes();
       this.updateFloodlit(phase);
       // Away (M6), the turret's part is the forecast's ammo maths, not real shots.

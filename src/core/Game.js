@@ -801,7 +801,7 @@ export class Game {
     this.experimental = [this.ute, this.alienQuad, this.dozer];
     // Build queue item 1: the family's plan and the army's dozer (encounters/CordonDozer.js).
     this.cordonDozer = new CordonDozer(this.cfg, this.bus);
-    this.cordonDozer.init({ site: this.dozerCampSite, dozer: this.dozer, player: this.player, combat: this.combat, station: this.station, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, paper: this.paper, enemies: this.combat.enemies, demo: this.demo, sfx: this.combat.sfx, notify: (text) => this.toast.show(text) });
+    this.cordonDozer.init({ site: this.dozerCampSite, dozer: this.dozer, alienQuad: this.alienQuad, player: this.player, combat: this.combat, station: this.station, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, paper: this.paper, enemies: this.combat.enemies, demo: this.demo, sfx: this.combat.sfx, notify: (text) => this.toast.show(text) });
     this.combat.promptSources.push(this.cordonDozer.hud);
     this.vehicles.busy?.push(this.cordonDozer.hud);
     for (const v of this.experimental) {
@@ -830,10 +830,10 @@ export class Game {
     this.placeBeyond = new PlaceBeyond(this.cfg, this.bus);
     this.placeBeyond.init({ world: this.world, player: this.player, interiors: this.interiors, sfx: this.combat.sfx, notify });
     this.flyer = new Flyer(this.cfg, this.bus);
-    this.flyer.init({ scene: this.scene, player: this.player, combat: this.combat, sfx: this.combat.sfx, notify, rng: this.rng.fork('flyer') });
+    this.flyer.init({ scene: this.scene, player: this.player, combat: this.combat, sfx: this.combat.sfx, notify, rng: this.rng.fork('flyer'), ground: this.world.ground });
     // Build queue item 2: the bug-zapper night at the station (encounters/BugZapper.js).
     this.bugZapper = new BugZapper(this.cfg, this.bus);
-    this.bugZapper.init({ player: this.player, combat: this.combat, station: this.station, dozer: this.dozer, flyer: this.flyer, clock: this.clock, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify, skipToNight: () => { this.skipToPhase('night'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); } });
+    this.bugZapper.init({ scene: this.scene, ground: this.world.ground, player: this.player, combat: this.combat, station: this.station, dozer: this.dozer, flyer: this.flyer, clock: this.clock, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, skipToNight: () => { this.skipToPhase('night'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); } });
     this.combat.promptSources.push(this.bugZapper.hud);
     this.vehicles.busy?.push(this.bugZapper.hud);
     // Session 25 (Aaron): giant moths to shoot (debug only).
@@ -1116,7 +1116,7 @@ export class Game {
     this.mineFight = new MineFight(this.cfg, this.bus);
     // Build queue item 3: the Bigfoot cave (encounters/BigfootCave.js). Its beetles are the mine's (the pool for interiors).
     this.bigfootCave = new BigfootCave(this.cfg, this.bus);
-    this.bigfootCave.init({ scene: this.scene, world: this.world, roadNorth: this.roadNorth, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, beetles: this.mineBeetles, flashlight: this.flashlight, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify });
+    this.bigfootCave.init({ scene: this.scene, world: this.world, roadNorth: this.roadNorth, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, beetles: this.mineBeetles, flashlight: this.flashlight, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx });
     this.combat.promptSources.push(this.bigfootCave.hud);
     this.vehicles.busy?.push(this.bigfootCave.hud, this.roadNorth.hud);
     // Build queue item 4: the missing quad and the mega night (encounters/MegaNight.js).
