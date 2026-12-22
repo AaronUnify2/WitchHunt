@@ -1501,7 +1501,14 @@ export const config = {
     kickBack: 0.07, // metres the gun jumps back on a shot
     kickRotate: 0.12, // radians the muzzle climbs
     kickRecover: 14,
-    reloadDip: 0.7, // radians the gun tips down while reloading
+    // Dec 22 (audit G2): reloading, the gun comes up and in and rolls its underside toward him, so the hand
+    // loading it is seen (it tipped down, butt to the camera, before). Added to its hip pose: metres and radians.
+    reloadPose: {
+      seconds: 0.2, // to get there, and back
+      long: { x: -0.1, y: 0.035, z: 0.05, pitch: 0.28, yaw: 0.34, roll: -0.62 },
+      short: { x: -0.06, y: 0.05, z: 0.0, pitch: 0.32, yaw: 0.28, roll: -0.45 }, // the pistol and the SMG
+      push: 0.035, // radians the gun gives as a round or a magazine goes home
+    },
     switchDrop: 0.35, // metres it drops out of view while switching
     // Session 10b (Aaron: "a Fruit Ninja style slice"): the shovel's swing.
     // Fractions of `seconds`: wind up to `start`, slash to `end` by
@@ -1582,6 +1589,188 @@ export const config = {
       pistol: { hip: { x: 0.17, y: -0.2, z: -0.38 }, aim: { x: 0, y: -0.075, z: -0.32 } },
       smg: { hip: { x: 0.19, y: -0.225, z: -0.42 }, aim: { x: 0, y: -0.098, z: -0.34 } },
       chainsaw: { hip: { x: 0.2, y: -0.27, z: -0.4 }, aim: { x: 0.2, y: -0.27, z: -0.4 } }, // Session 28: held low across the body, both hands
+    },
+    // Dec 22 (audit M4): running, the gun's lowered and turned across his body (added to its hip pose:
+    // metres and radians), and snaps back up when he fires, aims, reloads or stops.
+    sprintPose: {
+      lowerSeconds: 0.15,
+      raiseSeconds: 0.08,
+      minSpeed: 1.15, // times walking pace: below it, it stays up
+      afterShot: 0.5, // seconds after a shot (or a swing) before it goes back down
+      afterSwing: 0.7,
+      long: { x: -0.08, y: 0.0, z: 0.0, pitch: -0.3, yaw: 0.72, roll: 0.25 },
+      short: { x: -0.05, y: -0.05, z: 0.03, pitch: -0.55, yaw: 0.45, roll: 0.1 }, // the pistol, the SMG, the detonator, dynamite
+      melee: { x: -0.05, y: -0.05, z: 0, pitch: -0.12, yaw: 0.25, roll: 0.2 },
+      shortIds: ['pistol', 'smg', 'detonator', 'dynamite'],
+    },
+    // Dec 22 (audit W10): the gun trails the view as he turns and springs back.
+    lag: {
+      drag: 0.16, // radians of trail per radian turned
+      maxYaw: 0.1, // most it can trail (radians)
+      maxPitch: 0.075,
+      spring: 110,
+      damping: 15, // a little under critical: it settles with the hint of a swing
+      roll: 0.55, // tilt into the turn, per radian of trail
+      shift: 0.14, // metres it slides across per radian of trail
+      aim: 0.12, // share of all of it left when aiming
+      jump: 0.7, // radians in one frame that no hand could turn: ignored
+    },
+    // Dec 22 (audit W11): working the bolt, as shares of the time between shots, and the pump, in seconds.
+    bolt: {
+      reach: 0.12, lift: 0.27, pull: 0.36, open: 0.5, push: 0.56, shut: 0.7, down: 0.79, home: 0.97,
+      turn: 1.05, // radians the handle comes up
+      travel: 0.075, // metres it slides
+      aim: { y: -0.075, z: -0.07 }, // aiming, the gun comes down off his eye while he works it, so his hand never hides what he's shooting at
+    },
+    pump: { start: 0.09, back: 0.22, push: 0.27, home: 0.43, travel: 0.085 },
+    // Dec 22 (audit W11): spent cases (player/SpentCases.js). ports: where they leave the gun, and what sets
+    // them off: 'bolt', 'pump', or the shot.
+    cases: {
+      pool: 12,
+      seconds: 2.1,
+      gravity: 9.8,
+      bounce: 0.38,
+      maxBounce: 1.4, // metres a second, upward
+      out: 1.5, // metres a second, to the right
+      up: 1.5,
+      back: 0.35,
+      spin: 17, // radians a second
+      scale: 1.25, // a touch over life size, to be seen
+      brass: 0xb08a3c,
+      shell: 0x7e2219,
+      ports: {
+        rifle: { at: [0.02, 0.022, -0.06], kind: 'brass', on: 'bolt' },
+        sniper: { at: [0.022, 0.022, -0.07], kind: 'brass', on: 'bolt' },
+        shotgun: { at: [0.03, 0.006, -0.09], kind: 'shell', on: 'pump' },
+        pistol: { at: [0.016, 0.026, -0.09], kind: 'brass', on: 'shot' },
+        smg: { at: [0.02, 0.012, -0.12], kind: 'brass', on: 'shot' },
+        thermal: { at: [0.022, 0.01, -0.06], kind: 'brass', on: 'shot' },
+        autoShotgun: { at: [0.034, 0.012, -0.08], kind: 'shell', on: 'shot' },
+      },
+    },
+    // Dec 22 (audit G2; Aaron's concept art: a hand under the fore-end, the forearm running off the bottom of
+    // the screen): Tom's hands and sleeves on everything he holds (player/hands.js, player/Arms.js).
+    hands: {
+      scale: 1.07, // of an adult's hand
+      skin: 0xa3785b, // weathered
+      flush: 0x8a4e3a, // redder over the knuckles and in the creases
+      nail: 0x9f7863,
+      crease: 0.33, // how dark the creases and the gun's contact go
+      cords: 0.24, // and between the cords on the back of the hand
+      light: { base: 0.7, top: 0.34, side: -0.13, back: 0.06 }, // baked, like the guns': from above, a little from the left and behind
+      sleeve: { color: 0x4b513b, cuff: 0x434936, inside: 0x1a1c16, button: 0x77705a, bare: 0.0255, cuffAt: 0.038, wrist: 0.0345, elbow: 0.06, length: 0.36, fold: 0.0065 }, // metres: the bare wrist, where the cuff starts, the sleeve's radius at the cuff and the elbow, its folds' depth
+      // Where his elbows are (camera space, metres), at the hip and aiming: off the bottom of the screen.
+      elbow: { right: [0.4, -0.56, -0.08], left: [-0.3, -0.56, -0.2] },
+      elbowAim: { right: [0.3, -0.44, 0.02], left: [-0.24, -0.46, -0.16] },
+      elbows: { pistol: { right: [0.36, -0.5, 0.02], left: [-0.12, -0.5, -0.02] } }, // a weapon's own, where the usual ones look wrong
+      follow: 18, // how quickly the left hand moves about in a reload
+      loading: { magazine: { size: [0.022, 0.075, 0.034], color: 0x2a2d30 }, shell: { color: 0x7e2219, brass: 0x9a7a38 } }, // what it brings up (metres)
+      belt: [-0.1, -0.42, 0.12], // how far down it goes for the rounds (camera space)
+      load: [0, -0.01, 0.12], // from the fore-end to the loading place (weapon space)
+      loads: { // a weapon's own loading place
+        rifle: [0, -0.015, 0.17], sniper: [0, -0.015, 0.16], thermal: [0, -0.06, 0.17], shotgun: [0, -0.012, 0.2],
+        pistol: [0.028, -0.075, 0.03], smg: [0, -0.1, 0.16], autoShotgun: [0, -0.135, 0.13],
+      },
+      // The holds, in each weapon's own axes (x right, y up, -z forward, metres). at: the middle of his palm;
+      // palm: the way it faces; fingers: the way they'd point, open (they curl round `held` by themselves:
+      // box: centre and half sizes; rod: from, to, radius); thumb: its three bones' directions; nail: the way
+      // the thumbnail faces; curl: a finger's own angles, [knuckle, middle, tip], where it isn't gripping.
+      // A weapon's name instead of a hold: the same as that one's.
+      holds: {
+        rifle: {
+          right: {
+            at: [0.0215, -0.066, 0.062], palm: [-1, 0.1, 0], fingers: [0, -0.3, -1],
+            thumb: [[-0.3, 0.58, -0.75], [-0.84, 0.3, -0.45], [-0.84, -0.42, -0.4]], nail: [-0.4, 1, 0],
+            curl: { 0: [0.12, 0.45, 0.3] },
+            held: [{ box: [0, -0.045, 0.05, 0.02, 0.03, 0.09] }, { box: [0, -0.085, 0.043, 0.02, 0.028, 0.016] }],
+          },
+          bolt: {
+            // The right hand on the bolt's knob: palm down over it, the fingers closed round it.
+            at: [0.076, -0.002, 0.012], palm: [-0.8, -0.35, -0.3], fingers: [-0.35, -0.1, -1],
+            thumb: [[-0.75, -0.1, -0.6], [-0.8, -0.35, -0.5], [-0.5, -0.35, -0.8]], nail: [-0.4, 0.8, 0.2],
+            held: [{ rod: [0.055, -0.008, -0.02, 0.03, 0.004, -0.02, 0.0075] }],
+          },
+          left: {
+            at: [0.002, -0.058, -0.25], palm: [0.12, 1, 0], fingers: [0.8, 0, -0.6],
+            thumb: [[0.05, 0.5, -0.8], [0.34, 0.42, -0.85], [0.1, 0.12, -1]], nail: [-0.8, 0.6, 0],
+            held: [{ box: [0, -0.036, -0.25, 0.02, 0.02, 0.2] }, { rod: [0, 0.006, 0, 0, 0.006, -0.6, 0.01] }],
+          },
+        },
+        sniper: { right: ['rifle', [0.001, -0.003, 0.008]], left: ['rifle', [0.001, -0.004, 0]], bolt: ['rifle', [0.005, -0.003, 0.01]] },
+        thermal: { right: ['rifle', [0.001, -0.002, 0]], left: ['rifle', [0.001, -0.004, 0]] },
+        shotgun: {
+          right: ['rifle', [0.002, -0.002, 0.02]],
+          left: {
+            at: [0.002, -0.035, -0.3], palm: [0.12, 1, 0], fingers: [0.8, 0, -0.6],
+            thumb: [[0.05, 0.5, -0.8], [0.3, 0.45, -0.85], [0.12, 0.2, -1]], nail: [-0.8, 0.6, 0],
+            held: [{ rod: [0, -0.012, -0.2, 0, -0.012, -0.5, 0.0215] }, { rod: [0, 0.022, -0.1, 0, 0.022, -0.6, 0.0155] }],
+          },
+        },
+        pistol: {
+          right: {
+            at: [0.0165, -0.062, -0.002], palm: [-0.9, 0, -0.4], fingers: [0.4, -0.1, -0.9],
+            thumb: [[-0.6, 0.3, -0.72], [-0.08, 0.16, -1], [0.05, -0.05, -1]], nail: [-0.7, 0.7, 0],
+            curl: { 0: [0.25, 0.55, 0.4] },
+            held: [{ box: [0, -0.065, -0.024, 0.017, 0.055, 0.027] }],
+          },
+          left: {
+            at: [-0.03, -0.085, -0.012], palm: [0.82, 0.5, -0.1], fingers: [0.15, -0.05, -1],
+            thumb: [[0.05, 0.42, -0.9], [0.12, 0.2, -1], [0.2, -0.05, -1]], nail: [-0.7, 0.7, 0],
+            held: [{ box: [0.002, -0.07, -0.032, 0.029, 0.045, 0.045] }],
+          },
+        },
+        smg: {
+          right: ['pistol', [0, -0.004, -0.018]],
+          left: {
+            at: [0.002, -0.05, -0.325], palm: [0.12, 1, 0], fingers: [0.8, 0, -0.6],
+            thumb: [[0.02, 0.5, -0.8], [0.3, 0.45, -0.85], [0.1, 0.15, -1]], nail: [-0.8, 0.6, 0],
+            held: [{ box: [0, -0.02, -0.325, 0.021, 0.028, 0.065] }],
+          },
+        },
+        autoShotgun: {
+          right: ['pistol', [0.001, -0.034, 0.055]],
+          left: {
+            at: [0.002, -0.047, -0.3], palm: [0.12, 1, 0], fingers: [0.8, 0, -0.6],
+            thumb: [[-0.1, 0.5, -0.8], [0.2, 0.5, -0.85], [0.1, 0.2, -1]], nail: [-0.8, 0.6, 0],
+            held: [{ box: [0, -0.005, -0.3, 0.03, 0.04, 0.07] }],
+          },
+        },
+        shovel: {
+          right: {
+            at: [0.0145, -0.0055, -0.26], palm: [-0.9, 0.35, 0], fingers: [-0.35, -0.9, 0],
+            thumb: [[-0.35, -0.1, -0.93], [-0.85, -0.25, -0.45], [-0.6, -0.75, -0.25]], nail: [-0.3, 1, 0],
+            held: [{ rod: [0, 0, 0.2, 0, 0, -0.7, 0.016] }],
+          },
+          left: {
+            at: [-0.0145, -0.0055, 0.0], palm: [0.9, 0.35, 0], fingers: [0.35, -0.9, 0],
+            thumb: [[0.35, -0.1, -0.93], [0.85, -0.25, -0.45], [0.6, -0.75, -0.25]], nail: [0.3, 1, 0],
+            held: [{ rod: [0, 0, 0.3, 0, 0, -0.5, 0.016] }],
+          },
+        },
+        spikeMaul: { right: ['shovel', [0.002, 0, -0.06]], left: ['shovel', [-0.002, 0, 0.04]] },
+        dynamite: {
+          right: { // measured on the stick, which stands up (y)
+            at: [0.019, -0.04, -0.0073], palm: [-0.9, 0, 0.35], fingers: [-0.35, 0, -0.9],
+            thumb: [[-0.3, 0.93, -0.1], [-0.85, 0.45, -0.25], [-0.6, 0.25, -0.75]], nail: [-0.3, 0, 1],
+            held: [{ rod: [0, -0.1, 0, 0, 0.1, 0, 0.021] }],
+          },
+        },
+        detonator: {
+          right: {
+            at: [0.022, -0.041, -0.1], palm: [0, 1, 0], fingers: [-0.5, 0, -0.85],
+            thumb: [[0.1, 0.8, -0.5], [-0.55, 0.6, -0.3], [-0.95, -0.05, -0.1]], nail: [0, 1, 0],
+            held: [{ box: [0.02, -0.02, -0.12, 0.035, 0.02, 0.065] }],
+          },
+        },
+        chainsaw: {
+          right: ['shovel', [0, 0.02, 0.46]],
+          left: {
+            at: [-0.005, 0.15, -0.05], palm: [0, -1, -0.15], fingers: [0.1, 0, -1],
+            thumb: [[0.45, -0.55, -0.7], [0.3, -0.6, -0.75], [0.1, -0.2, -1]], nail: [0.5, 0.5, 0.6],
+            held: [{ rod: [-0.08, 0.14, -0.05, 0.08, 0.14, -0.05, 0.009] }],
+          },
+        },
+      },
     },
   },
 
