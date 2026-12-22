@@ -191,6 +191,15 @@ export class Campsite {
       const az = -Math.sin(yaw) * (r.length / 2);
       grid.insert(segmentCollider(at.x - ax, at.z - az, at.x + ax, at.z + az, 0.16, y - 0.5, y + r.logs * 0.2 + 0.1, true));
     }
+    // Dec 22: the clothesline's two posts blazed in the torch up close. For its glare check only (the cord's
+    // darker instead: it would have dimmed the torch from across the camp).
+    const line = this.data.props.dressing?.clothesline;
+    if (line) {
+      const [a, b] = [line.a, line.b].map((end) => frameToWorld(this.frame, end.x, end.z));
+      const [ya, yb] = [a, b].map((at) => this.ground.heightAt(at.x, at.z));
+      this.glarePole(grid, a.x, a.z, ya, 1.8);
+      this.glarePole(grid, b.x, b.z, yb, 1.8);
+    }
     const L = this.cc.look.tent;
     for (const t of this.data.tents) {
       const at = frameToWorld(this.frame, t.x, t.z);
@@ -205,6 +214,12 @@ export class Campsite {
         const ax = Math.cos(yaw);
         const az = -Math.sin(yaw);
         grid.insert(segmentCollider(at.x + ox - ax * half, at.z + oz - az * half, at.x + ox + ax * half, at.z + oz + az * half, lt.depth * 0.32, y - 0.5, y + lt.height, false));
+        // Dec 22: its poles and ridge, thin as they are, blazed in the torch up close: seen by it now (nothing else is).
+        const fx = at.x - Math.sin(yaw) * (lt.depth / 2);
+        const fz = at.z - Math.cos(yaw) * (lt.depth / 2);
+        for (const s of [-1, 1]) this.glarePole(grid, fx + (ax * s * lt.width) / 2, fz + (az * s * lt.width) / 2, y, lt.height);
+        const ridge = lt.width / 2 + 0.25;
+        this.glareBar(grid, fx - ax * ridge, fz - az * ridge, fx + ax * ridge, fz + az * ridge, y + lt.height - 0.08, y + lt.height + 0.08);
         continue;
       }
       if (t.kind === 'dome') {
@@ -217,6 +232,16 @@ export class Campsite {
       const c = Math.cos(yaw);
       grid.insert(segmentCollider(at.x - s * half, at.z - c * half, at.x + s * half, at.z + c * half, L.halfWidth * 0.8, y - 0.5, y + L.height, false));
     }
+  }
+
+  // A thin pole for the torch's glare check only (bodies and shots go by it).
+  glarePole(grid, x, z, y, height) {
+    grid.insert({ x, z, r: 0.05, vr: 0.14, base: y - 0.5, top: y + height + 0.1, noBody: true, glareOnly: true });
+  }
+
+  // A thin bar or a cord the same way, from base to top (world heights).
+  glareBar(grid, ax, az, bx, bz, base, top) {
+    grid.insert({ ...segmentCollider(ax, az, bx, bz, 0.1, base, top, false), glare: true, noBody: true, glareOnly: true });
   }
 
   // ---- each frame -----------------------------------------------------------------------------
