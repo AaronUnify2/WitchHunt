@@ -31,6 +31,7 @@ import farmData from '../data/pruittFarm.json';
 import { clearingFrame, frameToWorld, frameAnchor } from '../world/clearingFrame.js';
 import { toWorld } from '../world/CrashSite.js';
 import { buildPruittFarm, FARM } from '../render/pruittFarmModel.js';
+import { segmentCollider } from '../world/collision.js';
 import { buildScarecrow, outOfView } from '../render/scarecrowModel.js';
 import { weatherFor } from '../render/propKit.js';
 import { HoldAction } from '../player/HoldAction.js';
@@ -157,8 +158,14 @@ export class PruittFarm {
           return { seg: true, ax: a.x, az: a.z, bx: b.x, bz: b.z, t: c.t, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: Math.hypot(b.x - a.x, b.z - a.z) / 2 + c.t, base: this.y - 1, top: this.y + c.top, blocksShots: c.blocksShots, what: 'pruittFarm' };
         }
         const w = toWorld(this.place, c.x, c.z);
-        return { x: w.x, z: w.z, r: c.r, top: this.y + c.top, what: 'pruittFarm' };
+        return { x: w.x, z: w.z, r: c.r, vr: c.r <= 0.12 ? c.r + 0.1 : c.r, top: this.y + c.top, what: 'pruittFarm' }; // vr (Dec 22): the torch's glare check slipped past the thin porch posts
       });
+      // Dec 22: the tyre swing's rope, thin, blazed in the torch with his face to it: seen by its glare check only.
+      const rope = toWorld(this.place, -(FARM.oak.x + 2.2), FARM.oak.z + 1.5);
+      this.colliderList.push({ x: rope.x, z: rope.z, r: 0.05, vr: 0.14, top: this.y + 4.2, noBody: true, glareOnly: true, what: 'pruittFarm' });
+      // And the washing on the line: white sheets that filled the view with glare.
+      const wash = [toWorld(this.place, 15.5, 2.0), toWorld(this.place, 15.5, 7.9)];
+      this.colliderList.push({ ...segmentCollider(wash[0].x, wash[0].z, wash[1].x, wash[1].z, 0.06, this.y + 0.6, this.y + 1.95, false), glare: true, noBody: true, glareOnly: true, what: 'pruittFarm' });
       for (const c of this.colliderList) this.colliders?.insert(c);
       // The two bulbs' light (the generator's): the porch, and over the kitchen table.
       const L = this.fc.light;

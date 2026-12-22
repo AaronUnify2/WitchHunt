@@ -1061,7 +1061,7 @@ export const config = {
       bark: 0x3a3028,
       barkLit: 0x5a4a3a,
       leafChance: 0.45, // a dead leaf still hanging at a twig's end
-      leaves: [0x5a3a1e, 0x6a4422, 0x4a2a1a, 0x5e4a2a],
+      leaves: [0x463322, 0x523e28, 0x3c2b20, 0x4a3e2a], // (dull: redder ones lit up orange under the torch)
     },
     deadColor: 0x4a4038,
     // Session 10: each tree (and bush) is tinted a little differently,
@@ -4457,7 +4457,7 @@ export const config = {
         axeHandle: 0x4a3622,
         table: 0x3a3428,
         stove: 0x2c4a30,
-        line: 0x3a3830,
+        line: 0x1c1b18, // Dec 22: darker: at eye height it blazed in the torch
         towel: 0x3a2020,
         shirt: 0x202a36,
         sleepingBag: 0x3a2a40,
@@ -5177,7 +5177,7 @@ export const config = {
     look: {
       weather: { rust: [0x26241f], grimeHeight: 0.6, keepBright: [] },
       colors: {
-        clap: 0x6a675c, // clapboard, its whitewash long gone grey
+        clap: 0x5f5c52, // clapboard, its whitewash long gone grey (Dec 22: 0x6a675c was, pale in the torch)
         clapDark: 0x524f46,
         trim: 0x3e3a32,
         boards: 0x4c4234, // the planks nailed over the windows (newer than the walls)
