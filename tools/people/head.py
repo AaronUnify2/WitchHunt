@@ -24,10 +24,16 @@ class Head:
         M = np.column_stack([(L[:, 0] - self.cx) / self.s, chin - (L[:, 1] - self.py) / self.s, -L[:, 2] / self.s * depth])
         M[:, 2] += front - M[168, 2]  # the bridge of the nose is `front` ahead of the middle
         M[:, 2] = np.where(M[:, 2] > front - 0.004, front - 0.004 + (M[:, 2] - front + 0.004) * nose, M[:, 2])
+        self.ears = ear; self.iris_colour = srgb(iris_colour); self.trim = trim; self.nape = nape; self.mouth = mouth; self.cheeks = cheeks; self.rested = rested; self.sharp = sharp
+        self.shape(M, self.metres(window), neck, cranium); self.window = window
+        self.lips = np.array(lips); self.lit = lit; self.age = age; self.beard = 0; self.brow = None; self.picture(name, skin, flat)
+
+    def shape(self, M, line, neck, cranium):
+        """From the face's points (M, metres) and the hair's edge round it (line): the front of it as heights, its outlines."""
+        chin = self.chin
         self.M = M; self.eye = (M[468, 1] + M[473, 1]) / 2; self.ear_y = self.eye - 0.014; self.neck_r = neck
         c = cranium or {}
         self.cr = (np.array(c.get('at', [0, self.eye + 0.036, 0.002])), np.array(c.get('r', [0.0725, 0.082, 0.096])))
-        self.ears = ear; self.iris_colour = srgb(iris_colour); self.trim = trim; self.nape = nape; self.mouth = mouth; self.cheeks = cheeks; self.rested = rested; self.sharp = sharp
         self.res = 0.0007; self.x0, self.y0 = -0.13, chin - 0.06; nx, ny = int(0.26 / self.res), int(0.34 / self.res)
         X, Y = np.meshgrid(self.x0 + np.arange(nx) * self.res, self.y0 + np.arange(ny) * self.res)
         # The front of the face, near is +z; past its edge it's drawn on back round the skull.
@@ -44,8 +50,7 @@ class Head:
         flip = np.array([np.interp(-X[0], X[0], r) for r in Z]); self.Z = Z * 0.5 + flip * 0.5  # both sides alike
         gy, gx = np.gradient(self.Z, self.res); self.G = np.sqrt(1 + np.minimum(gx * gx + gy * gy, 9))
         self.oval = self.flat(self.smooth(ov[:, :2]), nx, ny)
-        self.win = self.flat(self.smooth(self.metres(window)), nx, ny); self.window = window
-        self.lips = np.array(lips); self.lit = lit; self.age = age; self.picture(name, skin, flat)
+        self.win = self.flat(self.smooth(line), nx, ny)
 
     def metres(self, px):
         px = np.asarray(px, float); return np.column_stack([(px[:, 0] - self.cx) / self.s, self.chin - (px[:, 1] - self.py) / self.s])
@@ -174,6 +179,18 @@ class Head:
             for side in ((226, 35, 143), (446, 265, 372)): d = d + 0.09 * crease(side, 0.0011, (0, 0.001)) + 0.07 * crease(side, 0.001, (0, -0.0035))
             for up in (0.006, 0.0145): d = d + 0.06 * crease((104, 69, 108, 151, 337, 299, 333), 0.0011, (0, up - 0.006))
             c = c * (1 - self.age * front * d)[:, None]
+        if self.beard:  # shaved this morning: the shadow of it, on the lip, the chin and the jaw
+            lo, up = M[2, 1], M[[61, 291], 1].mean(); jaw = step(lo - 0.002, lo - 0.012, P[:, 1]) * step(0.052, 0.036, np.abs(q[:, 0]) - 0.25 * np.maximum(0, up - P[:, 1] - 0.0)) + step(0.034, 0.05, np.abs(q[:, 0])) * step(up + 0.014, up - 0.008, P[:, 1])
+            jaw = np.clip(jaw, 0, 1) * step(-0.045, 0.0, P[:, 2]) * step(self.chin - 0.034, self.chin - 0.008, P[:, 1]) * step(0.0002, 0.0022, np.where(front, lip, 1.0))
+            hollow = 1 - 0.35 * np.exp(-(q[:, 0] / 0.006) ** 2) * step(lo - 0.012, lo, P[:, 1]); k = self.beard * jaw * hollow * (0.85 + 0.3 * fbm(P, 90) + 0.25 * noise(P, 1100))
+            c = c * (1 - np.clip(k, 0, 1)[:, None] * [0.34, 0.27, 0.22])
+        if self.brow is not None:  # a man's brows, over the picture's own
+            for ids, g in (((70, 63, 105, 66, 107), -1), ((300, 293, 334, 296, 336), 1)):
+                pts = M[list(ids), :2] + [0, -0.0022]; e = np.full(len(q), 1.0); u = np.zeros(len(q))
+                for i in range(len(pts) - 1):
+                    a, b = pts[i], pts[i + 1]; v = b - a; t = np.clip(((q - a) @ v) / (v @ v), 0, 1); o = np.linalg.norm(q - a - t[:, None] * v, axis=1); u = np.where(o < e, (i + t) / (len(pts) - 1), u); e = np.minimum(e, o)
+                wide = np.interp(u, [0, 0.35, 0.8, 1], [0.0009, 0.0026, 0.0036, 0.0033]) * self.brow[1]; hairs = noise(np.column_stack([q[:, 0] * 0.55 - g * q[:, 1] * 0.8, q[:, 1] * 0.2, q[:, 0] * 0]), 1500)
+                k = front * np.exp(-(e / wide) ** 4) * (0.72 + 0.28 * hairs); c = c * (1 - k)[:, None] + self.brow[0] * k[:, None]
         warm = sum(np.exp(-(np.linalg.norm(q - M[i, :2], axis=1) / r) ** 2) for i, r in ((205, 0.02), (425, 0.02), (4, 0.012))) * front
         c = c * (1 + np.clip(warm, 0, 1)[:, None] * [0.03, -0.03, -0.035])
         if self.ears:
@@ -211,4 +228,26 @@ class Head:
                 return e
             C = C * (1 - 0.82 * np.exp(-(line(lid + [0, 0.0002]) / 0.00105) ** 2) - 0.34 * np.exp(-(line(np.vstack([lid[-1:], M[list(low), :2], lid[:1]])) / 0.0008) ** 2) - 0.26 * np.exp(-(line(lid * 1.0 + [0, 0.0036]) / 0.0009) ** 2))[:, None]
             c[near] = np.clip(C, 0.01, 1)
+        return c
+
+class Blend(Head):
+    """Somebody nobody's drawn: the faces of `heads` [(Head, share)] mixed (they're all at one size), then reshaped by
+    morph(M, self) -> M (their points, metres); each one's skin is carried along with it. line(self): the hair's edge."""
+    def __init__(self, heads, morph, line, skin, neck=0.056, cranium=None, lips=(0.5, 0.33, 0.3), age=0.0, beard=0.0, brow=None, mouth=0.0, nape=0.03, iris_colour=0x3a3a3a, ear=True):
+        self.chin = heads[0][0].chin; self.ears = ear; self.iris_colour = srgb(iris_colour); self.nape = nape; self.mouth = mouth; self.cheeks = 0; self.rested = 0; self.age = age; self.beard = beard; self.brow = brow
+        self.lips = np.array(lips); self.skin = np.asarray(skin, float); M = sum(h.M * k for h, k in heads); self.eye = (M[468, 1] + M[473, 1]) / 2
+        M = morph(M.copy(), self); self.eye = (M[468, 1] + M[473, 1]) / 2; self.shape(M, line(self), neck, cranium)
+        # Where each point of this face is on each of theirs.
+        self.heads = heads; keep = np.arange(0, 468); _, u = np.unique(np.round(M[keep, :2], 3), axis=0, return_index=True); u = keep[u]; self.maps = []
+        gx, gy = np.meshgrid(np.linspace(-0.11, 0.11, 56), np.linspace(self.chin - 0.05, self.chin + 0.25, 76)); g = np.column_stack([gx.ravel(), gy.ravel()]); self.gx, self.gy = gx[0], gy[:, 0]
+        for h, _ in heads:
+            off = h.M[u, :2] - M[u, :2]; anchor = np.array([(x, y) for x in (-0.13, 0, 0.13) for y in (self.chin - 0.08, self.chin + 0.12, self.chin + 0.28) if x or y != self.chin + 0.12])
+            f = RBFInterpolator(np.vstack([M[u, :2], anchor]), np.vstack([off, np.zeros((len(anchor), 2))]), kernel='linear', smoothing=1e-3, neighbors=60); self.maps.append(f(g).reshape(len(self.gy), len(self.gx), 2))
+
+    def look(self, P):
+        i = [(P[:, 1] - self.gy[0]) / (self.gy[1] - self.gy[0]), (P[:, 0] - self.gx[0]) / (self.gx[1] - self.gx[0])]; c = 0
+        for (h, k), m in zip(self.heads, self.maps):
+            Q = P.copy()
+            for a in (0, 1): Q[:, a] += map_coordinates(m[..., a], i, order=1, mode='nearest')
+            c = c + h.look(Q) * (self.skin / h.skin) * k
         return c
