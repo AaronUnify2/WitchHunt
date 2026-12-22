@@ -66,7 +66,7 @@ export const PART_ONE_RECIPES = {
   // ---- Tom (M2, M5, A3). Under everything: they play twice a second for hours. ----
   // Packed dirt and dead leaves: a soft heel, the sole rolling over a little grit.
   stepDirt(s, pos) {
-    const o = s.out(pos?.x, pos?.z, 0.7);
+    const o = s.out(pos?.x, pos?.z, 0.6);
     const k = foot(s);
     s.noiseBurst(o, { seconds: 0.1, freq: 480 * k, endFreq: 150, gain: 0.6, attack: 0.006 });
     s.tone(o, { seconds: 0.08, freq: 105 * k, endFreq: 62, gain: 0.14 });
@@ -94,7 +94,7 @@ export const PART_ONE_RECIPES = {
   },
   // The road: a boot on old asphalt, harder and drier, a scuff of grit.
   stepRoad(s, pos) {
-    const o = s.out(pos?.x, pos?.z, 0.78);
+    const o = s.out(pos?.x, pos?.z, 1);
     const k = foot(s);
     s.noiseBurst(o, { seconds: 0.075, freq: 850 * k, endFreq: 240, gain: 0.6, attack: 0.003 });
     s.noiseBurst(o, { seconds: 0.045, type: 'bandpass', freq: 1750 * k, endFreq: 1250, q: 0.9, gain: 0.62 });
@@ -202,7 +202,7 @@ export const PART_ONE_RECIPES = {
   },
   // Down a list: a pencil's tick against the paper.
   uiMove(s) {
-    const o = s.out(undefined, undefined, 0.7);
+    const o = s.out(undefined, undefined, 0.85);
     const k = jitter(0.06);
     s.noiseBurst(o, { seconds: 0.045, type: 'bandpass', freq: 2300 * k, q: 1.2, gain: 0.7, attack: 0.001 });
     s.noiseBurst(o, { seconds: 0.04, freq: 900 * k, endFreq: 400, gain: 0.3 });
