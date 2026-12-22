@@ -2940,6 +2940,32 @@ export const config = {
       'sfx/rise_set.mp3': [[0.05, 2.9], [3.0, 7.5], [9.1, 10.9]],
       'sfx/swipe_set.mp3': [[0, 2.85], [5.2, 6.1], [8.85, 9.7], [10.45, 10.95], [11.65, 12.45]],
     },
+    // Dec 22 (the Part One audit): the new synthesised sounds' levels, to tune by ear (1: as made; any recipe's
+    // name can go in here; a file's level is fileGain's).
+    recipeGain: {
+      stepDirt: 1, stepGrass: 1, stepWood: 1, stepRoad: 1, land: 1, winded: 1, heartbeat: 1,
+      zombieSwing: 1, mutantWindup: 1, pileWindup: 1, shovelClank: 1,
+      uiMove: 1, uiPick: 1, uiBack: 1, denied: 1,
+    },
+    // Dec 22: sounds a crowd would run together: at least this many seconds between them.
+    minGap: { zombieSwing: 0.3, mutantWindup: 0.2, uiMove: 0.05 },
+    // Dec 22 (A1): far sounds sound far. How high a sound's top end reaches (Hz): near by, at the end of its range,
+    // through a building's walls, and down into an interior; behind: how much less from right behind him (0..1).
+    distance: {
+      near: 16000,
+      far: 1500,
+      behind: 0.35,
+      walls: 1900,
+      indoors: 750,
+      sameRoom: 2.5, // metres: this close to him in an interior, it's in there with him
+      skipAbove: 12500, // Hz: not worth a filter (close and in front: as it always was)
+    },
+    // Dec 22 (A2): the mix on its way out (audio/Mixer.js). The limiter only touches what would have clipped. The
+    // music and the ambience dip under a line of dialogue: db down over attack, held, back up over release (seconds).
+    mix: {
+      limiter: { enabled: true, threshold: -2, ratio: 20, attack: 0.001, release: 0.12 },
+      duck: { db: -5, attack: 0.35, hold: 0.7, release: 1.6 },
+    },
   },
 
   // Nov 2026 (the Suno test): the world's background sound (audio/Ambience.js). Beds loop
@@ -2969,6 +2995,9 @@ export const config = {
     title: 'title', // the main menu's track (music/title.mp3)
     tracks: { night: { volume: 0.32, fadeIn: 6, fadeOut: 5 } }, // Nov 2026: a track's own level and fades
     stingVolume: 0.7,
+    // Dec 22 (A5): the night's music until there's a music/night.mp3 (audio/nightBed.js): a low drone, made once,
+    // at dusk, and looped. level: how loud it's made, under tracks.night's volume.
+    nightBed: { seconds: 96, sampleRate: 12000, level: 1.6 },
   },
 
   // Flashlight: the game's one shadow-casting light
