@@ -309,7 +309,7 @@ export class Game {
     this.sky.init(this.scene);
     // Session 10: ground mist and fog nights.
     this.atmosphere = new Atmosphere(cfg.fog, cfg.quality.presets, this.seed, this.rng.fork('atmosphere'));
-    this.atmosphere.init(this.scene, ground, this.world.map);
+    this.atmosphere.init(this.scene, ground, this.world.map, [], this.world.forest.wind, this.world.cover.covered);
     this.flashlight = new Flashlight(cfg.flashlight, this.rng.fork('flashlight'), this.bus);
     this.flashlight.init(this.scene, this.colliders, ground);
     this.stains = new GroundStains(cfg.groundStains, cfg.quality.presets, this.bus); // Dec 22: blood on the ground
@@ -2337,6 +2337,10 @@ export class Game {
     // Dec 1: a camera look can leave the moonlight shafts out (an infrared trail cam doesn't see them: noShafts).
     const lookName = this.renderer.postFX?.lookName;
     this.atmosphere.noShafts = Boolean(lookName && this.cfg.postFX.looks[lookName]?.noShafts);
+    // Dec 22: Tom's breath in the cold: from his own eyes only, not through a scope.
+    this.atmosphere.hour = hour;
+    this.atmosphere.breathing = playing && !cs.active && !viewer.active && this.player.fovMultiplier > this.cfg.fog.breath.zoomed;
+    this.atmosphere.effort = 1 - this.player.stamina.fraction;
     this.atmosphere.update(dt, camera, this.sky, this.flashlight);
     this.renderer.postFX.setTime(hour, this.sky.blood); // Session 10: the colour grade
     const view = this.atmosphere.viewDistance(this.presetDrawDistance, this.sky.fog.far);

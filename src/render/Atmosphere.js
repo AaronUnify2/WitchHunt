@@ -2,8 +2,9 @@
 // fogged material (atmosphereShader.js), the drifting mist billboards near
 // you (GroundMist.js), fog nights (world/fogNights.js), fireflies
 // (Fireflies.js), dust in the torch beam (BeamDust.js), shafts of
-// moonlight in the clearings (LightShafts.js) and the torch's visible
-// beam (TorchBeam.js). Sky owns the
+// moonlight in the clearings (LightShafts.js), the torch's visible
+// beam (TorchBeam.js), autumn leaves coming down by day (FallingLeaves.js)
+// and Tom's breath in the cold (Breath.js). Sky owns the
 // colours and the fog itself; this feeds it the fog night's thickness and
 // feeds the shader the mist's values each frame.
 //
@@ -17,6 +18,8 @@ import { Fireflies } from './Fireflies.js';
 import { BeamDust } from './BeamDust.js';
 import { LightShafts } from './LightShafts.js';
 import { TorchBeam } from './TorchBeam.js';
+import { FallingLeaves } from './FallingLeaves.js';
+import { Breath, coldAt } from './Breath.js';
 import { isFogNight, fogNightAmount } from '../world/fogNights.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
@@ -32,6 +35,10 @@ export class Atmosphere {
     this.maxPuffs = most('mistPuffs');
     this.maxFireflies = most('fireflies');
     this.maxDust = most('beamDust');
+    this.maxLeaves = most('fallingLeaves');
+    this.hour = 12; // Dec 22 (Game, each frame): the hour, whether Tom's breath may show, how winded he is
+    this.breathing = false;
+    this.effort = 0;
     this.quality = 0; // the preset's mist strength
     this.heightMist = true; // debug switches
     this.force = 'auto';
@@ -55,8 +62,10 @@ export class Atmosphere {
 
   // ground: heightAt(x, z). map: from generateMap() (shafts go in its
   // clearings). avoid: rectangles { x0, x1, z0, z1 } where no mist sheets stand.
-  init(scene, ground, map, avoid = []) {
+  // wind: Forest's gust ({ level }). covered: the ground under roofs (world/coveredGround.js).
+  init(scene, ground, map, avoid = [], wind = null, covered = null) {
     this.ground = ground;
+    this.wind = wind;
     this.mist = new GroundMist(this.cfg.puffs, this.maxPuffs, this.rng);
     this.mist.init(scene, ground);
     this.mist.avoid = avoid;
@@ -68,6 +77,10 @@ export class Atmosphere {
     this.shafts.init(scene, ground);
     this.beam = new TorchBeam(this.cfg.torchBeam);
     this.beam.init(scene);
+    this.leaves = new FallingLeaves(this.cfg.leaves, this.maxLeaves, this.rng.fork('leaves'));
+    this.leaves.init(scene, ground, covered);
+    this.breath = new Breath(this.cfg.breath, this.rng.fork('breath'));
+    this.breath.init(scene, this.mist.noise);
     this.pixels = 500; // pixels per metre at 1 m (setViewport)
   }
 
@@ -85,6 +98,8 @@ export class Atmosphere {
     this.dust.setCount(preset.beamDust ?? 0);
     this.shafts.setQuality(preset.lightShafts ?? 0);
     this.beam.setQuality(preset.torchBeam ?? 0);
+    this.leaves.setCount(preset.fallingLeaves ?? 0);
+    this.breath.on = Boolean(preset.breath);
   }
 
   isFoggy(night) {
@@ -117,7 +132,7 @@ export class Atmosphere {
     // Session 21: nor inside an interior (world/Interiors.js).
     if (this.thermal || this.inside) {
       atmosphereUniforms.uMistShape.value.x = 0;
-      for (const fx of [this.mist.mesh, this.fireflies.points, this.dust.points, this.shafts.mesh, this.beam.mesh]) fx.visible = false;
+      for (const fx of [this.mist.mesh, this.fireflies.points, this.dust.points, this.shafts.mesh, this.beam.mesh, this.leaves.points, this.breath.points]) fx.visible = false;
       return;
     }
     const m = this.cfg.mist;
@@ -166,6 +181,14 @@ export class Atmosphere {
     this.shafts.update(dt, sky.lightDir, sky.light.color, haze * (1 - sh.fogNightCut * this.amount), sky.fog.far);
     const tb = this.cfg.torchBeam;
     this.beam.update(t, (tb.day + (1 - tb.day) * sky.night) * (tb.clear + (1 - tb.clear) * haze) * (1 + (tb.fogNightBoost - 1) * this.amount));
+    this.leaves.update(dt, camera, sky, (1 - sky.night) * (1 - sky.blood), this.wind?.level ?? 0, this.pixels);
+    this.breath.update(dt, camera, sky, coldAt(this.hour, sky.night, this.cfg.breath), this.effort, this.breathing && !this.byTheFire(p), f.on, this.pixels);
+  }
+
+  // Inside the station's cabin (its stove's lit), where no mist stands either.
+  byTheFire(p) {
+    for (const a of this.mist.avoid) if (p.x > a.x0 && p.x < a.x1 && p.z > a.z0 && p.z < a.z1) return true;
+    return false;
   }
 
   // The draw distance to use: the preset's, or less while the fog is in
@@ -215,9 +238,19 @@ export class Atmosphere {
       () => `Torch beam in the air: ${this.beam.enabled ? 'on' : 'off'}`,
       () => (this.beam.enabled = !this.beam.enabled),
     );
+    display.addItem(
+      () => `Falling leaves: ${this.leaves.enabled ? 'on' : 'off'}`,
+      () => (this.leaves.enabled = !this.leaves.enabled),
+    );
+    display.addItem(
+      () => `Breath in the cold: ${this.breath.enabled ? 'on' : 'off'}`,
+      () => (this.breath.enabled = !this.breath.enabled),
+    );
   }
 
   dispose() {
+    this.leaves.dispose();
+    this.breath.dispose();
     this.fireflies.dispose();
     this.dust.dispose();
     this.shafts.dispose();

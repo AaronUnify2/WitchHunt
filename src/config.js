@@ -102,6 +102,8 @@ export const config = {
         groundCover: 0, // Dec 22: grass, ferns and leaves on the forest floor: squares across a 4 m tile (0 = off)...
         groundCoverReach: 0, // ...and how far out, metres
         groundStains: 16, // Dec 22: bloodstains lying at once
+        fallingLeaves: 0, // Dec 22: autumn leaves in the air (in a gust; a third of them otherwise)
+        breath: 0, // Dec 22: Tom's breath in the cold (1 = on)
         fireflies: 0, // Session 10: fireflies round you at night
         beamDust: 0, // motes of dust that show in the torch beam
         lightShafts: 0, // strength of the moonlight shafts in clearings (0 = off)
@@ -123,6 +125,8 @@ export const config = {
         groundCover: 6,
         groundCoverReach: 23,
         groundStains: 48,
+        fallingLeaves: 45,
+        breath: 1,
         fireflies: 70,
         beamDust: 300,
         lightShafts: 0.8,
@@ -144,6 +148,8 @@ export const config = {
         groundCover: 7,
         groundCoverReach: 27,
         groundStains: 72,
+        fallingLeaves: 80,
+        breath: 1,
         fireflies: 120,
         beamDust: 500,
         lightShafts: 1,
@@ -332,6 +338,39 @@ export const config = {
       color: 0xa8ff40,
       intensity: 4, // above 1, so the bloom catches them
       fogNightCut: 0.7, // fog nights have this much fewer
+    },
+    // Dec 22: autumn leaves coming down by day and at dusk, more in a gust. Count (in a full gust): the
+    // Quality preset's fallingLeaves.
+    leaves: {
+      reach: 13, // metres round you (further off they're under a pixel or two)
+      height: [3, 7.5], // metres up they start
+      fall: [0.8, 1.35], // metres a second
+      sway: 0.32, // metres of swing side to side
+      size: 0.18, // metres (an oak's leaf)
+      calm: 0.35, // how many of them are about with no gust
+      gust: { along: 3.4, hold: 0.35, open: 0.5 }, // metres a second it carries them, how much it holds them up, how many more blow out over open ground
+      maxOpen: 0.3, // over ground this open (paths, clearings)...
+      openChance: 0.3, // ...only this many
+      rest: 2.5, // seconds lying there
+      colors: [0x84461e, 0x9a742c],
+      ambient: 0.62, // how much of the sky's light they catch, and the sun's (0..1 of the ground's)
+      sun: 0.4,
+    },
+    // Dec 22: Tom's breath in the cold, at night and at dawn. Barely there.
+    breath: {
+      every: [4.6, 1.7], // seconds between breaths: rested, winded
+      dawn: [7, 8.75], // hours: still showing in full, gone
+      ahead: 0.34, // metres before his eyes, and below them
+      below: 0.13,
+      breathOut: 0.5, // seconds a breath takes
+      push: 0.5, // metres a second, at first
+      rise: 0.07,
+      size: [0.08, 0.42], // metres across, new and old
+      seconds: 1.7,
+      opacity: 0.12,
+      bright: 1.25, // against the mist's colour
+      torchLit: 1.6, // with the torch on
+      zoomed: 0.6, // none looking through a scope (the zoom past this)
     },
     // Dust in the torch beam (Session 10). Count from the Quality preset.
     beamDust: {

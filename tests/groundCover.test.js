@@ -4,6 +4,8 @@ import { cellHash, coverAt, coverHere, PIECES } from '../src/world/groundCover.j
 import { CoveredGround } from '../src/world/coveredGround.js';
 import { gustLevel } from '../src/render/Forest.js';
 import { GroundStains } from '../src/render/GroundStains.js';
+import { stepLeaf } from '../src/render/FallingLeaves.js';
+import { breathEvery, coldAt } from '../src/render/Breath.js';
 
 const c = config.groundCover;
 const forest = { open: 0, dirt: 0, moss: 1, clearing: null };
@@ -104,5 +106,35 @@ describe('blood on the ground', () => {
     expect(laid.length).toBe(2);
     for (let i = 0; i < 40; i++) s.hit({ part: 'body', zombie: { kind: 'zombie', x: i, z: 5 } });
     expect(Math.max(...laid.map((l) => l[0]))).toBeLessThan(26);
+  });
+});
+
+describe('leaves and breath', () => {
+  const cfg = config.fog.leaves;
+  const leaf = () => ({ x: 0, y: 5, z: 0, ground: 0, t: 0, phase: 1, rate: 2, heading: 0, fall: 1, carry: 1, angle: 0, face: 1, landed: false, rest: 0 });
+  it('a leaf comes down, lies a while, and a gust carries it along', () => {
+    const calm = leaf();
+    let t = 0;
+    while (!calm.landed && t < 30) {
+      stepLeaf(calm, 0.05, 0, cfg);
+      t += 0.05;
+    }
+    expect(calm.landed).toBe(true);
+    expect(t).toBeGreaterThan(3);
+    expect(calm.y).toBe(0);
+    expect(Math.abs(calm.x)).toBeLessThan(1);
+    stepLeaf(calm, 1, 1, cfg);
+    expect(calm.rest).toBeCloseTo(cfg.rest - 1);
+    const blown = leaf();
+    for (let i = 0; i < 40; i++) stepLeaf(blown, 0.05, 1, cfg);
+    expect(blown.x).toBeGreaterThan(4);
+  });
+  it('breath shows at night and dawn, not by day; quicker when winded', () => {
+    const b = config.fog.breath;
+    expect(coldAt(1, 1, b)).toBe(1);
+    expect(coldAt(6.5, 0.1, b)).toBe(1);
+    expect(coldAt(8.7, 0, b)).toBeLessThan(0.1);
+    expect(coldAt(12, 0, b)).toBe(0);
+    expect(breathEvery(1, b)).toBeLessThan(breathEvery(0, b) / 2);
   });
 });
