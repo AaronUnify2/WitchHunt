@@ -6,7 +6,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 ## Next: Part Two's new order, planned with Aaron (Dec 22; nothing built)
 
 **docs/PART_TWO_PLAN.md** has all of it: the fence, then the alien ship, then the mega night (far harder; three new dead and the Pile with no charges), then
-Bigfoot, then the Car Armory. His decisions and Claude's proposals are marked. **Don't build until he says so.** Open with him: how the Pile's brute-forced.
+Bigfoot, then the Car Armory. His decisions and Claude's proposals are marked. **Don't build until he says so.** The Pile (his): no weak spot; the bodies on it are its armour.
 
 ## Newest: the text audit's picks, built (Dec 22)
 

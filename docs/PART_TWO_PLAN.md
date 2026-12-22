@@ -78,11 +78,22 @@ About 220 of the dead, against 150 in the rough version; 25 fight at once, as no
 
 ### The Pile, with no charges (his: "you actually have to brute force it down")
 
-As it stands, its eyes only open when one of the army's charges goes off in it. No charges means they'd never open, and it'd be one long shoot at a lump. So **(mine, the one real question)**:
+**No weak spot. The bodies on it are its armour (his).** The more it has, the less each hit does to it; shoot them off and every hit does more.
 
-- **Knock enough bodies off it quickly and its heart is bared** for a few seconds: about six bodies. Guns, a flit, the alien quad and Tom's own dynamite all knock bodies off.
-- Its tendrils drag bodies back in, as before, so easing off lets it heal over.
-- It comes out of the treeline and through the fence, leaving a hole the rest pour into.
+| Bodies on it | A hit does |
+|---|---|
+| 30 (as it arrives) | a tenth |
+| 15 | about the same as now |
+| None | double |
+
+First guesses. With nothing dragged back, that's about 85 rifle hits (it's about 70 alone at the tunnel), and it falls with six or seven bodies left, so he sees it at all three sizes.
+
+- **It's already faster the smaller it is**, so the moment it's weakest is the moment it's most dangerous.
+- **Its tendrils drag the fallen back on**, and now that's armour going back on. Killing the ones that come off, or shooting a tendril, matters. One killed before it's
+  taken is gone for good (already so).
+- **Guns, a flit, the alien quad and Tom's own dynamite** all knock bodies off. A flit does hardly any of that now, so it needs to. **(mine)**
+- **How he can tell, with no text (mine):** the red of its heart shows through more as it's stripped. A hit on it armoured is a dull thud; a hit on it bare sprays green.
+- It comes out of the treeline and through the fence, leaving a hole the rest pour into. **(mine)**
 - When it falls, what's left of the bodies stands up one last time. Kill those and it's dawn.
 
 ## 5 to 7. After it
@@ -126,7 +137,8 @@ Upgrades of any kind, and how stealth feels. Separate talks.
 - **The quad:** `MegaNight.takeQuad` / the ring / `quadMissing` / `megaNightCalled` go. The beam takes it (`quad.setGone`); `quadReturned` is as it is. `quad 'without'` in `Mothership.js` ~873 goes.
 - **The night:** `MegaNight.start` on `shipCoreFitted`; `holdsOut` false; the retry is already there for the station falling (`Game.js`, 'player:overrun'), but
   'station:overrun' clears the run's save, so check the retry point is made at dusk.
-- **The Pile:** a second `Pile` with its own config over `config.pile`: no `charge`, no `bonus`, a longer `leash`, no `buried`. Baring the heart is a new way into `reel`.
+- **The Pile:** a second `Pile` with its own config over `config.pile`: no `charge`, no `bonus`, a longer `leash`, no `buried`, never `reel` (so the eyes never open). In `hitMass`,
+  `shots.magicPerDamage` is scaled by `bodies / cfg.bodies` (0.1 at full, 2 at none); the tunnel's Pile stays as it is. `onExplosion` too. A flit sheds bodies the way `ram` does.
 - **The radio aboard:** `config.comms` (`until: 'blessingBuried'`), open while `Mothership.inside`.
 - **Also carry the order:** `debug/storyStart.js`, `data/storyBoard.json` (blessing, mega, core), `data/progress.json`, the lines `mega.*`, `ship.*`, DESIGN's spine.
 - **Never add lights** for any of it: the lit valley is the fence's own glow and the fog's colour.
