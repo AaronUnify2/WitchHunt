@@ -102,7 +102,7 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 
 ## 8. Graphics
 
-- [ ] **G1. The zombies, redrawn** [seen]. L, **the best value on this list.** Still sprites, still the palette swap, one draw call, the same sheet.
+- [x] **G1. The zombies, redrawn** [seen]. L, **the best value on this list.** Still sprites, still the palette swap, one draw call, the same sheet.
   But the drawing is a trapezium with a head floating over it: no neck, no shoulders, no feet, straight legs, and from the front the reaching arms are two circles on
   its chest. After his concept art (`zombie-1`, `zombie-2-police`, `zombies-crowd`): a neck and sloped shoulders, a hunch, bent elbows and fingers, knees, boots, folds and
   torn cloth, sunken eyes and a slack jaw, a dragging walk. Every variant gets it, since they share the figure.

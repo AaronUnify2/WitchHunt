@@ -1,14 +1,28 @@
 # Handover
 
-## Newest: the opening's upgrade, built with subtitles (Dec 22)
+## Newest: the Part One pass, all 84 items (Dec 22)
+
+Aaron asked for a big evaluation of Part One, approved the whole list and said to push each batch to main. All of it is built:
+`docs/PART_ONE_AUDIT.md` (ticked, with the why of each), DESIGN "The Part One pass" (what's true now), PLAYTEST round 128,
+OPEN_QUESTIONS #972 on. **Waiting on:** his play. The things only he can judge are in round 128: the new sounds (nobody's heard them),
+the rumble, the one-handed options' speeds, and **the frame rate on his tablet** (it was about 57).
+
+**What's new to know:**
+- **Where things live:** `core/settings.js` + `core/inputAssist.js` (settings and the one-handed options), `ui/ControlsPage.js`, `ui/buttonWords.js`
+  (write prompts in controller names; it turns them into keys), `core/Rumble.js`, `player/stride.js` (one stride for the view, the gun and his boots),
+  `player/footing.js` (what he's walking on), `story/HurtLines.js`, `audio/Mixer.js`, `audio/partOneRecipes.js`, `audio/uiSounds.js`,
+  `render/zombieFigure.js` + `zombiePoses.js` + `figurePainter.js` (the zombies' drawing), `player/Arms.js` + `hands.js` + `gunMotion.js` +
+  `SpentCases.js`, `render/GroundCover.js` + `world/groundCover.js`.
+- **If the tablet's slower:** `config.quality.presets.medium`'s ground cover count first, then the leaves; each is one draw call.
+- **Starting up isn't covered by the tests** (no test makes a whole Game): after touching `Game.init*`, open it in a browser once. Two slips
+  this time were caught only that way.
+- The station's ledger exists only after `station.init`.
+
+## Before that: the opening's upgrade, built with subtitles (Dec 22)
 
 `opening.coldOpen` (27.5 s) and `opening.wake` (30.7 s) to Aaron's locked script: docs/OPENING_PLAN.md ("As built", and how his voice goes
 in). **Waiting on:** his one Suno take, `opening1.mp3` (no music; no timestamps needed). DESIGN has a "Tone" section: the game
-plays it straight. PLAYTEST round 127; OPEN_QUESTIONS #968-971. **Next numbers: OPEN_QUESTIONS #972, PLAYTEST round 128.**
-
-**Next job (Aaron, Dec 21):** a big evaluation of Part One, broken down by category, listing low-hanging improvements he needn't be
-asked about; he confirms the list, then it's all coded. **Done: `docs/PART_ONE_AUDIT.md`, 84 items in
-11 categories, waiting on his go.** Build in its order (bugs first); tick them off there. The new lines at its end are his to approve first.
+plays it straight. PLAYTEST round 127; OPEN_QUESTIONS #968-971.
 
 ## Before that: the aliens' Western, Part One's last scene (Dec 21)
 
