@@ -145,8 +145,8 @@ export class FirstDay {
   playOpening() {
     const wake = () => {
       this.placeForWaking();
-      // Dec 18 (Aaron's picks): the scene's own Ellen (at the radio, in the desk chair) and the kids (asleep on the
-      // floor) stand in for the station's family, who are hidden until it's over (story/openingWake.js).
+      // Dec 18 (Aaron's picks): the scene's own Ellen (at the radio, in the desk chair) and the kids (asleep in the
+      // bunks) stand in for the station's family, who are hidden until it's over (story/openingWake.js).
       // (Hidden and shown again on its start and end: wireOpening.)
       const played = this.cutscenes.play('opening.wake', { onDone: (skipped) => this.openingDone(skipped) });
       if (!played) this.openingDone(true);

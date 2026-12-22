@@ -3739,7 +3739,7 @@ export const config = {
       signGlow: 2.4, // Dec 22: the HOME OF BIGFOOT board and the fascia's letters, lit from inside
       canopyLights: [[-6, -1.2], [-6, 1.2], [-1.2, -1.2], [-1.2, 1.2], [3.6, -1.2], [3.6, 1.2], [7.2, 0]],
       peel: { x: 1.2, yaw: 14, tilt: 0.45 },
-      weather: { rust: [0x232426, 0x3a3a2a, 0x2a3a2c, 0x3a3a38, 0x2e2a22, 0x2c2a26, 0x3a3c3a, 0x34342c, 0x2e3430] },
+      weather: { keepBright: [0xd8e4cc, 0xffd49a, 0x5c7680, 0xff5a48], rust: [0x232426, 0x3a3a2a, 0x2a3a2c, 0x3a3a38, 0x2e2a22, 0x2c2a26, 0x3a3c3a, 0x34342c, 0x2e3430] }, // (keepBright: what's lit: the tubes, the lamps, the coolers, the neon)
       // Dull and dark: pale props glare under the torch (Aaron).
       colors: {
         // Session 19 (style pass 2).
@@ -4979,6 +4979,7 @@ export const config = {
     albedo: 0.62,
     lamp: { grey: 0.14, own: 2.6, edge: 0.3 }, // Dec 22: a scene's camera lamp on them: this much grey on everything, this x their own colours, and this much of it where they turn from it
     poseRate: 8, // how fast they blend into a new pose (per second)
+    blink: { every: 4.4, vary: 1.7, seconds: 0.17 }, // Dec 22: about this often (seconds), give or take, and this long shut to open
     walkRate: 7, // radians of stride per second (cutscenes)
     thermalGlow: 1, // x the heat scope's glow
     // Their heads turn to you when you're this near (metres), up to these angles (radians).
@@ -5348,7 +5349,7 @@ export const config = {
     clipAfter: 0.6, // Session 32 (Aaron: no trip home; the clip inside the wake-up scene): seconds after the account's last line, the south path camera's clip plays by itself
     homeRange: 75, // metres from home's centre: with the radio smashed, the family's account waits until Tom's this near (they see him from the tower)
     clipFrom: 7, // metres past the fence, toward the crashed plane: where the south path camera stands (at the clearing's edge, looking out to the trees)
-    rabbit: { y: 0.56, offsetX: -0.3, color: 0x9a9080, eyes: 0x141010 }, // Junie's rabbit, left on the bottom bunk (metres above the floor; along the bunk from its middle); her rabbit's colours
+    rabbit: { y: 0.49, offsetX: -0.3, color: 0x9a9080, eyes: 0x141010 }, // Junie's rabbit, left on the bottom bunk (metres above the floor; along the bunk from its middle); her rabbit's colours
     holdRange: 1.6, // metres: hold X at the rabbit
   },
 

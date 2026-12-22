@@ -435,6 +435,7 @@ export class Game {
       mapUi: this.mapUi,
       notify: (text) => this.toast.show(text),
     });
+    this.atmosphere.fireflies.keepOutOf(this.station.layout.cabin);
     this.station.ledger.words = (text) => buttonWords(text, this.input.activeDevice); // Dec 22
     // Dec 22: what's under his feet (player/footing.js): the station's floors, and the two roads' asphalt.
     const road = this.world.map.road;

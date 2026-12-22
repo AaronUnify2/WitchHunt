@@ -1,5 +1,6 @@
 """Ellen (docs/concept-art/ellen-2.jpg): about forty; brown hair pulled back into a low knot; a forest green work coat,
-buttoned, to the lower thigh; a navy skirt to just below the knee; bare calves, low brown boots."""
+buttoned, to the lower thigh; a navy skirt to just below the knee, dark wool tights (Dec 22: her legs were bare, as in
+the art, and sat down in a dark room it looked like she'd nothing on under her coat), low brown boots."""
 import sys, math
 import numpy as np
 from kit import *
@@ -151,9 +152,8 @@ def legs(P):
     return d
 
 def legs_colour(P, N):
-    knee = np.exp(-((P[:, 1] - 0.505) / 0.03) ** 2) * step(0.2, 0.8, N[:, 2])
-    c = SKIN * [0.97, 0.95, 0.95] * (1 + 0.05 * fbm(P, 24) + 0.03 * noise(P, 500))[:, None]
-    shin = step(0.3, 0.9, N[:, 2]); c = c * (1 + 0.05 * shin[:, None]) * (1 - knee[:, None] * [0.02, 0.10, 0.10])
+    rib = np.sin(np.arctan2(P[:, 0] - np.sign(P[:, 0]) * 0.09, P[:, 2]) * 26)
+    c = srgb(0x2e2e34) * (1 + 0.08 * fbm(P, 24) + 0.05 * noise(P, 500) + 0.05 * rib)[:, None] * (1 + 0.16 * step(0.3, 0.9, N[:, 2]))[:, None]
     under = step(0.5, 0.525, P[:, 1])[:, None]; return c * (1 - under) + NAVY * 0.6 * under  # (up in the skirt: as the skirt)
 
 boots = lambda P: np.minimum(shoe(P, sk, 'L', 0.238, 0.04, shaft=0.128, r=0.037), shoe(P, sk, 'R', 0.238, 0.04, shaft=0.128, r=0.037))
@@ -178,4 +178,4 @@ for s in 'LR':
     hd = Hand(sk, s, 0.172, curl=1.7)
     pieces.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0016, 1000, hand_colour(hd, SKIN), hand_weights(hd, sk, s), 1.7))
 
-if __name__ == '__main__': build(sys.argv, 'ellen', sk, pieces)
+if __name__ == '__main__': build(sys.argv, 'ellen', sk, pieces, head=H.M)

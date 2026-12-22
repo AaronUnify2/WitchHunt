@@ -59,4 +59,4 @@ for s in 'LR':
     hd = Hand(sk, s, 0.18, curl=1.6)
     pieces.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0016, 1000, hand_colour(hd, SKIN), hand_weights(hd, sk, s), 1.6))
 
-if __name__ == '__main__': build(sys.argv, 'wyatt', sk, pieces)
+if __name__ == '__main__': build(sys.argv, 'wyatt', sk, pieces, head=at.out(H.M))

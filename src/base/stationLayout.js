@@ -237,7 +237,8 @@ function cabinLayout(centre, c, deskCfg) {
       { id: 'stove', x: cx - 5.3, z: cz + 0.5, w: 0.75, d: 0.65, h: 0.8 },
       { id: 'kitchen', x: cx - 3.95, z: cz + hd - 0.42, w: 3.9, d: 0.62, h: 0.92 },
       { id: 'table', x: cx - 2.8, z: cz + 2.0, w: 1.3, d: 0.85, h: 0.76 },
-      { id: 'bunks', x: cx + hw - 1.15, z: cz + 2.45, w: 2.0, d: 0.9, h: 1.9 },
+      { id: 'bunks', x: cx - 0.45, z: cz - hd + 0.61, w: 2.0, d: 0.9, h: 1.9 }, // Dec 22 (Aaron: the kids asleep in the opening's room): in the comms room, on the back wall between the desk and the cabinets
+      { id: 'couch', x: cx + hw - 0.56, z: cz + 1.85, w: 0.84, d: 1.8, h: 0.8 }, // (where the bunks were)
       { id: 'cabinets', x: cx + 1.5, z: cz - hd + 0.4, w: 1.45, d: 0.6, h: 1.32 },
       ...(board ? [board.desk] : []),
       { id: 'trunk', x: cx + hw - 1.0, z: cz + hd - 0.42, w: 1.1, d: 0.5, h: 0.46 }, // Round 2 (the polish pass): under the south-east window

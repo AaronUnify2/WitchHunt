@@ -7,6 +7,7 @@ import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd, openingSpots } from
 import { crawlX, crawlText, cardAt, CRAWL_W } from '../src/render/alertCrawl.js';
 import { validateCutscenes, cutsceneLength } from '../src/story/cutsceneTimeline.js';
 import { stationLayout, zoneOf } from '../src/base/stationLayout.js';
+import { BUNKS, BUNK_TOP } from '../src/render/stationInterior.js';
 import { FamilyRenderer } from '../src/render/FamilyRenderer.js';
 import cutsceneData from '../src/data/cutscenes.json';
 import dialogueData from '../src/data/dialogue.json';
@@ -72,8 +73,8 @@ describe('opening.wake (Dec 21: Aaron\'s locked script)', () => {
 
   it('wakes the kids with the squeal and has them on their feet by the end; only the monitors say shelter in place', () => {
     const pose = (id) => at((e) => e.do === 'pose' && e.actor === id).map((e) => e.pose);
-    expect(pose('wyatt')).toEqual(['asleep', 'shelter', 'stand']);
-    expect(pose('junie')).toEqual(['asleep', 'startled', 'stand']);
+    expect(pose('wyatt')).toEqual(['bunk', 'propped', 'stand']);
+    expect(pose('junie')).toEqual(['bunk', 'startled', 'stand']);
     expect(wake.actors.map((a) => a.look).filter(Boolean).sort()).toEqual(['ellen', 'junie', 'wyatt']);
     expect(wake.light).toBe(0); // lit by the room, not the camera's lamp
     const crawl = at((e) => e.do === 'emit' && e.event === 'station:crawl')[0];
@@ -216,7 +217,7 @@ describe('the new poses (Dec 18)', () => {
     fr.setPose(0, pose);
     fr.update(5);
     const p = fr.people[0];
-    return { drop: p.root.position.y, rot: (name) => p.list[p.names.indexOf(name)].rotation };
+    return { shut: p.shut.value, drop: p.root.position.y, rot: (name) => p.list[p.names.indexOf(name)].rotation };
   };
 
   it('sits Ellen in the desk chair at the radio, and turned round in it', () => {
@@ -230,13 +231,27 @@ describe('the new poses (Dec 18)', () => {
     expect(posed('ellen', 'desk').rot('spine').x).toBeGreaterThan(posed('ellen', 'chair').rot('spine').x); // leaning in to the radio
   });
 
-  it('puts the kids asleep on the floor, heads down, Junie still holding her rabbit', () => {
-    const w = posed('wyatt', 'asleep');
-    expect(w.drop).toBeLessThan(-0.6);
-    expect(w.rot('head').x).toBeGreaterThan(0.3);
-    const j = posed('junie', 'asleep');
+  it('puts the kids asleep in the bunks, eyes shut, Junie still holding her rabbit', () => {
+    const w = posed('wyatt', 'bunk');
+    const j = posed('junie', 'bunk');
+    for (const r of [w, j]) {
+      expect(r.rot('root').x).toBeLessThan(-1.4); // lying down
+      expect(r.rot('root').y).toBeGreaterThan(0.9); // on their side, facing the room
+      expect(r.shut).toBe(1);
+    }
     expect(j.rot('elbowR').x).toBeLessThan(-1.2); // the hug
-    // Their heads fall toward each other (opposite sides).
-    expect(Math.sign(w.rot('head').z)).toBe(-Math.sign(j.rot('head').z));
+    const up = posed('wyatt', 'propped');
+    expect(up.rot('spine').z).toBeGreaterThan(0.3); // up on his elbow
+    expect(up.shut).toBeLessThan(1);
+    // Each lies on their own mattress, in the comms room.
+    const cabin = stationLayout(makeMap(1234).clearings[makeMap(1234).homeIndex], makeGround(1234), config.station.layout).cabin;
+    const bk = cabin.furniture.find((f) => f.id === 'bunks');
+    expect(zoneOf({ cabin }, bk.x, bk.z)).toBe(3);
+    for (const [id, i] of [['junie', 0], ['wyatt', 1]]) {
+      const [x, y, ahead] = wake.actors.find((a) => a.id === id).pos;
+      expect(Math.abs(cabin.x + x - bk.x)).toBeLessThan(0.3);
+      expect(Math.abs(cabin.z - ahead - bk.z)).toBeLessThan(0.15);
+      expect(y).toBeCloseTo(BUNKS[i] + BUNK_TOP, 2);
+    }
   });
 });

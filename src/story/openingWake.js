@@ -1,7 +1,7 @@
 // Tom wakes in the comms room (Dec 18, the opening's second cutscene, opening.wake; Aaron's picks: about 20 s,
 // the emergency band as subtitles over static, an alert crawl on the three CRTs, the kids asleep in the room).
 // Pure helpers for story/FirstDay.js, which plays it:
-//  - The scene's people are its own actors (Ellen in the desk chair, Wyatt and Junie asleep on the floor), so
+//  - The scene's people are its own actors (Ellen in the desk chair, Wyatt and Junie asleep in the bunks), so
 //    the station's family figures are hidden while it plays and shown again exactly as they were when it's done,
 //    skipped or not (holdFamily / restoreFamily). Nothing else about them changes: their places, colliders,
 //    poses and FamilyTalk are untouched.
@@ -41,7 +41,7 @@ export function linesAtEnd(skipped, heard) {
 }
 
 // Dec 21 (no fade as it ends): where the scene leaves them, for the station's own figures to stand in the same places:
-// [Ellen in her chair, turned to Tom; Wyatt and Junie on their feet by the wall], each { x, z, facing, pose }.
+// [Ellen in her chair, turned to Tom; Wyatt and Junie on their feet by the bunks], each { x, z, facing, pose }.
 // scene: the cutscene's data (its last moves are the kids' places); tom: { x, z }.
 export function openingSpots(cabin, scene, tom) {
   const chair = cabin.chair ?? { x: cabin.desk.x, z: cabin.desk.z + 0.75 };

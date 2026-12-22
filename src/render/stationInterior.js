@@ -8,11 +8,12 @@
 //    the open ledger, a mug and papers and a goose-neck lamp; three CRT
 //    monitors on a shelf above it; a swivel chair; filing cabinets; the
 //    district's topo map, the fire-danger sign, a calendar and a clock, a
-//    first-aid box and an extinguisher on the walls;
+//    first-aid box and an extinguisher on the walls; the kids' steel bunks
+//    on the back wall (Dec 22), wool blankets on them;
 //  - the main room: a cast-iron woodstove and its pipe, a kitchen counter
 //    (sink, two-burner stove, a small fridge, shelves of cans), a table
-//    with mismatched chairs, a hurricane lantern and cards, steel bunks with
-//    wool blankets, coats on hooks, boots by the door, a rag rug.
+//    with mismatched chairs, a hurricane lantern and cards, an old couch,
+//    coats on hooks, boots by the door, a rag rug.
 // What glows (the lamp's bulb, the stove's fire, the monitors' static) is
 // built apart for the renderer to light and animate.
 //
@@ -20,6 +21,10 @@
 // x, y, z, colour, yaw) stands a box on y at (x, z), as StationRenderer's.
 
 import * as THREE from 'three';
+
+// The two bunks' frames, metres above the floor (their mattresses' tops: BUNK_TOP above that).
+export const BUNKS = [0.24, 1.22];
+export const BUNK_TOP = 0.19;
 
 // cabin: the layout's cabin; fy: the floor's height; k: config.station.look;
 // box: StationRenderer's box(). Returns { parts, glow, fire, screens, seat, seatAt,
@@ -178,10 +183,11 @@ export function buildInterior(cabin, fy, k, box, rng) {
     add(0.46, 1.32, 0.6, x, 0, fc.z - c.z, k.cabinet);
     for (const y of [0.3, 0.72, 1.12]) add(0.12, 0.03, 0.02, x, y, fc.z - c.z + 0.305, k.chrome);
   }
-  // The district's topo map on the back wall: greens and browns in contour bands, pins.
-  const map = { x: -0.4, y: 1.3, w: 1.7, h: 1.05 };
+  // The district's topo map on the wall by the main room (Dec 22: the bunks are where it hung): greens and browns in contour bands, pins.
+  const map = { x: -1.55, y: 1.15, w: 1.7, h: 1.05 };
+  const mapZ = c.partZ - inset - 0.03;
   const wallZ = -hd + inset + 0.015;
-  add(map.w + 0.08, map.h + 0.08, 0.015, map.x, map.y - 0.04, wallZ, k.trimLight);
+  add(map.w + 0.08, map.h + 0.08, 0.015, map.x, map.y - 0.04, mapZ, k.trimLight);
   const cells = 10;
   for (let i = 0; i < cells; i++) {
     for (let j = 0; j < 6; j++) {
@@ -189,10 +195,10 @@ export function buildInterior(cabin, fy, k, box, rng) {
       const v = j / 6;
       const hgt = Math.sin(u * 7 + v * 3) * 0.5 + Math.sin(u * 3 - v * 8) * 0.5;
       const tone = hgt > 0.4 ? k.mapHigh : hgt > -0.2 ? k.mapMid : k.mapLow;
-      add(map.w / cells, map.h / 6, 0.01, map.x - map.w / 2 + (i + 0.5) * (map.w / cells), map.y + j * (map.h / 6), wallZ + 0.012, tone);
+      add(map.w / cells, map.h / 6, 0.01, map.x - map.w / 2 + (i + 0.5) * (map.w / cells), map.y + j * (map.h / 6), mapZ - 0.012, tone);
     }
   }
-  for (let i = 0; i < 9; i++) add(0.025, 0.025, 0.03, map.x + rng.range(-0.75, 0.75), map.y + rng.range(0.1, 0.95), wallZ + 0.03, i < 3 ? k.pinRed : k.pinWhite);
+  for (let i = 0; i < 9; i++) add(0.025, 0.025, 0.03, map.x + rng.range(-0.75, 0.75), map.y + rng.range(0.1, 0.95), mapZ - 0.03, i < 3 ? k.pinRed : k.pinWhite);
   // The fire-danger sign: a semicircle of five bands, low to extreme, its arrow at HIGH.
   const sign = { x: 3.6, y: 1.55 };
   add(1.1, 0.62, 0.02, sign.x, sign.y - 0.05, wallZ, k.signBoard);
@@ -451,16 +457,8 @@ export function buildInterior(cabin, fy, k, box, rng) {
       add(pw * 0.3, ph * 0.45, 0.01, px - pw * 0.12, py + ph * 0.1, partS + 0.022, k.paper); // somebody in it
       add(pw * 0.22, ph * 0.34, 0.01, px + pw * 0.2, py + ph * 0.1, partS + 0.022, shade(k.paper, 0.8));
     }
-    // Junie's drawings, taped up by the bunks (crayon on district notepaper); paper stars on a thread over them.
-    for (const [dz, dy, tone, tilt] of [[1.05, 1.0, k.dangerModerate, 0.06], [0.7, 1.22, k.paper, -0.05], [0.72, 0.84, k.paper, 0.04], [0.36, 1.05, k.dangerLow, -0.08]]) {
-      add(0.01, 0.2, 0.26, east - 0.012, dy, dz, tone, tilt);
-      add(0.012, 0.09, 0.1, east - 0.018, dy + 0.06, dz - 0.03, tone === k.paper ? k.canRed : k.coatBlue, tilt);
-      add(0.012, 0.03, 0.2, east - 0.018, dy + 0.01, dz, k.canGreen, tilt);
-    }
-    add(0.006, 0.006, 1.6, east - 0.03, 2.3, 1.0, k.paper);
-    for (let i = 0; i < 6; i++) add(0.012, 0.08, 0.08, east - 0.03, 2.16 + (i % 2) * 0.04, 0.3 + i * 0.28, i % 2 ? k.dangerModerate : k.paper);
     // Wyatt's rods in the corner; a trunk under the south-east window with a folded blanket and his comics;
-    // a small rug by the bunks; a hurricane lamp hung from the east beam (its glass glows).
+    // a small rug by the couch; a hurricane lamp hung from the east beam (its glass glows).
     for (let i = 0; i < 3; i++) add(0.018, 1.9 + i * 0.1, 0.018, east - 0.12 - i * 0.07, 0, partS + 0.42 + i * 0.06, i === 1 ? k.woodDark : k.metalDark);
     add(0.07, 0.07, 0.05, east - 0.12, 0.55, partS + 0.46, k.chrome);
     const tr = c.furniture.find((f) => f.id === 'trunk');
@@ -516,13 +514,40 @@ export function buildInterior(cabin, fy, k, box, rng) {
   const bxl = bk.x - c.x;
   const bzl = bk.z - c.z;
   for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(0.05, 1.9, 0.05, bxl + lx * (bk.w / 2 - 0.03), 0, bzl + lz * (bk.d / 2 - 0.03), k.metalDark);
-  for (const y of [0.32, 1.3]) {
+  for (const y of BUNKS) {
     add(bk.w, 0.05, bk.d, bxl, y, bzl, k.metalDark);
     add(bk.w - 0.08, 0.14, bk.d - 0.06, bxl, y + 0.05, bzl, k.mattress);
     add(bk.w - 0.5, 0.06, bk.d - 0.02, bxl - 0.2, y + 0.18, bzl, y < 1 ? k.blanketRed : k.blanketGrey);
     add(0.36, 0.1, bk.d - 0.2, bxl + bk.w / 2 - 0.26, y + 0.19, bzl, k.pillow);
   }
-  for (let y = 0.4; y < 1.3; y += 0.25) add(0.04, 0.04, bk.d * 0.6, bxl + bk.w / 2 - 0.03, y, bzl, k.metalDark); // the ladder rungs
+  for (let y = 0.4; y < 1.2; y += 0.25) add(0.04, 0.04, bk.d * 0.6, bxl + bk.w / 2 - 0.03, y, bzl, k.metalDark); // the ladder rungs
+  // Junie's drawings, taped to the wall over her bunk (crayon on district notepaper); paper stars on a thread above.
+  {
+    const wall = -hd + inset + 0.032;
+    for (const [dx, dy, tone] of [[0.62, 0.8, k.dangerModerate], [0.28, 0.93, k.paper], [0.26, 0.6, k.paper], [-0.1, 0.78, k.dangerLow], [-0.44, 0.9, k.paper]]) {
+      add(0.26, 0.2, 0.01, bxl + dx, dy, wall, tone);
+      add(0.1, 0.09, 0.012, bxl + dx - 0.03, dy + 0.06, wall + 0.006, tone === k.paper ? k.canRed : k.coatBlue);
+      add(0.2, 0.03, 0.012, bxl + dx, dy + 0.01, wall + 0.006, k.canGreen);
+    }
+    add(1.6, 0.006, 0.006, bxl, 2.3, wall + 0.02, k.paper);
+    for (let i = 0; i < 6; i++) add(0.08, 0.08, 0.012, bxl - 0.7 + i * 0.28, 2.16 + (i % 2) * 0.04, wall + 0.02, i % 2 ? k.dangerModerate : k.paper);
+  }
+  // The couch, where the bunks were: sagging cushions, a blanket thrown over one arm.
+  const co = c.furniture.find((f) => f.id === 'couch');
+  if (co) {
+    const x = co.x - c.x;
+    const z = co.z - c.z;
+    const cloth = shade(k.blanketGrey, 0.75);
+    add(co.w, 0.3, co.d, x, 0.08, z, shade(cloth, 0.8));
+    add(0.2, 0.44, co.d, x + co.w / 2 - 0.1, 0.36, z, cloth);
+    for (const s of [-1, 1]) {
+      add(co.w - 0.02, 0.24, 0.18, x, 0.36, z + s * (co.d / 2 - 0.09), cloth);
+      add(co.w - 0.26, 0.13, co.d / 2 - 0.2, x - 0.1, 0.38, z + s * (co.d / 4 - 0.09), shade(cloth, 1.18));
+      add(0.14, 0.34, co.d / 2 - 0.22, x + co.w / 2 - 0.25, 0.5, z + s * (co.d / 4 - 0.09), shade(cloth, 1.1));
+    }
+    add(co.w - 0.1, 0.03, 0.26, x - 0.02, 0.6, z + co.d / 2 - 0.09, k.blanketRed);
+    add(0.02, 0.3, 0.24, x - co.w / 2 - 0.005, 0.3, z + co.d / 2 - 0.09, k.blanketRed);
+  }
   // Coats on hooks by the front door, boots below them, the rag rug.
   add(0.9, 0.06, 0.04, fd + 0.65, 1.7, hd - inset - 0.02, k.woodDark);
   [k.coatRed, k.coatOlive, k.coatBlue].forEach((col, i) => add(0.26, 0.7, 0.14, fd + 0.35 + i * 0.3, 1.02, hd - inset - 0.1, col));

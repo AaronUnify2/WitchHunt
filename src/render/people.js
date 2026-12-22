@@ -92,7 +92,10 @@ export function buildPerson(id, { height = HEIGHT } = {}) {
     const m = new THREE.Matrix4().makeRotationZ(arm ? header.armOut * (arm[2] === 'L' ? 1 : -1) : 0);
     return m.setPosition(x * k, y * k, z * k).invert();
   });
-  const body = { geometry, joints, inverses, map };
+  // Their eyes' openings, for the lids to close over (tools/people/lids.py): each eye's middle, half its width, its tilt,
+  // and up and down to its lids; and the lids' colour.
+  const lids = header.lids ? { eyes: header.lids.map(([x, y, hw, tilt, up, low]) => [x * k, y * k, hw * k, tilt, up * k, low * k]), tone: header.lidTone } : null;
+  const body = { geometry, joints, inverses, map, lids };
   built.set(id, body);
   return body;
 }

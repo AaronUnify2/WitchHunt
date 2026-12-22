@@ -22,6 +22,7 @@ const VERTEX = /* glsl */ `
   uniform float uPixels; // pixels per metre at 1 m away
   uniform vec2 uFade; // metres: full inside the first, gone beyond the second
   uniform float uNear;
+  uniform vec4 uHouse; // the cabin: its middle (x, z), half its width and depth: none come indoors
   varying float vGlow;
   void main() {
     vec2 rel = mod(position.xz * uBox - uCamera.xz + uBox * 0.5, uBox) - uBox * 0.5;
@@ -33,7 +34,8 @@ const VERTEX = /* glsl */ `
     float blink = smoothstep(0.0, 0.06, cycle) * (1.0 - smoothstep(0.1, 0.28, cycle));
     float dist = length(world - cameraPosition);
     float fade = (1.0 - smoothstep(uFade.x, uFade.y, dist)) * smoothstep(uNear * 0.5, uNear, dist);
-    vGlow = blink * fade * uAmount;
+    vec2 house = abs(world.xz - uHouse.xy) - uHouse.zw;
+    vGlow = blink * fade * uAmount * step(0.0, max(house.x, house.y));
     vec4 mv = viewMatrix * vec4(world, 1.0);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = vGlow > 0.001 ? max(1.5, uSize * uPixels / -mv.z) : 0.0;
@@ -94,6 +96,7 @@ export class Fireflies {
       uPixels: { value: 500 },
       uFade: { value: new THREE.Vector2(c.fade[0], c.fade[1]) },
       uNear: { value: c.near },
+      uHouse: { value: new THREE.Vector4(0, 0, -1, -1) },
       uColor: { value: new THREE.Color(c.color) },
       uIntensity: { value: c.intensity },
     };
@@ -115,6 +118,11 @@ export class Fireflies {
   setCount(count) {
     this.count = Math.min(count, this.maxCount);
     this.points.geometry.setDrawRange(0, this.count);
+  }
+
+  // Dec 22: the cabin ({ x, z, halfW, halfD }): one drifting through the comms room read as a fault.
+  keepOutOf(cabin) {
+    this.uniforms.uHouse.value.set(cabin.x, cabin.z, cabin.halfW + 0.2, cabin.halfD + 0.2);
   }
 
   // amount: 0..1 (night, less on fog nights, none on the blood night).

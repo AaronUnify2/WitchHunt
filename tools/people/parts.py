@@ -125,7 +125,7 @@ def forked(job, n, order=None):
     for i, g in zip(order, got): out[i] = g
     return out
 
-def build(argv, name, sk, pieces, size=1024, info=None):
+def build(argv, name, sk, pieces, size=1024, info=None, head=None):
     t = time.time(); out = argv[1] if len(argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/people')
     os.makedirs(out, exist_ok=True)
     if os.environ.get('ONLY'): pieces = [p for p in pieces if p.name in os.environ['ONLY'].split(',')]  # (a quick look at some of them)
@@ -141,4 +141,6 @@ def build(argv, name, sk, pieces, size=1024, info=None):
             if m.any(): d[m] = np.minimum(d[m], p.sdf(P[m]))
         return d
     img, owner = paint(pieces, size, world, forked); print('painted %.0fs' % (time.time() - t))
-    save(os.path.join(out, name), sk, pieces, img, info); print('%.0fs' % (time.time() - t))
+    save(os.path.join(out, name), sk, pieces, img, info)
+    if head is not None: import lids; lids.write(os.path.join(out, name), head)
+    print('%.0fs' % (time.time() - t))

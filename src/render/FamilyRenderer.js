@@ -8,8 +8,8 @@
 //    with her arms folded, Wyatt with his hands in his pockets, Junie
 //    hugging her rabbit); their heads turn to look at you when you're near;
 //  - walk, kneel, down: for cutscenes (setPose); sit: a passenger (Session 33: Junie on the quad);
-//    desk, chair, asleep (Dec 18, the opening): at the radio in the desk chair, turned round in it, asleep
-//    sitting on the floor.
+//    desk, chair (Dec 18, the opening): at the radio in the desk chair, turned round in it; bunk, propped (Dec 22):
+//    asleep in their bunks, up on an elbow.
 // Lit like the world; through the heat scope they glow (setThermal).
 
 import * as THREE from 'three';
@@ -33,10 +33,42 @@ function bodyOf(id, person) {
 // Dec 22: a camera's lamp on them in a scene (the material's emissive) was one flat grey, and at night they were grey
 // cut-outs. It lights them as a lamp by the camera would: in their own colours (lamp.own), with a little grey on
 // everything (lamp.grey) so a dark coat still shows, and less where they turn away from it (lamp.edge).
-function lampLit(material, lamp) {
+// Dec 22: and their eyelids (lids: render/people.js, or null): drawn shut over the painted eyes as far as shut.value says
+// (0 open, 1 closed), skin with the lashes along its edge: they blink, and they sleep with their eyes closed.
+function lampLit(material, lamp, lids = null) {
   const own = { value: 1 };
+  const shut = { value: 0 };
+  if (lids) material.customProgramCacheKey = () => 'lids';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uOwn = own;
+    if (lids) {
+      shader.uniforms.uShut = shut;
+      shader.uniforms.uEyeAt = { value: lids.eyes.map((e) => new THREE.Vector4(e[0], e[1], e[2], e[3])) };
+      shader.uniforms.uEyeLids = { value: lids.eyes.map((e) => new THREE.Vector2(e[4], e[5])) };
+      shader.uniforms.uLidTone = { value: new THREE.Vector3(...lids.tone) };
+      shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vSculpt;\nvoid main() {\nvSculpt = position;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('void main() {', 'varying vec3 vSculpt;\nuniform float uShut;\nuniform vec4 uEyeAt[2];\nuniform vec2 uEyeLids[2];\nuniform vec3 uLidTone;\nvoid main() {')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          if (uShut > 0.0 && vSculpt.z > 0.03) {
+            vec4 eye = vSculpt.x < 0.0 ? uEyeAt[0] : uEyeAt[1];
+            vec2 lid = vSculpt.x < 0.0 ? uEyeLids[0] : uEyeLids[1];
+            float along = (vSculpt.x - eye.x) / eye.z;
+            float bow = 1.0 - along * along;
+            float rise = vSculpt.y - eye.y - eye.w * (vSculpt.x - eye.x);
+            if (bow > -0.12) {
+              float top = lid.x * bow + 0.0016;
+              float edge = mix(lid.x * bow, -lid.y * bow, uShut);
+              float over = step(edge, rise) * step(rise, top);
+              vec3 skin = uLidTone * mix(0.68, 0.92, clamp((rise - edge) / max(top - edge, 0.0005), 0.0, 1.0));
+              diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * skin, over);
+              diffuseColor.rgb *= 1.0 - 0.8 * exp(-pow((rise - edge) / 0.0011, 2.0)) * smoothstep(-0.12, 0.1, bow);
+            }
+          }`,
+        );
+    }
     shader.uniforms.uLamp = { value: new THREE.Vector3(lamp.grey, lamp.own, lamp.edge) };
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uOwn;\nuniform vec3 uLamp;\nvoid main() {').replace(
       '#include <emissivemap_fragment>',
@@ -45,7 +77,7 @@ function lampLit(material, lamp) {
       totalEmissiveRadiance *= mix(vec3(1.0), lampOwn, uOwn);`,
     );
   };
-  return own;
+  return { own, shut };
 }
 
 // Junie's rabbit, held to her chest: one arm under him, the other hand on his back (Nov 26), so he shows. Dec 22: worked
@@ -83,11 +115,11 @@ export class FamilyRenderer {
 
   makeOne(id, i) {
     const person = this.cfg.people[id];
-    const { geometry, joints, inverses, map } = bodyOf(id, person);
+    const { geometry, joints, inverses, map, lids } = bodyOf(id, person);
     const { root, bones, list } = buildBones(joints);
     const material = map ? new THREE.MeshLambertMaterial({ map }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.setScalar(this.cfg.albedo);
-    const own = lampLit(material, this.cfg.lamp);
+    const { own, shut } = lampLit(material, this.cfg.lamp, lids);
     const mesh = new THREE.SkinnedMesh(geometry, material);
     mesh.name = id;
     mesh.add(root);
@@ -97,7 +129,7 @@ export class FamilyRenderer {
     mesh.receiveShadow = true;
     mesh.frustumCulled = false; // posed every frame; three of them
     const names = list.map((b) => b.name);
-    return { id, idle: person.idle, mesh, material, own, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: i * 2.3, headYaw: 0, headPitch: 0 };
+    return { id, idle: person.idle, mesh, material, own, shut, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: i * 2.3, headYaw: 0, headPitch: 0 };
   }
 
   // A pose for one of them (cutscenes, the viewer): 'stand', 'walk',
@@ -120,6 +152,7 @@ export class FamilyRenderer {
       const t = p.target;
       t.fill(0);
       this.targetPose(p, t);
+      p.shut.value = this.lids(p);
       this.lookToward(p, lookAt, dt, t);
       if (!p.cur) p.cur = Float32Array.from(t);
       const k = Math.min(1, dt * (p.rate ?? this.cfg.poseRate));
@@ -129,6 +162,17 @@ export class FamilyRenderer {
       p.root.position.y = p.cur[n];
       p.root.position.z = p.cur[n + 1];
     }
+  }
+
+  // How far their eyes are shut (0..1): asleep; or a blink now and then, sometimes two together.
+  lids(p) {
+    if (p.pose === 'bunk') return 1;
+    const b = this.cfg.blink;
+    const t = (this.time + p.seed * 1.7) / b.every;
+    const n = Math.floor(t);
+    const at = (t - n) * b.every - ((Math.sin(n * 12.9898 + p.seed) * 43758.5453) % 1) * b.vary - b.vary;
+    const one = (s) => Math.max(0, 1 - Math.abs(s / b.seconds - 0.5) * 2);
+    return Math.min(1, 1.6 * Math.max(one(at), n % 4 === 3 ? one(at - b.seconds * 1.6) : 0));
   }
 
   // ---- poses (radians; + x swings a hanging limb back, a torso forward) -----------------
@@ -541,7 +585,7 @@ export class FamilyRenderer {
         break;
       }
       // Dec 18 (the opening, opening.wake; Aaron's picks): Ellen at the comms desk's radio, then turned to Tom in
-      // her swivel chair; the kids asleep on the floor. Seated poses drop the body so the hips sit on a chair's
+      // her swivel chair. Seated poses drop the body so the hips sit on a chair's
       // seat (about 0.5 m up) where the figure stands.
       case 'desk': {
         // In the desk chair, leaning in to the radio: the left hand on its tuning dial (turning it a little, now
@@ -628,59 +672,59 @@ export class FamilyRenderer {
         pose[n] = -0.43 * this.heightOf(p);
         break;
       }
-      case 'asleep': {
-        // Asleep sitting on the floor, back to the wall: knees up, slumped, the head fallen to one side; slow
-        // breathing. Junie keeps hold of her rabbit.
-        const breath = Math.sin(t * 0.9) * 0.02;
-        set('hipL', -2.2, 0, 0.18);
-        set('hipR', -2.3, 0, -0.12);
-        set('kneeL', 1.7);
-        set('kneeR', 1.55);
-        set('ankleL', -0.3);
-        set('ankleR', -0.3);
-        set('spine', -0.32 + breath);
-        set('chest', 0.12 + breath);
-        // The head falls toward the one beside them: Junie to her right, the others to their left.
-        const side = p.idle === 'hug' ? 1 : -1;
-        set('neck', 0.3, 0, 0.24 * side);
-        set('head', 0.4, 0.1 * side, 0.34 * side);
-        if (p.idle === 'hug') {
-          holdRabbit(set);
+      // Dec 22 (Aaron: the kids in the bunks): asleep on their left side, knees drawn up, facing the room (they face
+      // the bunk's foot; it lies along their facing, its middle where they stand).
+      case 'bunk':
+      case 'propped': {
+        const breath = Math.sin(t * 0.9) * 0.015;
+        const up = p.pose === 'propped';
+        const h = this.heightOf(p);
+        set('root', -1.5, up ? 1.0 : 1.2, 0);
+        set('hipL', -1.0, 0, 0.04);
+        set('kneeL', 1.5);
+        set('hipR', -1.3, 0, 0.12);
+        set('kneeR', 1.7);
+        set('ankleL', 0.4);
+        set('ankleR', 0.4);
+        set('spine', 0.14 + breath, 0, up ? 0.42 : 0);
+        set('chest', 0.1 + breath, 0, up ? 0.42 : 0);
+        if (up) {
+          // Up on his elbow, looking down over the edge at whoever's below.
+          set('shoulderL', -0.35, 0, 0.55);
+          set('elbowL', -1.7, 0.5, 0);
+          set('shoulderR', -0.3, 0.35, 0);
+          set('elbowR', -0.6);
+          set('neck', 0.15, 0.1, -0.2);
+          set('head', 0.2, 0.3, -0.2);
         } else {
-          // Arms limp at the sides, the hands on the floor.
-          set('shoulderR', 0.15, 0, -0.2);
-          set('elbowR', -0.25);
-          set('shoulderL', 0.1, 0, 0.22);
-          set('elbowL', -0.3);
+          set('neck', 0.2, 0, -0.12);
+          set('head', 0.16, 0, -0.14);
+          if (p.idle === 'hug') {
+            holdRabbit(set);
+          } else {
+            set('shoulderL', -1.5, 0, 0.35); // the under arm out along the pillow
+            set('elbowL', -1.9);
+            set('shoulderR', -0.5, 0.5, 0.3); // the other across him, on the blanket
+            set('elbowR', -1.15);
+          }
         }
-        pose[n] = -0.82 * this.heightOf(p);
+        pose[n] = 0.17 * h;
+        pose[n + 1] = 0.78 * h;
         break;
       }
-      // Dec 21 (the opening's upgrade): shaken awake where they slept, backs to the wall: Junie bolt upright, her
-      // rabbit held tight (startled); Wyatt with his left arm round her (shelter).
-      case 'startled':
-      case 'shelter': {
+      // Dec 21 (the opening's upgrade): Junie shaken awake: bolt upright, knees up, her rabbit held tight.
+      case 'startled': {
         const breath = Math.sin(t * 3.4) * 0.02;
-        const on = p.pose === 'startled';
         set('hipL', -2.2, 0, 0.1);
         set('hipR', -2.3, 0, -0.1);
         set('kneeL', 1.75);
         set('kneeR', 1.65);
         set('ankleL', -0.3);
         set('ankleR', -0.3);
-        set('spine', (on ? -0.02 : -0.16) + breath);
-        set('chest', 0.05 + breath, on ? 0 : 0.2);
+        set('spine', -0.02 + breath);
+        set('chest', 0.05 + breath);
         set('neck', 0.05);
-        set('head', 0, on ? 0 : 0.35);
-        if (on) {
-          holdRabbit(set);
-        } else {
-          set('shoulderL', 0.05, 0.16, 0.96); // (Dec 22: worked out from where she sits: behind her, the hand on her shoulder)
-          set('elbowL', -1.22, 0.06, 0.0);
-          set('wristL', 0.3, 0.23, 0.41);
-          set('shoulderR', -0.35, 0.2, -0.15);
-          set('elbowR', -1.0);
-        }
+        holdRabbit(set);
         pose[n] = -0.82 * this.heightOf(p);
         break;
       }
@@ -820,7 +864,7 @@ export class FamilyRenderer {
     const l = this.cfg.look;
     let yaw = 0;
     let pitch = 0;
-    if (at && p.pose !== 'down') {
+    if (at && p.pose !== 'down' && p.pose !== 'bunk' && p.pose !== 'propped') {
       p.mesh.getWorldPosition(tmp);
       const dx = at.x - tmp.x;
       const dz = at.z - tmp.z;

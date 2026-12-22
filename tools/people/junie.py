@@ -115,4 +115,4 @@ for s in 'LR':
     pieces.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0016, 900, hand_colour(hd, SKIN), hand_weights(hd, sk, s), 1.5))
 pieces.append(Piece('rabbit', rabbit, [-0.12, 0.92, 0.09], [0.12, 1.33, 0.27], 0.0026, 1500, rabbit_colour, lambda P: Weights(sk, len(P)).all('chest'), 1.5))
 
-if __name__ == '__main__': build(sys.argv, 'junie', sk, pieces)
+if __name__ == '__main__': build(sys.argv, 'junie', sk, pieces, head=at.out(H.M))
