@@ -8,6 +8,7 @@ import { StartScreen } from '../src/ui/StartScreen.js';
 import { clusterBounds } from '../src/ui/MapScreen.js';
 import { signText } from '../src/render/Landmarks.js';
 import { HurtLines } from '../src/story/HurtLines.js';
+import { Quad } from '../src/world/Quad.js';
 import dialogue from '../src/data/dialogue.json';
 
 // Dec 22: the Part One pass, batch 2 (the quad, places and saving, the words, the seven lines).
@@ -126,5 +127,39 @@ describe("the family notice when he's hurt", () => {
     ctx.combat.alive = false;
     h.update(5, true);
     expect(said).toEqual([]);
+  });
+});
+
+describe('the quad on the triggers', () => {
+  const ride = () => {
+    const fx = [];
+    const q = Object.create(Quad.prototype);
+    Object.assign(q, { qc: config.quad, cfg: config, x: 0, z: 0, y: 0, heading: 0, speed: 0, riding: true, nearby: [], ground: { undergrowthAt: () => 0, heightAt: () => 0, clamp() {} }, colliders: { query: () => [] }, combat: { fx: { dust: () => fx.push(1) } }, ram() {}, pose() {} });
+    const player = { position: { set() {} }, velocity: {}, yaw: 0, eyeHeight: 1.6, fovMultiplier: 1 };
+    const go = (seconds, held, move = { x: 0, y: 0 }) => {
+      for (let t = 0; t < seconds; t += 1 / 60) q.drive(1 / 60, { isDown: (a) => held.includes(a), getMove: () => move }, player);
+    };
+    return { q, player, fx, go };
+  };
+
+  it('RT is the gas, LT the brake and then reverse, and the stick still does both', () => {
+    const { q, go } = ride();
+    go(4, ['attack']);
+    expect(q.speed).toBeCloseTo(config.quad.maxSpeed, 0);
+    go(0.5, ['aim']);
+    expect(q.speed).toBeLessThan(config.quad.maxSpeed * 0.7);
+    go(3, ['aim']);
+    expect(q.speed).toBeCloseTo(-config.quad.reverseSpeed, 1);
+    const stick = ride();
+    stick.go(4, [], { x: 0, y: 1 });
+    expect(stick.q.speed).toBeCloseTo(config.quad.maxSpeed, 0);
+  });
+
+  it('opens the view, leans into the bend and throws up dirt at speed', () => {
+    const { q, player, fx, go } = ride();
+    go(4, ['attack'], { x: 1, y: 0 });
+    expect(player.fovMultiplier).toBeGreaterThan(1.08);
+    expect(q.lean).toBeLessThan(-0.02);
+    expect(fx.length).toBeGreaterThan(5);
   });
 });
