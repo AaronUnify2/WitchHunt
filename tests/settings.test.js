@@ -6,6 +6,7 @@ import { InputAssist } from '../src/core/inputAssist.js';
 import { HoldAction, holds } from '../src/player/HoldAction.js';
 import { controlRows } from '../src/ui/ControlsPage.js';
 import { DemoPanel } from '../src/demo/DemoPanel.js';
+import { UiSounds } from '../src/audio/uiSounds.js';
 import { timeLeftText } from '../src/ui/InteriorHud.js';
 
 // Dec 22: the settings, the one-handed options and the controls page.
@@ -142,5 +143,22 @@ describe('the controls page and the clock', () => {
   });
   it('says how long till dusk', () => {
     expect(timeLeftText(config.clock, { phase: 'day', hourOfDay: 12 })).toMatch(/^dusk in \d+h \d\dm$/);
+  });
+});
+
+describe("the menus' small sounds", () => {
+  it('a press as one opens, a tick as the choice moves, a page over as it closes, and quiet otherwise', () => {
+    const got = [];
+    const ui = new UiSounds((n) => got.push(n));
+    ui.update([], '');
+    ui.update([], '');
+    ui.update(['pause'], 'pause:0');
+    ui.update(['pause'], 'pause:0');
+    ui.update(['pause'], 'pause:1');
+    ui.update(['pause', 'settings'], 'settings:0');
+    ui.update(['pause'], 'pause:1');
+    ui.update([], '');
+    ui.update([], 'x');
+    expect(got).toEqual(['uiPick', 'uiMove', 'uiPick', 'uiBack', 'uiBack']);
   });
 });

@@ -134,6 +134,7 @@ import { Ambience, ambienceState } from '../audio/Ambience.js';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner.js';
 import { Rumble } from './Rumble.js';
 import { Settings } from './settings.js';
+import { UiSounds } from '../audio/uiSounds.js';
 import { DemoPanel } from '../demo/DemoPanel.js';
 import { ControlsPage } from '../ui/ControlsPage.js';
 import { HurtLines } from '../story/HurtLines.js';
@@ -1610,6 +1611,31 @@ export class Game {
     this.controlsPage.init(root);
   }
 
+  // Dec 22 (A4): the menus' small sounds (audio/uiSounds.js).
+  updateUiSounds() {
+    this.uiSounds ??= new UiSounds((name) => this.combat.sfx.play(name));
+    const { startScreen: ss, pauseMenu: pm, settingsPanel: sp, controlsPage: cp, weaponCross: wx } = this;
+    const map = this.mapUi;
+    const led = this.station.ledger;
+    const dp = this.demo.panel;
+    const up = [];
+    let focus = '';
+    const add = (id, open, at) => {
+      if (!open) return;
+      up.push(id);
+      focus = `${id}:${at}`; // the last one up has the buttons
+    };
+    add('menu', ss.visible && ss.mode === 'menu', ss.focus);
+    add('ledger', led.isOpen, `${led.tab},${led.row}`);
+    add('map', map.isOpen, '');
+    add('cross', wx.isOpen, '');
+    add('pause', pm.isOpen, pm.focus);
+    add('demo', dp?.isOpen, dp?.focus);
+    add('settings', sp.isOpen, `${sp.focus},${sp.isOpen ? JSON.stringify(this.settings.values) : ''}`);
+    add('controls', cp.isOpen, cp.showing);
+    this.uiSounds.update(up, focus);
+  }
+
   // Dec 22: the settings or the controls are up (over the pause menu or the main menu).
   updatePages() {
     const page = this.settingsPanel.isOpen ? this.settingsPanel : this.controlsPage.isOpen ? this.controlsPage : null;
@@ -2360,6 +2386,7 @@ export class Game {
       this.input.swallowHeld?.();
     }
     if (!pageUp) pm.update(this.input, !wasPaused);
+    this.updateUiSounds();
     // Dec 22: what steps aside for the pause menu, its pages and the map (style.css).
     const covered = `${pm.isOpen}|${pageUp || this.settingsPanel.isOpen || this.controlsPage.isOpen}|${this.mapUi.isOpen}`;
     if (covered !== this.covered) {
