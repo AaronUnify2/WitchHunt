@@ -873,8 +873,8 @@ export class Quad {
       if (Math.hypot(z.x - fx, z.z - fz) > q.ram.reach + z.radius) continue;
       const k = Math.abs(this.speed) / q.maxSpeed;
       z.rammedUntil = performance.now() + 600;
-      this.enemies.damage(z, q.ram.damage * k * (z.kind === 'mutant' ? q.ram.mutantScale : 1), 'body', { stagger: q.ram.stagger, knockback: q.ram.knockback * k }, { x: z.x, y: z.y + 1, z: z.z }, { x: this.x, z: this.z });
-      this.speed *= z.kind === 'mutant' ? q.ram.mutantKeep : q.ram.keep;
+      this.enemies.damage(z, q.ram.damage * k * (z.kind === 'mutant' ? q.ram.mutantScale : 1), 'body', { id: 'quad', stagger: q.ram.stagger, knockback: q.ram.knockback * k }, { x: z.x, y: z.y + 1, z: z.z }, { x: this.x, z: this.z });
+      this.speed *= z.unmoved ? -0.15 : z.kind === 'mutant' ? q.ram.mutantKeep : q.ram.keep; // (Dec 22: the Hollow stops it dead)
       player?.shake(q.ram.shake);
       this.combat.sfx?.play('fenceHit', z);
     }

@@ -25,6 +25,8 @@ const BUILDS = {
   police: { arms: 'hang', shoulder: 12, chest: 1.02, collar: true, placket: true },
   army: { arms: 'left', shoulder: 12.2, chest: 1.05, limb: 1.06, collar: true, placket: true, tucked: true },
   mib: { arms: 'both', chest: 0.98, collar: true },
+  riot: { arms: 'brace', shoulder: 13, chest: 1.14, waist: 1.1, depth: 1.1, limb: 1.14, collar: true, tucked: true }, // Dec 22: padded out in its armour
+  thrower: { arms: 'cast', shoulder: 9.6, hip: 4.6, chest: 0.8, waist: 0.74, hips: 0.9, limb: 0.74, depth: 0.86, tee: true },
   earl: { arms: 'hang', waist: 1.1, belly: 3, limb: 1.02, open: true, collar: true, placket: true },
 };
 
@@ -355,6 +357,14 @@ function materials(t, kit, b, seed) {
   M.strap = kit.hat === 'helmet' ? (s) => fixed(s, rgbOf(kit.webbing ?? kit.hatColor), 0.8) : null;
   M.hat = kit.hatColor !== undefined ? rgbOf(kit.hatColor) : null;
   M.vest = kit.vest !== undefined ? rgbOf(kit.vest) : null;
+  M.visor = kit.visor !== undefined ? rgbOf(kit.visor) : null;
+  M.pads = kit.pads !== undefined ? rgbOf(kit.pads) : null;
+  // The thrower's robe: long folds, black with dirt at its torn hem.
+  M.robe = (s) => {
+    s.part = SHIRT;
+    s.tone = 1 + crease(s.u * 3.4 + (s.w < 0 ? 9 : 0) + seed, s.v * 1.6 + seed) * 0.3 - 0.42 * Math.max(0, s.v - 0.62);
+  };
+  M.robeHem = (u, v, w) => v > 0.99 || v > 0.8 + noise(u * 4.2 + (w < 0 ? 9 : 0) + seed, seed) * 0.24;
   M.truckerFront = rgbOf(t.truckerFront);
   M.blood = blood;
   return M;
@@ -430,6 +440,8 @@ export function drawZombie(P, fig, turn, col) {
   const to = project(sk, view);
   drawLegs(P, fig, to);
   drawTorso(P, fig, to);
+  if (kit.robe) drawRobe(P, fig, to, lying);
+  if (fig.mats.pads && !lying) drawPads(P, fig, to);
   for (const arm of to.arms) (kit.screamer ? scaledArm : drawArm)(P, fig, arm);
   if (kit.screamer) return drawSnakeHead(P, fig, to, pose);
   drawHead(P, fig, to);
@@ -614,6 +626,19 @@ function drawHair(P, fig, to, at, k) {
   const { U, V, W } = to.head;
   const style = kit.hair;
   if (style === 'bandaged') return;
+  if (style === 'cowl') {
+    // Dec 22, the thrower: a deep hood, black inside, falling to its shoulders.
+    const cloth = (s) => {
+      if (s.w > 0.1 && Math.abs(s.u) < 0.72 && s.v < 0.66) return fixed(s, MOUTH, 1);
+      s.part = SHIRT;
+      s.tone = 0.86 + crease(s.u * 2.4 + seed, s.v * 2) * 0.22;
+      return undefined;
+    };
+    P.ball(at(0, 0.9, -0.8), U, V, W, 8.4 * k, 9.6 * k, 9 * k, cloth, G.kit, (u, v, w) => w > 0.36 && Math.abs(u) < 0.62 && v < 0.5);
+    P.limb(at(0, 5.4, -3.4), 5.2 * k, at(0, 9.4, -9), 1.6 * k, W, cloth, G.kit);
+    P.ball(at(0, -8.5, -2.4), U, V, W, 10.4 * k, 6 * k, 7.4 * k, cloth, G.kit, (u, v, w) => w > 0.36 && Math.abs(u) < 0.5);
+    return;
+  }
   const cropped = style === 'trucker' || kit.hat !== undefined;
   const bald = style === 'balding';
   const edge = (u, v, w) => {
@@ -651,6 +676,11 @@ function drawHat(P, fig, to, at, k) {
     const hat = (s) => fixed(s, M.hat, s.v < 0.12 ? 0.62 : 0.95 + noise(s.u * 3, s.v * 3 + 5) * 0.4);
     P.ball(at(0, 1.6, -0.6), U, V, W, 8.2 * k, 8.4 * k, 9 * k, hat, G.kit, (u, v, w) => v < (w > 0.1 ? 0.02 : -0.28));
     for (const s of [-1, 1]) P.limb(at(s * 6, 0, 2), 0.7 * k, at(s * 3.4, -8.6, 3.8), 0.7 * k, W, M.strap, G.head);
+    if (M.visor) {
+      // Dec 22: the riot dead's face shield, down: dark and scuffed, a long glint down one side of it.
+      const glass = (s) => fixed(s, M.visor, s.v > 0.62 ? 0.5 : Math.abs(s.u + 0.42 - s.v * 0.12) < 0.07 ? 4.2 : noise(s.u * 9, s.v * 9 + 3) > 0.74 ? 1.8 : 1);
+      P.ball(at(0, -2.2, 0.8), U, V, W, 7.6 * k, 9.6 * k, 9.4 * k, glass, G.kit, (u, v, w) => w < 0.24 || v > 0.7 || v < -0.8);
+    }
   } else if (kit.hat === 'cap') {
     const hat = (s) => fixed(s, M.hat, s.v < 0.25 ? 0.7 : 1);
     P.ball(at(0, 3.6, -0.4), U, V, W, 7.4 * k, 5.4 * k, 8 * k, hat, G.kit, (u, v) => v < 0);
@@ -707,7 +737,7 @@ function drawFace(P, fig, to, glow) {
     }
     return;
   }
-  const eye = rgbOf(wrapped ? t.bandageEyes : t.eyes).map((x) => x * glow);
+  const eye = rgbOf(kit.eyes ?? (wrapped ? t.bandageEyes : t.eyes)).map((x) => x * glow);
   const dim = eye.map((x) => x * 0.78); // (the lower half, a little duller)
   eyes.forEach((p, i) => {
     if (facing[i] < 0.12 || !P.shows(p, 4)) return;
@@ -733,6 +763,32 @@ function drawFace(P, fig, to, glow) {
         P.dab(x, row, 1, 1, M.stubble);
       }
     }
+  }
+}
+
+// Dec 22, the thrower: the skirts of its robe, from the waist to the shins, and a cord round it.
+function drawRobe(P, fig, to, lying) {
+  const { b, mats: M } = fig;
+  const feet = mix(to.legs[0].ankle, to.legs[1].ankle, 0.5);
+  const k = to.pelvis[3];
+  const hem = lying ? mix(to.legs[0].knee, to.legs[1].knee, 0.5) : mix(to.pelvis, feet, 0.9);
+  P.limb(add(to.pelvis, to.V, 6), 10.5 * b.waist * k, hem, (lying ? 9 : 15.5) * k, to.W, M.robe, G.body, M.robeHem);
+  const cord = rgbOf(fig.kit.robe);
+  P.ball(add(to.pelvis, to.V, 7), to.U, to.V, to.W, 11.6 * b.waist * k, 3 * k, 9.4 * b.waist * k, (s) => fixed(s, cord, 1), G.body, (u, v) => Math.abs(v) > 0.5);
+}
+
+// Dec 22, the riot dead: hard pads on the shins, forearms and shoulders.
+function drawPads(P, fig, to) {
+  const { mats: M } = fig;
+  const pad = (s) => fixed(s, M.pads, s.w > 0.75 ? 1.7 : 0.95 + (s.v > 0.86 || s.v < 0.12 ? -0.3 : 0.1));
+  for (const leg of to.legs) {
+    const g = G.leg[leg.side > 0 ? 1 : 0];
+    P.limb(mix(leg.knee, leg.ankle, 0.02), 5.4 * leg.knee[3], mix(leg.knee, leg.ankle, 0.8), 4.3 * leg.ankle[3], to.W, pad, g, (u, v, w) => w < 0.05);
+  }
+  for (const arm of to.arms) {
+    const g = G.arm[arm.side > 0 ? 1 : 0];
+    P.ball(add(arm.shoulder, to.V, 0.6), to.U, to.V, to.W, 6.2 * arm.shoulder[3], 5.6 * arm.shoulder[3], 6 * arm.shoulder[3], pad, g, (u, v) => v < -0.25);
+    P.limb(mix(arm.elbow, arm.wrist, 0.05), 4.7 * arm.elbow[3], mix(arm.elbow, arm.wrist, 0.82), 3.7 * arm.wrist[3], [0, 0.4, 1], pad, g);
   }
 }
 

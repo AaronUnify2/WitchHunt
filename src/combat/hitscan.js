@@ -195,6 +195,47 @@ export function wearHelmet(enemy, amount, part) {
   return true;
 }
 
+// Dec 22: a riot shield, held in front (enemy.shield, laid on by ai/SiegeDead.js: { up, aside (seconds left of it hanging
+// at its side), rock (seconds of it rocking from a hit), cos (how far round it covers), ahead, bottom, top (metres: how
+// far in front it's held, and between what heights), asideFor, rockFor }). Is it in the way of a blow from `from` to `at`?
+// Only what comes from the front, and at the height the shield is where it crosses it: over the top from the tower,
+// or under it at the shins, gets by. A blow with no height to it (a ram, the fence's bite, spikes) isn't a shot: false.
+export function shieldStops(enemy, at, from) {
+  const s = enemy.shield;
+  if (!s?.up || s.aside > 0 || !Number.isFinite(from?.y) || !Number.isFinite(at?.y)) return false;
+  const fx = Math.sin(enemy.facing);
+  const fz = Math.cos(enemy.facing);
+  const dx = from.x - enemy.x;
+  const dz = from.z - enemy.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 0.05) return false;
+  const ahead = dx * fx + dz * fz;
+  if (ahead / d < s.cos) return false;
+  const near = (at.x - enemy.x) * fx + (at.z - enemy.z) * fz;
+  const y = ahead > s.ahead && ahead > near ? from.y + ((at.y - from.y) * (ahead - s.ahead)) / (ahead - near) : at.y;
+  const up = y - (enemy.y ?? 0);
+  return up >= s.bottom && up <= s.top;
+}
+
+// What a blow does to it, and does it: 'off' (a flit or a vehicle: out of its hands for good), 'aside' (a blast: it
+// drops to its side for a moment), 'stopped' (the shield took it), or null (it got by, or there's none).
+const KNOCKS_OFF = new Set(['flit', 'quad', 'alienQuad', 'ute', 'dozer']);
+export function meetShield(enemy, weapon, at, from) {
+  const s = enemy.shield;
+  if (!s?.up) return null;
+  if (KNOCKS_OFF.has(weapon?.id)) {
+    s.up = false;
+    return 'off';
+  }
+  if (weapon?.blast) {
+    s.aside = s.asideFor;
+    return 'aside';
+  }
+  if (!shieldStops(enemy, at, from)) return null;
+  s.rock = s.rockFor;
+  return 'stopped';
+}
+
 // Is a swing from `eye` coming from behind `e` (inside its weak spot's
 // meleeBehindDegrees of straight behind)? Then the shovel lands on the spot.
 export function meleeFromBehind(eye, e) {

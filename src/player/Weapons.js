@@ -22,7 +22,7 @@ import { WeaponState } from '../combat/WeaponState.js';
 import { slotOf } from './loadout.js';
 import { aimSlowdown } from '../combat/aimAssist.js';
 import { canTakeDown } from '../combat/stealth.js';
-import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, meleeTarget, meleeTargets, partMultiplier, meleeFromBehind, helmetPart, inSwingHeight, surfaceAlong } from '../combat/hitscan.js';
+import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, meleeTarget, meleeTargets, partMultiplier, meleeFromBehind, helmetPart, inSwingHeight, surfaceAlong, shieldStops } from '../combat/hitscan.js';
 
 // Which part counts when several pellets of one shot land: the best one.
 const PART_RANK = { body: 0, helmet: 0.5, head: 1, weak: 2 }; // Session 17: 'helmet', a headshot an army helmet stopped
@@ -64,6 +64,7 @@ export class Weapons {
     this.blockers = [];
     this.pelletHits = new Map(); // zombie -> { damage, head, pellets, x, y, z }
     this.rayHits = []; // reused by rayEnemiesAll
+    this.hitAt = { x: 0, y: 0, z: 0 }; // where a round meets one of them (reused)
     this.assistTargets = [];
     this.extraTargets = []; // M7: the witch
     this.prevTaken = false; // Dec 22: LB's the alien shield (combat/AlienShield.js)
@@ -358,20 +359,27 @@ export class Weapons {
       let carried = 1;
       for (let k = 0; k < pierce; k++) {
         const hit = this.rayHits[k];
+        const at = this.hitAt;
+        at.x = eye.x + dir.x * hit.distance;
+        at.y = eye.y + dir.y * hit.distance;
+        at.z = eye.z + dir.z * hit.distance;
+        const stopped = shieldStops(hit.enemy, at, eye); // Dec 22: a riot shield: this pellet goes no further
         const part = helmetPart(hit.enemy, hit.part, w); // Session 17: an army helmet stops the headshot bonus
         const mult = partMultiplier(hit.enemy, part, this.cfg.headshotMultiplier);
-        const damage = dmg * carried * falloff(hit.distance, w.falloffStart, w.falloffEnd, w.falloffMin) * mult;
+        const damage = stopped ? 0 : dmg * carried * falloff(hit.distance, w.falloffStart, w.falloffEnd, w.falloffMin) * mult;
         let entry = this.pelletHits.get(hit.enemy);
         if (!entry) {
-          entry = { damage: 0, part: 'body', pellets: 0, x: 0, y: 0, z: 0 };
+          entry = { damage: 0, part: stopped ? 'shield' : 'body', pellets: 0, x: at.x, y: at.y, z: at.z };
           this.pelletHits.set(hit.enemy, entry);
         }
+        if (stopped) break; // (one that got round it says where the shot landed)
+        if (entry.part === 'shield') entry.part = 'body';
         entry.damage += damage;
         if (PART_RANK[part] > PART_RANK[entry.part]) entry.part = part;
         entry.pellets += 1;
-        entry.x = eye.x + dir.x * hit.distance;
-        entry.y = eye.y + dir.y * hit.distance;
-        entry.z = eye.z + dir.z * hit.distance;
+        entry.x = at.x;
+        entry.y = at.y;
+        entry.z = at.z;
         carried *= w.pierceKeep ?? 1;
       }
     }
@@ -435,7 +443,7 @@ export class Weapons {
       const at = { x: target.x, y: this.eye.y - 0.4, z: target.z };
       // A swing from behind a mutant lands on its weak spot.
       const quiet = this.takeDowns.has(target) && canTakeDown(this.eye, target, { ...this.stealth, behindDegrees: 110 }); // (it may have shifted since the swing began)
-      const part = quiet || meleeFromBehind(this.eye, target) ? 'weak' : 'body';
+      const part = quiet || meleeFromBehind(this.eye, target) ? 'weak' : shieldStops(target, at, this.eye) ? 'shield' : 'body';
       const killed = quiet ? this.takeDown(target, w, at) : this.applyHit(target, w.damage * scale * partMultiplier(target, part, 1), part, w, at, this.eye);
       if (!target.shrugs) this.bus.emit('weapon:hit', { killed, part, melee: true, id: this.id, x: target.x, z: target.z, first: scale === 1 });
       scale *= w.cleaveKeep ?? 1;

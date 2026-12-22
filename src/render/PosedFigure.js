@@ -11,6 +11,7 @@
 //    scale: its height / 1.7, for drops and rises) }. t: seconds, with m.seed.
 //  - m: { x, y, z (the feet), facing, state, timer, walked, look, flash,
 //    seed, ... } (whatever the pose function reads).
+//  - like (Dec 22, optional): another of the same spec, already init: it wears that one's geometry.
 
 import * as THREE from 'three';
 import { buildFigure, buildBones } from './figureKit.js';
@@ -21,7 +22,8 @@ const GLOW = {
 };
 
 export class PosedFigure {
-  constructor({ spec, pose, albedo = 1, poseRate = 10, hitFlash = [1.6, 1.4, 1.2], hitFlashSeconds = 0.12, thermalGlow = 1 }) {
+  constructor({ spec, pose, albedo = 1, poseRate = 10, hitFlash = [1.6, 1.4, 1.2], hitFlashSeconds = 0.12, thermalGlow = 1, like = null }) {
+    this.like = like;
     this.spec = spec;
     this.pose = pose;
     this.albedo = albedo;
@@ -32,7 +34,7 @@ export class PosedFigure {
   }
 
   init(scene) {
-    const { geometry, joints } = buildFigure(this.spec);
+    const { geometry, joints } = this.like ?? buildFigure(this.spec);
     this.geometry = geometry;
     this.joints = joints;
     const names = Object.entries(joints)
@@ -128,7 +130,7 @@ export class PosedFigure {
     this.mesh.removeFromParent();
     this.mesh.skeleton.dispose();
     this.material.dispose();
-    this.geometry.dispose();
+    if (!this.like) this.geometry.dispose();
   }
 }
 

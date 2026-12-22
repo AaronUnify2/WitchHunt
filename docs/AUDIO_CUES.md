@@ -215,6 +215,20 @@ stumble). Advanced: Vocal Gender male, Background music off, Variety up a step.
 
 ---
 
+## The mega night's dead (Dec 22; placeholders, synthesized)
+
+- `shieldKnock`: a round stopped by a riot shield: a dull, dead knock on thick plastic (not a ring: that's `helmetPing`).
+  A few takes. Very short.
+- `emberGather`: the witch's green fire gathering in a thrower's hands, 1.7 s, rising to the throw: a sour breath with a
+  crackle in it. It's his warning, from up to 90 m off.
+- `emberBurst`: it lands: a soft, heavy whump, then two or three seconds of it burning.
+
+Borrowed for now: the throw is `witchHex`; the Hollow is the mutant's (`mutantGroan`, `mutantWindup`; `mutantSlam` for
+its footfalls and its fall), with `fenceHit`, `breach` and `carCrash` as the panel goes. Worth its own later: one long,
+low, hollow moan (air drawn through an empty chest).
+
+---
+
 ## Later: guns and hits (not yet)
 
 `rifle`, `shotgun`, `pump`, `pistol`, `reload`, `loaded`, `empty`, `swing`, `shovelHit`,

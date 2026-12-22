@@ -110,7 +110,7 @@ export class MutantRenderer {
     const throb = w.pulseMin + (1 - w.pulseMin) * (0.5 + 0.5 * Math.sin(this.time * w.pulseSpeed * Math.PI * 2));
     let n = 0;
     for (const z of zombies) {
-      if (!z.active || z.kind !== 'mutant' || z.tier === 'abstract' || n >= this.pool.length) continue; // M6: abstract ones have no mesh
+      if (!z.active || z.kind !== 'mutant' || z.siege || z.tier === 'abstract' || n >= this.pool.length) continue; // M6: abstract ones have no mesh; a Hollow has its own (HollowRenderer)
       const one = this.pool[n++];
       this.pose(one, z, dt);
       const dead = z.state === 'dying' || z.state === 'corpse';

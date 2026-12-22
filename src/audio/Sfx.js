@@ -1017,6 +1017,26 @@ const RECIPES = {
     s.tone(o, { seconds: 0.3, wave: 'triangle', freq: 1400, endFreq: 900, gain: 0.4 });
     s.noiseBurst(o, { seconds: 0.18, type: 'bandpass', freq: 1800, endFreq: 700, q: 2, gain: 0.5 });
   },
+  // Dec 22: the mega night's dead (ai/SiegeDead.js). A round stopped by a riot shield: a dull, dead knock.
+  shieldKnock(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.95);
+    s.tone(o, { seconds: 0.12, wave: 'sine', freq: 330, endFreq: 150, gain: 0.8 });
+    s.noiseBurst(o, { seconds: 0.09, type: 'bandpass', freq: 1150, endFreq: 520, q: 1.6, gain: 0.75 });
+  },
+  // The green fire gathering in a thrower's hands (its wind-up, 1.7 s): a low, sour rising breath with a crackle in it.
+  emberGather(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1, pos?.range);
+    s.tone(o, { seconds: 1.75, wave: 'triangle', freq: 95, endFreq: 285, gain: 0.34, attack: 1.2, vibrato: 11 });
+    s.noiseBurst(o, { seconds: 1.75, type: 'bandpass', freq: 420, endFreq: 1900, q: 1.4, gain: 0.5, attack: 1.35 });
+    s.noiseBurst(o, { seconds: 1.6, type: 'highpass', freq: 3800, gain: 0.14, attack: 1.3 });
+  },
+  // It comes down: a soft heavy whump, then it's burning.
+  emberBurst(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1.1, pos?.range);
+    s.tone(o, { seconds: 0.5, freq: 105, endFreq: 38, gain: 0.95 });
+    s.noiseBurst(o, { seconds: 0.55, type: 'lowpass', freq: 2200, endFreq: 260, gain: 0.95, attack: 0.01 });
+    s.noiseBurst(o, { seconds: 2.6, type: 'bandpass', freq: 1500, endFreq: 900, q: 0.8, gain: 0.3, attack: 0.25 });
+  },
   flesh(s, pos) {
     s.noiseBurst(s.out(pos?.x, pos?.z, 0.8), { seconds: 0.14, freq: 700, endFreq: 200, q: 2, gain: 0.8 });
   },

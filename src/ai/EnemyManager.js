@@ -35,7 +35,7 @@
 // through the fence and doors and claw whatever's in the way.
 
 import { Zombie } from './Zombie.js';
-import { wearHelmet, rayBlockers } from '../combat/hitscan.js';
+import { wearHelmet, rayBlockers, meetShield } from '../combat/hitscan.js';
 import { ZombieBrain } from './ZombieBrain.js';
 import { PathRoutes } from './pathRoutes.js';
 import { MarchRoutes } from './marchRoutes.js';
@@ -45,9 +45,18 @@ import { tierFor, capActive, nearbyStepDue } from './simTiers.js';
 import { buildHeight } from '../render/zombieLook.js';
 import { resolveCircles } from '../world/collision.js';
 
-const MODES = ['chase', 'search', 'wander', 'siege', 'march', 'linger', 'held', 'lured', 'suspicious'];
+const MODES = ['chase', 'search', 'wander', 'siege', 'march', 'linger', 'held', 'lured', 'suspicious', 'driven'];
 
 const ANY_GROUND = { rayDistance: (from, dir, max) => max }; // (canReach: the ground never gets in a swipe's way)
+
+// Dec 22: how a swipe with a `blow` throws Tom: straight back from it.
+function throwFrom(z, at) {
+  const dx = at.x - z.x;
+  const dz = at.z - z.z;
+  const d = Math.hypot(dx, dz) || 1;
+  const b = z.blow;
+  return { push: { x: (dx / d) * b.push, z: (dz / d) * b.push }, hop: b.hop ?? 0, shake: b.shake };
+}
 
 export class EnemyManager {
   // cfg: the whole config (zombies, mutant, detection). world: { map,
@@ -87,7 +96,7 @@ export class EnemyManager {
     this.stationSimulated = this.cfg.lod.stationKeepsSimulated; // M6: false while the player is away (NightWatch)
     this.routeOut = { active: false, x: 0, z: 0, barrier: null };
     this.senses = {};
-    this.counts = { citizen: 0, police: 0, army: 0, mutant: 0, horde: 0, chase: 0, search: 0, wander: 0, siege: 0, held: 0, march: 0, linger: 0, lured: 0, suspicious: 0, rise: 0, stragglers: 0 };
+    this.counts = { citizen: 0, police: 0, army: 0, mutant: 0, horde: 0, chase: 0, search: 0, wander: 0, siege: 0, held: 0, march: 0, linger: 0, lured: 0, suspicious: 0, driven: 0, rise: 0, stragglers: 0 };
     const map = this.world.map;
     this.routes = new PathRoutes(map);
     this.marches = new MarchRoutes(map, Math.max(0, map.clearings.findIndex((c) => c.kind === 'home')));
@@ -104,6 +113,7 @@ export class EnemyManager {
     this.onStrike = (zombie, barrier, hit = null) => {
       if (barrier) this.bus.emit('enemy:strikeDefence', { zombie, barrier, damage: zombie.attackDamage * this.stats.defenceDamage });
       else if (!hit && !this.canReach(zombie)) return; // Dec 22: a wall, a door or a trunk between them takes the swipe
+      else if (!hit && zombie.blow) this.onStrike(zombie, null, throwFrom(zombie, this.playerAt));
       // Nov 16: a mutant's move says its own damage and how it throws Tom (hit: { damage, push, hop, shake, kind }).
       else this.bus.emit('enemy:strike', { zombie, damage: (hit?.damage ?? zombie.attackDamage) * this.stats.damage, hit });
     };
@@ -176,28 +186,30 @@ export class EnemyManager {
   // mode ('chase' | 'wander' | 'march' | 'linger'), rise,
   // speedRange [min, max] (multiples of the sprint; else the level's),
   // horde, owner (its sigil), facing, linger { x, z, r } (the clearing
-  // to hang about) }.
+  // to hang about), body (Dec 22: its own size and fighting numbers over its
+  // kind's: ai/SiegeDead.js) }.
   // Returns the zombie, or null if the population (or the mutant cap) is full.
   spawnZombie(x, z, opts = {}) {
     this.spaces ??= new Map();
     const kind = opts.kind ?? 'zombie';
-    if (kind === 'mutant' && this.mutantCount >= this.mutantCfg.poolSize) return null;
+    if (kind === 'mutant' && !opts.body && this.mutantCount >= this.mutantCfg.poolSize) return null; // (a body of its own is drawn by its own renderer)
     const slot = this.freeSlot();
     if (!slot) return null;
     const c = this.cfg;
     const m = this.mutantCfg;
     const mutant = kind === 'mutant';
     const variant = mutant ? 'mutant' : opts.variant ?? 'citizen';
-    const body = mutant ? m : c;
+    const body = opts.body ?? (mutant ? m : c);
     const pos = { x, z };
     // Session 30: one spawned inside an interior (opts.space) stands on its floor, between its walls.
     if (!opts.space) {
       this.ground.clamp(pos);
-      resolveCircles(pos, body.radius, this.colliders.query(pos.x, pos.z, body.radius, this.nearby));
+      const r = body.radius ?? c.radius;
+      resolveCircles(pos, r, this.colliders.query(pos.x, pos.z, r, this.nearby));
     }
     const range = opts.speedRange ?? (mutant ? [m.speedMin, m.speedMax] : null);
     const roll = speedRoll(this.rng, c.speedSkew);
-    const baseHealth = mutant ? m.health : c.health * (c.variants[variant]?.health ?? 1);
+    const baseHealth = opts.body?.health ?? (mutant ? m.health : c.health * (c.variants[variant]?.health ?? 1));
     const facing = opts.facing ?? this.rng.range(0, Math.PI * 2);
     slot.spawn(pos.x, pos.z, facing, this.speedFor(roll, range), {
       kind,
@@ -793,6 +805,12 @@ export class EnemyManager {
   // Apply a hit from a weapon. part: 'head' | 'body'. at: { x, y, z } impact
   // point (for blood). from: { x, z } the shooter.
   damage(zombie, amount, part, weapon, at, from) {
+    // Dec 22: a riot shield stops it, or is knocked aside or away by it.
+    const met = meetShield(zombie, weapon, at, from);
+    if (met) {
+      this.bus.emit('enemy:shield', { what: met, x: at.x, y: at.y, z: at.z, zombie });
+      if (met === 'stopped') return false;
+    }
     // Session 17: a helmet takes the hit with it (worn down, or punched off by the hunting rifle).
     if (wearHelmet(zombie, amount, part)) this.bus.emit('enemy:helmetOff', { x: at.x, y: at.y, z: at.z, zombie });
     const killed = zombie.hit(amount, weapon.stagger ?? 0, weapon.knockback ?? 0, from);
@@ -841,7 +859,7 @@ export class EnemyManager {
 
   get mutantCount() {
     let n = 0;
-    for (const z of this.pool) if (z.active && z.kind === 'mutant') n++;
+    for (const z of this.pool) if (z.active && z.kind === 'mutant' && !z.siege) n++;
     return n;
   }
 

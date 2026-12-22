@@ -54,6 +54,21 @@ export class TowerSniper {
     this.timer = this.wc.every;
     this.sayIn = 0;
     this.force = false; // an encounter wants him up there now (Night 2's dusk)
+    this.ducked = 0;
+  }
+
+  // Dec 22: something's hit the tower (the green fire: ai/SiegeDead.js): he drops behind the rail and doesn't shoot
+  // for `seconds`. True if he was up there to.
+  duck(seconds) {
+    if (!this.posted) return false;
+    if (this.ducked <= 0) this.crouch(true);
+    this.ducked = Math.max(this.ducked, seconds);
+    return true;
+  }
+
+  crouch(down) {
+    if (this.rifle) this.rifle.visible = !down && this.holding;
+    this.station.renderer?.familyRenderer?.setPose?.(WYATT, down ? 'kneel' : this.holding ? 'aim' : 'stand', down ? 14 : null);
   }
 
   // Should he be up the tower?
@@ -103,9 +118,16 @@ export class TowerSniper {
     }
     if (want !== this.posted) {
       this.posted = want;
+      this.ducked = 0;
       this.station.placeFamily(WYATT, want ? this.spot() : null);
       this.timer = this.wc.every;
       this.bus.emit('wyatt:posted', { on: want });
+    }
+    if (this.ducked > 0 && playing) {
+      this.ducked -= dt;
+      if (this.ducked > 0) return;
+      this.crouch(false);
+      this.timer = Math.max(this.timer, this.wc.every * 0.5); // up, and finding his mark again
     }
     if (!playing || !this.posted || this.clock.phase !== 'night') return;
     // He shoots once the rifle's in his hands.
@@ -191,7 +213,7 @@ export class TowerSniper {
   }
 
   overlayLine() {
-    return this.posted ? 'wyatt: on the tower' : '';
+    return this.posted ? `wyatt: on the tower${this.ducked > 0 ? ' (down)' : ''}` : '';
   }
 }
 
