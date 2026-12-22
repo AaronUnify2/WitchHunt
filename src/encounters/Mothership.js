@@ -51,10 +51,11 @@ import { buildShipTower, LEVELS } from '../world/mothershipTower.js';
 import { towerShape } from '../world/towerShape.js';
 import { stepRide, newRide } from './shipRide.js';
 import { ShipGuard, deckSpot } from './shipGuard.js';
+import { ShipElite, ELITE_FLAG } from './shipElite.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
 export const ID = 'mothership';
-export const SHIP_FLAGS = ['shipAsked', 'shipEntered', 'shieldTaken', 'shipCoreTaken', 'quadReturned', 'shipCoreFitted'];
+export const SHIP_FLAGS = ['shipAsked', 'shipEntered', 'shieldTaken', 'shipCoreTaken', ELITE_FLAG, 'quadReturned', 'shipCoreFitted'];
 export const LOOT_FLAGS = { well1: 'shipLootWell1', well2: 'shipLootWell2', deck2: 'shipLootDeck2' };
 export const SHIP = buildShipTower();
 export const TOWER = towerShape(SHIP.solids);
@@ -374,6 +375,7 @@ export class Mothership {
     this.tower = TOWER;
     this.guard = new ShipGuard(this.sc.guard, this);
     this.cutscenes?.liveTargets?.set('shipQuadUp', () => this.riseAt());
+    this.elite = new ShipElite(this.cfg, this.bus, this, SHIP, TOWER); // the soldier at the top
     const h = this.cfg.crashedPlane.encounter.hit;
     const G = this.sc.greys;
     this.greys = SHIP.posts.map((p, i) => {
@@ -480,6 +482,7 @@ export class Mothership {
     this.lifting = 0;
     for (const g of this.greys ?? []) this.resetGrey(g);
     this.guard?.reset();
+    this.elite?.reset();
     // The quad he came home on: there if it's been taken down, where the save left it (AlienQuad.loadState), or at the beam's foot.
     if (this.has('quadReturned') && this.alienQuad?.stored && this.beamAt) this.alienQuad.place(this.beamAt.x + 4.5, this.beamAt.z + 1, 0);
   }
@@ -546,6 +549,7 @@ export class Mothership {
     scene.add(this.model.group);
     this.renderer = new AlienRenderer({ ...this.cfg.aliens.grey, albedo: this.sc.greyAlbedo ?? this.cfg.aliens.grey.albedo }); // (paler aboard: the ship's light is dim and blue)
     this.renderer.init(scene, this.greys.length);
+    this.elite.load(scene);
     // Earl's quad on its lift: the alien quad's own model, standing still until he rides it.
     this.setLift(this.has('quadReturned') ? LIFT_DOWN : LIFT_UP);
     if (!this.has('quadReturned')) {
@@ -579,6 +583,7 @@ export class Mothership {
         this.model = null;
         this.renderer?.dispose();
         this.renderer = null;
+        this.elite.unload();
         this.quadShow?.dispose();
         this.quadShow = null;
         this.quadGlow?.dispose();
@@ -858,6 +863,7 @@ export class Mothership {
         this.guard.update(dt, this.tom());
         this.updateLift(dt);
       }
+      this.elite.update(dt, playing);
       if (!this.inside || !this.model) return;
       this.model.update(dt, this.player.camera);
       this.renderer.update(this.greys.map((g) => g.look), dt);
@@ -1054,7 +1060,7 @@ export class Mothership {
       const near = (q, within) => Math.hypot(t.x - q.x, t.z - q.z) < within && Math.abs(t.y - q.y) < 1.6;
       if (!this.has('shipCoreTaken') && near(SHIP_PLACES.core, r + 0.6)) return { key: 'core', prompt: `Hold ${X}: pull the core out of the reactor`, busy: 'Pulling it free…', seconds: 2, act: () => this.takeCore() };
       const quadAt = { x: SHIP_PLACES.quad.x, y: TOP, z: SHIP_PLACES.quad.z };
-      if (!this.has('quadReturned') && near(quadAt, 2.9)) {
+      if (!this.has('quadReturned') && near(quadAt, 2.9) && !this.elite.blocking) {
         if (!this.has('shipCoreTaken')) return { key: 'quad-info', prompt: 'Clamped to its lift', act: null };
         return { key: 'quad', prompt: `Hold ${X}: ride it out`, seconds: 1.2, act: () => this.ride.start() };
       }
@@ -1078,6 +1084,7 @@ export class Mothership {
     this.sfx?.play('pickup');
     this.dialogue?.play('ship.core.ellen');
     this.alertAll('core');
+    this.elite.wake();
     this.bus.emit('ship:core');
   }
 
@@ -1146,6 +1153,7 @@ export class Mothership {
     }
     // The runway (Nov 26: for Aaron's play-tests): on the quad at any checkpoint, the core taken.
     RUNWAY.checkpoints.forEach((c, i) => cat.addItem(`The mothership: ride the runway from ${c.name}`, () => this.debugRide(i)));
+    this.elite.addDebugItems(cat);
     cat.addItem('The mothership: kill the greys aboard', () => this.greys.forEach((g) => this.hitGrey(g, 1e6)));
     cat.addItem('The mothership: start it again (flags cleared)', () => {
       this.leave();
@@ -1174,11 +1182,12 @@ export class Mothership {
     if (!this.inside) return `ship -${this.has('shipCoreTaken') ? ' core' : ''}`;
     const t = this.tom();
     const r = this.ride.riding && this.ride.q ? ` ride ${this.ride.q.speed.toFixed(1)}m/s boost ${(this.ride.q.meter * 100).toFixed(0)}% cp ${RUNWAY.checkpoints[this.ride.cp]?.name} falls ${this.ride.falls}` : '';
-    return `ship ${zoneAt(t) ?? '?'} y ${t.y.toFixed(1)}${r} greys ${this.greys.filter((g) => g.alive).length} alert ${[...this.alerts].join(',')}${this.has('shipCoreTaken') ? ' core' : ''}`;
+    return `ship ${zoneAt(t) ?? '?'} y ${t.y.toFixed(1)}${r} greys ${this.greys.filter((g) => g.alive).length} alert ${[...this.alerts].join(',')}${this.has('shipCoreTaken') ? ' core' : ''}${this.elite.overlayLine()}`;
   }
 
   dispose() {
     this.leave();
+    this.elite.dispose();
     this.unsub?.forEach((u) => u?.());
   }
 }

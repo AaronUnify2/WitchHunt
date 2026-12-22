@@ -5469,6 +5469,37 @@ export const config = {
     sparkHear: 11, // metres: a junction box's crackle is heard within this (the second pass)
     greyFar: 30, // metres: a grey further off gets its pose every fourth frame
     greyAlbedo: 0.6, // the greys' colours x this aboard (outdoors 0.3: the torch blows them white; here the light is dim and blue)
+    // The soldier at the top (encounters/shipElite.js; Part Two plan, "The elite"): it drops in between Tom and the
+    // quad once he has the core. Metres and seconds; its colour is alienShield.color, the same tech as Tom's band.
+    elite: {
+      name: 'THE MARSHAL', // its bar
+      height: 1.85, // a head and a half over the others (1.4)
+      albedo: 0.4, // its colours x this (dark plate, even in Tom's torch)
+      health: 620, // with its shield: about 60 to 90 seconds' worth of a decent player's rounds (tests/shipElite.test.js)
+      hit: { hitRadius: 0.36, headBottom: 1.5, headRadius: 0.2, headshotMultiplier: 2 },
+      // Its shield: hits wear it down first (no head bonus through it); left alone `delay` it refills over `refill`.
+      // away: the same while Tom's out of its two rooms (on the crown, out on the runway): back before he can use it.
+      shield: { max: 110, delay: 3.2, refill: 1.6, awayDelay: 0.7, awayRefill: 0.7, bloom: 0.45, radius: 0.92, tall: 1.18 },
+      // Its arrival: as Tom comes within `within` of the shaft's door, facing it (or `close`, whichever way he looks);
+      // it falls from `height` in `seconds`, stays down `down`, stands up over `stand` with the shield blooming.
+      drop: { within: 5.6, close: 3.4, height: 5.6, seconds: 0.42, down: 0.55, stand: 0.85, clear: 3.6, shake: 1.6 },
+      speed: 5.2, // m/s, from cover to cover
+      turn: 9, // how fast it comes round to face him (per second)
+      duck: [0.35, 0.8], // down behind something low before it comes up to shoot
+      // The burst: `aim` (the muzzle gathering light: the tell), then `shots` bolts `gap` apart, each at where he is then.
+      burst: { aim: 0.6, shots: 3, gap: 0.17, after: 0.35, speed: 17, damage: 10, radius: 0.13, life: 2.6 },
+      // Running him down: wind (it leans, its shield goes white, the sound climbs), its line fixed `lock` before it goes;
+      // through where he stood and `past` it at `speed`. Within `width` of its line: `damage`, thrown (push, hop). Missed:
+      // the shield's spent, it skids and stands open for `open`. every: between them (after: at least this long after its shield's back). near, far: how far off he can be.
+      run: { first: 4.5, every: [6.5, 9], after: 1.6, wind: 0.7, lock: 0.15, speed: 52, past: 5, max: 20, near: 2.6, far: 17, width: 0.7, damage: 34, push: 11, hop: 2.4, shake: 2.2, open: 1.3, skid: 9, rest: 1 },
+      // Its shield burst: by a round, it rocks back; by Tom's own flit, longer. bareFlit: a flit into it with no shield up.
+      stagger: { pop: 0.5, flit: 1.4, bareFlit: 0.6 },
+      hide: { seen: 0.45, most: 6 }, // bare, it gets out of sight: seen this long it shoots and moves; at most this long in one place
+      last: { under: 1 / 3, quick: 0.72, faster: 1.2, runs: 2, turn: 0.3 }, // below this share of its health: its waits x quick, its speed x faster, that many runs in a row, `turn` between them
+      death: { stand: 1.9, fall: 1.2, stream: 2.3 }, // it dies on its feet, then goes down; the light leaving it for Tom
+      duel: true, // the hangar's guards hold their fire while it fights (one that's shot joins in)
+      colours: { plate: 0x56626c, plateDark: 0x2b333a, under: 0x14171b, seam: 0x5fd8ff, visor: 0x5fd8ff, band: 0x5fd8ff, leather: 0x4a2c18, buckle: 0x9a9890, gunMetal: 0x23272c, gunWood: 0x4a3020 },
+    },
   },
 
   // Part Two's end: the mega night (encounters/MegaNight.js; docs/PART_TWO_PLAN.md). First guesses, to be tuned by play.
