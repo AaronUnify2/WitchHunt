@@ -13,23 +13,25 @@ import * as THREE from 'three';
 
 export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3'];
 export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
-const ALL = [...PEOPLE, ...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
+export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
 
 const HEIGHT = 1.7; // metres, as sculpted
 const loaded = new Map(); // id -> { header, arrays, map }
 const built = new Map(); // id -> the body, shared
 
-export async function loadPeople(base = import.meta.env?.BASE_URL ?? '/', ids = ALL) {
+// A file that doesn't come is asked for again, a little later each time: `waits`, in seconds.
+export async function loadPeople(ids = PEOPLE, { base = import.meta.env?.BASE_URL ?? '/', waits = [1, 3, 8, 20, 40] } = {}) {
   await Promise.all(
     ids.map(async (id) => {
-      try {
+      for (let i = 0; ; i++) try {
         const [bin, map] = await Promise.all([
           fetch(`${base}people/${id}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))),
           new THREE.TextureLoader().loadAsync(`${base}people/${id}.webp`),
         ]);
-        addPerson(id, readPerson(bin), map);
+        return addPerson(id, readPerson(bin), map);
       } catch (e) {
-        console.warn(`people: ${id} not loaded (${e?.message ?? e}); the old figure stands in`);
+        if (i >= waits.length) return console.warn(`people: ${id} not loaded (${e?.message ?? e}); the old figure stands in`);
+        await new Promise((done) => setTimeout(done, waits[i] * 1000));
       }
     }),
   );

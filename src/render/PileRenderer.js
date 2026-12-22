@@ -12,6 +12,7 @@
 //    bodies come off (pile.bare), and the meat with it.
 
 import * as THREE from 'three';
+import { hasPerson, PILE_FILES } from './people.js';
 import { PileBodies, STANDING } from './pileBodies.js';
 import { PileEyes, PileHeap, PileShade, PileTendrils } from './pileParts.js';
 
@@ -30,8 +31,7 @@ export class PileRenderer {
     this.group.visible = false;
     ctx.scene.add(this.group);
     this.shade = new PileShade(look);
-    this.heap = new PileHeap(this.group, look, this.shade);
-    this.bodies = new PileBodies(this.group, cfg.bodies + cfg.lastGroup + 24, this.shade);
+    this.build();
     this.eyes = new PileEyes(this.group, look, cfg.seams.count, this.shade);
     this.tendrils = new PileTendrils(this.group, look, this.shade);
     if (look.light !== false) {
@@ -75,6 +75,16 @@ export class PileRenderer {
     this.s = new THREE.Vector3();
   }
 
+  // Its heap and its people, from their files (render/people.js): a plain lump, and nobody, till they've all come.
+  build() {
+    this.heap?.dispose();
+    this.bodies?.dispose();
+    this.whole = PILE_FILES.every(hasPerson);
+    const cfg = this.pile.cfg;
+    this.heap = new PileHeap(this.group, cfg.look, this.shade);
+    this.bodies = new PileBodies(this.group, cfg.bodies + cfg.lastGroup + 24, this.shade);
+  }
+
   // The colour of its eyes on the road in front of it (unlit).
   buildPool(look) {
     const n = 64;
@@ -101,6 +111,7 @@ export class PileRenderer {
 
   update(dt) {
     const p = this.pile;
+    if (!this.whole && PILE_FILES.every(hasPerson)) this.build();
     const live = p.phase === 'intro' || p.phase === 'emerge' || p.phase === 'fight';
     const dying = p.phase === 'dead' && p.deadT < p.cfg.fx.deathSeconds;
     this.group.visible = live || dying || p.flying.length > 0;
@@ -523,13 +534,12 @@ export class PileRenderer {
 
   dispose() {
     this.bodies.dispose();
+    this.heap.dispose();
     this.group.removeFromParent();
     this.group.traverse((o) => {
-      if ((!o.isMesh && !o.isSprite) || o === this.heap.mesh) return;
+      if (!o.isMesh && !o.isSprite) return;
       if (o.isMesh) o.geometry.dispose();
       o.material.dispose();
     });
-    this.heap.mesh.geometry.dispose();
-    this.heap.material.dispose();
   }
 }

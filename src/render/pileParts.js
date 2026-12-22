@@ -105,6 +105,12 @@ export class PileHeap {
     this.mesh.frustumCulled = false;
     group.add(this.mesh);
   }
+
+  dispose() {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    this.material.dispose();
+  }
 }
 
 // ---- its eyes ----------------------------------------------------------------------------------------------------------

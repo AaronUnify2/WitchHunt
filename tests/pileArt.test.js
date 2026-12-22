@@ -1,14 +1,14 @@
 // Dec 22 (Aaron, of his concept art: "we got close too but didn't quite reach. Want to take a shot at achieving the
 // vision?"; docs/PILE_PLAN.md): the Pile's people, its heap, its eyes, and the dark that comes up with it.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { Pile } from '../src/ai/Pile.js';
 import { config } from '../src/config.js';
 import { Tunnel } from '../src/encounters/Tunnel.js';
 import { Gloom } from '../src/render/gloom.js';
 import { PileRenderer } from '../src/render/PileRenderer.js';
-import { addPerson, PEOPLE, PILE_PEOPLE, readPerson } from '../src/render/people.js';
+import { addPerson, loadPeople, PEOPLE, PILE_FILES, PILE_PEOPLE, readPerson } from '../src/render/people.js';
 
 const file = (id) => {
   const b = readFileSync(new URL(`../public/people/${id}.bin`, import.meta.url));
@@ -73,8 +73,34 @@ describe('the Pile, drawn', () => {
     view.dispose();
   });
 
+  // Dec 22 (Aaron: "First time I loaded him, he was just a meatball. He was missing all the bodies"): a file came late.
+  it('puts its people on the moment the last of its files comes, mid-fight or not', () => {
+    const { pile, run } = makePile();
+    const view = new PileRenderer(pile, { scene: new THREE.Scene(), ground: { heightAt: () => 0 } });
+    pile.start(0, 0, 0);
+    run(C.emergeSeconds + 0.1);
+    for (const id of PILE_FILES.slice(0, -1)) addPerson(id, file(id), new THREE.Texture());
+    view.update(0.05);
+    expect(view.bodies.ready && view.heap.seats).toBeFalsy();
+    addPerson(PILE_FILES.at(-1), file(PILE_FILES.at(-1)), new THREE.Texture());
+    for (let i = 0; i < 60; i++) view.update(0.05);
+    expect(view.heap.seats).toHaveLength(C.bodies);
+    expect(shown(view)).toBe(pile.bodies + pile.flying.length);
+    view.dispose();
+  });
+
+  it('asks again for a file that does not come', async () => {
+    let asked = 0;
+    const real = globalThis.fetch;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    globalThis.fetch = async () => { asked++; throw new Error('offline'); };
+    await loadPeople(['nobody'], { base: '/', waits: [0, 0, 0] });
+    globalThis.fetch = real;
+    warn.mockRestore();
+    expect(asked).toBe(4);
+  });
+
   it('shows one person for each of its bodies, and fewer as they are knocked off', () => {
-    for (const id of [...PILE_PEOPLE, 'pileheap']) addPerson(id, file(id), new THREE.Texture());
     const { pile, run } = makePile();
     const view = new PileRenderer(pile, { scene: new THREE.Scene(), ground: { heightAt: () => 0 } });
     pile.start(0, 0, 0);
