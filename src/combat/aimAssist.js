@@ -6,8 +6,9 @@
 // origin, forward: { x, y, z } (forward a unit vector).
 // cfg: { maxDistance, marginDegrees, slowFactor, fadeDegrees }.
 // count: how many of `targets` to use (lets callers reuse a longer array).
+// clear(target, dist): optional; false for one that can't be hit (behind a wall).
 // Returns the look-speed multiplier: 1 = none, cfg.slowFactor = full slowdown.
-export function aimSlowdown(origin, forward, targets, cfg, count = targets.length) {
+export function aimSlowdown(origin, forward, targets, cfg, count = targets.length, clear = null) {
   const margin = (cfg.marginDegrees * Math.PI) / 180;
   const fade = (cfg.fadeDegrees * Math.PI) / 180;
   let best = 1;
@@ -24,7 +25,7 @@ export function aimSlowdown(origin, forward, targets, cfg, count = targets.lengt
     if (angle >= inner + fade) continue;
     const k = angle <= inner ? 1 : 1 - (angle - inner) / fade;
     const factor = 1 - (1 - cfg.slowFactor) * k;
-    if (factor < best) best = factor;
+    if (factor < best && (!clear || clear(t, dist))) best = factor;
   }
   return best;
 }

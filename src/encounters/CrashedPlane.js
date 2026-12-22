@@ -577,12 +577,22 @@ export class CrashedPlane {
     g.state = 'fire';
     g.timer = 0;
     this.sfx?.play('greyShot', g);
+    const eye = this.player.camera.position;
+    const from = { x: g.x, y: g.y + 1.15, z: g.z };
+    // Dec 22: a streak, so he can see where it's firing from (a miss goes by him).
+    const wide = hits ? 0 : (this.rng() < 0.5 ? -1 : 1) * (0.7 + this.rng() * 0.8);
+    const flat = Math.hypot(eye.x - g.x, eye.z - g.z) || 1;
+    const over = hits ? 1 : 1.4;
+    this.tracerFrom ??= new THREE.Vector3();
+    this.tracerTo ??= new THREE.Vector3();
+    this.combat.fx?.tracer?.(
+      this.tracerFrom.set(from.x, from.y, from.z),
+      this.tracerTo.set(from.x + (eye.x - from.x) * over + ((eye.z - g.z) / flat) * wide, from.y + (eye.y - 0.4 - from.y) * over, from.z + (eye.z - from.z) * over - ((eye.x - g.x) / flat) * wide),
+    );
     if (!hits) {
       this.sfx?.play('ricochet', this.player.position);
       return;
     }
-    const eye = this.player.camera.position;
-    const from = { x: g.x, y: g.y + 1.15, z: g.z };
     const dx = eye.x - from.x;
     const dy = eye.y - 0.4 - from.y;
     const dz = eye.z - from.z;
@@ -592,7 +602,7 @@ export class CrashedPlane {
     this.colliders.query((from.x + eye.x) / 2, (from.z + eye.z) / 2, d / 2 + 2, this.blockers);
     const blocked = rayBlockers(from, dir, this.blockers.filter((c) => Math.hypot(c.x - g.x, c.z - g.z) > (c.r ?? 0) + 0.6 || !c.seg), d, this.ground);
     if (blocked < d - 0.6) return;
-    this.combat.hurtPlayer(this.ec.shootout.damage, 1);
+    this.combat.hurtPlayer(this.ec.shootout.damage, 1, { x: g.x, z: g.z });
   }
 
   hitGrey(amount, part) {

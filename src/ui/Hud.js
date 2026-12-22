@@ -11,6 +11,28 @@ const ARMOUR_TYPES = ['ballistic', 'energy', 'nature'];
 
 import { readSeconds } from './Toast.js';
 
+// The way to `at` from a view { x, z, yaw }: radians, 0 straight ahead, + to the right.
+export function bearingFrom(view, at) {
+  const dx = at.x - view.x;
+  const dz = at.z - view.z;
+  const ahead = dx * -Math.sin(view.yaw) + dz * -Math.cos(view.yaw);
+  const right = dx * Math.cos(view.yaw) + dz * -Math.sin(view.yaw);
+  return Math.atan2(right, ahead);
+}
+
+// 'empty', 'low' (this fraction of the magazine or less) or ''. A gun that holds one or two is never 'low'.
+export function ammoLevel(mag, magSize, low) {
+  if (mag <= 0) return 'empty';
+  return magSize > 2 && mag <= Math.max(1, magSize * low) ? 'low' : '';
+}
+
+// Pixels from the middle to the crosshair's ticks: the hip spread (degrees) on a screen `height` px high.
+export function crosshairGap(weapon, fov, height, cfg) {
+  if (weapon.kind !== 'hitscan') return cfg.gap;
+  const half = Math.tan((weapon.spreadDegrees * Math.PI) / 180) / Math.tan((fov * Math.PI) / 360);
+  return Math.round(Math.max(cfg.gap, Math.min(cfg.maxGap, (half * height) / 2)));
+}
+
 export class Hud {
   constructor(hudConfig) {
     this.cfg = hudConfig;
@@ -23,6 +45,7 @@ export class Hud {
     this.el.className = 'hud hidden';
     this.el.innerHTML = `
       <div class="hud-hurt"></div>
+      <svg class="hud-hurt-from" viewBox="-100 -100 200 200"><path d="M -32 -89 A 94.6 94.6 0 0 1 32 -89"/></svg>
       <div class="hud-crosshair"></div>
       <div class="hud-hitmarker"></div>
       <div class="hud-prompt"></div>
@@ -37,6 +60,7 @@ export class Hud {
         <div class="hud-heal">+</div>
         <div class="hud-health">${segments}</div>
         ${armour}
+        <div class="hud-stamina"><span></span></div>
       </div>
       <div class="hud-weapon">
         <div class="hud-weapon-name"></div>
@@ -55,6 +79,9 @@ export class Hud {
     root.appendChild(this.el);
     const q = (sel) => this.el.querySelector(sel);
     this.hurtEl = q('.hud-hurt');
+    this.hurtFromEl = q('.hud-hurt-from'); // Dec 22: a red arc toward whatever hit him
+    this.staminaEl = q('.hud-stamina');
+    this.staminaBarEl = q('.hud-stamina span');
     this.crosshairEl = q('.hud-crosshair');
     this.hitEl = q('.hud-hitmarker');
     this.promptEl = q('.hud-prompt');
@@ -91,6 +118,8 @@ export class Hud {
     this.deathReasonEl = q('.hud-death-reason');
     this.hitTimer = 0;
     this.hurtTimer = 0;
+    this.hurtLevel = 1;
+    this.hurtFrom = null; // { x, z, t }
     this.last = {}; // only touch the DOM when a value changes
   }
 
@@ -98,14 +127,34 @@ export class Hud {
     this.el.classList.toggle('hidden', !visible);
   }
 
-  hitMarker(killed, headshot) {
+  // helmet (Dec 22): it rang off a helmet: grey.
+  hitMarker(killed, headshot, helmet = false) {
     this.hitTimer = this.cfg.hitMarkerSeconds * (killed ? 1.6 : 1);
     this.last.hit = 'on'; // so update() clears it when the timer runs out
-    this.hitEl.className = `hud-hitmarker on${killed ? ' kill' : ''}${headshot ? ' head' : ''}`;
+    this.hitEl.className = `hud-hitmarker on${killed ? ' kill' : ''}${headshot ? ' head' : ''}${helmet ? ' helmet' : ''}`;
   }
 
-  hurt() {
+  // Dec 22: share: the hit as a fraction of full health (how red the edges go). armoured: the armour took most of
+  // it (greyer). from: { x, z }, where it came from (the arc turns to stay on it), or null.
+  hurt({ share = 0.15, armoured = false, from = null } = {}) {
+    const h = this.cfg.hurt;
     this.hurtTimer = this.cfg.hurtVignetteSeconds;
+    this.hurtLevel = Math.min(1, h.least + share * h.perShare);
+    this.set('hurtArmoured', armoured, (a) => this.hurtEl.classList.toggle('armoured', a));
+    if (from) this.hurtFrom = { x: from.x, z: from.z, t: h.arcSeconds };
+  }
+
+  updateHurtFrom(dt, view) {
+    const f = this.hurtFrom;
+    if (!f) return;
+    f.t -= dt;
+    if (f.t <= 0 || !view) {
+      this.hurtFrom = null;
+      this.hurtFromEl.style.opacity = 0;
+      return;
+    }
+    this.hurtFromEl.style.opacity = Math.min(1, (f.t / this.cfg.hurt.arcSeconds) * 1.6).toFixed(2);
+    this.hurtFromEl.style.transform = `rotate(${bearingFrom(view, f).toFixed(3)}rad)`;
   }
 
   // A line in the pickup feed, e.g. "+4 shotgun shells".
@@ -210,7 +259,15 @@ export class Hud {
     if (this.hitTimer === 0) this.set('hit', 'off', () => (this.hitEl.className = 'hud-hitmarker'));
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
     const lowPulse = s.health.value <= this.cfg.lowHealth ? 0.25 + 0.15 * Math.sin(performance.now() / 180) : 0;
-    this.hurtEl.style.opacity = Math.max(this.hurtTimer / this.cfg.hurtVignetteSeconds, lowPulse).toFixed(2);
+    this.hurtEl.style.opacity = Math.max((this.hurtTimer / this.cfg.hurtVignetteSeconds) * this.hurtLevel, lowPulse).toFixed(2);
+    this.updateHurtFrom(dt, s.view);
+    // Dec 22: his breath, only while it's not full.
+    if (s.stamina) {
+      const left = Math.round(s.stamina.fraction * 100);
+      this.set('stamina', left, (v) => (this.staminaBarEl.style.width = `${v}%`));
+      this.set('staminaOn', left < 100 && s.view?.onFoot !== false, (on) => this.staminaEl.classList.toggle('on', on));
+      this.set('staminaLow', !s.stamina.canStart, (low) => this.staminaEl.classList.toggle('low', low));
+    }
 
     const lit = Math.ceil((s.health.value / s.health.cfg.max) * this.segEls.length);
     this.set('health', lit, (n) => this.segEls.forEach((el, i) => el.classList.toggle('on', i < n)));
@@ -244,6 +301,8 @@ export class Hud {
       this.ammoEl.textContent = text;
       this.ammoEl.style.color = typeDef?.hudColor ?? '';
     });
+    // Dec 22: amber when there's a quarter left in the gun, red when it's empty.
+    this.set('ammoLevel', st.usesAmmo ? ammoLevel(st.mag, st.cfg.magSize, this.cfg.ammoLow) : '', (l) => (this.ammoEl.dataset.level = l));
     this.set('reloading', st.reloading, (r) => this.reloadEl.classList.toggle('on', r));
     if (st.reloading) this.reloadBarEl.style.width = `${Math.round(st.reloadProgress * 100)}%`;
     const pad = s.device === 'gamepad';
@@ -260,12 +319,16 @@ export class Hud {
     let prompt = '';
     if (st.usesAmmo && st.mag === 0 && !st.reloading) prompt = st.reserve > 0 ? `${pad ? 'B' : 'R'}: reload` : `Out of ammo  (${pad ? 'D-pad ↓' : 'G'}: weapons)`; // Dec 21 (Aaron's playtest): point him at the weapon cross
     if (w.choosing) prompt = `Release ${pad ? 'B' : 'R'}: load ${w.ammoName(w.choosing) ?? 'normal rounds'}`; // Session 20
+    // Dec 22: hurt and carrying something for it.
+    if (!prompt && s.health.value <= this.cfg.lowHealth && !s.health.healing && inv.healing > 0 && s.health.value > 0) prompt = `${pad ? 'D-pad →' : 'H'}: heal`;
     if (s.dig?.prompt) prompt = s.dig.prompt;
     this.set('prompt', prompt, (text) => (this.promptEl.textContent = text));
     const dig = s.dig?.prompt ? s.dig.progress : 0;
     this.set('digging', dig > 0, (on) => this.digEl.classList.toggle('on', on));
     if (dig > 0) this.digBarEl.style.width = `${Math.round(dig * 100)}%`;
     this.set('aiming', w.aiming, (a) => this.crosshairEl.classList.toggle('aiming', a));
+    // Dec 22: the crosshair opens to where the gun in hand really throws its shots.
+    this.set('gap', crosshairGap(w.weapon, s.view?.fov ?? 70, this.el.clientHeight || 720, this.cfg.crosshair), (g) => this.crosshairEl.style.setProperty('--gap', `${g}px`));
   }
 
   dispose() {

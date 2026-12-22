@@ -324,6 +324,30 @@ body.in-viewer .final-battle {
   background: radial-gradient(ellipse at center, rgba(120, 0, 0, 0) 45%, rgba(150, 0, 0, 0.75) 100%);
 }
 
+/* Dec 22: the armour took most of it */
+.hud-hurt.armoured {
+  background: radial-gradient(ellipse at center, rgba(90, 80, 84, 0) 45%, rgba(110, 70, 74, 0.7) 100%);
+}
+
+/* Dec 22: the way the blow came from */
+.hud-hurt-from {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56vmin;
+  height: 56vmin;
+  margin: -28vmin 0 0 -28vmin;
+  opacity: 0;
+}
+
+.hud-hurt-from path {
+  fill: none;
+  stroke: #d8301f;
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(120, 0, 0, 0.9));
+}
+
 .hud-crosshair {
   position: absolute;
   left: 50%;
@@ -333,8 +357,9 @@ body.in-viewer .final-battle {
   margin: -2px 0 0 -2px;
   border-radius: 50%;
   background: rgba(230, 230, 220, 0.85);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), -10px 0 0 -1px rgba(230, 230, 220, 0.6), 10px 0 0 -1px rgba(230, 230, 220, 0.6),
-    0 -10px 0 -1px rgba(230, 230, 220, 0.6), 0 10px 0 -1px rgba(230, 230, 220, 0.6);
+  --gap: 10px; /* Dec 22: opens to the gun's spread (ui/Hud.js crosshairGap) */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), calc(-1 * var(--gap)) 0 0 -1px rgba(230, 230, 220, 0.6), var(--gap) 0 0 -1px rgba(230, 230, 220, 0.6),
+    0 calc(-1 * var(--gap)) 0 -1px rgba(230, 230, 220, 0.6), 0 var(--gap) 0 -1px rgba(230, 230, 220, 0.6);
 }
 
 .hud-crosshair.aiming {
@@ -363,6 +388,10 @@ body.in-viewer .final-battle {
 
 .hud-hitmarker.head {
   color: #ffd060;
+}
+
+.hud-hitmarker.helmet {
+  color: #8f979c; /* Dec 22: it rang off his helmet */
 }
 
 .hud-hitmarker.kill {
@@ -462,6 +491,30 @@ body.in-viewer .final-battle {
   width: 0;
 }
 
+/* Dec 22: his breath: there only while it isn't full */
+.hud-stamina {
+  height: 3px;
+  margin-top: 5px;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.hud-stamina.on {
+  opacity: 1;
+}
+
+.hud-stamina span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #cfd6a8;
+}
+
+.hud-stamina.low span {
+  background: #c9743a;
+}
+
 .hud-armour-ballistic span {
   background: #8aa0c0; /* grey-blue */
 }
@@ -489,6 +542,14 @@ body.in-viewer .final-battle {
 
 .hud-ammo {
   font-size: 1.6em;
+}
+
+.hud-ammo[data-level='low'] {
+  color: #e8b04a !important;
+}
+
+.hud-ammo[data-level='empty'] {
+  color: #e0503a !important;
 }
 
 .hud-reload {

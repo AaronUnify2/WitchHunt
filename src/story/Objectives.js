@@ -98,10 +98,10 @@ export class Objectives {
       if (st.rifleOnTower) return step('towerRifle', "Take the rifle from the tower's platform. You'll want it out there.", L.tower.ladder);
       if (!has('campsiteVisited')) return step('campsite', 'Check on the campers at the campground, west of home.', clearing('campsite'));
       // Nov 16: the dead round the fire first (the same step as the horde: Ellen's board says the same).
-      if (cs.fireFight) return step('wave', 'Fight off the dead at the campground.');
+      if (cs.fireFight) return step('wave', 'Fight off the dead at the campground.', cs.nearestDead?.(g.player.position));
       if (watching('camcorder')) return step('camcorder', "Watch the campers' camcorder (D-pad down).");
       // Plan #7: the fight first, while it's on (the shotgun taken before the camcorder).
-      if (cs.waveStarted && !cs.waveCleared) return step('wave', 'Fight off the dead at the campground.');
+      if (cs.waveStarted && !cs.waveCleared) return step('wave', 'Fight off the dead at the campground.', cs.nearestDead?.(g.player.position));
       if (!cs.camcorderFound) return step('search', "Search the campers' shelters.", this.nearestTent());
       if (!has('campsiteBattery') && g.combat.inventory.batteries <= 0 && !has('day1Battery')) return step('battery', "Take the battery from the campers' car for the fence.", cs.car);
       if (!has('day1Battery')) return step('fit', 'Take the battery home and fit it in the fence box, inside the gate.', L.fenceBox);
@@ -110,6 +110,7 @@ export class Objectives {
         const s = L.segments[broken];
         return step('repair', 'Patch the torn fence (hold X at it, or at the station plan on the cabin wall).', L.at((s.a0 + s.a1) / 2, L.radius));
       }
+      if (clock.phase === 'dusk') return step('night1', 'Night is falling. Get ready at the fence.', L.gate.mid); // Dec 22: (a retry from the start of Night 1)
       return step('junie', 'Go inside. Junie wants to talk to you.', L.cabin.frontDoor);
     }
 

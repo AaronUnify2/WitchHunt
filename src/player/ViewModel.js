@@ -14,6 +14,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { weaponBob } from './stride.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 
@@ -238,30 +239,7 @@ function makeGrainTexture() {
   return texture;
 }
 
-// Weapon sway for a ground speed: steps per second (walk pace up to sprint
-// pace, never below a floor when creeping) and the dip size in metres.
-// Fills and returns `out`.
-export function weaponBob(speed, walkSpeed, sprintSpeed, cfg, out = {}) {
-  if (speed <= 0.01) {
-    out.stepsPerSecond = cfg.minStepsPerSecond;
-    out.amount = 0;
-    return out;
-  }
-  let stepsPerSecond;
-  let amount;
-  if (speed <= walkSpeed) {
-    const t = speed / walkSpeed;
-    stepsPerSecond = Math.max(cfg.minStepsPerSecond, cfg.walkStepsPerSecond * t);
-    amount = cfg.amount * t;
-  } else {
-    const t = Math.min(1, (speed - walkSpeed) / (sprintSpeed - walkSpeed));
-    stepsPerSecond = cfg.walkStepsPerSecond + (cfg.sprintStepsPerSecond - cfg.walkStepsPerSecond) * t;
-    amount = cfg.amount * (1 + (cfg.sprintAmount - 1) * t);
-  }
-  out.stepsPerSecond = stepsPerSecond;
-  out.amount = amount;
-  return out;
-}
+export { weaponBob }; // (moved to player/stride.js, Dec 22: the camera and his footsteps keep the same step)
 
 export class ViewModel {
   constructor(viewModelConfig, weaponsConfig) {
@@ -774,7 +752,7 @@ export class ViewModel {
     const pc = player.cfg;
     const bob = weaponBob(player.onGround ? player.speed : 0, pc.walkSpeed, pc.walkSpeed * pc.sprintMultiplier, c.bob, this.bob);
     this.bobAmount += (bob.amount - this.bobAmount) * Math.min(1, c.bob.response * dt);
-    this.bobPhase = (this.bobPhase + bob.stepsPerSecond * dt * Math.PI * 2) % (Math.PI * 4);
+    this.bobPhase = player.bobPhase ?? 0; // Dec 22: his own stride (the camera's, and his footsteps')
     const sway = this.bobAmount * (1 - z * c.bob.aimDamping);
     const swayX = Math.sin(this.bobPhase * 0.5) * sway * c.bob.sideRatio;
     const swayY = (Math.cos(this.bobPhase) - 1) * 0.5 * sway; // one dip per step

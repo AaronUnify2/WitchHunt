@@ -159,7 +159,7 @@ export class Beetles {
           b.struck = true;
           this.combat?.sfx?.play('beetleSnap', b);
           const ahead = Math.cos(want - b.facing) > 0.5;
-          if (!safe && d <= a.reach && ahead) this.combat?.hurtPlayer(a.damage, 1.5);
+          if (!safe && d <= a.reach && ahead) this.combat?.hurtPlayer(a.damage, 1.5, b);
         }
         if (b.timer >= g.attackWindup + g.strikeSeconds + a.recover) {
           b.cooldown = a.cooldown;

@@ -183,7 +183,7 @@ export class Chainsaw {
     const flat = Math.hypot(w.forward.x, w.forward.z) || 1;
     const fx = w.forward.x / flat;
     const fz = w.forward.z / flat;
-    const hits = meleeTargets(eye, fx, fz, w.targets(), c.reach, c.arcDegrees * DEG, c.cleave);
+    const hits = meleeTargets(eye, fx, fz, w.swingTargets?.(c.reach) ?? w.targets(), c.reach, c.arcDegrees * DEG, c.cleave);
     this.cutting = hits.length > 0;
     if (!hits.length) {
       this.biteTree(eye, fx, fz);

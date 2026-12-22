@@ -80,6 +80,7 @@ export function playerSenses(player, cfg, notice, out = {}) {
   out.hidden = isHidden(player, cfg);
   out.hearing = hearingDistance(player, cfg, notice);
   out.touch = cfg.touch;
+  out.aloft = Boolean(player.aloft);
   // Session 19: while an "unseen" cutscene plays (an arrival sweep with the world running) nothing notices him.
   if (player.unseen) {
     out.sight = 0;

@@ -137,6 +137,12 @@ export function compassName(a) {
   return COMPASS[Math.round(bearing / 45) % 8];
 }
 
+// A panel's name without its number ("west fence 2" is "west fence"): what
+// the messages say, since nothing on the fence itself is numbered (Dec 22).
+export function plainName(name) {
+  return name.replace(/ \d+$/, '');
+}
+
 // The cabin: walls (with door gaps), the two doors, the two rooms and the
 // furniture spots. Local coordinates: x east, z south, from its centre.
 function cabinLayout(centre, c, deskCfg) {

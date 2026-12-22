@@ -434,6 +434,7 @@ export class Pile {
       if (kind === 'lash') this.attack.left = 1 + Math.floor(this.rng() * (c.lash.flurry ?? 1)) % (c.lash.flurry ?? 1);
       if (kind === 'leap') this.sound('mutantRoar');
       this.bus?.emit('pile:attack', { kind });
+      if (kind !== 'leap' && kind !== 'shriek') this.sound('pileWindup'); // Dec 22: heard coming, as the leap and the shriek are
       if (kind === 'shriek') this.combat?.sfx?.play?.('screamer', { x: this.x, z: this.z });
       return;
     }

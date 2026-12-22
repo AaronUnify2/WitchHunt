@@ -116,6 +116,7 @@ export class Zombie {
     this.chargeLeft = 0; // metres of sprinting still to go in this burst
     this.chargeTimer = 0; // seconds to the next burst while chasing
     this.chargeStarted = false; // set on the frame a burst starts (EnemyManager reports it)
+    this.swingStarted = false; // Dec 22: and as it winds up a swipe at Tom
     this.clearVia();
     this.attackBarrier = null; // the defence it's clawing (M5), or null for the player
     this.screamT = 0;
@@ -205,6 +206,11 @@ export class Zombie {
         const dz = player.z - this.z;
         this.turnToward(dx, dz, dt);
         this.timer += dt;
+        // Dec 22: it leans in as it winds up (config.zombies.attackStep m/s): a half step back doesn't lose it.
+        if (!this.struck && c.attackStep) {
+          const gap = Math.hypot(dx, dz) - this.attackReach * 0.9;
+          if (gap > 0) this.stepForward(Math.min(gap, c.attackStep * this.moveScale * dt));
+        }
         if (!this.struck && this.timer >= this.attackWindup) {
           this.struck = true;
           if (Math.hypot(dx, dz) <= this.attackReach) onStrike?.(this);
@@ -252,6 +258,7 @@ export class Zombie {
       this.state = 'attack';
       this.timer = 0;
       this.struck = false;
+      this.swingStarted = true;
       this.chargeLeft = 0; // a burst ends in a swipe
       return;
     }

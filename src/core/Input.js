@@ -126,7 +126,7 @@ export class Input {
     for (const [action, buttons] of Object.entries(this.cfg.mouseBindings)) {
       if (buttons.some((b) => kb.buttons.has(b))) this.down.add(action);
     }
-    if (kb.wheelTicks !== 0) this.down.add(this.cfg.wheelAction);
+    if (kb.wheelTicks !== 0) this.down.add(kb.wheelTicks < 0 ? this.cfg.wheelUpAction ?? this.cfg.wheelAction : this.cfg.wheelAction);
   }
 
   readGamepadButtons(pad) {

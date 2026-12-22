@@ -516,7 +516,7 @@ export class Outpost {
         x -= f.fx * (lz - 27);
         z -= f.fz * (lz - 27);
       }
-      const zb = this.enemies.spawnZombie(x, z, { variant: 'army', mode: 'chase', authored: 'outpost', facing: Math.atan2(p.x - x, p.z - z) });
+      const zb = this.enemies.spawnZombie(x, z, { variant: 'army', mode: 'chase', authored: 'outpost', facing: Math.atan2(p.x - x, p.z - z), rise: true });
       if (!zb) continue;
       this.enemies.brain.chase(zb, p.x, p.z, a.memory);
       out.push(zb);
@@ -544,8 +544,8 @@ export class Outpost {
       const w = frameToWorld(this.frame, x + k * 1.2, z + k * 0.8);
       const opts =
         shape === 'post'
-          ? { variant: 'army', mode: 'linger', linger: { ...ring, r: a.postRing }, facing: frameYaw(this.frame, 180), authored: 'outpost' }
-          : { variant: 'army', mode: 'chase', authored: 'outpost', facing: Math.atan2(p.x - w.x, p.z - w.z) };
+          ? { variant: 'army', mode: 'linger', linger: { ...ring, r: a.postRing }, facing: frameYaw(this.frame, 180), authored: 'outpost', rise: true }
+          : { variant: 'army', mode: 'chase', authored: 'outpost', facing: Math.atan2(p.x - w.x, p.z - w.z), rise: true }; // Dec 22: up out of the ground (they blinked in)
       const zb = this.enemies.spawnZombie(w.x, w.z, opts);
       if (!zb) continue;
       if (shape === 'file') this.enemies.brain.chase(zb, p.x, p.z, a.memory);
@@ -708,7 +708,7 @@ export class Outpost {
     for (let i = 0; i < n && this.enemies; i++) {
       const [x, z] = this.spots[this.spotIndex++ % this.spots.length];
       const w = frameToWorld(this.frame, x + this.waveRng.range(-0.8, 0.8), z + this.waveRng.range(-0.8, 0.8));
-      const zb = this.enemies.spawnZombie(w.x, w.z, { variant: 'army', mode: 'chase', authored: 'outpost', facing: Math.atan2(p.x - w.x, p.z - w.z) });
+      const zb = this.enemies.spawnZombie(w.x, w.z, { variant: 'army', mode: 'chase', authored: 'outpost', facing: Math.atan2(p.x - w.x, p.z - w.z), rise: true });
       this.peakLeft--;
       if (!zb) continue;
       this.enemies.brain.chase(zb, p.x, p.z, pk.memory);
@@ -879,7 +879,7 @@ export class Outpost {
     }
     if (!this.scopeHinted && this.combat?.weapons?.order?.includes('sniper')) {
       this.scopeHinted = true;
-      this.hint?.(w?.id === 'sniper' ? 'LT: look through the scope' : 'Y: the hunting rifle, then LT: look through its scope', w?.id === 'sniper' ? 'Right click: look through the scope' : 'Switch to the hunting rifle, then right click: look through its scope');
+      this.hint?.(w?.id === 'sniper' ? 'LT: look through the scope' : 'RB: the hunting rifle, then LT: look through its scope', w?.id === 'sniper' ? 'Right click: look through the scope' : 'Switch to the hunting rifle, then right click: look through its scope');
     }
   }
 

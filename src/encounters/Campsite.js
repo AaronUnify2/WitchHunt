@@ -676,6 +676,21 @@ export class Campsite {
     this.bus.emit('campsite:fireCleared');
   }
 
+  // Dec 22: the nearest of the dead still up in the campground's fight (the objective's star), or null.
+  nearestDead(p) {
+    let best = null;
+    let bestD = Infinity;
+    for (const z of this.waveStarted && !this.waveCleared ? this.wave : this.fire) {
+      if (!z.alive) continue;
+      const d = Math.hypot(z.x - p.x, z.z - p.z);
+      if (d < bestD) {
+        best = z;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
   // Is the fight round the fire on (for the objective)?
   get fireFight() {
     return this.fireSent && !this.fireCleared && this.arrived;
@@ -823,6 +838,7 @@ export class Campsite {
     }
     this.queue.sort((a, b) => a.at - b.at);
     this.waveTime = 0;
+    this.sinceLast = 0;
     this.wave = [];
     this.bus.emit('campsite:wave', { count });
     const done = () => {
@@ -850,7 +866,10 @@ export class Campsite {
         this.enemies.alert(z.x, z.z, 1);
       }
     }
-    if (this.queue.length === 0 && this.wave.every((z) => !z.alive)) this.clearWave();
+    if (this.queue.length === 0) {
+      this.sinceLast = (this.sinceLast ?? 0) + dt;
+      if (this.wave.every((z) => !z.alive) || this.sinceLast > (w.timeout ?? Infinity)) this.clearWave();
+    }
   }
 
   clearWave() {

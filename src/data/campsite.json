@@ -342,6 +342,8 @@
     "startsOn": "tape",
     "tapeQuiet": 1.2,
     "tapeReach": 40,
+    "timeout": 150,
+    "_timeoutNote": "Dec 22: seconds after the last of them came out of the trees: one lost in the woods can't hold up the day (they become strays).",
     "_startsNote": "Nov 25 (Aaron): the horde comes off the tape now, not the battery: once the tape's over and its lines (day1.07, day1.10) are said, after tapeQuiet seconds of quiet. The battery is just the fence's again.",
     "_note": "Nov 16 (Aaron: the horde from the trees behind the car): 'groups' come out of the treeline in turn. The first, with 'lead' (one a few metres into the trees, right where the cutscene's first shot looks), as the horde cutscene (campsite.horde) starts; the second 'after' seconds into it. Angles in the campsite frame (0 ahead, 90 right): the car is at about -147, by the path in from home, so they come between Tom and home.",
     "lead": {

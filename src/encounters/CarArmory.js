@@ -191,7 +191,7 @@ export class CarArmory {
         k.timer = 0;
         const w = this.site.toWorld(a.x, a.z);
         this.sfx?.play('greyShot', w);
-        if (d < S.range && this.rng() < S.hitChance) this.combat.hurtPlayer(S.damage, 1);
+        if (d < S.range && this.rng() < S.hitChance) this.combat.hurtPlayer(S.damage, 1, w);
         else this.sfx?.play('ricochet', this.player.position);
       }
     }

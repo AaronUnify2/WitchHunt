@@ -24,7 +24,7 @@
 // Events: 'station:breached' { barrier }, 'station:repaired' { barrier },
 // 'station:overrun', 'station:battery' { charge }, 'station:climbed' (M9.2).
 
-import { stationLayout, zoneOf, angleOf } from './stationLayout.js';
+import { stationLayout, zoneOf, angleOf, plainName } from './stationLayout.js';
 import { StationState, passable, TURRET_MODES } from './StationState.js';
 import { routeTo } from './siegeRouting.js';
 import { ammoDamage, secondsOfFire } from './turretMath.js';
@@ -474,7 +474,7 @@ export class Station {
     this.clawCount++;
     barrier.lastHit = this.time;
     const metal = barrier.kind === 'fence' || barrier.kind === 'gate';
-    this.combat.sfx.play(metal ? 'fenceHit' : 'doorHit', at);
+    this.combat.sfx.play(metal ? 'fenceHit' : 'doorHit', { ...at, range: this.sc.siege.heard.claw }); // Dec 22: across the yard
     // Session 18 (Aaron): the fence zaps through a barricade in front of it (while its panel stands).
     const throughBarricade = barrier.kind === 'barricade' && (s.segments[barrier.index]?.health ?? 0) > 0;
     if ((metal || throughBarricade) && s.powered) this.zap(zombie);
@@ -498,11 +498,11 @@ export class Station {
   onBreak(b) {
     this.syncColliders();
     const where = this.barrierPosition(b);
-    this.combat.sfx.play('breach', where);
+    this.combat.sfx.play('breach', { ...where, range: this.sc.siege.heard.breach });
     const text = {
-      fence: `The ${b.name} is down!`,
+      fence: `The ${plainName(b.name)} is down!`,
       gate: 'The gate is down!',
-      barricade: `The ${b.name} is smashed!`,
+      barricade: `The ${plainName(b.name)} is smashed!`,
       door: b.id === 'comms' ? "They've broken the comms room door!" : 'The front door is broken!',
     }[b.kind];
     this.notify(text);

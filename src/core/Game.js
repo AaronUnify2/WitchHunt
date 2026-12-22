@@ -132,6 +132,7 @@ import { checkpointLabel, checkpointFor, retrySave } from './checkpoints.js';
 import { Music } from '../audio/Music.js';
 import { Ambience, ambienceState } from '../audio/Ambience.js';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner.js';
+import { Rumble } from './Rumble.js';
 import {
   SAVE_VERSION,
   validSave,
@@ -300,6 +301,8 @@ export class Game {
     this.renderer.init(root, this.scene, this.player.camera);
     this.input = new Input(cfg.input, this.bus);
     this.input.init(this.renderer.canvas);
+    this.rumble = new Rumble(cfg.rumble, this.input); // Dec 22
+    this.player.rumble = this.rumble;
     this.dynamicResolution = new DynamicResolution(cfg.render.dynamicResolution);
 
     this.sky = new Sky(cfg.sky, cfg.fog, cfg.clock, this.rng.fork('sky'));
@@ -402,6 +405,10 @@ export class Game {
       mapUi: this.mapUi,
       notify: (text) => this.toast.show(text),
     });
+    // Dec 22: what's under his feet (player/footing.js): the station's floors, and the two roads' asphalt.
+    const road = this.world.map.road;
+    const half = this.cfg.map.road.width / 2;
+    this.combat.footing = { layout: this.station.layout, roads: [road, road?.north].filter(Boolean).map((line) => ({ line, half })) };
     // Session 20 (Aaron): kits that don't fit in the healing pool go to the comms room's first aid box.
     this.combat.stashKits = (kind, n) => this.station.state.stashKits(kind, n);
     this.combat.promptSources.push(this.station.hud);
@@ -2147,6 +2154,9 @@ export class Game {
     // Nov 23: a checkpoint made at dusk: dusk's own work again (the witch sets out, the forecast), which ran
     // as it was made and wouldn't otherwise run this night.
     if (d.checkpoint && this.clock.phase === 'dusk') this.bus.emit('phase:dusk', { day: this.clock.day });
+    // Dec 22: and one made during the night (walking into a clearing saves): Night 1's waves, camera six and the
+    // sigil never came without it. resumed: a night picked up, not one falling.
+    if (this.clock.phase === 'night') this.bus.emit('phase:night', { day: this.clock.day, resumed: true });
     this.toast.show(d.checkpoint?.retried ? `Trying again from ${d.checkpoint.label}` : `Continuing: ${saveLabel(d, this.cfg.clock)}`);
   }
 
@@ -2212,7 +2222,10 @@ export class Game {
 
   // Nov 15 (the toasts and cards pass): something's covering the messages: they wait rather than run out unseen.
   messagesHeld() {
-    return Boolean(this.card?.isOpen || this.paper?.isOpen || this.cutscenes?.active);
+    return Boolean(
+      this.card?.isOpen || this.paper?.isOpen || this.cutscenes?.active ||
+      this.pauseMenu?.isOpen || this.weaponCross?.isOpen || this.demo?.panel?.isOpen // Dec 22: they ran out behind the pause menu
+    );
   }
 
   update(dt) {
@@ -2367,16 +2380,16 @@ export class Game {
     this.cutscenes.updateHandBack?.(dt); // Dec 18: a cutscene that ends on black fades back up after it (the opening)
     this.combat.hud?.scramble?.(this.player.scrambleT ?? 0, this.player.scrambleSeconds || 5); // Nov 16: the grey's ray
     const csSpeaks = this.cutscenes.active && this.cutscenes.speaksDuring(this.cutscenes.current.data);
-    if (!this.cutscenes.active || csSpeaks) this.subtitles.update(dt);
+    if ((!this.cutscenes.active || csSpeaks) && !held) this.subtitles.update(dt); // (Dec 22: they wait behind the pause menu)
     document.body.classList.toggle('cs-quiet', this.cutscenes.active && !csSpeaks);
     // Session 17 (Aaron): the quad's engine is cut while a cutscene plays (the quad starts it again after).
     if (this.combat.sfx) {
       this.combat.sfx.engineMuted = this.cutscenes.active;
-      if (this.cutscenes.active) this.combat.sfx.engine(false);
+      if (this.cutscenes.active || held) this.combat.sfx.engine(false); // Dec 22: and while the game's paused
     }
     this.toast.update(dt, this.messagesHeld()); // Nov 15: not under a card, a paper or a cutscene
-    if (!this.cutscenes.active) this.hints.update(dt);
-    this.alert.update(dt);
+    if (!this.cutscenes.active && !held) this.hints.update(dt);
+    if (!held) this.alert.update(dt);
     this.demo.update(dt, running && !held && !this.debugMenu.isOpen && !this.mapUi.isOpen && this.combat.alive);
     if (this.state === 'running' && this.demo.active) this.mapUi.setObjective(null); // Session 22: no story to point at
     else if (this.state === 'running') {

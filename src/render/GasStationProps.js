@@ -1179,7 +1179,7 @@ function signTexture(cfg) {
   ctx.fillStyle = '#9a8458';
   ctx.fillText('GAS · GIFTS · BAIT', 320, 230);
   ctx.font = '26px serif';
-  ctx.fillText('PRUITT & SONS  EST. 1971', 320, 280);
+  ctx.fillText('E. PRUITT, PROP.  EST. 1989', 320, 280);
   // The striding figure on the left: dark, hunched, one arm swinging.
   ctx.fillStyle = '#1e1810';
   ctx.beginPath();

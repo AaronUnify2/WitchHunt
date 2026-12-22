@@ -89,8 +89,8 @@ export class FirstDay {
       this.bus.on('campsite:battery', () => this.progress.setFlag('campsiteBattery')),
       this.bus.on('campsite:cleared', () => this.progress.setFlag('campsiteCleared')),
       this.bus.on('campsite:shotgun', () => this.progress.setFlag('shotgunFound')),
-      this.bus.on('phase:night', ({ day }) => {
-        if (day === 1) this.startNight1();
+      this.bus.on('phase:night', ({ day, resumed }) => {
+        if (day === 1) this.startNight1(resumed);
       }),
       this.bus.on('phase:dawn', () => (this.night = null)),
       // Session 15b: the nightfall cutscene's mid-fade.
@@ -562,9 +562,13 @@ export class FirstDay {
 
   // ---- night 1 --------------------------------------------------------------------------------------
 
-  startNight1() {
-    if (this.night || this.progress.has('night1Planted')) return;
+  // resumed (Dec 22): a save made during the night, loaded. Its waves start over; if she's already planted, all
+  // that's left is the fade to dawn.
+  startNight1(resumed = false) {
+    const planted = this.progress.has('night1Planted');
+    if (this.night || (planted && !resumed)) return;
     this.night = { time: 0, waves: 0, wave: [], waveTime: 0, nextIn: this.fc.night1.waves.firstDelay, firstCall: false, tactics: -1, clearIn: -1, feedIn: -1, planted: false, talked: false, dawnIn: -1, dawnStarted: false };
+    if (planted) Object.assign(this.night, { waves: this.fc.night1.waves.count, firstCall: true, planted: true, talked: true, dawnIn: this.fc.night1.dawnAfterTalk });
   }
 
   updateNight1(dt) {

@@ -719,7 +719,7 @@ export class Witch {
       if (!this.struck && this.actionTimer <= 0) {
         this.struck = true;
         this.combat.sfx.play('witchSwipe', { x: this.x, z: this.z });
-        if (dist <= a.swipe.reach + a.swipe.track && !this.player.platform) this.combat.hurtPlayer(a.swipe.damage, 2);
+        if (dist <= a.swipe.reach + a.swipe.track && !this.player.platform) this.combat.hurtPlayer(a.swipe.damage, 2, this);
         this.actionTimer = a.swipe.recover;
         this.actionLength = a.swipe.recover;
       } else if (this.struck && this.actionTimer <= 0) {
@@ -771,7 +771,7 @@ export class Witch {
     const damage = this.hexes.update(dt, t, this.colliders, this.ground);
     if (damage > 0) {
       this.combat.sfx.play('witchHexHit');
-      if (!this.player.platform) this.combat.hurtPlayer(damage, 1.5);
+      if (!this.player.platform) this.combat.hurtPlayer(damage, 1.5, this);
     }
   }
 

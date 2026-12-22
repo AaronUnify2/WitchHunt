@@ -11,6 +11,7 @@
 
 import * as THREE from 'three';
 import { Stamina } from './Stamina.js';
+import { weaponBob, cameraDip, footfall, STRIDE_LOOP } from './stride.js';
 import { resolveCircles } from '../world/collision.js';
 import { stepBody } from '../world/towerShape.js';
 
@@ -37,6 +38,10 @@ export class Player {
     this.velocity = { x: 0, z: 0 };
     this.stamina = new Stamina(c.stamina);
     this.nearby = [];
+    this.stride = {};
+    this.dip = { x: 0, y: 0 };
+    this.onStep = null; // Dec 22: (player) each time a foot comes down (Combat plays it)
+    this.onLand = null; // (player, fallSpeed)
     this.reset();
   }
 
@@ -59,8 +64,13 @@ export class Player {
     this.sprinting = false;
     this.sprintLatched = false; // controller: click L3 once to sprint until you stop
     this.eyeHeight = c.eyeHeight;
-    this.bobPhase = 0;
+    this.bobPhase = 0; // the stride: 0 to STRIDE_LOOP (two steps)
+    this.bobAmount = 0;
     this.bobOffset = 0;
+    this.bobSide = 0;
+    this.landDip = 0;
+    this.jumpWanted = 0; // Dec 22: a jump pressed a moment before landing still counts (seconds left)
+    this.sprintFov = 1;
     this.stamina.init();
     this.moveMultiplier = 1;
     this.lookScale = 1;
@@ -154,7 +164,12 @@ export class Player {
       this.updateLook(input);
       this.updateFeedback(dt);
       this.riding.drive(dt, input, this);
-      this.bobOffset -= this.bobOffset * Math.min(1, this.cfg.headBob.returnSpeed * dt);
+      const settle = 1 - Math.min(1, this.cfg.headBob.returnSpeed * dt);
+      this.bobOffset *= settle;
+      this.bobSide *= settle;
+      this.landDip *= settle;
+      this.bobAmount = 0;
+      this.jumpWanted = 0;
       this.applyCamera();
       this.riding?.placeCamera?.(this); // the experimental vehicles: the view from the seat (the ute's cab tilts with it)
       return;
@@ -162,6 +177,7 @@ export class Player {
     this.updateLook(input);
     this.updateFeedback(dt);
     this.updateStance(input);
+    this.jumpWanted = input.wasPressed('jump') ? this.cfg.jumpBuffer ?? 0 : this.jumpWanted - dt;
     if (this.platform?.tower && !this.glide) this.updateTower(dt, input); // Nov 26: the mothership's tower (floors at every height, low gravity)
     else {
       if (this.glide) this.updateGlide(dt);
@@ -191,9 +207,11 @@ export class Player {
     const limit = this.cfg.pitchLimit * DEG_TO_RAD;
     this.pitch = Math.min(limit, this.pitch + keep);
     this.recoilPitch += rad - keep;
+    this.rumble?.kicked(degrees);
   }
 
   shake(amount) {
+    if (amount > this.shakeAmount) this.rumble?.shook(amount); // Dec 22: the pad feels it (core/Rumble.js, set by Game)
     this.shakeAmount = Math.max(this.shakeAmount, amount);
   }
 
@@ -202,7 +220,12 @@ export class Player {
     this.recoilPitch -= this.recoilPitch * Math.min(1, f.recoilRecover * dt);
     this.shakeAmount -= this.shakeAmount * Math.min(1, f.shakeDecay * dt);
     this.shakeTime += dt;
-    const fov = this.renderCfg.fov * this.fovMultiplier;
+    // Dec 22: the view opens a little at a sprint.
+    const c = this.cfg;
+    const flat = Math.hypot(this.velocity.x, this.velocity.z);
+    const wide = this.sprinting && !this.riding && flat > c.walkSpeed ? c.sprintFov ?? 1 : 1;
+    this.sprintFov += (wide - this.sprintFov) * Math.min(1, 5 * dt);
+    const fov = this.renderCfg.fov * this.fovMultiplier * this.sprintFov;
     if (Math.abs(this.camera.fov - fov) > 1e-3) {
       this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
@@ -320,7 +343,8 @@ export class Player {
 
   updateVertical(dt, input) {
     const c = this.cfg;
-    if (input.wasPressed('jump') && this.onGround && !this.rooted) {
+    if ((input.wasPressed('jump') || this.jumpWanted > 0) && this.onGround && !this.rooted) {
+      this.jumpWanted = 0;
       if (this.crouched) this.crouched = false; // jump from a crouch just stands up
       else {
         this.verticalSpeed = c.jumpSpeed;
@@ -348,9 +372,11 @@ export class Player {
         }
       }
       if (this.position.y <= floor) {
+        const fall = -this.verticalSpeed;
         this.position.y = floor;
         this.verticalSpeed = 0;
         this.onGround = true;
+        this.landed(fall);
         if (this.jetpack) this.jetFuel = c.jetpack.seconds; // refilled on landing
       }
     } else {
@@ -368,7 +394,8 @@ export class Player {
     const ph = pl.physicsAt ? pl.physicsAt(p) : pl.physics;
     const wish = this.wishVelocity(dt, input);
     let jump = false;
-    if (input.wasPressed('jump') && this.onGround && !this.rooted) {
+    if ((input.wasPressed('jump') || this.jumpWanted > 0) && this.onGround && !this.rooted) {
+      this.jumpWanted = 0;
       if (this.crouched) this.crouched = false; // jump from a crouch just stands up
       else jump = true;
     }
@@ -415,16 +442,34 @@ export class Player {
     this.eyeHeight += (target - this.eyeHeight) * Math.min(1, c.crouchTransitionSpeed * dt);
   }
 
-  // Bob scales with ground speed relative to walking pace.
+  // Dec 22: the camera dips once a step, on the same stride as the gun's sway and his footsteps
+  // (player/stride.js; it bobbed four times a second at a walk, which read as a shake).
   updateHeadBob(dt) {
-    const b = this.cfg.headBob;
+    const c = this.cfg;
+    const b = c.headBob;
     const speed = this.onGround ? Math.hypot(this.velocity.x, this.velocity.z) : 0;
-    if (speed > 0) {
-      this.bobPhase = (this.bobPhase + speed * dt * b.frequency * TWO_PI) % TWO_PI;
-      this.bobOffset = Math.sin(this.bobPhase) * b.amplitude * (speed / this.cfg.walkSpeed);
-    } else {
-      this.bobOffset -= this.bobOffset * Math.min(1, b.returnSpeed * dt);
+    const stride = weaponBob(speed, c.walkSpeed, c.walkSpeed * c.sprintMultiplier, b, this.stride);
+    const ease = Math.min(1, b.returnSpeed * dt);
+    this.bobAmount += (stride.amount * (this.bobScale ?? 1) - this.bobAmount) * ease;
+    if (speed > 0.3) {
+      const from = this.bobPhase;
+      const to = from + stride.stepsPerSecond * dt * TWO_PI;
+      if (footfall(from, to)) this.onStep?.(this);
+      this.bobPhase = to % STRIDE_LOOP;
     }
+    cameraDip(this.bobPhase, this.bobAmount, b.sideRatio, this.dip);
+    this.bobOffset = this.dip.y;
+    this.bobSide = this.dip.x;
+    // Landing: his knees take it.
+    this.landDip -= this.landDip * Math.min(1, b.landRecover * dt);
+  }
+
+  // Dec 22: down off a jump or a drop: the view dips by how hard he lands.
+  landed(fallSpeed) {
+    const b = this.cfg.headBob;
+    if (fallSpeed < b.landMin) return;
+    this.landDip = Math.min(b.landMax, fallSpeed * b.landPerSpeed);
+    this.onLand?.(this, fallSpeed);
   }
 
   applyCamera() {
@@ -432,7 +477,8 @@ export class Player {
     // Shake: two out-of-step sines, small angles (radians).
     const sx = Math.sin(this.shakeTime * 47) * this.shakeAmount * 0.02;
     const sy = Math.sin(this.shakeTime * 61 + 1.3) * this.shakeAmount * 0.02;
-    this.camera.position.set(p.x, p.y + this.eyeHeight + this.bobOffset, p.z);
+    const side = this.bobSide;
+    this.camera.position.set(p.x + Math.cos(this.yaw) * side, p.y + this.eyeHeight + this.bobOffset - this.landDip, p.z - Math.sin(this.yaw) * side);
     this.camera.rotation.set(this.pitch + this.recoilPitch + sy, this.yaw + sx, 0);
     this.camera.updateMatrixWorld();
   }

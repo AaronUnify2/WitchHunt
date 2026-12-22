@@ -1061,11 +1061,23 @@ export const config = {
     // Off the pathways the undergrowth slows you (Aaron, M3: a real hassle
     // when escaping zombies, so the pathways matter). Scales walk, sprint and crouch.
     undergrowthMultiplier: 0.55,
+    // Dec 22: one dip a step, at the pace of the gun's sway (viewModel.bob; keep the three rates the same):
+    // it was tied to the ground covered, 4 a second at a walk and 6.5 at a sprint, against the gun's 1.8.
     headBob: {
-      amplitude: 0.035, // metres at walking speed
-      frequency: 0.9, // bob cycles per metre travelled
+      amount: 0.034, // metres the view dips each step at a walk
+      walkStepsPerSecond: 1.8,
+      sprintStepsPerSecond: 2.3,
+      minStepsPerSecond: 1.1,
+      sprintAmount: 1.3, // the dip at a full sprint, x the walk's
+      sideRatio: 0.35, // side to side, as a fraction of the dip
       returnSpeed: 8, // how fast the bob settles when stopping
+      landMin: 2.5, // m/s down before a landing shows
+      landPerSpeed: 0.012, // metres of dip per m/s
+      landMax: 0.08,
+      landRecover: 9,
     },
+    jumpBuffer: 0.12, // Dec 22: seconds a jump pressed just before he lands still counts
+    sprintFov: 1.06, // Dec 22: the view opens this much at a sprint
     stamina: {
       max: 200, // Aaron (M6): doubled (was 100): about 10 s of sprint, for the long runs home
       drainPerSecond: 20,
@@ -1197,6 +1209,7 @@ export const config = {
     },
     headshotMultiplier: 3, // Aaron: x2 at least, open to x3-4
     fireSlowSeconds: 0.35, // movement stays slowed this long after a shot or swing
+    buffer: { fire: 0.2, reload: 0.35 }, // Dec 22: a press this many seconds early still counts (Weapons.bufferPresses)
     // Session 15b: empty-handed (no model, no attack).
     hands: { name: '', kind: 'none', magSize: 0, fireInterval: 1, recoilDegrees: 0, noise: 0 },
     shovel: {
@@ -1461,6 +1474,7 @@ export const config = {
   // Aiming down sights (LT)
   aiming: {
     zoomSpeed: 12, // how fast the view eases in and out of the zoom
+    lookFloor: 0.35, // Dec 22: a gun with no scopeLookScale of its own turns at this + (1 - this) x its aimFovMultiplier
   },
 
   // Weapons in hand (placeholder shapes; real models in the art pass).
@@ -1705,6 +1719,7 @@ export const config = {
     attackReach: 1.25, // metres between centres
     attackWindup: 0.5, // seconds from starting the swipe to the hit (time to back off)
     attackRecover: 0.75, // seconds after the hit before the next swipe
+    attackStep: 1.5, // Dec 22: m/s it closes in while it winds up
     attackDamage: 10,
     maxKnockback: 1.6,
     knockbackSpeed: 8, // how fast the knockback is applied
@@ -2034,6 +2049,7 @@ export const config = {
   nights: {
     awayRadius: 150, // metres from the station: beyond this you're away and attacks are resolved, not fought
     awayHysteresis: 8,
+    breachSeconds: 5, // Dec 22: 'EAST FENCE DOWN' stays up this long, with the way to it
     forecastFromNight: 4, // Nov 15 (Aaron): no forecast panel on nights 1-3 (they're scripted)
     forecastSeconds: 14, // the dusk forecast panel stays this long (the ledger's Forecast tab keeps it)
     forecastHold: { combatRange: 30, maxSeconds: 120 }, // Plan #6: the panel waits while a zombie's after Tom this close, or he's underground; shown by this many seconds into the night at the latest
@@ -2564,8 +2580,9 @@ export const config = {
       gapThrough: 2.6, // metres past the fence line to step through a gap
       stand: 0.7, // metres from a barrier where a zombie stands to claw it
       reach: 0.55, // within this of its standing spot, it starts clawing
-      strikeScale: 1, // a swipe on a defence = attackDamage x level defenceDamage x this
+      strikeScale: 0.4, // a swipe on a defence = attackDamage x level defenceDamage x this (Dec 22: 1 before: eight of them had a panel down in under 40 seconds; M6 asked for an evening)
       overrun: true, // a zombie in the comms room ends the run (the family)
+      heard: { claw: 60, breach: 90 }, // Dec 22: metres the clawing, and a panel going down, carry
     },
     fence: {
       // Aaron (M6): chain-link should take a horde an evening, not minutes.
@@ -2906,9 +2923,24 @@ export const config = {
     hitMarkerSeconds: 0.18,
     hurtVignetteSeconds: 0.5,
     lowHealth: 30, // the health bar pulses at or below this
+    // Dec 22: a hit reddens the edges by its size (least + its share of full health x perShare, up to 1), and an arc
+    // points where it came from for arcSeconds.
+    hurt: { least: 0.35, perShare: 2.6, arcSeconds: 0.9 },
+    ammoLow: 0.25, // the count goes amber at this much of a magazine
+    crosshair: { gap: 10, maxGap: 56 }, // px from the middle: with no gun in hand (or a tight one), and at most
     pickupSeconds: 2.5, // each "+4 shotgun shells" line stays at least this long
     pickupRead: { base: 1.6, perWord: 0.42, max: 12 }, // Nov 15: and as long as it takes to read (as config.ui.toastRead)
     pickupLines: 4,
+  },
+
+  // Dec 22: the controller's motors (core/Rumble.js). strength scales everything; below floor it's not worth a buzz.
+  // shake: from the camera's shakes (a hit 0.35, a blast 1 and up); kick: from a gun's recoil, in degrees.
+  rumble: {
+    enabled: true,
+    strength: 0.8,
+    floor: 0.06,
+    shake: { strong: 0.8, weak: 0.5, seconds: 0.09, perAmount: 0.14, max: 0.45 },
+    kick: { strong: 0.1, weak: 0.16, seconds: 0.08 },
   },
 
   // Nov 2026 (Aaron): the objective popped up top left when it changes (ui/ObjectiveBanner.js),
@@ -2921,6 +2953,10 @@ export const config = {
     enabled: true,
     volume: 0.6,
     hearingDistance: 35, // metres; positional sounds fade to nothing here
+    // Dec 22: Tom's own feet (player/footing.js says what's under them). gain by how he's moving; landFull: m/s down
+    // for the loudest landing; breathGap: seconds between being heard out of breath.
+    steps: { recipes: { dirt: 'stepDirt', grass: 'stepGrass', wood: 'stepWood', road: 'stepRoad' }, crouch: 0.3, walk: 0.65, sprint: 1, landFull: 7, breathGap: 8 },
+    windup: { range: 8, gap: 0.8 }, // Dec 22: a zombie's swipe is heard coming within this many metres, one in `gap` seconds
     // Nov 2026: files that loop (played whole, not trimmed, so they join up).
     // Each made seamless: Suno's fade in and out cut off, its end blended into its start over loopFade
     // seconds (an engine's short loops over less).
@@ -6190,7 +6226,7 @@ export const config = {
       dangle: { seconds: 2.4, follow: 2.5, snap: 1.5 },
       heal: { seconds: 7 },
       regen: 15,
-      hearts: { canopy: 6.5, shell: 40, hp: 12, hitRadius: 0.4, pulse: 1.2 }, // (pass 2: 0.4, was 0.32: seen from under the canopy) (Dec 21, Aaron's playtest: shell 40, hp 12, a fifth of 200 / 60)
+      hearts: { canopy: 6.5, shell: 40, hp: 12, hitRadius: 0.4, pulse: 1.2, climb: 0.8 }, // climb (Dec 22): beads of green a second up a healing one's rope (pass 2: 0.4, was 0.32: seen from under the canopy) (Dec 21, Aaron's playtest: shell 40, hp 12, a fifth of 200 / 60)
       debris: { every: [2.4, 3.8], flight: 1.1, reach: 1.4, damage: 8, lead: 0.5 },
       sway: { amount: 0.06, rate: 0.5 },
     },
@@ -6597,5 +6633,6 @@ export const config = {
       aim: [2],
     },
     wheelAction: 'weaponCycle', // mouse wheel fires this action (Session 25: it rotates through the kinds, as RB does)
+    wheelUpAction: 'weaponPrev', // Dec 22: and rolled up, the other way (as LB does)
   },
 };

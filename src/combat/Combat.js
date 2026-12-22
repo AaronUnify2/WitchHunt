@@ -28,6 +28,7 @@ import { Hud } from '../ui/Hud.js';
 import { Sfx } from '../audio/Sfx.js';
 import lootData from '../data/loot.json';
 import { DEBUG, ENEMY_TABS } from '../debug/DebugMenu.js';
+import { surfaceAt } from '../player/footing.js';
 
 export class Combat {
   constructor(cfg, rng, bus) {
@@ -99,7 +100,32 @@ export class Combat {
     this.godMode = false;
     this.kills = 0;
     this.alive = true;
+    this.swingQuiet = 0; // seconds until another wind-up may be heard
+    this.wasLocked = false;
+    this.wirePlayer();
     this.wireEvents();
+  }
+
+  // Dec 22: Tom's own noises: his footsteps (on what he's walking on), landings, out of breath.
+  // footing: { layout, roads } (player/footing.js), set by Game once the station's there.
+  wirePlayer() {
+    const st = this.cfg.sfx.steps;
+    this.footing = {};
+    this.player.onStep = (p) => {
+      const gain = p.crouched ? st.crouch : p.sprinting ? st.sprint : st.walk;
+      this.sfx.play(st.recipes[surfaceAt(p, this.footing)], null, { gain });
+    };
+    this.player.onLand = (p, fall) => this.sfx.play('land', null, { gain: Math.min(1, fall / st.landFull) });
+  }
+
+  updateBreath(dt) {
+    this.breathQuiet = Math.max(0, (this.breathQuiet ?? 0) - dt);
+    const empty = this.player.stamina.empty;
+    if (empty && !this.wasEmpty && this.breathQuiet === 0) {
+      this.sfx.play('winded');
+      this.breathQuiet = this.cfg.sfx.steps.breathGap;
+    }
+    this.wasEmpty = empty;
   }
 
   wireEvents() {
@@ -111,6 +137,7 @@ export class Combat {
       bus.on('mutant:move', ({ zombie, kind }) => {
         if (kind === 'leap') this.sfx.play('mutantGroan', zombie);
         else if (kind === 'spin') this.sfx.play('mutantWhirl', zombie);
+        else this.sfx.play('mutantWindup', zombie); // Dec 22: its slam and its backhand
       }),
       bus.on('mutant:landed', ({ zombie }) => {
         this.sfx.play('mutantSlam', zombie);
@@ -132,7 +159,7 @@ export class Combat {
       bus.on('enemy:charge', ({ zombie }) => this.sfx.play('charge', zombie)),
       bus.on('enemy:helmetOff', ({ x, z }) => this.sfx.play('helmetOff', { x, z })), // Session 17
       bus.on('weapon:hit', ({ killed, part, melee, id, x, z, first }) => {
-        this.hud.hitMarker(killed, part === 'head' || part === 'weak');
+        this.hud.hitMarker(killed, part === 'head' || part === 'weak', part === 'helmet');
         // Session 27: the maul's own crunch (once per swing, however many it cleaves through).
         if (melee && id === 'spikeMaul') {
           if (first !== false) this.sfx.play(killed ? 'maulKill' : 'maulHit');
@@ -142,6 +169,18 @@ export class Combat {
           if (first !== false) this.sfx.play(killed ? 'chainsawKill' : 'chainsawBite');
           if (x !== undefined) this.fx.blood?.(x, this.player.position.y + 1.1, z);
         } else if (melee) this.sfx.play('shovelHit');
+      }),
+      // Dec 22: the shovel into a trunk, a wall or the ground.
+      bus.on('weapon:clank', ({ x, y, z }) => {
+        this.fx.dust(x, y, z);
+        this.sfx.play('shovelClank');
+      }),
+      // Dec 22: the swipe can be heard coming: close by, and never more than one at a time.
+      bus.on('enemy:swing', ({ zombie }) => {
+        const w = this.cfg.sfx.windup;
+        if (this.swingQuiet > 0 || Math.hypot(zombie.x - this.player.position.x, zombie.z - this.player.position.z) > w.range) return;
+        this.swingQuiet = w.gap;
+        this.sfx.play(zombie.kind === 'mutant' ? 'mutantWindup' : 'zombieSwing', zombie);
       }),
       bus.on('weapon:thud', ({ x, z }) => {
         this.fx.dust(x, this.ground?.heightAt?.(x, z) ?? this.player.position.y, z);
@@ -175,12 +214,12 @@ export class Combat {
 
   onStrike(zombie, damage, hit = null) {
     if (this.shielded) return; // Session 21 (Aaron): nothing lands on Tom while a cutscene plays
-    this.sfx.play('swipe', zombie);
     // Up the lookout tower, out of reach (M5). Session 30: not in an interior it's in with him (the mine).
     if (this.player.platform && !(zombie.space && zombie.space === this.player.space)) return;
+    this.sfx.play('swipe', zombie); // Dec 22: only when it can reach him (it sounded like a hit, up the tower)
     const scale = this.player.riding?.strikeScale?.() ?? 1; // the experimental ute: the cab's door, the tray's height
     if (scale <= 0) return;
-    this.hurtPlayer(damage * scale, hit?.shake ?? (zombie.kind === 'mutant' ? 2 : 1));
+    this.hurtPlayer(damage * scale, hit?.shake ?? (zombie.kind === 'mutant' ? 2 : 1), zombie);
     // Nov 16: a mutant's backhand, spin or leap throws him (Player.push).
     if (hit?.push && this.alive) this.player.push(hit.push.x, hit.push.z, hit.hop ?? 0);
   }
@@ -189,13 +228,14 @@ export class Combat {
   // Also used by the witch's swipes and hexes (M7).
   // M9.2: the health floor (Day 1 can't be failed): the hit can't take
   // health below it. Session 20: a general switch (setHealthFloor).
-  hurtPlayer(damage, shake = 1) {
+  // from (Dec 22, optional): { x, z }, where it came from (the red arc points there).
+  hurtPlayer(damage, shake = 1, from = null) {
     if (!this.alive || this.godMode) return;
     // Session 21 (Aaron: rode the quad into the shelter's horde as its sweep began, and died before it
     // ended): while a cutscene plays the world moves on, but nothing can hurt Tom (Game sets this).
     if (this.shielded) return;
     const before = this.health.value;
-    const { taken } = this.health.takeDamage(damage);
+    const { taken, absorbed = 0 } = this.health.takeDamage(damage);
     const floor = this.healthFloor;
     if (floor.value > 0 && this.health.value < floor.value) {
       this.health.value = Math.min(before, floor.value);
@@ -204,7 +244,7 @@ export class Combat {
         floor.onHit?.();
       }
     }
-    this.hud.hurt();
+    this.hud.hurt({ share: damage / this.health.cfg.max, armoured: absorbed > taken, from });
     this.player.shake(this.cfg.feedback.hurtShake * shake);
     this.sfx.play('hurt');
     this.bus.emit('player:hurt', { damage, taken });
@@ -372,6 +412,7 @@ export class Combat {
     s.vx = (p.velocity?.x ?? 0) + (p.shoveV?.x ?? 0); // Nov 16: where he's going (the mutant aims ahead of him)
     s.vz = (p.velocity?.z ?? 0) + (p.shoveV?.z ?? 0);
     s.unseen = Boolean(this.unseen || this.inside); // Session 19: an "unseen" cutscene playing; Session 21: or Tom's inside an interior
+    s.aloft = Boolean(p.platform && !p.platform.room && !p.platform.outpost); // Dec 22: up the station's tower: they give up on him for the family
     s.space = this.inside ?? null; // Session 21: the interior he's in (EnemyManager: everything outside it goes abstract)
     return s;
   }
@@ -382,11 +423,16 @@ export class Combat {
   // the world carries on).
   update(dt, input, playing, daylight = 0, locked = false) {
     const player = this.player;
+    // Dec 22: the gun's put by as the controls go elsewhere (the quad, the ledger): out of its zoom.
+    if (locked && !this.wasLocked) this.weapons.holster();
+    this.wasLocked = locked;
     if (playing) {
+      this.swingQuiet = Math.max(0, this.swingQuiet - dt);
       if (this.alive && !locked) {
         this.weapons.update(dt, input, player.camera);
         this.flares.update(dt, input, true);
-        if (input.wasPressed('firstAid') && this.inventory.heal(this.health)) this.sfx.play('heal'); // Session 20: the healing pool
+        if (input.wasPressed('firstAid')) this.useKit(); // Session 20: the healing pool
+        this.updateBreath(dt);
         this.health.update(dt);
       }
       else this.flares.update(dt, input, false); // burning on while you're down or locked
@@ -413,7 +459,19 @@ export class Combat {
       hidden: this.alive && this.enemies.senses.hidden,
       chargesPlaced: this.chargesPlaced ?? 0, // M7: set by Explosives
       saw: this.chainsaw?.gauges ?? null, // Session 28: set by Game (combat/Chainsaw.js)
+      stamina: player.stamina,
+      view: { x: player.position.x, z: player.position.z, yaw: player.yaw, fov: player.camera.fov, onFoot: !player.riding },
     });
+  }
+
+  // Dec 22: and it says so when it can't.
+  useKit() {
+    if (this.inventory.heal(this.health)) {
+      this.sfx.play('heal');
+      return;
+    }
+    this.hud.pickup(this.inventory.healing > 0 ? 'Health is full' : 'Nothing to heal with');
+    this.sfx.play('denied');
   }
 
   activePrompt() {

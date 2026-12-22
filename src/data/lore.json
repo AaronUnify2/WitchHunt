@@ -11,7 +11,7 @@
         "look": "camcorder",
         "color": "#44444a",
         "label": "#b33",
-        "line": "Mud on the strap. The tape's still in it, and the battery's got a little left. (draft)"
+        "line": "Mud on the strap. The tape's still in it, and the battery's got a little left."
       }
     },
     {
@@ -24,11 +24,11 @@
         "look": "note",
         "color": "#e8e2c8",
         "label": "#335",
-        "line": "Torn off a notepad, left on the desk where he knew someone would look. (draft)"
+        "line": "Torn off a notepad, left on the desk where he knew someone would look."
       }
     },
-    {"id": "leverRifle", "name": "Earl's lever-action", "from": "gasStation", "kind": "gift", "for": "Wyatt", "card": {"title": "A present for Wyatt: Earl's lever-action", "look": "rifle", "color": "#3a2a1c", "label": "#4a4e52", "line": "Behind the hunting rifle, Earl's old .30-30, a box of shells taped to the stock. Earl let Wyatt shoot it once. Take it home and up the lookout tower to him. (draft)"}},
-    {"id": "marcyJournal", "name": "Marcy Pruitt's journal", "from": "pruittFarm", "kind": "item", "paper": "marcyJournal", "card": {"look": "book", "color": "#3a4a5a", "label": "#c9b98a", "line": "Marcy's journal, left open on the kitchen table, her pen beside it. (draft)"}},
+    {"id": "leverRifle", "name": "Earl's lever-action", "from": "gasStation", "kind": "gift", "for": "Wyatt", "card": {"title": "A present for Wyatt: Earl's lever-action", "look": "rifle", "color": "#3a2a1c", "label": "#4a4e52", "line": "Behind the hunting rifle, Earl's old .30-30, a box of shells taped to the stock. Earl let Wyatt shoot it once. Take it home and up the lookout tower to him."}},
+    {"id": "marcyJournal", "name": "Marcy Pruitt's journal", "from": "pruittFarm", "kind": "item", "paper": "marcyJournal", "card": {"look": "book", "color": "#3a4a5a", "label": "#c9b98a", "line": "Marcy's journal, left open on the kitchen table, her pen beside it."}},
     {
       "id": "pruittDiary",
       "name": "Earl Pruitt's diary",
@@ -39,7 +39,7 @@
         "look": "book",
         "color": "#5a3a22",
         "label": "#c9b98a",
-        "line": "Earl's diary, swollen with damp. The last entry's September 30, 2003. (draft)"
+        "line": "Earl's diary, swollen with damp. The last entry's September 30, 2003."
       }
     },
     {
@@ -52,7 +52,7 @@
         "look": "tape",
         "color": "#3e3b36",
         "label": "#d8d0b0",
-        "line": "Still in Earl's VCR, where he left it. The label's in his hand: CAM 4 and a date. (draft)"
+        "line": "Still in Earl's VCR, where he left it. The label's in his hand: CAM 4 and a date."
       }
     },
     {
@@ -65,10 +65,10 @@
         "look": "report",
         "color": "#b8b4a0",
         "label": "#2a2a2a",
-        "line": "His knee-board, the log clipped to it in grease pencil. He wrote it going down. (draft)"
+        "line": "His knee-board, the log clipped to it in grease pencil. He wrote it going down."
       }
     },
-    {"id": "foremanLog", "name": "Everett Shaw's logbook", "from": "mineshaft", "kind": "document", "paper": "foremanLog", "card": {"look": "book", "color": "#2a1c14", "label": "#c8b8a0", "line": "The foreman's shift log, from beside his hand at the bottom of No. 2. Tonnage down one column and nothing in it. The other column he filled. (draft)"}},
+    {"id": "foremanLog", "name": "Everett Shaw's logbook", "from": "mineshaft", "kind": "document", "paper": "foremanLog", "card": {"look": "book", "color": "#2a1c14", "label": "#c8b8a0", "line": "The foreman's shift log, from beside his hand at the bottom of No. 2. Tonnage down one column and nothing in it. The other column he filled."}},
     {
       "id": "fieldReport",
       "name": "The field report",
@@ -79,7 +79,7 @@
         "look": "report",
         "color": "#d9d4bf",
         "label": "#7a1a14",
-        "line": "A field report on an army form, stamped and signed. Someone meant to send it. (draft)"
+        "line": "A field report on an army form, stamped and signed. Someone meant to send it."
       }
     },
     {
@@ -92,7 +92,7 @@
         "look": "report",
         "color": "#cfc8ae",
         "label": "#333",
-        "line": "A shipping manifest on a clipboard. Most of the crates on it were never meant to leave. (draft)"
+        "line": "A shipping manifest on a clipboard. Most of the crates on it were never meant to leave."
       }
     },
     {
@@ -105,7 +105,7 @@
         "look": "capsule",
         "color": "#4a5a48",
         "label": "#c8c0a0",
-        "line": "A copper box gone green, soldered shut a hundred years ago. Inside, wrapped in oilcloth, a bundle of pages in a careful hand. (draft)"
+        "line": "A copper box gone green, soldered shut a hundred years ago. Inside, wrapped in oilcloth, a bundle of pages in a careful hand."
       }
     },
     {
@@ -117,7 +117,7 @@
         "look": "device",
         "color": "#7a1c14",
         "label": "#d8c8a0",
-        "line": "A brass horn with a red rubber bulb and a little brass organ pipe. It plays the first four notes of his tune whether you squeeze it or not. For the dozer, he says. (draft)"
+        "line": "A brass horn with a red rubber bulb and a little brass organ pipe. It plays the first four notes of his tune whether you squeeze it or not. For the dozer, he says."
       }
     },
     {
@@ -169,14 +169,14 @@
       "from": "groundZero",
       "kind": "document"
     },
-    {"id": "engineersNote", "name": "The engineer's note (1903)", "from": "railwayCutting", "kind": "document", "paper": "engineersNote", "card": {"look": "note", "color": "#8a7a5a", "label": "#2a2218", "line": "Pencil on the back of a train order, folded small and pushed down behind the gauges in the cab. (draft)"}},
-    {"id": "luggageLabels", "name": "The baggage checks (1903)", "from": "railwayCutting", "kind": "document", "paper": "luggageLabels", "card": {"look": "tags", "color": "#7a6a50", "label": "#2a2218", "line": "A brass ring of brown card checks off the baggage car's hook, each one numbered, each one a name. (draft)"}},
-    {"id": "hattieDoll", "name": "Hattie Bell's doll", "from": "railwayCutting", "kind": "item", "card": {"look": "doll", "color": "#6a4448", "label": "#d8c8b0", "line": "A rag doll in a faded print dress, yarn hair, a face stitched on. Sewn into its hem in red thread: H. B. McC. It was sitting up on the seat, facing the door, as if someone had sat it there to watch for her. (draft)"}},
-    {"id": "cowcatcher", "name": "The engine's cowcatcher and boiler plate", "from": "railwayCutting", "kind": "item", "card": {"look": "plate", "color": "#4a2e1e", "label": "#c8b8a0", "line": "The engine's iron pilot, its slats bent but whole, and a sheet of boiler plate as thick as your thumb. On the dozer's blade, they'd take a lot. (draft)"}},
-    {"id": "loggersDiary", "name": "Harlan Stover's day book", "from": "sawmill", "kind": "document", "paper": "loggersDiary", "card": {"look": "book", "color": "#3a2a1c", "label": "#c8b8a0", "line": "The mill foreman's day book, off his desk in the filing room. Board feet and wages in a square hand, and then, from August, something else. (draft)"}},
-    {"id": "headSaw", "name": "The mill's head saw", "from": "sawmill", "kind": "item", "card": {"look": "plate", "color": "#4a4c4c", "label": "#1c1a18", "line": "Sixty inches of plate steel off the head rig, a tooth set in every gullet. On the front of the dozer's blade, it would go through whatever the blade was pushing. (draft)"}},
-    {"id": "trapMap", "name": "The Rigsbys' trap map", "from": "moonshinersHoller", "kind": "document", "paper": "hollerTrapMap", "card": {"look": "note", "color": "#6a5c44", "label": "#2a2016", "line": "Pencil on the back of a feed sack: the holler, the branch, and an X for every trap. Not every one. (draft)"}},
-    {"id": "copperCoil", "name": "The still's copper worm", "from": "moonshinersHoller", "kind": "item", "card": {"look": "capsule", "color": "#6a3c22", "label": "#1c1a18", "line": "Forty feet of copper tube wound tight, out of the flake stand, still warm. Wyatt says with a pump and the jugs from the shed you could make the dozer breathe fire. (draft)"}},
-    {"id": "drillHead", "name": "The rock drill's head", "from": "mineshaft", "kind": "item", "card": {"look": "plate", "color": "#3c3a36", "label": "#c8c4b8", "line": "The chuck off a drifter drill and a cross bit as big as a bucket, made to go into a coal face all shift. On the front of the dozer it would go into anything. (draft)"}}
+    {"id": "engineersNote", "name": "The engineer's note (1903)", "from": "railwayCutting", "kind": "document", "paper": "engineersNote", "card": {"look": "note", "color": "#8a7a5a", "label": "#2a2218", "line": "Pencil on the back of a train order, folded small and pushed down behind the gauges in the cab."}},
+    {"id": "luggageLabels", "name": "The baggage checks (1903)", "from": "railwayCutting", "kind": "document", "paper": "luggageLabels", "card": {"look": "tags", "color": "#7a6a50", "label": "#2a2218", "line": "A brass ring of brown card checks off the baggage car's hook, each one numbered, each one a name."}},
+    {"id": "hattieDoll", "name": "Hattie Bell's doll", "from": "railwayCutting", "kind": "item", "card": {"look": "doll", "color": "#6a4448", "label": "#d8c8b0", "line": "A rag doll in a faded print dress, yarn hair, a face stitched on. Sewn into its hem in red thread: H. B. McC. It was sitting up on the seat, facing the door, as if someone had sat it there to watch for her."}},
+    {"id": "cowcatcher", "name": "The engine's cowcatcher and boiler plate", "from": "railwayCutting", "kind": "item", "card": {"look": "plate", "color": "#4a2e1e", "label": "#c8b8a0", "line": "The engine's iron pilot, its slats bent but whole, and a sheet of boiler plate as thick as your thumb. On the dozer's blade, they'd take a lot."}},
+    {"id": "loggersDiary", "name": "Harlan Stover's day book", "from": "sawmill", "kind": "document", "paper": "loggersDiary", "card": {"look": "book", "color": "#3a2a1c", "label": "#c8b8a0", "line": "The mill foreman's day book, off his desk in the filing room. Board feet and wages in a square hand, and then, from August, something else."}},
+    {"id": "headSaw", "name": "The mill's head saw", "from": "sawmill", "kind": "item", "card": {"look": "plate", "color": "#4a4c4c", "label": "#1c1a18", "line": "Sixty inches of plate steel off the head rig, a tooth set in every gullet. On the front of the dozer's blade, it would go through whatever the blade was pushing."}},
+    {"id": "trapMap", "name": "The Rigsbys' trap map", "from": "moonshinersHoller", "kind": "document", "paper": "hollerTrapMap", "card": {"look": "note", "color": "#6a5c44", "label": "#2a2016", "line": "Pencil on the back of a feed sack: the holler, the branch, and an X for every trap. Not every one."}},
+    {"id": "copperCoil", "name": "The still's copper worm", "from": "moonshinersHoller", "kind": "item", "card": {"look": "capsule", "color": "#6a3c22", "label": "#1c1a18", "line": "Forty feet of copper tube wound tight, out of the flake stand, still warm. Wyatt says with a pump and the jugs from the shed you could make the dozer breathe fire."}},
+    {"id": "drillHead", "name": "The rock drill's head", "from": "mineshaft", "kind": "item", "card": {"look": "plate", "color": "#3c3a36", "label": "#c8c4b8", "line": "The chuck off a drifter drill and a cross bit as big as a bucket, made to go into a coal face all shift. On the front of the dozer it would go into anything."}}
   ]
 }

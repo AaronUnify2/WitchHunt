@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { WeaponState } from '../combat/WeaponState.js';
 import { slotOf } from './loadout.js';
 import { aimSlowdown } from '../combat/aimAssist.js';
-import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, meleeTarget, meleeTargets, partMultiplier, meleeFromBehind, helmetPart } from '../combat/hitscan.js';
+import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, meleeTarget, meleeTargets, partMultiplier, meleeFromBehind, helmetPart, inSwingHeight } from '../combat/hitscan.js';
 
 // Which part counts when several pellets of one shot land: the best one.
 const PART_RANK = { body: 0, helmet: 0.5, head: 1, weak: 2 }; // Session 17: 'helmet', a headshot an army helmet stopped
@@ -29,6 +29,13 @@ const PART_RANK = { body: 0, helmet: 0.5, head: 1, weak: 2 }; // Session 17: 'he
 const DEG_TO_RAD = Math.PI / 180;
 const SLOT_ACTIONS = ['weaponSlot1', 'weaponSlot2', 'weaponSlot3', 'weaponSlot4', 'weaponSlot5', 'weaponSlot6', 'weaponSlot7', 'weaponSlot8'];
 const MISS_CHECK_DISTANCE = 40; // metres: how far a missed shot looks for a tree or the ground to puff
+const NO_GROUND = { rayDistance: (origin, dir, max) => max }; // a swing isn't stopped by the ground between him and it
+
+// How much a gun's zoom slows the look when its config doesn't say (config.aiming.lookFloor: the most it can).
+function zoomLookScale(w, aiming) {
+  const floor = aiming.lookFloor ?? 1;
+  return floor + (1 - floor) * (w.aimFovMultiplier ?? 1);
+}
 
 export class Weapons {
   constructor(weaponsConfig, aimingConfig, aimAssistConfig, playerConfig, rng, bus) {
@@ -59,6 +66,9 @@ export class Weapons {
     this.spaceRays = new Map(); // Session 30: an interior's id -> (origin, dir, max) => how far a shot goes in it
     this.targetList = []; // reused: zombies plus targetable extras
     this.assistCfgAiming = { ...this.assistCfg, slowFactor: this.assistCfg.aimingSlowFactor };
+    this.meleeList = []; // reused by swingTargets
+    this.wayDir = { x: 0, y: 0, z: 0 };
+    this.assistClear = (t, dist) => this.clearWay(t.x, t.y, t.z, dist - t.r);
     this.reset();
   }
 
@@ -79,6 +89,8 @@ export class Weapons {
     this.requireRelease = true; // the click or tap that starts the game must not fire
     this.reloadHeld = null; // Session 20: seconds B has been held (null: not held)
     this.choosing = null; // the ammo type showing while B is held
+    this.fireWanted = 0; // Dec 22: a pull of the trigger, or a tap of reload, a moment too early still counts (seconds left)
+    this.reloadWanted = 0;
     this.swingTime = Infinity; // seconds since the last swing (view model)
     this.shotTime = Infinity; // seconds since the last shot (view model)
   }
@@ -108,6 +120,23 @@ export class Weapons {
   // Ignore the attack button until it's next released (game start, resume).
   holdFire() {
     this.requireRelease = true;
+    this.fireWanted = 0;
+    this.reloadWanted = 0;
+  }
+
+  // Dec 22: the gun's put by (onto the quad, or the controls gone elsewhere): out of the zoom, and the look, the
+  // view and the walk back to normal, which stayed as they were for the whole ride. A vehicle sets its own after.
+  holster() {
+    this.aiming = false;
+    this.zoom = 0;
+    this.meleeTimer = -1;
+    this.reloadHeld = null;
+    this.choosing = null;
+    this.player.fovMultiplier = 1;
+    this.player.scopeLookScale = 1;
+    this.player.lookScale = 1;
+    this.player.moveMultiplier = 1;
+    this.holdFire();
   }
 
   select(index) {
@@ -117,6 +146,8 @@ export class Weapons {
     this.index = next;
     this.reloadHeld = null;
     this.choosing = null;
+    this.fireWanted = 0;
+    this.reloadWanted = 0;
     this.switchTimer = this.cfg.switchSeconds;
     this.meleeTimer = -1;
     const kind = this.kindOf(this.id);
@@ -139,13 +170,17 @@ export class Weapons {
 
     const w = this.weapon;
     const ready = this.switchTimer <= 0;
+    this.bufferPresses(dt, input);
+    // Dec 22: bringing the gun up cuts a shell-by-shell reload short, once there's a shell in it.
+    if (ready && this.state.reloading && w.reloadStyle === 'single' && this.state.mag > 0 && input.wasPressed('aim')) this.state.cancelReload();
     // No shouldering the gun while reloading (Aaron, M6: the rounds came up to your face).
     this.aiming = ready && w.kind === 'hitscan' && !this.state.reloading && input.isDown('aim');
     const zoomTarget = this.aiming ? 1 : 0;
     this.zoom += (zoomTarget - this.zoom) * Math.min(1, this.aimingCfg.zoomSpeed * dt);
     this.player.fovMultiplier = 1 + ((w.aimFovMultiplier ?? 1) - 1) * this.zoom;
     // Session 10b: a scope slows the look with its zoom, so 4x isn't twitchy.
-    this.player.scopeLookScale = 1 + ((w.scopeLookScale ?? 1) - 1) * this.zoom;
+    // Dec 22: and every gun a little, by its own zoom (the sights crept under the crosshair twice as fast as it looked).
+    this.player.scopeLookScale = 1 + ((w.scopeLookScale ?? zoomLookScale(w, this.aimingCfg)) - 1) * this.zoom;
 
     if (ready) this.updateReload(dt, input);
     if (ready) this.updateFiring(input);
@@ -156,18 +191,28 @@ export class Weapons {
     this.updateAimAssist();
   }
 
+  // Dec 22: presses that come a moment early (mid-swap, between shots) are kept for config.weapons.buffer
+  // seconds, so a quick second pull isn't swallowed.
+  bufferPresses(dt, input) {
+    const b = this.cfg.buffer;
+    this.fireWanted = input.wasPressed('attack') ? b.fire : Math.max(0, this.fireWanted - dt);
+    this.reloadWanted = this.switchTimer > 0 && input.wasPressed('reload') ? b.reload : Math.max(0, this.reloadWanted - dt);
+  }
+
   // Session 20 (Aaron): tap B to reload; hold B to swap the ammo (once per
   // hold, round 31), and it reloads with the swap on release. Only when
   // there's another type to swap to: otherwise B reloads on the press.
   updateReload(dt, input) {
     const s = this.state;
     const c = this.cfg.ammoChoice;
+    const early = this.reloadWanted > 0 && !input.wasPressed('reload');
+    this.reloadWanted = 0;
     if (this.reloadHeld === null && !this.hasOtherAmmo()) {
       this.choosing = null;
-      if (input.wasPressed('reload')) this.reloadInHand();
+      if (early || input.wasPressed('reload')) this.reloadInHand();
       return;
     }
-    if (input.wasPressed('reload')) {
+    if (early || input.wasPressed('reload')) {
       this.reloadHeld = 0;
       this.swapped = false;
     }
@@ -241,6 +286,7 @@ export class Weapons {
   updateFiring(input) {
     if (this.requireRelease) {
       if (!input.isDown('attack')) this.requireRelease = false;
+      this.fireWanted = 0;
       return;
     }
     const w = this.weapon;
@@ -249,7 +295,7 @@ export class Weapons {
     if (w.kind === 'thrown') return; // Session 27: dynamite: combat/Dynamite.js lights and throws it
     if (w.kind === 'saw') return; // Session 28: the chainsaw: combat/Chainsaw.js revs it and cuts
     // Session 10b: automatic guns keep firing while the trigger is held.
-    const wants = w.kind === 'melee' || w.auto ? input.isDown('attack') : input.wasPressed('attack');
+    const wants = w.kind === 'melee' || w.auto ? input.isDown('attack') : w.kind === 'remote' ? input.wasPressed('attack') : this.fireWanted > 0;
     if (!wants) return;
     // M7: the detonator only signals (combat/Explosives.js sets the charges off).
     if (w.kind === 'remote') {
@@ -258,9 +304,11 @@ export class Weapons {
     }
     if (s.usesAmmo && s.mag === 0) {
       if (!this.reloadInHand() && input.wasPressed('attack')) this.bus.emit('weapon:empty');
+      this.fireWanted = 0;
       return;
     }
     if (!s.fire()) return;
+    this.fireWanted = 0;
     this.fireSlow = w.slowSeconds ?? this.cfg.fireSlowSeconds; // Session 27: the maul's heavier
     if (w.kind === 'melee') {
       this.meleeTimer = w.hitDelay;
@@ -341,13 +389,14 @@ export class Weapons {
     const fx = this.forward.x / flat;
     const fz = this.forward.z / flat;
     // Session 27: a heavy weapon cleaves through everything in its arc (the nearest first).
-    const hits = w.cleave > 1 ? meleeTargets(this.eye, fx, fz, this.targets(), w.reach, w.arcDegrees * DEG_TO_RAD, w.cleave) : [meleeTarget(this.eye, fx, fz, this.targets(), w.reach, w.arcDegrees * DEG_TO_RAD)].filter(Boolean);
+    const near = this.swingTargets(w.reach);
+    const hits = w.cleave > 1 ? meleeTargets(this.eye, fx, fz, near, w.reach, w.arcDegrees * DEG_TO_RAD, w.cleave) : [meleeTarget(this.eye, fx, fz, near, w.reach, w.arcDegrees * DEG_TO_RAD)].filter(Boolean);
     if (!hits.length) {
       // The maul's head into the ground (or the air): a thud and a jolt.
       if (w.thudShake) {
         this.player.shake(w.thudShake);
         this.bus.emit('weapon:thud', { id: this.id, x: this.eye.x + fx * w.reach * 0.7, z: this.eye.z + fz * w.reach * 0.7 });
-      }
+      } else this.clank(w);
       return;
     }
     let scale = 1;
@@ -362,9 +411,61 @@ export class Weapons {
     this.player.shake(w.shake ?? 0.15);
   }
 
+  // Dec 22: who a swing could reach at all: near enough, at his height (not
+  // the dead at the foot of the tower) and with no wall, door or trunk between
+  // (the shovel used to land straight through them). The chain-link doesn't
+  // stop it, as it doesn't stop a shot. Combat's chainsaw asks too.
+  swingTargets(reach) {
+    const out = this.meleeList;
+    out.length = 0;
+    const eye = this.eye;
+    for (const e of this.targets()) {
+      const d = Math.hypot(e.x - eye.x, e.z - eye.z);
+      if (d - e.hitRadius > reach || !inSwingHeight(eye.y, e)) continue;
+      const y = Math.max((e.y ?? 0) + 0.3, Math.min((e.y ?? 0) + e.height - 0.1, eye.y - 0.4));
+      if (this.clearWay(e.x, y, e.z, d - e.hitRadius)) out.push(e);
+    }
+    return out;
+  }
+
+  // Nothing solid between the eye and (x, y, z), over the first `reach` metres of the way there.
+  clearWay(x, y, z, reach) {
+    if (reach <= 0.05) return true;
+    const eye = this.eye;
+    const d = this.wayDir;
+    d.x = x - eye.x;
+    d.y = y - eye.y;
+    d.z = z - eye.z;
+    const len = Math.hypot(d.x, d.y, d.z) || 1;
+    d.x /= len;
+    d.y /= len;
+    d.z /= len;
+    return this.solidAlong(d, reach, NO_GROUND) >= reach - 0.05;
+  }
+
+  // How far along dir from the eye before something solid (an interior's walls, when he's in one), up to max.
+  solidAlong(dir, max, ground = this.ground) {
+    const eye = this.eye;
+    const inRoom = this.player.space ? this.spaceRays.get(this.player.space) : null;
+    if (inRoom) return inRoom(eye, dir, max);
+    this.colliders.query(eye.x + (dir.x * max) / 2, eye.z + (dir.z * max) / 2, max / 2 + 1, this.blockers);
+    return rayBlockers(eye, dir, this.blockers, max, ground);
+  }
+
+  // Dec 22: a swing that finds no one but does find a trunk, a wall or the ground: it rings, and jolts his arms.
+  clank(w) {
+    const t = this.solidAlong(this.forward, w.reach);
+    if (t >= w.reach) return;
+    const { eye, forward: f } = this;
+    this.player.shake(0.1);
+    this.bus.emit('weapon:clank', { id: this.id, x: eye.x + f.x * t, y: eye.y + f.y * t, z: eye.z + f.z * t });
+  }
+
   // Controller look slows over a zombie's body or head (stronger aimed).
+  // Dec 22: with a gun in hand only, not at a sprint, and only for a body he
+  // could hit (it used to drag the look over the dead behind walls and trees).
   updateAimAssist() {
-    if (!this.assistCfg.enabled) {
+    if (!this.assistCfg.enabled || this.weapon.kind !== 'hitscan' || this.player.sprinting) {
       this.player.lookScale = 1;
       return;
     }
@@ -385,7 +486,7 @@ export class Weapons {
       head.y = z.y + (z.headBottom + z.height) / 2;
       head.r = z.headRadius;
     }
-    this.player.lookScale = aimSlowdown(this.eye, this.forward, targets, this.aiming ? this.assistCfgAiming : this.assistCfg, n);
+    this.player.lookScale = aimSlowdown(this.eye, this.forward, targets, this.aiming ? this.assistCfgAiming : this.assistCfg, n, this.assistClear);
   }
 
   // Which rounds a gun fires (its config's `ammo`, else its own id).
@@ -536,7 +637,9 @@ export class Weapons {
 
   applyHit(target, amount, part, weapon, at, from) {
     if (target.takeHit) return target.takeHit(amount, part, weapon, at, from);
-    return this.enemies.damage(target, amount, part, weapon, at, from);
+    const killed = this.enemies.damage(target, amount, part, weapon, at, from);
+    if (!killed) this.enemies.provoke?.(target, this.player.position?.x ?? from.x, this.player.position?.z ?? from.z); // Dec 22
+    return killed;
   }
 
   // Debug: rounds into every pool (each shared pool once).

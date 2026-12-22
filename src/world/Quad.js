@@ -378,7 +378,7 @@ export class Quad {
     }
     if (!playing) {
       this.hud.prompt = '';
-      if (!this.riding) this.combat.sfx?.engine?.(false);
+      this.combat.sfx?.engine?.(false); // Dec 22: riding too: it droned on behind the pause menu (updateNoise starts it again)
       return;
     }
     const X = input.activeDevice === 'gamepad' ? 'X' : 'E';

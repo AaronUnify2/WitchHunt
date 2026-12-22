@@ -82,8 +82,19 @@ export class FamilyPlot {
       const k = this.pc.look.colors;
       this.ropeGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 5, 1, true).translate(0, -0.5, 0);
       this.ropeMat = new THREE.MeshLambertMaterial({ color: k.rope });
+      // Dec 22: as one heals, its rope glows and a bead of her green climbs it to the heart: where to look, and what to shoot.
+      this.beadGeo = new THREE.SphereGeometry(0.075, 6, 5);
+      this.beadMat = new THREE.MeshLambertMaterial({ color: k.heartOpen, emissive: k.heartOpen, emissiveIntensity: 1.4 });
+      this.beadMeshes = this.hearts.map(() => {
+        const m = new THREE.Mesh(this.beadGeo, this.beadMat);
+        m.visible = false;
+        scene.add(m);
+        return m;
+      });
       this.ropeMeshes = this.hearts.map((r) => {
-        const m = new THREE.Mesh(this.ropeGeo, this.ropeMat);
+        const m = new THREE.Mesh(this.ropeGeo, this.ropeMat.clone());
+        m.material.emissive.setHex(k.heartOpen);
+        m.material.emissiveIntensity = 0;
         m.position.set(r.x, r.y, r.z);
         scene.add(m);
         return m;
@@ -144,7 +155,15 @@ export class FamilyPlot {
         m.scale.set(1, len, 1);
         // The cylinder hangs down -y from the heart: turn -y onto the way to the neck.
         m.quaternion.setFromUnitVectors(DOWN, new THREE.Vector3(dx / len, dy / len, dz / len));
+        const healing = near && h.state === 'heal' && h.healing;
+        const climb = (h.t * this.pc.hanged.hearts.climb) % 1; // 0 at its neck, 1 at the heart
+        m.material.emissiveIntensity = healing ? 0.3 + 0.25 * Math.sin(climb * Math.PI) : 0;
+        const bead = this.beadMeshes[i];
+        bead.visible = healing;
+        if (healing) bead.position.set(neck.x - dx * climb, neck.y - dy * climb, neck.z - dz * climb);
       } else {
+        m.material.emissiveIntensity = 0;
+        this.beadMeshes[i].visible = false;
         m.scale.set(1, 0.85, 1); // the frayed end it fell from, hanging
         m.quaternion.identity();
       }
@@ -159,6 +178,7 @@ export class FamilyPlot {
     const k = this.pc.look.colors;
     const H = this.pc.hanged.hearts;
     const t = performance.now() / 1000;
+    const under = this.hanged.underCanopy();
     this.heartMeshes.forEach((m, i) => {
       m.visible = near;
       const { core, veins, petals } = m.userData;
@@ -185,8 +205,13 @@ export class FamilyPlot {
       const hurt = Math.min(1, h.wound / this.pc.hanged.woundAt);
       const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * H.pulse * (1 + hurt) + i)), 6);
       core.material.color.setHex(open ? k.heartOpen : k.heart);
-      core.material.emissiveIntensity = open ? 0.55 + beat * 0.9 : beat * 0.4;
-      veins.material.emissiveIntensity = (open ? 0.8 : 0.3) + beat * 0.8;
+      // Dec 22: a shut heart only glows from under the canopy, which is the only place it can be hit from.
+      const lit = open || under ? 1 : 0.12;
+      core.material.emissiveIntensity = open ? 0.55 + beat * 0.9 : beat * 0.4 * lit;
+      veins.material.emissiveIntensity = ((open ? 0.8 : 0.3) + beat * 0.8) * lit;
+      // And an open one can be heard.
+      if (open && near && beat > 0.5 && !m.userData.beating) this.combat?.sfx?.play?.('heartbeat', { x: m.position.x, z: m.position.z });
+      m.userData.beating = beat > 0.5;
       core.scale.setScalar((open ? 1.3 : 0.95) * (1 + beat * 0.14));
     });
   }
@@ -238,10 +263,15 @@ export class FamilyPlot {
 
   dispose() {
     this.hanged?.dispose();
-    for (const m of this.ropeMeshes ?? []) m.removeFromParent();
+    for (const m of this.ropeMeshes ?? []) {
+      m.removeFromParent();
+      m.material.dispose();
+    }
+    this.beadGeo?.dispose();
+    this.beadMat?.dispose();
     this.ropeGeo?.dispose();
     this.ropeMat?.dispose();
-    for (const m of [...(this.heartMeshes ?? []), ...(this.debrisMeshes ?? [])]) m.removeFromParent();
+    for (const m of [...(this.heartMeshes ?? []), ...(this.debrisMeshes ?? []), ...(this.beadMeshes ?? [])]) m.removeFromParent();
     for (const m of this.heartMeshes ?? []) m.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
     this.debrisGeo?.dispose();
     this.debrisMat?.dispose();

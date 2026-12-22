@@ -236,6 +236,14 @@ export function meleeTarget(eye, fx, fz, enemies, reach, arcRad) {
   return best;
 }
 
+// Dec 22: is a body at the swing's height? A swing covers from the ground he
+// stands on to over his head, `slack` metres either way (hills, a low deck):
+// not the dead at the foot of a tower he's up.
+export function inSwingHeight(eyeY, e, slack = 0.6, stand = 1.7) {
+  const feet = e.y ?? 0;
+  return feet <= eyeY + slack && feet + (e.height ?? 2) >= eyeY - stand - slack;
+}
+
 // Session 27: every target in a heavy swing's arc (the spike maul cleaves), nearest first, at most
 // `max`. The same test as meleeTarget's, for each.
 export function meleeTargets(eye, fx, fz, enemies, reach, arcRad, max = 3) {

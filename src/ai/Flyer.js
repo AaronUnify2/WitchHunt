@@ -236,7 +236,7 @@ export class Flyer {
       if (d < f.strikeRange) {
         // (strikeRamp: each rake that lands, the next is this much worse: a fight that can't be healed through.)
         const damage = f.strikeDamage + (f.strikeRamp ?? 0) * this.strikes++;
-        this.combat.hurtPlayer(damage, 1.5);
+        this.combat.hurtPlayer(damage, 1.5, { x: this.p.x, z: this.p.z });
         this.bus.emit('flyer:struck', { damage });
         this.strikeShow = f.strikeShowSeconds;
         this.begin('climb');

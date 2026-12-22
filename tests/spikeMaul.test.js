@@ -54,6 +54,10 @@ describe('the cleave', () => {
     const events = [];
     const w = new Weapons(config.weapons, config.aiming, config.aimAssist, config.player, null, { emit: (n, d) => events.push([n, d]) });
     w.reset();
+    w.meleeList = [];
+    w.wayDir = { x: 0, y: 0, z: 0 };
+    w.blockers = [];
+    w.colliders = { query: (x, z, r, out) => out };
     w.take('spikeMaul');
     w.selectId('spikeMaul');
     w.eye = new THREE.Vector3(0, 1.6, 0);

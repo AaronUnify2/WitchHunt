@@ -35,7 +35,7 @@
 // through the fence and doors and claw whatever's in the way.
 
 import { Zombie } from './Zombie.js';
-import { wearHelmet } from '../combat/hitscan.js';
+import { wearHelmet, rayBlockers } from '../combat/hitscan.js';
 import { ZombieBrain } from './ZombieBrain.js';
 import { PathRoutes } from './pathRoutes.js';
 import { MarchRoutes } from './marchRoutes.js';
@@ -46,6 +46,8 @@ import { buildHeight } from '../render/zombieLook.js';
 import { resolveCircles } from '../world/collision.js';
 
 const MODES = ['chase', 'search', 'wander', 'siege', 'march', 'linger', 'held', 'lured'];
+
+const ANY_GROUND = { rayDistance: (from, dir, max) => max }; // (canReach: the ground never gets in a swipe's way)
 
 export class EnemyManager {
   // cfg: the whole config (zombies, mutant, detection). world: { map,
@@ -68,6 +70,10 @@ export class EnemyManager {
     this.activeList = []; // alive zombies in the active tier
     this.candidates = []; // zombies close enough to be active (before the cap)
     this.nearby = [];
+    this.playerAt = null; // Dec 22: Tom this frame ({ x, y, z }), and scratch for canReach
+    this.reachFrom = { x: 0, y: 0, z: 0 };
+    this.reachDir = { x: 0, y: 0, z: 0 };
+    this.reachNear = [];
     this.frame = 0;
     this.nextSlot = 0;
     this.simMs = 0; // smoothed cost of update() (overlay)
@@ -91,9 +97,38 @@ export class EnemyManager {
     this.brain.keepOut = (x, z) => this.inKeepOut(x, z);
     this.onStrike = (zombie, barrier, hit = null) => {
       if (barrier) this.bus.emit('enemy:strikeDefence', { zombie, barrier, damage: zombie.attackDamage * this.stats.defenceDamage });
+      else if (!hit && !this.canReach(zombie)) return; // Dec 22: a wall, a door or a trunk between them takes the swipe
       // Nov 16: a mutant's move says its own damage and how it throws Tom (hit: { damage, push, hop, shake, kind }).
       else this.bus.emit('enemy:strike', { zombie, damage: (hit?.damage ?? zombie.attackDamage) * this.stats.damage, hit });
     };
+  }
+
+  // Dec 22: nothing solid between its chest and Tom's? (The chain-link doesn't count: hands come through it.)
+  canReach(z) {
+    if (z.space || !this.playerAt) return true;
+    const p = this.playerAt;
+    const from = this.reachFrom;
+    const dir = this.reachDir;
+    from.x = z.x;
+    from.y = z.y + 1.2;
+    from.z = z.z;
+    dir.x = p.x - z.x;
+    dir.y = (p.y ?? z.y) + 1.2 - from.y;
+    dir.z = p.z - z.z;
+    const d = Math.hypot(dir.x, dir.y, dir.z);
+    if (d < 0.3) return true;
+    dir.x /= d;
+    dir.y /= d;
+    dir.z /= d;
+    const near = this.colliders.query((z.x + p.x) / 2, (z.z + p.z) / 2, d / 2 + 0.5, this.reachNear);
+    return rayBlockers(from, dir, near, d, ANY_GROUND) >= d - 0.05;
+  }
+
+  // Dec 22: Tom's hit it and it's still standing: it comes for him, however far off he was (a shot from past its
+  // hearing left it strolling). Not one that's held, folded up, rising, or already after him.
+  provoke(z, x, zz) {
+    if (this.quiet || !z.alive || z.mode === 'held' || z.state === 'rise' || z.state === 'dormant' || z.state === 'wake' || z.move?.scripted) return;
+    this.brain.chase(z, x, zz, this.detCfg.gunfireMemory);
   }
 
   // Add up to `count` fresh zombies to the pool (never past population.max).
@@ -202,6 +237,11 @@ export class EnemyManager {
     // Round 1 plan #12 / #14: an encounter's dulled senses; a reused slot starts clear.
     slot.sightScale = 1;
     slot.screamT = 0; // Round 2: the Screamer's scream pose (ai/Screamers.js)
+    // Dec 22: a Screamer killed mid-strike left its stretched neck (and its scene's light) on the next one to use its place.
+    slot.stretch = 1;
+    slot.stretchW = 1;
+    slot.sceneLit = 0;
+    slot.lastStand = null;
     slot.deaf = false;
     this.brain.reset(slot, opts.mode ?? 'chase');
     return slot;
@@ -346,6 +386,10 @@ export class EnemyManager {
     const lod = this.cfg.lod;
     this.frame++;
     const senses = playerSenses(player, this.detCfg, this.stats.notice, this.senses);
+    const at = (this.playerAt ??= { x: 0, y: 0, z: 0 });
+    at.x = player.x;
+    at.z = player.z;
+    at.y = this.ground.heightAt(player.x, player.z);
     this.brain.tick(dt);
     this.assignTiers(player);
 
@@ -459,6 +503,10 @@ export class EnemyManager {
     const fromX = z.x;
     const fromZ = z.z;
     z.update(dt, player, this.onStrike);
+    if (z.swingStarted) {
+      z.swingStarted = false;
+      this.bus.emit('enemy:swing', { zombie: z });
+    }
     if (z.chargeStarted) {
       z.chargeStarted = false;
       this.bus.emit('enemy:charge', { zombie: z });

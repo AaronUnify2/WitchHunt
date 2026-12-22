@@ -25,7 +25,7 @@
 import { nightDanger, marchSpeed, threatPerZombie } from './danger.js';
 import { verdict, resolveAttack } from './nightResolver.js';
 import { secondsOfFire } from './turretMath.js';
-import { angleOf } from './stationLayout.js';
+import { angleOf, plainName } from './stationLayout.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
 export class NightWatch {
@@ -99,6 +99,11 @@ export class NightWatch {
         this.endAttacks();
         this.alarmOn = false;
         this.duskSecurity = null;
+      }),
+      // Dec 22: something's given way while he's home: which side, and the way to it.
+      bus.on('station:breached', ({ barrier }) => {
+        const at = this.station.barrierPosition(barrier);
+        if (at && (barrier.kind === 'fence' || barrier.kind === 'gate')) this.breach = { x: at.x, z: at.z, t: this.nc.breachSeconds, text: `${plainName(barrier.name).toUpperCase()} DOWN` };
       }),
       bus.on('player:respawned', () => this.reset()),
       // Session 15b (Aaron): the forecast waits for a cutscene to end (it came up
@@ -341,7 +346,10 @@ export class NightWatch {
       }
     }
     const home = d <= this.cfg.station.siege.baseRadius;
-    if (this.alarmOn && !home && this.combat.alive) this.combat.hud.alarm('STATION UNDER ATTACK', this.angleHome(c));
+    if (this.breach && playing) this.breach.t -= dt;
+    if (this.breach && this.breach.t <= 0) this.breach = null;
+    if (this.breach && home && this.combat.alive) this.combat.hud.alarm(this.breach.text, this.angleHome(this.breach));
+    else if (this.alarmOn && !home && this.combat.alive) this.combat.hud.alarm('STATION UNDER ATTACK', this.angleHome(c));
     else this.combat.hud.alarm(null);
   }
 

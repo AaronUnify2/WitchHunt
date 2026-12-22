@@ -312,6 +312,7 @@ export class NightTwo {
           const p = this.player.position;
           this.enemies.brain.chase(z, p.x, p.z, 60);
           this.mutants.push(z);
+          this.combat?.sfx?.play('mutantRoar', { x: at.x, z: at.z, range: 160 }); // Dec 22: he hears which side it's on
         }
         this.sendGroup(a, m.out + 4, m.escort);
         this.dialogue?.play(this.mutantIndex === 0 ? 'night2.mutant.ellen' : 'night2.mutant.wyatt');
@@ -502,9 +503,15 @@ export class NightTwo {
     if (this.state !== 'night') return;
     this.state = 'after';
     this.afterT = this.nc.afterDelay;
-    this.restoreOverrun();
-    // What's left of tonight's dead are strays now (dawn thins them like any).
-    for (const z of this.enemies.living) if (z.authored === 'night2') z.authored = null;
+    // Dec 22: the guard on the comms room stays up till finish(): one of the last few standing in it lost the run a
+    // moment after the night was won. Whatever's left inside the fence goes back into the ground; the rest are
+    // strays now (dawn thins them like any).
+    const L = this.station?.layout;
+    for (const z of this.enemies.living) {
+      if (z.authored !== 'night2') continue;
+      z.authored = null;
+      if (L && z.kind !== 'mutant' && Math.hypot(z.x - L.centre.x, z.z - L.centre.z) < L.radius) z.burrow?.();
+    }
     // (Nov 15: 'The yard goes quiet' is cut: Wyatt's line marks the end.)
   }
 

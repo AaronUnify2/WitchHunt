@@ -145,7 +145,7 @@ export class Explosives {
     // You.
     const p = this.player.position;
     const dp = Math.hypot(p.x - x, p.z - z);
-    if (dp <= e.radius) this.combat.hurtPlayer(e.playerDamage * falloff(dp), 3);
+    if (dp <= e.radius) this.combat.hurtPlayer(e.playerDamage * falloff(dp), 3, { x, z });
     this.player.shake(e.shake * Math.max(0.15, 1 - dp / (e.radius * 6)));
     enemies.alert(x, z, e.alert);
     this.combat.sfx.play('explosion', { x, z, range: e.alert });

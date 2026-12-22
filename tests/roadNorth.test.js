@@ -77,12 +77,12 @@ describe('the road north', () => {
     for (const p of props.poles) expect(roadDistance(map.road.north, p.x, p.z).distance).toBeGreaterThan(rc.width / 2 + 1);
   });
 
-  it('is shut on Day 1 by a fallen oak near the fork (it opens with the gas station trail, on day2)', () => {
+  it('is shut by a fallen oak near the fork till Ellen sends Tom up it (Dec 22: it opened on day2, and gave the tunnel away)', () => {
     const map = maps[0];
     const gates = gateLayout(map, MAP_DATA.cluster.gates, config.map.gates);
     const g = gates.find((x) => x.id === 'roadNorth');
     expect(g.kind).toBe('fallenTree');
-    expect(g.opensOn).toBe('day2');
+    expect(g.opensOn).toBe('tunnelCall');
     expect(roadDistance(map.road.north, g.x, g.z).distance).toBeLessThan(0.01);
     expect(roadDistance(map.road.north, g.x, g.z).along).toBeLessThan(80);
   });

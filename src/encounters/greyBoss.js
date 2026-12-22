@@ -341,7 +341,7 @@ export class GreyBoss {
     this.bolt.visible = true;
     this.sfx?.play('zap', P.position);
     this.combat.fx?.sparks?.(to.x, to.y, to.z);
-    this.combat.hurtPlayer(b.arc.damage, 1.5);
+    this.combat.hurtPlayer(b.arc.damage, 1.5, { x: g.x, z: g.z });
     const d = Math.hypot(P.position.x - g.x, P.position.z - g.z) || 1;
     P.push(((P.position.x - g.x) / d) * b.arc.push, ((P.position.z - g.z) / d) * b.arc.push, 1.2);
   }

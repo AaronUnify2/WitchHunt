@@ -147,6 +147,13 @@ export class ZombieBrain {
         return;
       }
     }
+    // Dec 22: he's up the station's tower, where none of them can reach him: the ones at the fence go for the family
+    // instead of standing at its foot.
+    if (senses.aloft && station && Math.hypot(station.x - z.x, station.z - z.z) <= station.baseRadius) {
+      z.memory = 0;
+      this.layIn(z, station);
+      return;
+    }
     if (sees) {
       this.chase(z, senses.x, senses.z, this.cfg.memorySeconds);
       if (pack) {
@@ -179,13 +186,18 @@ export class ZombieBrain {
         break;
     }
     if (station && Math.hypot(station.x - z.x, station.z - z.z) <= station.baseRadius) {
-      if (z.mode !== 'siege') this.setMode(z, 'siege');
-      z.goalX = station.x;
-      z.goalZ = station.z;
-      z.hasGoal = true;
+      this.layIn(z, station);
       return;
     }
     if (!ERRANDS.has(z.mode)) this.setMode(z, z.marcher ? 'march' : 'wander');
+  }
+
+  // Lay siege: to the family, through whatever's in the way (EnemyManager.routeAtStation).
+  layIn(z, station) {
+    if (z.mode !== 'siege') this.setMode(z, 'siege');
+    z.goalX = station.x;
+    z.goalZ = station.z;
+    z.hasGoal = true;
   }
 
   // A pack member follows a little behind its leader, each at its own spot

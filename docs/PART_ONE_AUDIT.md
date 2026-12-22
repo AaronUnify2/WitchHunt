@@ -12,29 +12,29 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 
 ## 1. Bugs (first)
 
-- [ ] **B1. Night 1 can go dead after a reload** [seen]. S. Save during Night 1 (walking into a clearing does it), reload, and no waves,
+- [x] **B1. Night 1 can go dead after a reload** [seen]. S. Save during Night 1 (walking into a clearing does it), reload, and no waves,
   no camera six and no sigil until dawn: `phase:night` is never sent again (`Game.applySave`, as dusk's is). Send it; a test.
-- [ ] **B2. Night 2 can be lost after it's been won** [seen]. S. The moment it ends, a leftover zombie in the comms room counts as an overrun again: THE STATION FELL. The guard
+- [x] **B2. Night 2 can be lost after it's been won** [seen]. S. The moment it ends, a leftover zombie in the comms room counts as an overrun again: THE STATION FELL. The guard
   stays up till the scene after it's finished, and what's left inside the wire goes back into the ground.
-- [ ] **B3. Stretched zombies** [seen]. S. Kill a Screamer mid-strike and the next zombie to use its place is up to 30% too tall, its head above where shots land.
+- [x] **B3. Stretched zombies** [seen]. S. Kill a Screamer mid-strike and the next zombie to use its place is up to 30% too tall, its head above where shots land.
 - [ ] **B4. Five guns make no sound when fired** [seen]. S. The hunting rifle and the pistol in Part One; the SMG, thermal rifle and auto shotgun
   after it. `Sfx` has recipes only for `rifle` and `shotgun`. A recipe each, and a test that every gun has one.
-- [ ] **B5. The quad keeps Tom's last look speed and zoom.** S. Mount with a zombie near the crosshair and the look stays at under half speed for the
+- [x] **B5. The quad keeps Tom's last look speed and zoom.** S. Mount with a zombie near the crosshair and the look stays at under half speed for the
   whole ride; mount while aiming and the view stays zoomed. `Weapons.holster()` as he gets on.
-- [ ] **B6. The shovel hits through walls and from the top of the tower** [seen]. S. `meleeTarget` ignores height and walls.
-- [ ] **B7. The outpost's hint names the wrong button** [seen]. S. "Y: the hunting rifle" fires a flare. It's RB.
-- [ ] **B8. The quad's engine drones on while paused** [seen]. S.
-- [ ] **B9. The campground fight can stall.** S. It waits for every last zombie with no marker and no timeout. Star the nearest one; a 150 s
+- [x] **B6. The shovel hits through walls and from the top of the tower** [seen]. S. `meleeTarget` ignores height and walls.
+- [x] **B7. The outpost's hint names the wrong button** [seen]. S. "Y: the hunting rifle" fires a flare. It's RB.
+- [x] **B8. The quad's engine drones on while paused** [seen]. S.
+- [x] **B9. The campground fight can stall.** S. It waits for every last zombie with no marker and no timeout. Star the nearest one; a 150 s
   timeout, as Night 1 has.
-- [ ] **B10. The wrong objective after retrying from dusk on Day 1.** S. "Go inside. Junie wants to talk to you", and she doesn't.
-- [ ] **B11. The tunnel's collapse can be found on Day 2,** a day before Ellen sends Tom to see. S. The oak across the road north stays till her call.
-- [ ] **B12. Messages run out behind the pause menu.** S. Toasts, hints and radio lines wait instead (`messagesHeld`).
-- [ ] **B13. "(draft)" is printed on papers and monitor cards** [seen]. S. 24 places.
-- [ ] **B14. The dead pilot is LT. D. HALE** [seen], Tom's surname. S. LT. D. KEANE.
-- [ ] **B15. Wyatt calls his father "Tom"** in two alarm lines [seen]. S.
-- [ ] **B16. Junie's Screamer tip is out of date.** S. Hitting it no longer stops the scream.
-- [ ] **B17. Earl's scanner calls "Checkpoint Two"** [seen]; the outpost is Checkpoint 7 everywhere else. S.
-- [ ] **B18. The store sign says 1971; Earl's diary opens it in 1989** [seen]. S.
+- [x] **B10. The wrong objective after retrying from dusk on Day 1.** S. "Go inside. Junie wants to talk to you", and she doesn't.
+- [x] **B11. The tunnel's collapse can be found on Day 2,** a day before Ellen sends Tom to see. S. The oak across the road north stays till her call.
+- [x] **B12. Messages run out behind the pause menu.** S. Toasts, hints and radio lines wait instead (`messagesHeld`).
+- [x] **B13. "(draft)" is printed on papers and monitor cards** [seen]. S. 24 places.
+- [x] **B14. The dead pilot is LT. D. HALE** [seen], Tom's surname. S. LT. D. KEANE.
+- [x] **B15. Wyatt calls his father "Tom"** in two alarm lines [seen]. S.
+- [x] **B16. Junie's Screamer tip is out of date.** S. Hitting it no longer stops the scream.
+- [x] **B17. Earl's scanner calls "Checkpoint Two"** [seen]; the outpost is Checkpoint 7 everywhere else. S.
+- [x] **B18. The store sign says 1971; Earl's diary opens it in 1989** [seen]. S.
 
 ## 2. Movement
 
@@ -42,46 +42,46 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
   Aaron asked for on the gun). One shared step.
 - [ ] **M2. Footsteps, and a landing.** M. Neither exists. Soft steps on that same beat, different on grass, dirt, boards and road, near silent crouched;
   a thud and a small dip on landing. (The dead hear Tom's steps already; the player can't.)
-- [ ] **M3. Early presses count.** S. A jump just before landing, a trigger pull just before the gun's ready, a reload during a swap: all dropped now.
+- [x] **M3. Early presses count.** S. A jump just before landing, a trigger pull just before the gun's ready, a reload during a swap: all dropped now.
 - [ ] **M4. Sprint feels like sprint.** S. The view eases about 6% wider; the gun lowers and tilts across, and snaps back to fire.
-- [ ] **M5. A stamina bar.** S. There's none: sprint just stops. A thin line under health, only while it isn't full; Tom's breath when it's gone.
+- [x] **M5. A stamina bar.** S. There's none: sprint just stops. A thin line under health, only while it isn't full; Tom's breath when it's gone.
 
 ## 3. Weapons and combat
 
-- [ ] **W1. Where a hit came from.** S-M. Every hit is the same red edge. A red arc on the side it came from; the edge's strength by the
+- [x] **W1. Where a hit came from.** S-M. Every hit is the same red edge. A red arc on the side it came from; the edge's strength by the
   damage; greyer when the armour took it.
-- [ ] **W2. Low ammo.** S. The count turns amber at a quarter of a magazine, red at none.
-- [ ] **W3. The crosshair shows the gun's spread.** S. The rifle and the shotgun have the same one now.
-- [ ] **W4. A helmet stopped it.** S. A headshot on a helmet shows the ordinary hit marker; a grey one.
-- [ ] **W5. Aiming slows the look a little** on the rifle and shotgun, by how far they zoom. S. Only scopes do now.
-- [ ] **W6. Aim assist lets go when it should.** S. Off with the shovel out, off while sprinting (it halves turning as Tom flees), and no pull toward
+- [x] **W2. Low ammo.** S. The count turns amber at a quarter of a magazine, red at none.
+- [x] **W3. The crosshair shows the gun's spread.** S. The rifle and the shotgun have the same one now.
+- [x] **W4. A helmet stopped it.** S. A headshot on a helmet shows the ordinary hit marker; a grey one.
+- [x] **W5. Aiming slows the look a little** on the rifle and shotgun, by how far they zoom. S. Only scopes do now.
+- [x] **W6. Aim assist lets go when it should.** S. Off with the shovel out, off while sprinting (it halves turning as Tom flees), and no pull toward
   zombies he can't see behind a wall. Its strength unchanged.
-- [ ] **W7. Aim cancels a shotgun reload** once a shell's in. S. Up to 2.2 s of nothing now.
-- [ ] **W8. The shovel strikes what's there.** S. A clank and dust on a tree, wall or car.
-- [ ] **W9. Healing answers.** S. "Health is full" / "Nothing to heal with"; a reminder of the button when Tom's badly hurt.
+- [x] **W7. Aim cancels a shotgun reload** once a shell's in. S. Up to 2.2 s of nothing now.
+- [x] **W8. The shovel strikes what's there.** S. A clank and dust on a tree, wall or car.
+- [x] **W9. Healing answers.** S. "Health is full" / "Nothing to heal with"; a reminder of the button when Tom's badly hurt.
 - [ ] **W10. The gun trails the view slightly** as he turns. S.
 - [ ] **W11. Spent cases** thrown from the rifle and shotgun. S.
-- [ ] **W12. Controller rumble,** if the tablet's browser has it: shots, hits, explosions, a mutant's slam. S. Off switch in the settings.
+- [x] **W12. Controller rumble,** if the tablet's browser has it: shots, hits, explosions, a mutant's slam. S. Off switch in the settings.
 
 ## 4. Enemies
 
-- [ ] **E1. The dead make a sound as they swing.** S. The half second before a swipe is silent, and so are a mutant's slam and backhand. A short growl, close up
+- [x] **E1. The dead make a sound as they swing.** S. The half second before a swipe is silent, and so are a mutant's slam and backhand. A short growl, close up
   only and sparingly (he had the enemies quietened).
-- [ ] **E2. A zombie that's shot comes for him.** S. One that's hit but not killed can stroll on now if the noise alone didn't turn it.
-- [ ] **E3. Swipes don't land through walls.** S.
-- [ ] **E4. Walking backwards doesn't beat every ordinary zombie.** S. They stop dead to swing and Tom's already out of reach. A step in as they swing. *Slightly harder.*
-- [ ] **E5. The outpost's soldiers climb up** instead of popping into view on their feet. S.
-- [ ] **E6. The grey's shots can be seen,** and its arcs stop at the wreck instead of passing through it. S.
-- [ ] **E7. The Pile's wind-ups can be heard.** S.
-- [ ] **E8. The Hanged show why they won't die.** S-M. Shots only hurt them; the hearts keep them up, and nothing says so. A green pulse climbs the rope as one
+- [x] **E2. A zombie that's shot comes for him.** S. One that's hit but not killed can stroll on now if the noise alone didn't turn it.
+- [x] **E3. Swipes don't land through walls.** S.
+- [x] **E4. Walking backwards doesn't beat every ordinary zombie.** S. They stop dead to swing and Tom's already out of reach. A step in as they swing. *Slightly harder.*
+- [x] **E5. The outpost's soldiers climb up** instead of popping into view on their feet. S.
+- [x] **E6. The grey's shots can be seen,** and its arcs stop at the wreck instead of passing through it. S.
+- [x] **E7. The Pile's wind-ups can be heard.** S.
+- [x] **E8. The Hanged show why they won't die.** S-M. Shots only hurt them; the hearts keep them up, and nothing says so. A green pulse climbs the rope as one
   heals, and an open heart beats aloud. The hearts still aren't lit from outside.
-- [ ] **E9. The dead under the home tower go for the fence** instead of milling below him to be shot. S. (The outpost's tower stays as it is: that's meant.)
+- [x] **E9. The dead under the home tower go for the fence** instead of milling below him to be shot. S. (The outpost's tower stays as it is: that's meant.)
 
 ## 5. Nights and the station
 
-- [ ] **N1. A breach at home can't be missed.** S. It's a small message and a sound that dies at 35 m, with the far fence 56 m off. "EAST FENCE DOWN" with an arrow for 5 s, and the sound carries.
-- [ ] **N2. Night 2's second mutant announces itself.** S. A roar from the trees; it just turns up now.
-- [ ] **N3. A dead fence lasts longer.** S. Ten zombies take a panel down in about 6 s with the power off; his note on it says "an evening, not minutes". Their claws at 40% on defences.
+- [x] **N1. A breach at home can't be missed.** S. It's a small message and a sound that dies at 35 m, with the far fence 56 m off. "EAST FENCE DOWN" with an arrow for 5 s, and the sound carries.
+- [x] **N2. Night 2's second mutant announces itself.** S. A roar from the trees; it just turns up now.
+- [x] **N3. A dead fence lasts longer.** S. Ten zombies take a panel down in about 6 s with the power off; his note on it says "an evening, not minutes". Their claws at 40% on defences.
   *Easier on Nights 1 and 2.*
 
 ## 6. Vehicles (the quad)
