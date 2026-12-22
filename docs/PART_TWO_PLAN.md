@@ -9,7 +9,7 @@ Marked **(his)** where it's Aaron's decision, **(mine)** where it's Claude's pro
 |---|---|---|
 | 1 | Junie's taken; the old church; the stairs; Junie home. *Unchanged* | Junie |
 | 2 | **The fence.** The grey's small cell goes into the fence box, and the fence comes up stronger than it's ever been. Ellen: they need more alien batteries; see if the downed ship has another **(his)** | A reason to go south |
-| 3 | **The alien ship.** Tom rides the quad there and the greys take it up with him **(his)**. A guard near the start has the shield **(his)**. Up the tower to the big core, then out through the hangar on the rebuilt quad | The shield and flit, the big core, the alien quad |
+| 3 | **The alien ship.** Tom rides the quad there and the greys take it up with him **(his)**. A guard near the start has the shield **(his)**. Up the tower to the big core, then out through the hangar on the rebuilt quad | The wristband (shield and flit), the big core, the alien quad, his first upgrade |
 | 4 | **The mega night**, as soon as he's home **(his)**. Far harder than any night so far **(his)** | They only just live |
 | 5 | **The family's plan.** They can't do that twice. Earl's Bigfoot, his maps, the army's dozer. Then the Mothman, called down on the fence at home | The way to the cave |
 | 6 | **The cave.** The Mothman dies, Bigfoot's freed, the Blessing's buried | The Blessing; the Caller's gone; the radio's clear |
@@ -31,15 +31,33 @@ now has a reason the player has just lived through. And the small cell working i
 - **The quad goes up with him (his).** He rides into the light and both are lifted. It's taken off him at the top, and he sees it carried away up the
   shaft. If he turns up on foot, the greys fetch it from wherever he left it. **(mine)**
 - **The scorched ring and "the quad's gone missing" are dropped. (mine)** He's seen where it went.
-- **The guard (his), and learning the powers without a word of text (mine).** On the first deck a guard bars the way. He puts his shield up and Tom's shots
-  splash on it; he flits across the floor at Tom. Keep shooting and the shield bursts. So Tom's seen both powers used on him before he picks them up.
-  Then one button picture, LB, once.
+- **The wristband (his).** It comes off a guard near the start, and has the shield and the flit in it from the first moment. The player's already watched the grey at
+  the crashed plane use both, so they should come naturally: nothing explains them but one button picture, LB, once. The guard uses both on him too, before he falls. **(mine)**
+- **The flit has to work aboard, then (mine).** Today it's switched off in the tower, because 18 metres would throw him off a deck. Instead it stops dead at an edge.
 - **Recharging aboard (mine).** The quad that fills the battery is at the top. The ship's glowing blue conduits fill it instead: stand by one and the light runs
-  across to him. He can't flit in the tower (he'd go over the edge), so aboard it's the shield.
+  across to him.
 - **The family's real voices aboard (mine).** Up there he's above whatever's jamming the south. On the ground it's still only the Caller.
 - **Once he has the core, the way he came in goes dark (mine).** Today he can leave without the quad, which would send him into the mega night with no way to
   refill the shield. The hangar becomes the only way out.
 - **He comes down at dusk (mine).** The ride home is the first flit in the open, along a road with a few of the dead on it, as the light goes.
+
+### Experience, and the first upgrade
+
+- **Fighting the aliens earns him experience, and by the time he's back at the workshop he has enough for one upgrade (his).** To choose from, for example: a grappling
+  hook, a better shield, a better flit. **(his)**
+- **It starts with the band (mine).** Nothing in Part One changes. What he kills gives off a wisp of light, and the band drinks it.
+- **He always has enough for one, never two (mine).** The fights he can't avoid aboard add up to the first price by themselves, so nobody comes home short, and the first
+  one's a real choice.
+- **How he knows, with no text or numbers on screen (mine):** the band on his wrist glows once there's enough to spend.
+- **He gets to spend it before the night (mine).** The mega night starts when he fits the core, so he picks the moment. What the night earns him he can spend in its breath, halfway.
+
+| Upgrade | First guess at what it does **(mine)** | When he'd want it |
+|---|---|---|
+| **Grappling hook** | Throws a line to the tree or post he's looking at and pulls him there | Out of a crowd; out to a thrower at the treeline |
+| **Better shield** | When it bursts, it throws back everything near him | Holding a hole in the fence |
+| **Better flit** | Goes through a mutant or a Hollow instead of being stopped by it | Getting through a wall of them |
+
+The hook's button (mine): LB again, with the stick pulled back. Forward is into them, back is out. One button, one hand.
 
 ## 4. The mega night
 
@@ -113,12 +131,13 @@ First guesses. With nothing dragged back, that's about 85 rifle hits (it's about
 2. **The two biggest set pieces come early.** What follows is a different kind of thing, one enemy instead of a crowd, and it mustn't feel like a step down.
 3. **Too much at once for the player.** That's why each new kind comes alone first. If wave 5 is a mess, the first fix is fewer kinds, not fewer dead.
 4. **The tablet.** The Pile, two Hollows and a full crowd at the lit-up station is the most the game will have drawn. Measure it before tuning anything.
-5. **Fifteen flits a battery** might be too many once the shield's part of the story (it was tripled for playing with on its own). Decide after he's played the night.
+5. **Upgrades on top of the shield.** Each fight after the ship has to be hard for a Tom who picked any one of the three.
+6. **Fifteen flits a battery** might be too many once the shield's part of the story (it was tripled for playing with on its own). Decide after he's played the night.
 
 ## The order to build it in
 
 1. **The new order, start to end:** what follows what, the ship's beam taking the quad up, the way out, dusk, the radio aboard, Ellen's lines. The night still the rough one.
-2. **The guard and the shield**, and the conduits.
+2. **The guard and the wristband**, the flit aboard, the conduits, experience and the three upgrades.
    *He can play from the fence to the mega night here.*
 3. **The three new dead**, each on the debug menu to meet alone.
 4. **The Pile with no charges**, on the debug menu.
@@ -128,7 +147,7 @@ First guesses. With nothing dragged back, that's about 85 rifle hits (it's about
 
 ## Kept for later, on purpose
 
-Upgrades of any kind, and how stealth feels. Separate talks.
+The upgrades past these first three, and what they cost. How stealth feels.
 
 ## For whoever builds it
 
@@ -139,6 +158,8 @@ Upgrades of any kind, and how stealth feels. Separate talks.
   'station:overrun' clears the run's save, so check the retry point is made at dusk.
 - **The Pile:** a second `Pile` with its own config over `config.pile`: no `charge`, no `bonus`, a longer `leash`, no `buried`, never `reel` (so the eyes never open). In `hitMass`,
   `shots.magicPerDamage` is scaled by `bodies / cfg.bodies` (0.1 at full, 2 at none); the tunnel's Pile stays as it is. `onExplosion` too. A flit sheds bodies the way `ram` does.
+- **The flit aboard:** `AlienShield.canDash` refuses `platform.tower`; `Player.updateDash` needs the tower's floors (`updateTower`, `stepBody`) and to stop at an edge.
+- **The band's upgrades** go with `alienShield` in the save (`AlienShield.save`).
 - **The radio aboard:** `config.comms` (`until: 'blessingBuried'`), open while `Mothership.inside`.
 - **Also carry the order:** `debug/storyStart.js`, `data/storyBoard.json` (blessing, mega, core), `data/progress.json`, the lines `mega.*`, `ship.*`, DESIGN's spine.
 - **Never add lights** for any of it: the lit valley is the fence's own glow and the fog's colour.
