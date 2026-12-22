@@ -56,7 +56,7 @@ export function hookTarget(cs, from, yaw, cfg) {
     const z = c.z - from.z;
     const d = Math.hypot(x, z);
     if (d > cfg.range || d < cfg.least) continue;
-    const s = (x * dx + z * dz) / d - d * 0.0004; // (nearer, of two in line)
+    const s = (x * dx + z * dz) / d - d * 0.0001; // (nearer, of two in line)
     if (s <= score) continue;
     score = s;
     best = { x: c.x, z: c.z, r: c.r, d };
@@ -79,6 +79,8 @@ export class AlienShield {
     this.unsubscribers = [
       this.bus.on('player:respawned', () => this.reset()),
       this.bus.on('player:kill', ({ zombie }) => this.kill(zombie.x, (zombie.y ?? 0) + 1, zombie.z, worthOf(zombie, this.cfg.drink))),
+      // The elite at the top of the ship: a full battery, and enough past it for the first upgrade.
+      this.bus.on('ship:elite', ({ x, y, z }) => this.kill(x, y, z, Math.max(this.cfg.drink.elite, this.cfg.battery.capacity - this.charge + Math.max(0, (this.price ?? 0) - this.xp)))),
       this.bus.on('alien:killed', ({ x, y, z, kind = 'grey' }) => this.kill(x, y + 0.6, z, this.cfg.drink[kind])),
     ];
     this.wisps = this.scene ? new BandWisps(this.cfg.wisps, this.scene) : null;

@@ -529,8 +529,20 @@ export function buildMothership(look, ship) {
   // the arrival pad
   const pad = ship.places.pad;
   b.put(new THREE.CylinderGeometry(1.6, 1.8, 0.12, 32), c.hullPale, pad.x, 0.06, pad.z);
-  glow.push({ geo: at(new THREE.TorusGeometry(1.5, 0.05, 6, 40).rotateX(Math.PI / 2), pad.x, 0.13, pad.z), color: g.cyan });
-  glow.push({ geo: at(new THREE.TorusGeometry(1.0, 0.03, 6, 32).rotateX(Math.PI / 2), pad.x, 0.13, pad.z), color: g.cyanDim });
+  // (Part Two: its light's its own, and the faint column over it: both go out as the core's pulled. That way down's shut.)
+  const padRing = new THREE.Mesh(mergeGeometries([at(new THREE.TorusGeometry(1.5, 0.05, 6, 40).rotateX(Math.PI / 2), pad.x, 0.13, pad.z), at(new THREE.TorusGeometry(1.0, 0.03, 6, 32).rotateX(Math.PI / 2), pad.x, 0.13, pad.z)]), new THREE.MeshBasicMaterial({ color: g.cyan }));
+  const padCol = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.45, 8, 24, 1, true), new THREE.MeshBasicMaterial({ color: g.cyan, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  padCol.position.set(pad.x, 4.1, pad.z);
+  // Part Two: the fields over the two ways up from deck 1 (mothershipTower.js 'gate').
+  const gateMat = new THREE.MeshBasicMaterial({ color: 0x5fd8ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const gateGeo = mergeGeometries((ship.gate ?? []).flatMap((s) => {
+    const flat = (r0, r1, a0, a1, y) => sectorGeo(r0, r1, a0, a1, y, y, { bottom: false, inner: false, outer: false, ends: false });
+    const out = [flat(s.r0, s.r1, s.a0, s.a1, s.y1 - 0.05)];
+    for (let r = s.r0 + 0.25; r < s.r1; r += 0.5) out.push(flat(r - 0.02, r + 0.02, s.a0, s.a1, s.y1 - 0.07));
+    return out;
+  }));
+  const gateM = new THREE.Mesh(gateGeo, gateMat);
+  gateM.renderOrder = 1;
 
   // ---- the hangar's beam: its pad, a faint column of light ----
   const beamAt = ship.places.beam;
@@ -665,7 +677,7 @@ export function buildMothership(look, ship) {
   // ---- sparks: a burst from each emitter now and then, falling slow in the low gravity ----
   const sparks = buildSparks(emitters);
 
-  group.add(sky.group, mesh, grateM, glowM, reactor, core, beamCol, ...stripMeshes, liftGroup, curioGroup, netM, winM, sparks.group, steam.group);
+  group.add(sky.group, mesh, grateM, glowM, reactor, core, beamCol, padRing, padCol, gateM, ...stripMeshes, liftGroup, curioGroup, netM, winM, sparks.group, steam.group);
   for (const { grp } of lootMeshes.values()) group.add(grp);
 
   let time = 0;
@@ -703,6 +715,14 @@ export function buildMothership(look, ship) {
         a.rotation.set(a.userData.dir * Math.atan2(span, liftSolid.hz * 1.6), 0, 0);
       }
     },
+    // Part Two: the arrival pad's light; the fields over the ways up from deck 1.
+    setPad(on) {
+      padRing.material.color.setHex(on ? g.cyan : 0x1a2228);
+      padCol.visible = Boolean(on);
+    },
+    setGate(on) {
+      gateM.visible = Boolean(on);
+    },
     setLooted(id) {
       const l = lootMeshes.get(id);
       if (l) l.seam.material.color.setHex(0x1a1a22);
@@ -712,6 +732,7 @@ export function buildMothership(look, ship) {
     update(dt, camera = null) {
       sparks.update(dt, (p) => api.onSpark?.(p));
       time += dt;
+      gateMat.opacity = 0.24 + 0.1 * Math.sin(time * 2.3) + 0.04 * Math.sin(time * 11);
       core.rotation.y += dt * 0.9;
       core.children[1].scale.setScalar(1 + Math.sin(time * 3) * 0.08);
       plasmaMat.uniforms.time.value = time;

@@ -13,7 +13,7 @@ function store() {
 
 describe('the end of Part One', () => {
   it('only Part One is released, and its card has its words', () => {
-    expect(config.release.part).toBe(1);
+    expect(config.release.part).toBeGreaterThan(1); // Part Two's out: play goes straight on
     const e = config.release.partOneEnd;
     for (const k of ['title', 'line', 'prompt']) expect(typeof e[k]).toBe('string');
   });

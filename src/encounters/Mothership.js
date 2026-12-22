@@ -5,8 +5,13 @@
 // once the dungeon is.
 //
 //  1. The crashed ship in its clearing (world/CrashedUfoSite.js), and beside
-//     it the beam. After the mega night, hold X in the beam: up (an interior:
-//     world/Interiors.js). Flag shipEntered.
+//     it the beam. Part Two (docs/PART_TWO_PLAN.md): open once Ellen's asked
+//     what else is in it (config.mothership.needs). Ridden into on Earl's quad,
+//     it lifts them both, and the quad's drawn up out of his hands; on foot,
+//     hold X. Either way the quad's theirs from then on. Up: an interior
+//     (world/Interiors.js). Flag shipEntered.
+//     On deck 1 the guard with the wristband (encounters/shipGuard.js): the
+//     shield and the flit; the ways up from there are shut till he has it.
 //  2. Aboard: the core hall is a tower (world/mothershipTower.js): a deck
 //     every 9 m round the reactor's glass column, low gravity throughout
 //     (Player.updateTower; config.mothership.physics). Up by the spiral stair
@@ -26,12 +31,13 @@
 //     the whole ship goes red.
 //  5. The ride: hold X at the quad, the lift lowers, and Tom drives it through
 //     the bay door into the hangar and onto the beam: down at the crash site on
-//     the alien quad (world/AlienQuad.js; quadReturned). The pad on deck 0 and
-//     the hangar's beam take him down on foot, too.
+//     the alien quad (world/AlienQuad.js; quadReturned), at dusk. The pad on
+//     deck 0 takes him down on foot till he has the core; then it's dark, and
+//     the quad's the only way.
 //  6. Home: the core into the fence box (base/Station.js fitShipCore).
 //
-// Saved through story flags (the side rooms' loot too). Saved aboard, Tom's put
-// back at the beam's foot; the greys aboard are back at their posts. Off in
+// Saved through story flags (the side rooms' loot too). Aboard, it saves as he takes the band and as he pulls the
+// core (saveState): a retry, or a run picked up, starts from there; the greys are back at their posts. Off in
 // Demo mode.
 //
 // Events: 'ship:entered', 'ship:alarm' { zone }, 'ship:core', 'ship:quad', 'ship:left'.
@@ -44,10 +50,11 @@ import { buildAlienQuad } from '../render/alienQuadModel.js';
 import { buildShipTower, LEVELS } from '../world/mothershipTower.js';
 import { towerShape } from '../world/towerShape.js';
 import { stepRide, newRide } from './shipRide.js';
+import { ShipGuard, deckSpot } from './shipGuard.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
 export const ID = 'mothership';
-export const SHIP_FLAGS = ['shipEntered', 'shipCoreTaken', 'quadReturned', 'shipCoreFitted'];
+export const SHIP_FLAGS = ['shipAsked', 'shipEntered', 'shieldTaken', 'shipCoreTaken', 'quadReturned', 'shipCoreFitted'];
 export const LOOT_FLAGS = { well1: 'shipLootWell1', well2: 'shipLootWell2', deck2: 'shipLootDeck2' };
 export const SHIP = buildShipTower();
 export const TOWER = towerShape(SHIP.solids);
@@ -189,7 +196,8 @@ class ShipRide {
     } else {
       this.cp = 0;
       this.q = newRide({ x: SHIP_PLACES.quad.x, y: TOP + LIFT_UP, z: SHIP_PLACES.quad.z }, -Math.PI / 2); // facing the bay door (+x)
-      this.lowering = rc.lowerSeconds;
+      this.lowering = s.liftAt > LIFT_DOWN + 0.05 ? rc.lowerSeconds : 0; // (the elite down, it's come down by itself: lowerQuad)
+      this.q.y = TOP + s.liftAt;
     }
     const p = s.player;
     p.riding = this;
@@ -199,8 +207,6 @@ class ShipRide {
     p.pitch = 0;
     s.sfx?.play('carDoor', p.position);
     s.sfx?.engine?.(true, 0);
-    const pad = s.device === 'gamepad';
-    s.combat?.hud?.pickup?.(pad ? 'Left stick to ride, L3 or A to boost (brake to cut it short). Down the runway to the beam: the jumps need speed, the big ones the boost' : 'WASD to ride, Shift or Space to boost (brake to cut it short). Down the runway to the beam: the jumps need speed, the big ones the boost');
     this.place(0);
   }
 
@@ -219,7 +225,6 @@ class ShipRide {
       this.blackout -= dt;
       if (this.blackout <= 0) {
         this.respawn();
-        s.notify?.(`Back at the checkpoint: ${RUNWAY.checkpoints[this.cp]?.name ?? 'the start'}`);
       }
     } else if (this.lowering > 0) {
       this.lowering = Math.max(0, this.lowering - dt);
@@ -289,7 +294,7 @@ class ShipRide {
       charge: 0,
       canOrb: false,
       inArc: true,
-      hint: `${pad ? 'L3/A boost · brake to cut it' : 'Shift/Space boost · brake to cut it'} · checkpoint: ${RUNWAY.checkpoints[this.cp]?.name ?? '-'}${this.falls ? ` · falls ${this.falls}` : ''}`,
+      hint: pad ? 'L3: boost' : 'Shift: boost',
     });
   }
 
@@ -366,6 +371,9 @@ export class Mothership {
     this.hold = new HoldAction(this.cfg.station.hold.releaseDrain);
     this.hold.init();
     this.ride = new ShipRide(this);
+    this.tower = TOWER;
+    this.guard = new ShipGuard(this.sc.guard, this);
+    this.cutscenes?.liveTargets?.set('shipQuadUp', () => this.riseAt());
     const h = this.cfg.crashedPlane.encounter.hit;
     const G = this.sc.greys;
     this.greys = SHIP.posts.map((p, i) => {
@@ -373,7 +381,7 @@ export class Mothership {
       const g = { i, zone: p.zone, role: p.role, stage: p.stage, waitAlarm: Boolean(p.waitAlarm), post: { x: p.x, y: p.y, z: p.z, facing: p.facing }, x: p.x, y: p.y, z: p.z, facing: p.facing, alive: true };
       g.health = mech ? G.mechanic.health : G.health;
       g.look = { active: true, x: 0, y: 0, z: 0, facing: p.facing, state: 'idle', timer: 0, walked: 0, flash: 0, stage: p.stage, seed: i * 1.7 };
-      g.target = { x: 0, y: 0, z: 0, targetable: false, alive: true, hitRadius: h.hitRadius, height: h.height, headBottom: h.headBottom, headRadius: h.headRadius, headshotMultiplier: h.headshotMultiplier, takeHit: (amount) => this.hitGrey(g, amount) };
+      g.target = { x: 0, y: 0, z: 0, targetable: false, alive: true, hitRadius: h.hitRadius, height: h.height, headBottom: h.headBottom, headRadius: h.headRadius, headshotMultiplier: h.headshotMultiplier, flitDamage: G.flitDamage, takeHit: (amount) => this.hitGrey(g, amount) };
       this.combat?.weapons?.extraTargets?.push(g.target);
       return g;
     });
@@ -411,8 +419,15 @@ export class Mothership {
     this.unsub = [
       this.bus.on('player:respawned', () => this.reset()),
       this.bus.on('weapon:fired', () => this.heardShot()),
+      this.bus.on('ship:riseTop', () => this.riseTop()),
+      this.bus.on('ship:elite', () => (this.lifting = this.sc.ride.lowerSeconds)),
     ];
     this.reset();
+  }
+
+  // The top deck's height in the ship's frame (the terminal's trailer stands on it: world/Terminal.js).
+  get topY() {
+    return TOP;
   }
 
   get beamAt() {
@@ -457,15 +472,21 @@ export class Mothership {
 
   reset() {
     this.ride?.eject();
+    this.rise = null;
+    this.quad?.setGone?.(this.has('shipEntered')); // they've had it since he first went up
     this.alerts = new Set(['deck2']); // the red zone, on alert from the start
     this.alarmed = false; // the ship-wide alarm (the panel, or the core)
     this.told = new Set();
+    this.lifting = 0;
     for (const g of this.greys ?? []) this.resetGrey(g);
-    // The quad he came home on: there if it's been taken down, wherever it was last left (it isn't saved).
+    this.guard?.reset();
+    // The quad he came home on: there if it's been taken down, where the save left it (AlienQuad.loadState), or at the beam's foot.
     if (this.has('quadReturned') && this.alienQuad?.stored && this.beamAt) this.alienQuad.place(this.beamAt.x + 4.5, this.beamAt.z + 1, 0);
   }
 
   resetGrey(g) {
+    if (g.home) Object.assign(g.post, g.home); // (the guard's flits move its post)
+    g.home = { ...g.post };
     const mech = g.role === 'mechanic';
     Object.assign(g, { x: g.post.x, y: g.post.y, z: g.post.z, facing: g.post.facing, t: 0, side: 1, off: 0, ax: 1, az: 0, suspicion: 0, leg: 0, alive: true, health: mech ? this.sc.greys.mechanic.health : this.sc.greys.health, seeT: 0, sees: false });
     g.state = this.alerts?.has(g.zone) && !mech && g.role !== 'lounger' ? 'post' : 'busy';
@@ -519,6 +540,9 @@ export class Mothership {
     this.model.setCore(!this.has('shipCoreTaken'));
     this.model.setReactor(this.has('shipCoreTaken') ? 0.25 : 1);
     for (const [id, flag] of Object.entries(LOOT_FLAGS)) if (this.has(flag)) this.model.setLooted(id);
+    this.model.setPad(!this.has('shipCoreTaken'));
+    this.guard.load(scene);
+    this.setGate(!this.has('shieldTaken'));
     scene.add(this.model.group);
     this.renderer = new AlienRenderer({ ...this.cfg.aliens.grey, albedo: this.sc.greyAlbedo ?? this.cfg.aliens.grey.albedo }); // (paler aboard: the ship's light is dim and blue)
     this.renderer.init(scene, this.greys.length);
@@ -550,6 +574,7 @@ export class Mothership {
       update: () => {},
       dispose: () => {
         this.ride.eject();
+        this.guard.dispose();
         this.model?.dispose();
         this.model = null;
         this.renderer?.dispose();
@@ -566,27 +591,176 @@ export class Mothership {
 
   // The lift's top, metres over the workshop's floor (solid and drawn).
   setLift(h) {
+    this.liftAt = h;
     SHIP.lift.y1 = TOP + h;
     this.model?.setLift(h);
+    if (this.quadShow && !this.ride?.riding) this.quadShow.root.position.y = this.floorY + TOP + h;
+  }
+
+  // The elite's down (encounters/shipElite.js): Tom's quad comes down to him on its lift.
+  updateLift(dt) {
+    if (!this.lifting || this.ride.riding) return;
+    this.lifting = Math.max(0, this.lifting - dt);
+    const k = 1 - this.lifting / this.sc.ride.lowerSeconds;
+    this.setLift(LIFT_UP + (LIFT_DOWN - LIFT_UP) * (k * k * (3 - 2 * k)));
+  }
+
+  // The fields over the ways up from deck 1.
+  setGate(shut) {
+    for (const s of SHIP.gate) s.off = !shut;
+    this.model?.setGate(shut);
   }
 
   onEnter() {
     this.set('shipEntered');
+    this.quad?.setGone?.(true);
+    this.hold1 = this.clock ? { phase: this.clock.phase } : null;
     // Back aboard: the alarms have settled, the greys are at their posts.
     this.alerts = new Set(['deck2']);
     this.alarmed = this.has('shipCoreTaken');
     if (this.alarmed) for (const z of SHIP.zones) this.alerts.add(z.id);
     for (const g of this.greys) this.resetGrey(g);
+    this.guard.reset();
     this.applyAlerts();
     if (this.sfx) this.sfx.muffled = 1;
     this.bus.emit('ship:entered');
-    this.notify?.('Light, then no weight, then a floor. A hall of glass and metal going up and up, and everything floats a little');
     if (!this.dialogue?.heard?.has('ship.up.wyatt')) this.dialogue?.play('ship.up.wyatt');
   }
 
   onLeave() {
     this.ride.eject();
+    this.resume = null;
     this.bus.emit('ship:left');
+  }
+
+  // ---- up the beam (Part Two) -------------------------------------------------------------------
+
+  // The way up is open.
+  get beamOpen() {
+    return this.has(this.sc.needs) && !this.has('quadReturned');
+  }
+
+  // He's in the light: up they go, the quad first, out of his hands.
+  startRise() {
+    if (this.rise || this.inside || !this.ready) return false;
+    const p = this.player;
+    const q = this.quad;
+    const mine = Boolean(q && p.riding === q);
+    if (mine) {
+      q.eject();
+      p.riding = null;
+    } else p.riding?.dismount?.();
+    const near = q && !q.gone && (mine || Math.hypot(q.x - this.beamAt.x, q.z - this.beamAt.z) < this.sc.rise.quadWithin);
+    this.rise = { t: 0, x: p.position.x, z: p.position.z, y: p.position.y, quad: near ? q : null, quadY: near ? q.mesh.position.y : 0 };
+    this.sfx?.play('zap');
+    if (!this.cutscenes?.play('ship.up', { onDone: () => this.riseTop() })) this.riseTop();
+    return true;
+  }
+
+  // Where he's looking: the quad going up over him (or just up).
+  riseAt() {
+    const m = this.rise?.quad?.mesh;
+    if (m) return { x: m.position.x, y: m.position.y + 0.5, z: m.position.z };
+    return { x: this.beamAt.x, y: this.world.ground.heightAt(this.beamAt.x, this.beamAt.z) + 30, z: this.beamAt.z };
+  }
+
+  updateRise(dt) {
+    const r = this.rise;
+    const c = this.sc.rise;
+    r.t += dt;
+    const k = Math.min(1, r.t / c.seconds);
+    const p = this.player;
+    p.position.x = r.x + (this.beamAt.x - r.x) * k * 0.6;
+    p.position.z = r.z + (this.beamAt.z - r.z) * k * 0.6;
+    p.position.y = r.y + c.height * k * k;
+    p.verticalSpeed = 0;
+    p.velocity.x = 0;
+    p.velocity.z = 0;
+    p.onGround = false;
+    if (!r.quad) return;
+    const q = r.quad;
+    const kq = Math.min(1, r.t / (c.seconds * 0.8));
+    q.mesh.position.y = r.quadY + c.quadHeight * kq * kq;
+    q.mesh.rotation.z = Math.sin(r.t * 1.3) * 0.12 * k;
+    q.mesh.rotation.x = -0.18 * k;
+  }
+
+  // The top of it: aboard.
+  riseTop() {
+    if (!this.rise) return;
+    if (this.rise.quad) {
+      this.rise.quad.mesh.rotation.z = 0;
+      this.rise.quad.mesh.rotation.x = 0;
+    }
+    this.rise = null;
+    this.enter();
+  }
+
+  // ---- saving aboard ------------------------------------------------------------------------------
+
+  // at: 'band' (deck 1, the band just taken), 'core' (the core's still in its socket). A save now, with Tom at the
+  // beam's foot for the world outside; loaded, it goes back up to there.
+  checkpoint(at) {
+    this.resume = at;
+    this.bus.emit('checkpoint:here', { label: 'the ship', x: this.beamAt.x + 2.4, z: this.beamAt.z, yaw: 0 });
+  }
+
+  saveState() {
+    return this.inside && this.resume ? { at: this.resume } : null;
+  }
+
+  loadState(d) {
+    this.resumeAt = d?.at ?? null;
+  }
+
+  // A run picked up aboard (after everything's been put back).
+  comeBack() {
+    const at = this.resumeAt;
+    this.resumeAt = null;
+    if (!at || !this.ready || this.inside) return;
+    if (!this.enter()) return;
+    this.resume = at;
+    const to = at === 'core' ? SHIP_PLACES.core : { ...deckSpot(-0.1 * Math.PI, 0, this.sc.guard.radius), y: LEVELS[1] };
+    const w = this.toWorld(to.x, to.z);
+    this.player.position.set(w.x, this.floorY + to.y + 0.1, w.z);
+    this.player.verticalSpeed = 0;
+  }
+
+  // The guard's wristband (encounters/shipGuard.js): on his wrist, and the way up opens.
+  takeBand() {
+    if (this.has('shieldTaken')) return;
+    this.guard.drop(null);
+    this.set('shieldTaken');
+    this.combat?.alienShield?.take?.(this.sc.guard.charge);
+    this.sfx?.play('boostReady');
+    this.setGate(false);
+    this.checkpoint('band');
+    this.teach();
+    this.bus.emit('ship:band', {});
+  }
+
+  // One picture of its button, till he's put it up; one of the stick with it, till he's flitted.
+  teach() {
+    const b = this.combat?.alienShield;
+    if (!b || !this.hint) return;
+    let up = false;
+    let flown = false;
+    const offs = [this.bus.on('shield:up', () => (up = true)), this.bus.on('player:flit', () => (flown = up = true))];
+    this.hint('LB', 'Q', () => up);
+    this.teaching = { next: () => up, then: () => this.hint('Left stick forward + LB', 'W + Q', () => flown), end: () => offs.forEach((off) => off?.()), flown: () => flown };
+  }
+
+  updateTeach() {
+    const t = this.teaching;
+    if (!t) return;
+    if (t.then && t.next()) {
+      t.then();
+      t.then = null;
+    }
+    if (t.flown()) {
+      t.end();
+      this.teaching = null;
+    }
   }
 
   enter() {
@@ -609,10 +783,6 @@ export class Mothership {
     for (const g of this.greys) if (g.zone === zone) this.alertGrey(g);
     this.applyAlerts();
     this.sfx?.play('shipAlarm');
-    if (!this.told.has('alarm')) {
-      this.told.add('alarm');
-      this.notify?.('A howl through the hull, and the light goes red');
-    }
     this.bus.emit('ship:alarm', { zone, why });
   }
 
@@ -662,12 +832,28 @@ export class Mothership {
   update(dt, input, playing, canInteract) {
     if (!this.ready || this.demo?.active) return;
     if (input) this.device = input.activeDevice;
+    const beam = this.site?.model?.beam;
+    if (beam) beam.visible = !this.has('quadReturned');
+    if (this.resumeAt) this.comeBack();
+    this.updateTeach();
+    if (this.rise) {
+      this.updateRise(dt);
+      return;
+    }
+    if (this.inside) this.holdClock();
+    else if (playing && this.quad && this.player.riding === this.quad && this.beamOpen && Math.hypot(this.player.position.x - this.beamAt.x, this.player.position.z - this.beamAt.z) < this.sc.rise.within) {
+      this.startRise();
+      return;
+    }
     if (this.inside && this.model) {
-      if (playing) this.updateGreys(dt);
+      if (playing) {
+        this.updateGreys(dt);
+        this.guard.update(dt, this.tom());
+        this.updateLift(dt);
+      }
       if (!this.inside || !this.model) return;
       this.model.update(dt, this.player.camera);
       this.renderer.update(this.greys.map((g) => g.look), dt);
-      this.updateTold();
       this.updateHallView(dt);
       // Off the runway's track on foot (it's no place to walk): back at the hangar's end.
       if (!this.ride.riding) {
@@ -677,7 +863,6 @@ export class Mothership {
           this.player.position.set(w.x, this.floorY + SHIP_PLACES.hangar.y + 0.2, w.z);
           this.player.onGround = false;
           this.player.verticalSpeed = 0;
-          this.notify?.("That drop's a long one. The runway's for the quad");
         }
       }
     }
@@ -703,17 +888,12 @@ export class Mothership {
     this.hallLight.fogFar = L.fogFar + (hv.fogFar - L.fogFar) * e;
   }
 
-  // The first sight of the lounge's windows, of the workshop.
-  updateTold() {
-    const z = zoneAt(this.tom());
-    if (z === 'lounge' && !this.told.has('lounge')) {
-      this.told.add('lounge');
-      this.notify?.('The whole forest, down there under the clouds. Somewhere in it, the station');
-    }
-    if (z === 'workshop' && !this.told.has('workshop')) {
-      this.told.add('workshop');
-      this.notify?.(this.has('quadReturned') ? 'The workshop, empty now' : "Earl's quad, up on a lift, glowing under the hood. Two of them at it with tools");
-    }
+  // No night falls while he's up here (he comes down at dusk): the clock waits at the end of what it's on.
+  holdClock() {
+    const c = this.clock;
+    if (!c) return;
+    const last = c.currentPhase.seconds - 2;
+    if (c.phaseElapsed > last) c.phaseElapsed = last;
   }
 
   updateGreys(dt) {
@@ -787,7 +967,6 @@ export class Mothership {
         if (g.t <= 0) {
           g.state = 'cower';
           if (!this.alarmed) {
-            this.notify?.('It slaps the panel on the wall. Every light in the ship goes red');
             this.alertAll('panel');
           }
         }
@@ -797,6 +976,8 @@ export class Mothership {
         k.facing = Math.atan2(tom.x - g.x, tom.z - g.z);
         break;
       default: {
+        // Part Two: the one with the band has more to it.
+        if (g === this.guard.g && this.guard.armed && this.guard.step(dt, tom, dist, k)) break;
         // Alert: aim, fire, sidestep.
         const before = g.off ?? 0;
         const { fired, d } = greyStep(g, tom, dt, a, g.sees);
@@ -831,7 +1012,7 @@ export class Mothership {
 
   hitGrey(g, amount) {
     if (!this.inside || !g.alive) return false;
-    g.health -= amount;
+    g.health -= g === this.guard.g ? this.guard.hit(amount) : amount;
     g.look.flash = this.cfg.aliens.grey.hitFlashSeconds;
     this.alertZone(g.zone, 'hit');
     this.alertGrey(g);
@@ -845,6 +1026,9 @@ export class Mothership {
     g.look.state = 'dying';
     g.look.timer = 0;
     g.target.targetable = false;
+    const at = this.toWorld(g.x, g.z);
+    if (g === this.guard.g && this.guard.armed) this.guard.died();
+    else this.bus.emit('alien:killed', { x: at.x, y: this.floorY + g.y, z: at.z, kind: g.role === 'mechanic' ? 'mechanic' : 'grey' });
     if (g.role !== 'mechanic') {
       const n = this.sc.greys.shells;
       if (!this.combat.weapons.addAmmo('alienShells', n)) this.combat.inventory?.addAmmo?.('alienShells', n);
@@ -864,30 +1048,27 @@ export class Mothership {
       if (!this.has('shipCoreTaken') && near(SHIP_PLACES.core, r + 0.6)) return { key: 'core', prompt: `Hold ${X}: pull the core out of the reactor`, busy: 'Pulling it free…', seconds: 2, act: () => this.takeCore() };
       const quadAt = { x: SHIP_PLACES.quad.x, y: TOP, z: SHIP_PLACES.quad.z };
       if (!this.has('quadReturned') && near(quadAt, 2.9)) {
-        if (!this.has('shipCoreTaken')) return { key: 'quad-info', prompt: "Your quad, rebuilt. The core first: that's what you came for", act: null };
-        return { key: 'quad', prompt: `Hold ${X}: lower the lift and ride it out`, seconds: 1.2, act: () => this.ride.start() };
+        if (!this.has('shipCoreTaken')) return { key: 'quad-info', prompt: 'Clamped to its lift', act: null };
+        return { key: 'quad', prompt: `Hold ${X}: ride it out`, seconds: 1.2, act: () => this.ride.start() };
       }
       for (const c of SHIP.curios) if (near({ ...c.at, y: TOP }, this.sc.curioRange)) return { key: c.id, prompt: `Hold ${X}: look at it`, seconds: 0.4, act: () => this.lookAt(c) };
       for (const l of SHIP.loot) if (!this.has(LOOT_FLAGS[l.id]) && near(l.at, r)) return { key: `loot-${l.id}`, prompt: `Hold ${X}: open it`, seconds: 0.8, act: () => this.takeLoot(l) };
-      if (near(SHIP_PLACES.beam, this.sc.ride.beamWithin)) {
-        const without = !this.has('quadReturned') && this.has('shipCoreTaken');
-        return { key: 'down', prompt: `Hold ${X}: step into the beam (down)${without ? ', without your quad' : ''}`, seconds: 0.8, act: () => this.leave() };
-      }
-      if (near(SHIP_PLACES.pad, r)) return { key: 'down', prompt: `Hold ${X}: step onto the pad (down)`, seconds: 0.8, act: () => this.leave() };
+      if (!this.has('shipCoreTaken') && near(SHIP_PLACES.pad, r)) return { key: 'down', prompt: `Hold ${X}: step onto the pad (down)`, seconds: 0.8, act: () => this.leave() };
       return null;
     }
     if (this.player.riding) return null;
     const p = this.player.position;
-    if (this.has('megaNightDone') && Math.hypot(p.x - this.beamAt.x, p.z - this.beamAt.z) < this.sc.beamRange) return { key: 'up', prompt: `Hold ${X}: step into the light`, seconds: 1.0, act: () => this.enter() };
+    if (this.beamOpen && Math.hypot(p.x - this.beamAt.x, p.z - this.beamAt.z) < this.sc.beamRange) return { key: 'up', prompt: `Hold ${X}: step into the light`, seconds: 1.0, act: () => this.startRise() };
     return null;
   }
 
   takeCore() {
+    this.checkpoint('core'); // (first: a retry finds it still in its socket)
     this.set('shipCoreTaken');
+    this.model?.setPad(false);
     this.model?.setCore(false);
     this.model?.setReactor(0.25);
     this.sfx?.play('pickup');
-    this.combat?.hud?.pickup?.("The ship's core: the size of a football, warm, heavier than it should be. Ellen's fence will never want for power again");
     this.dialogue?.play('ship.core.ellen');
     this.alertAll('core');
     this.bus.emit('ship:core');
@@ -917,14 +1098,13 @@ export class Mothership {
   // Down the beam on it: back on the ground at the crash site, on the alien quad.
   takeQuad() {
     this.ride.eject();
-    this.megaNight?.returnQuad?.();
-    if (!this.megaNight) this.set('quadReturned');
+    this.set('quadReturned');
     this.leave();
+    this.skipToPhase?.('dusk'); // (its checkpoint has him down here, on the quad he left with)
     const b = this.beamAt;
     this.alienQuad?.place?.(b.x + 4.5, b.z + 1, 0);
     this.alienQuad?.mount?.();
     this.sfx?.play('zap');
-    this.notify?.("Down the light on your own quad, or what they've made of it. It hums. It has guns");
     this.dialogue?.play('ship.quad.wyatt');
     this.bus.emit('ship:quad');
   }
@@ -934,7 +1114,7 @@ export class Mothership {
   addDebugItems(menu) {
     const cat = menu.category(DEBUG.story);
     cat.addItem(() => `The mothership: go up (${this.inside ? 'aboard' : this.has('shipCoreTaken') ? 'core taken' : 'not yet'})`, () => {
-      this.set('megaNightDone');
+      this.set(this.sc.needs);
       this.enter();
     });
     const spots = {
@@ -948,7 +1128,7 @@ export class Mothership {
     };
     for (const [name, at] of Object.entries(spots)) {
       cat.addItem(`The mothership: put me on ${name}`, () => {
-        this.set('megaNightDone');
+        this.set(this.sc.needs);
         if (!this.inside) this.enter();
         if (!this.inside) return;
         const w = this.toWorld(at.x, at.z);
@@ -969,7 +1149,9 @@ export class Mothership {
 
   // On the quad at a runway checkpoint (debug): aboard, the core taken, the quad back on its lift.
   debugRide(i) {
-    this.set('megaNightDone');
+    this.set(this.sc.needs);
+    this.set('shieldTaken');
+    if (!this.combat.alienShield?.has) this.combat.alienShield?.take?.(this.sc.guard.charge);
     this.set('shipCoreTaken');
     this.progress?.setFlag('quadReturned', false);
     this.ride.eject();

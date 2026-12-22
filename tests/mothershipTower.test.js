@@ -6,6 +6,7 @@ import { towerShape, stepBody } from '../src/world/towerShape.js';
 import { buildShipTower, arcsMinus, spansLess, CLEAR, LEVELS, R, TAU } from '../src/world/mothershipTower.js';
 
 const SHIP = buildShipTower();
+for (const s of SHIP.gate) s.off = true; // (Part Two: the guard's field over deck 2's holes, down once the band's his: tests/partTwo.test.js)
 const tower = towerShape(SHIP.solids);
 const PH = { ...config.mothership.physics, accel: config.player.acceleration, decel: config.player.deceleration, radius: config.player.radius };
 const DT = 1 / 30;

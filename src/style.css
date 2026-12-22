@@ -3101,3 +3101,25 @@ body.in-viewer .objective-banner {
 .pause.behind {
   visibility: hidden;
 }
+
+/* PART TWO, PART THREE, PART FOUR as each begins (ui/PartCard.js) */
+.part-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  text-align: center;
+  font-size: clamp(28px, 6.5vh, 64px);
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: #e9e6da;
+  text-shadow: 0 0 22px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+  z-index: 24;
+}
+
+.part-card.on {
+  opacity: 1;
+}

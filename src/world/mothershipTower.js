@@ -193,6 +193,8 @@ export function buildShipTower() {
   deck(LEVELS[1], holes1);
   deck(LEVELS[2], holes2);
   deck(LEVELS[3], holes3);
+  // Part Two: the two ways up from deck 1 are shut by a field of light, till the guard's band is his (encounters/shipGuard.js).
+  const gate = holes2.map((h) => add({ kind: 'ring', x: 0, z: 0, r0: BANDS[h.band][0], r1: BANDS[h.band][1], a0: h.a0, a1: h.a1, y0: LEVELS[2] - T, y1: LEVELS[2], style: 'gate', see: false, off: false }));
   // Rails round each hole (not on the side a route lands on).
   const holeRails = (y, h, landEnd) => {
     const [r0, r1] = BANDS[h.band];
@@ -529,6 +531,7 @@ export function buildShipTower() {
     curios,
     stairs,
     discs,
+    gate,
     wells,
     lounge,
     sofas,

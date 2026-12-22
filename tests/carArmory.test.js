@@ -44,7 +44,7 @@ describe('the set', () => {
   });
 });
 
-function rig(flags = ['shipCoreFitted']) {
+function rig(flags = ['blessingBuried']) {
   const set = new Set(flags);
   const lines = [];
   const said = [];

@@ -3350,6 +3350,7 @@ export const config = {
 
   // Nov 2026 (Aaron): the objective popped up top left when it changes (ui/ObjectiveBanner.js),
   // up long enough to read (a base plus so long a word, capped), then collapsing away.
+  partCard: { after: 1.2, seconds: 4.5 }, // Part Two (ui/PartCard.js): seconds after the part begins, and up for
   objectiveBanner: { label: 'NEW OBJECTIVE', read: { base: 3, perWord: 0.3, max: 9 } },
 
   // Placeholder sounds, synthesised with Web Audio. TO BE UPGRADED in the
@@ -4191,6 +4192,11 @@ export const config = {
 
   // Dec 22 (Aaron): the greys' shield and flit for Tom (combat/AlienShield.js). Debug menu only for now (Player).
   // One battery for both; only driving the alien quad fills it.
+  // Part Two: the alien terminal, towed home behind the alien quad (world/Terminal.js, render/terminalModel.js).
+  // hitch: metres behind the quad's middle; length: hitch to its axle. screen: [w, h] m; mast: m, stood up. yardInside:
+  // this far inside the fence to stand it up. range: how near he works it; drawWithin: the screen's drawn this near.
+  terminal: { hitch: 1.05, length: 1.6, screen: [1.5, 0.56], mast: 0.85, setUpSeconds: 1.9, takeSeconds: 0.9, range: 2.8, drawWithin: 26, yardInside: 1.5, radius: 0.85 },
+
   alienShield: {
     color: 0x5fd8ff, // the grey's own orb, a little greener
     // fillSeconds: of driving (over minSpeed m/s), empty to full.
@@ -5392,7 +5398,17 @@ export const config = {
     look: { beamOpacity: 0.16, glow: { cyan: 0x3ee8f0, purple: 0x9a5af0 }, colors: { earth: 0x2e261c, char: 0x1a1612, hull: 0x3e4260, hullPale: 0x565c80, hullDark: 0x262a3e } }, // Nov 26 (Aaron): the ship's cyan and purple, to match inside (was green and purple)
   },
   mothership: {
+    needs: 'shipAsked', // Part Two: the beam takes him from then on (was megaNightDone)
     beamRange: 2.2, // metres from the beam's middle on the ground: "step into the light"
+    // Part Two: ridden into on Earl's quad, the light lifts them both: within (m) starts it; seconds to the top, how
+    // high he goes, how high the quad does (m); a quad left within quadWithin of it goes too, if he's on foot.
+    rise: { within: 3.2, seconds: 2.3, height: 5, quadHeight: 13, quadWithin: 14 },
+    // Part Two: the guard on deck 1 with the wristband (encounters/shipGuard.js). shield: what it takes before it
+    // bursts; delay, refill: seconds left alone before it comes back, and to come back. radius: the balcony it keeps
+    // to. charge: how full the band is as Tom takes it. flit: first: seconds in; wait: between; every: how many round
+    // the deck before one at him; lean: the tell; lock: he can step off the line for this long at the end of it; past: metres on
+    // past where he was; hit: how near is hit; skid: seconds after one at him before it aims again.
+    guard: { color: 0x5fd8ff, shield: 90, health: 110, delay: 5, refill: 3, orb: 1.0, radius: 12.6, take: 1.3, charge: 0.5, flit: { first: 1.4, wait: [1.8, 3.2], every: 2, round: 0.55, reach: 12, lean: 0.75, lock: 0.3, past: 3, speed: 34, hit: 1.1, damage: 16, push: 7, skid: 1.6 } },
     interactRange: 1.6,
     light: { ambientDay: 2.7, ambientNight: 2.7, ambientColor: 0x90a8b6, fogColor: 0x070d10, fogNear: 22, fogFar: 100 }, // Nov 26: steel-teal, after the new core-hall picture (was violet)
     // Dec 1 (Aaron: the runway's hall didn't fully draw, its far walls were open night sky): in the hangar and the
@@ -5422,6 +5438,7 @@ export const config = {
     // for `step` s at `speed`, and aims again. The mechanics are unarmed: they run for the alarm panel.
     greys: {
       health: 70,
+      flitDamage: 200, // a flit into one kills it
       see: 22,
       aim: 0.9,
       after: 0.4,
@@ -5454,28 +5471,39 @@ export const config = {
     greyAlbedo: 0.6, // the greys' colours x this aboard (outdoors 0.3: the torch blows them white; here the light is dim and blue)
   },
 
-  // Build queue item 4: the missing quad and the mega night (encounters/MegaNight.js; story spine, beat 8).
-  // Scaffolding: every number a first guess. 6 waves of 24 is 144; with the stand-ins and what the Screamers
-  // call, about 150 (DESIGN: "about 150 zombies"; the M10.3 spike held 57 fps with 150 on the tablet).
+  // Part Two's end: the mega night (encounters/MegaNight.js; docs/PART_TWO_PLAN.md). First guesses, to be tuned by play.
   megaNight: {
-    ring: { inner: 1.1, outer: 1.9, color: 0x0c0a08, find: 7 }, // the scorch where the quad stood (metres); Tom finds it within `find`
-    callAfter: 4, // seconds after he finds the ring: the radio erupts
-    startWithin: 120, // metres from home's centre: the night begins as he gets back this near
-    waves: 6,
-    perWave: 24,
-    firstAfter: 4, // seconds into the night: the first wave
-    every: 30, // seconds between waves
-    ringMin: 26, // each wave comes from this far outside the fence...
+    duskHold: 600, // seconds dusk waits for him to get home from the ship and fit the core
+    pickUpAfter: 3, // a run picked up in the night: seconds before it starts again
+    her: { off: 0.62, out: 19 }, // where the witch stands as it lights up: radians round from the gate, metres outside the fence
+    first: 3, // seconds into the night: the first wave
+    // dead: ordinary ones, from all round. riotAt, throwersAt, hollowAt, screamerAt: 'gate', 'far' (the side of the
+    // station Tom isn't), 'left', 'right' of him, or 'screamer' (the riot dead round it). breath: seconds to himself
+    // once it's down. Aaron: "way more difficult than it has been": about 250 in all, before what the Screamers call.
+    waves: [
+      { dead: 35 },
+      { dead: 20, riot: 6, riotAt: 'gate' },
+      { dead: 20, throwers: 2 },
+      { dead: 20, hollows: 1, hollowAt: 'far', breath: 25 },
+      { dead: 25, screamers: 1, screamerAt: 'far', riot: 6, riotAt: 'screamer' },
+      { dead: 25, throwers: 2, throwersAt: 'left', hollows: 1, hollowAt: 'right' },
+      { dead: 30, hollows: 2, hollowAt: 'left', riot: 6, riotAt: 'gate', throwers: 1 },
+      { dead: 30, pile: true, screamers: 1, screamerAt: 'left', throwers: 2 },
+    ],
+    nextLeft: 4, // the next wave comes with this few left near home...
+    least: 8, // ...never before this many seconds...
+    most: 80, // ...and after this many whatever's left
+    ringMin: 26, // the ordinary dead come from this far outside the fence...
     ringMax: 52, // ...to this far
-    hollowWaves: [1, 3], // which waves (from 0) bring a Hollow
-    screamerWaves: [2, 4], // ...a Screamer
-    hangedWaves: [3], // ...a Hanged
-    hollow: { reach: 2.2 }, // metres from the wire: it tears the panel in front of it down
-    screamer: { back: 34, first: 6, every: 9, calls: 3, maxCalls: 5, healthScale: 0.4 }, // it stands this far outside the fence; its first shriek after `first` seconds, then every `every`; each brings `calls` more
+    riot: { out: 30, gap: 1.5 }, // metres outside the fence; between them, shoulder to shoulder
+    thrower: { out: 24, gap: 7, apart: 1.1 }, // apart: radians either side of him, one each side
+    hollow: { out: 34 },
+    screamer: { out: 32, guard: 3.4, maxCalls: 6 }, // guard: metres out from it the riot dead stand
+    pile: { out: 30 },
     nearHome: 110, // the dead within this of home count as still attacking
-    endLeft: 3, // every wave sent and this few left: dawn
-    timeout: 420, // seconds: dawn comes anyway
-    holdsOut: true, // SCAFFOLDING: the station can't be overrun during this night (the family survive it whatever happens); false once it's tuned
+    endLeft: 3, // the Pile down and this few left: dawn
+    last: 240, // seconds into the last wave: any stragglers out there come straight in
+    holdBeforeDawn: 30, // the clock waits this far short of dawn
   },
 
   // Build queue item 3: the Bigfoot cave (encounters/BigfootCave.js, world/bigfootCaveShape.js,
@@ -6306,6 +6334,7 @@ export const config = {
       // round at her), and where she gets off: `off` to the side Tom stepped to, `back` behind its middle.
       follow: { gap: 1.7, speed: 4.6, catchUp: 9, snap: 28, albedo: 0.3, seat: { y: 0.34, z: 0.96, off: 1.3, back: 1.1 } },
       homeRadius: 0, // metres past the fence's radius: inside it, the homecoming (0: at the fence)
+      shipAskAfter: 4, // Part Two: seconds after the plane's cell goes in the fence, Ellen asks what else the ship had
       cellAskAfter: 2.5, // Session 33: seconds after the homecoming, Ellen asks for the plane's power cell for the fence
       lineEvery: [40, 70], // seconds between Junie's lines on the walk home
       findDistance: 6.5, // metres from her Tom comes into the last clearing of the place beyond
@@ -6921,7 +6950,7 @@ export const config = {
   // At 2 the knockdown carries on into Part Two as it always has, and Part Two on the menu starts there
   // (waking at the wreck at dawn: debug/storyStart.js startFromLater 'planeDone'), a checkpoint of sorts.
   release: {
-    part: 1,
+    part: 4, // Part Two on is out for Aaron's play-tests: nothing stops at the end of Part One now, a title card comes up as each part begins (ui/PartCard.js)
     partOneEnd: { title: 'END OF PART ONE', line: 'Witch Hunt continues in Part Two, coming later.', prompt: 'A / Enter: back to the main menu' },
   },
 

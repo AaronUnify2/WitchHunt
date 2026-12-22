@@ -371,21 +371,24 @@ export class Station {
 
   // Session 25: the plane's cell into the fence box (the fence holds more, and it charges).
   fitPlaneCell() {
-    const added = this.state.fitPowerCell('planeCell');
+    this.state.fitPowerCell('planeCell');
     this.progress?.setFlag('planeCellFitted');
     this.renderer.pulseWire();
     this.combat.sfx.play('pickup');
-    return `The alien cell hums in the fence box: capacity ${this.state.capacity}, +${Math.round(added)} charge`;
+    return null; // (the wire says it)
   }
 
-  // Build queue item 5: the ship's core into the fence box.
+  // Build queue item 5: the ship's core into the fence box. Part Two: it's what starts the mega night
+  // (encounters/MegaNight.js), so it saves first, with the core still in his hands.
   fitShipCore() {
-    const added = this.state.fitPowerCell('shipCore');
+    const p = this.player?.position;
+    if (p) this.bus.emit('checkpoint:here', { label: 'the station', x: p.x, z: p.z, yaw: this.player.yaw });
+    this.state.fitPowerCell('shipCore');
     this.progress?.setFlag('shipCoreFitted');
     this.renderer.pulseWire();
     this.combat.sfx.play('pickup');
     this.bus.emit('station:shipCore');
-    return `The core settles into the fence box and every wire in the yard sings: capacity ${this.state.capacity}, +${Math.round(added)} charge`;
+    return null;
   }
 
   // Session 20 (Aaron): where Save and quit puts Tom back: in the cabin's

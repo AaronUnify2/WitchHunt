@@ -100,10 +100,10 @@ describe('its data', () => {
     for (const f of CAVE_FLAGS) expect(flags).toContain(f);
     const ids = new Set(dialogue.lines.map((l) => l.id));
     for (const id of ['cave.blessing.ellen', 'cave.blessing.junie', 'cave.blessing.wyatt', 'hint.caveGo']) expect(ids.has(id)).toBe(true);
-    expect(STORY_POINTS.map((s) => s.id)).toContain('megaNight');
-    expect(laterFlags('megaNight')).toContain('blessingBuried');
+    expect(STORY_POINTS.map((s) => s.id)).toContain('armory');
+    expect(laterFlags('armory')).toContain('blessingBuried');
     expect(laterFlags('cave')).not.toContain('mothmanDead');
-    for (const f of laterFlags('megaNight')) expect(flags).toContain(f);
+    for (const f of laterFlags('armory')) expect(flags).toContain(f);
     expect(config.maps.noneIn.bigfootCave).toBeTruthy();
   });
 });

@@ -233,7 +233,7 @@ export function towerShape(solids, { cell = 4 } = {}) {
     for (let i = ci(x - r); i <= ci(x + r); i++)
       for (let j = cj(z - r); j <= cj(z + r); j++)
         for (const s of grid[i * nz + j]) {
-          if (seen.get(s) === stamp) continue;
+          if (s.off || seen.get(s) === stamp) continue; // (off: a gate that's open)
           seen.set(s, stamp);
           out.push(s);
         }

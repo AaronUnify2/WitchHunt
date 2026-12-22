@@ -203,13 +203,15 @@ export const JUNIE_TOLD_FLAGS = ['junieTaken', 'familyAccount', 'junieClipSeen']
 export const CHURCH_FLAGS = ['churchVisited', 'plaqueRead', 'capsuleDug', 'capsuleOpened', 'capsuleRead', 'stairsKnown'];
 export const JUNIE_FOUND_FLAGS = ['stairsSeen', 'stairsMoths', 'stairsClimbed', 'junieFound'];
 
-export const PLAN_FLAGS = ['junieHome', 'cellAsked', 'planeCellFitted'];
+// Part Two's order (docs/PART_TWO_PLAN.md): the fence, the ship, the mega night; then the plan and the rest.
+export const FENCE_FLAGS = ['junieHome', 'cellAsked', 'planeCellFitted', 'shipAsked'];
+export const SHIP_TOP_FLAGS = ['shipEntered', 'shieldTaken'];
+export const SHIP_DONE_FLAGS = ['shipCoreTaken', 'shipElite', 'quadReturned'];
+export const MEGA_DONE_FLAGS = ['terminalHome', 'shipCoreFitted', 'megaNightStarted', 'megaNightDone'];
 export const DOZER_CAMP_FLAGS = ['familyPlan', 'earlMaps'];
 export const DOZER_HOME_FLAGS = ['dozerSeen', 'dozerKey', 'dozerBattery', 'dozerTaken', 'dozerHome'];
 export const ZAPPED_FLAGS = ['zapperStarted', 'mothmanHooked', 'mothmanZapped'];
 export const CAVE_DONE_FLAGS = ['caveFound', 'caveEntered', 'mothmanDead', 'bigfootFreed', 'blessingBuried'];
-export const MEGA_DONE_FLAGS = ['quadMissing', 'megaNightCalled', 'megaNightStarted', 'megaNightDone'];
-export const SHIP_DONE_FLAGS = ['shipEntered', 'shipCoreTaken', 'quadReturned', 'shipCoreFitted'];
 export const ARMORY_DONE_FLAGS = ['armorySeen', 'armoryLooted', 'turretFound', 'armoryDocs', 'sheriffFreed'];
 export const UTE_DONE_FLAGS = ['uteTaken', 'uteEscaped', 'sheriffHome'];
 
@@ -223,14 +225,16 @@ export const STORY_POINTS = [
   { id: 'church', label: 'The old church: told about Junie, the church ahead' },
   { id: 'stairs', label: 'The stairs: the 1903 account read, the stairs ahead (the moths keep them)' },
   { id: 'junieFound', label: 'Junie found: at the stairs, the quad beside you, the walk home ahead' },
-  { id: 'junieHome', label: 'Junie home: inside the gate (Ellen asks for the power cell)' },
-  { id: 'plan', label: "The family's plan: the cell fitted, the family waiting indoors" },
+  { id: 'junieHome', label: 'The fence: Junie home, inside the gate (Ellen asks for the power cell)' },
+  { id: 'ufo', label: "The ship: Ellen's asked; on Earl's quad, the crashed ship and its light ahead" },
+  { id: 'shipTop', label: 'The ship: at the top, the band on his wrist, the core in reach (the elite comes when he pulls it)' },
+  { id: 'shipHome', label: "Down from the ship at dusk: the core, the alien quad and its trailer, the road home" },
+  { id: 'megaNight', label: 'The mega night: home at dusk, the core in hand, the terminal still to stand up' },
+  { id: 'plan', label: "PART THREE. The family's plan: the morning after the mega night, the family indoors" },
   { id: 'dozerCamp', label: "The army's dozer: Earl's maps read, the crew's camp ahead" },
-  { id: 'dozerHome', label: 'The bug-zapper night: the dozer home, the fence box waiting' },
-  { id: 'cave', label: 'The Bigfoot cave: the Mothman zapped and gone north, the fence dead' },
-  { id: 'megaNight', label: 'The missing quad and the mega night: Bigfoot freed, the Blessing buried' },
-  { id: 'ufo', label: 'The crashed UFO: the mega night survived, the ship ahead, its beam standing' },
-  { id: 'armory', label: "The Car Armory: the ship's core fitted, the base's gate ahead" },
+  { id: 'dozerHome', label: 'The Mothman at home: the dozer home, the flares waiting' },
+  { id: 'cave', label: 'The Bigfoot cave: the Mothman zapped and gone north' },
+  { id: 'armory', label: "PART FOUR. The Car Armory: the Blessing buried, the base's gate ahead" },
   { id: 'ute', label: 'The ute chase: Sheriff freed, the alarms going' },
   { id: 'sheriffHome', label: "Sheriff home: the garage, the turret, his bench (the end of what's built)" },
 ];
@@ -240,7 +244,13 @@ export function laterFlags(point) {
   const down = PLANE_DOWN_FLAGS;
   const told = [...down, ...PLANE_DONE_FLAGS, ...JUNIE_TOLD_FLAGS];
   const found = [...told, ...CHURCH_FLAGS, ...JUNIE_FOUND_FLAGS];
-  const plan = [...found, ...PLAN_FLAGS];
+  const fence = [...found, ...FENCE_FLAGS];
+  const top = [...fence, ...SHIP_TOP_FLAGS];
+  const down2 = [...top, ...SHIP_DONE_FLAGS];
+  const plan = [...down2, ...MEGA_DONE_FLAGS];
+  const dozer = [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS];
+  const cave = [...dozer, ...ZAPPED_FLAGS];
+  const armory = [...cave, ...CAVE_DONE_FLAGS];
   switch (point) {
     case 'plane': return ['crossedCordon'];
     case 'greyDown': return [...down];
@@ -249,24 +259,26 @@ export function laterFlags(point) {
     case 'stairs': return [...told, ...CHURCH_FLAGS];
     case 'junieFound': return found;
     case 'junieHome': return [...found, 'junieHome'];
+    case 'ufo': return fence;
+    case 'shipTop': return top;
+    case 'shipHome':
+    case 'megaNight': return down2;
     case 'plan': return plan;
     case 'dozerCamp': return [...plan, ...DOZER_CAMP_FLAGS];
-    case 'dozerHome': return [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS];
-    case 'cave': return [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS, ...ZAPPED_FLAGS];
-    case 'megaNight': return [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS, ...ZAPPED_FLAGS, ...CAVE_DONE_FLAGS];
-    case 'ufo': return [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS, ...ZAPPED_FLAGS, ...CAVE_DONE_FLAGS, ...MEGA_DONE_FLAGS];
-    case 'armory': return [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS, ...ZAPPED_FLAGS, ...CAVE_DONE_FLAGS, ...MEGA_DONE_FLAGS, ...SHIP_DONE_FLAGS];
-    case 'ute': return [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS, ...ZAPPED_FLAGS, ...CAVE_DONE_FLAGS, ...MEGA_DONE_FLAGS, ...SHIP_DONE_FLAGS, ...ARMORY_DONE_FLAGS];
-    case 'sheriffHome': return [...plan, ...DOZER_CAMP_FLAGS, ...DOZER_HOME_FLAGS, ...ZAPPED_FLAGS, ...CAVE_DONE_FLAGS, ...MEGA_DONE_FLAGS, ...SHIP_DONE_FLAGS, ...ARMORY_DONE_FLAGS, ...UTE_DONE_FLAGS];
+    case 'dozerHome': return dozer;
+    case 'cave': return cave;
+    case 'armory': return armory;
+    case 'ute': return [...armory, ...ARMORY_DONE_FLAGS];
+    case 'sheriffHome': return [...armory, ...ARMORY_DONE_FLAGS, ...UTE_DONE_FLAGS];
     default: return [];
   }
 }
 
 // The points that put Tom just outside the cabin door, and those with the dozer parked outside the gate.
-const AT_HOME = new Set(['junieHome', 'plan', 'dozerHome', 'megaNight', 'sheriffHome']);
-const DOZER_AT_HOME = new Set(['dozerHome', 'megaNight', 'ufo', 'armory', 'ute', 'sheriffHome']);
-const AFTER_CAVE = new Set(['megaNight', 'ufo', 'armory', 'ute', 'sheriffHome']);
-const AFTER_SHIP = new Set(['armory', 'ute', 'sheriffHome']);
+const AT_HOME = new Set(['junieHome', 'megaNight', 'plan', 'dozerHome', 'sheriffHome']);
+const DOZER_AT_HOME = new Set(['dozerHome', 'armory', 'ute', 'sheriffHome']);
+const AFTER_CAVE = new Set(['armory', 'ute', 'sheriffHome']);
+const AT_ARMORY = new Set(['armory', 'ute', 'sheriffHome']);
 
 // The jump: the outpost cleared and explored, then on to `point`.
 //  - greyDown: at the crashed plane, the grey just shot, what it dropped still lying by it.
@@ -327,8 +339,14 @@ export function startFromLater(game, point, { quiet = false } = {}) {
     face(at.x, at.z, s.place.x, s.place.z);
     g.quad?.place?.(at.x + 3, at.z, g.player.yaw);
   }
-  // The plane's cell is in the fence box from 'plan' on, wherever the point puts Tom.
+  // Part Two: the band on his wrist from the ship's top on, with enough on it for the first upgrade once he's down.
+  if (flags.includes('shieldTaken') && g.alienShield) {
+    g.alienShield.give();
+    if (flags.includes('quadReturned')) g.alienShield.xp = g.alienShield.price ?? 0;
+  }
+  // The plane's cell is in the fence box from the ship on, wherever the point puts Tom; the ship's core after its night.
   if (flags.includes('planeCellFitted') && g.station.state.capacity < 1000) g.station.state.fitPowerCell?.('planeCell');
+  if (flags.includes('shipCoreFitted') && g.station.state.capacity < 3000) g.station.state.fitPowerCell?.('shipCore');
   g.cordonDozer?.reset();
   if (point === 'cave' && g.bigfootCave?.ready) {
     // South of the brush at the road's north end (north is -z), the machine facing into it, the fence dead.
@@ -339,25 +357,44 @@ export function startFromLater(game, point, { quiet = false } = {}) {
     g.player.teleport(b.x + 3.5, z + 1, 0);
     g.station.state.charge = 0;
   }
-  if (AFTER_CAVE.has(point)) {
-    g.roadNorth?.clearBrush?.('load');
-    // The quad was left at the clearing crew's camp when Tom took the dozer: that's where the ring is.
-    const s = g.dozerCampSite;
-    if (s?.place && g.megaNight && !g.megaNight.ring) {
-      const at = s.toWorld(3, -40);
-      g.megaNight.ring = { x: at.x, z: at.z };
-    }
-    g.megaNight?.reset();
-  }
+  if (AFTER_CAVE.has(point)) g.roadNorth?.clearBrush?.('load');
+  g.megaNight?.reset();
   g.bigfootCave?.reset();
+  g.mothership?.reset(); // (the quad's theirs once he's been up)
   if (point === 'ufo' && g.mothership?.ready) {
+    // On the road in, sat on Earl's quad.
     const s = g.ufoSite;
     const at = s.toWorld(0, -44);
     face(at.x, at.z, s.place.x, s.place.z);
+    g.quad?.place?.(at.x, at.z, g.player.yaw);
+    g.quad?.mount?.();
+  } else if (point === 'shipTop' && g.mothership?.ready) {
+    g.mothership.loadState({ at: 'core' }); // (it goes up on the next frame)
+  } else if (flags.includes('quadReturned') && !AT_ARMORY.has(point) && g.alienQuad) {
+    // The alien quad: at the beam's foot, or home in the yard; the terminal hitched to it till it's been stood up.
+    const L = g.station.layout;
+    if (point === 'shipHome') {
+      const b = g.mothership.beamAt;
+      g.alienQuad.place(b.x + 4.5, b.z + 1, 0);
+      g.player.teleport(b.x + 4.5, b.z + 1, 0);
+      g.alienQuad.mount?.();
+    } else {
+      const out = L.quadOut ?? { x: L.gate.mid.x, z: L.gate.mid.z };
+      const dx = L.centre.x - out.x;
+      const dz = L.centre.z - out.z;
+      const l = Math.hypot(dx, dz) || 1;
+      const r = L.radius - 4.5;
+      g.alienQuad.place(L.centre.x - (dx / l) * r, L.centre.z - (dz / l) * r, Math.atan2(-dx, -dz));
+    }
   }
-  if (AFTER_SHIP.has(point)) {
-    const st = g.station.state;
-    if (st.capacity < 3000) st.fitPowerCell?.('shipCore');
+  if (flags.includes('terminalHome') && g.terminal) {
+    const d = g.station.layout.cabin.frontDoor;
+    const c = g.station.layout.centre;
+    const l = Math.hypot(d.x - c.x, d.z - c.z) || 1;
+    g.terminal.loadState({ x: d.x + ((d.x - c.x) / l) * 2.4 + ((d.z - c.z) / l) * 3.4, z: d.z + ((d.z - c.z) / l) * 2.4 - ((d.x - c.x) / l) * 3.4, yaw: 0, turn: Math.atan2(d.x - c.x, d.z - c.z) + 0.6 });
+  } else g.terminal?.reset();
+  if (point === 'shipHome' || point === 'megaNight') g.skipToPhase?.('dusk');
+  if (AT_ARMORY.has(point)) {
     // Outside the Car Armory's gate, the alien quad he rode there beside him; or, Sheriff freed, at the cage.
     const s = g.armorySite;
     if (s?.place) {
@@ -375,7 +412,6 @@ export function startFromLater(game, point, { quiet = false } = {}) {
     g.combat.inventory.addScrap?.(80); // (something to spend at his bench)
   }
   g.uteChase?.reset();
-  g.mothership?.reset();
   if (DOZER_AT_HOME.has(point) && g.cordonDozer?.ready) {
     // parked outside the gate, its blade toward home
     const L = g.station.layout;
@@ -388,7 +424,6 @@ export function startFromLater(game, point, { quiet = false } = {}) {
     g.dozer.locked = false;
     const st = g.station.state;
     if (point === 'dozerHome') st.charge = Math.max(st.charge, st.capacity * 0.6); // the night needs a fence;
-    else if (!AFTER_SHIP.has(point)) st.charge = 100; // after it there's little, until the ship's core
   }
   g.bugZapper?.reset();
   g.stairs?.reset();

@@ -1,158 +1,180 @@
-// Build queue item 4: the missing quad and the mega night (encounters/MegaNight.js), scaffolding.
+// The mega night (encounters/MegaNight.js; docs/PART_TWO_PLAN.md): eight waves, straight after the ship's core goes in.
 import { describe, it, expect } from 'vitest';
 import { config } from '../src/config.js';
-import { MegaNight, megaPlan, megaTotal, segmentAt, megaOver, MEGA_FLAGS } from '../src/encounters/MegaNight.js';
+import { MegaNight, waveCount, megaTotal, nextWave, megaOver, bearingOf, MEGA_FLAGS } from '../src/encounters/MegaNight.js';
 import { laterFlags } from '../src/debug/storyStart.js';
 import dialogue from '../src/data/dialogue.json';
 import progress from '../src/data/progress.json';
+import cutscenes from '../src/data/cutscenes.json';
 
 const M = config.megaNight;
 
 describe('the plan', () => {
-  it('is about 150 of the dead, in waves, with the three new kinds in them', () => {
-    const plan = megaPlan(M);
-    expect(plan.length).toBe(M.waves);
-    const total = megaTotal(plan);
-    expect(total).toBeGreaterThanOrEqual(140);
-    expect(total).toBeLessThanOrEqual(165);
-    expect(plan.reduce((n, w) => n + w.hollows, 0)).toBeGreaterThan(0);
-    expect(plan.reduce((n, w) => n + w.screamers, 0)).toBeGreaterThan(0);
-    expect(plan.reduce((n, w) => n + w.hanged, 0)).toBeGreaterThan(0);
-    for (let i = 1; i < plan.length; i++) expect(plan[i].at - plan[i - 1].at).toBe(M.every);
-    expect(plan.at(-1).at).toBeLessThan(M.timeout);
+  it('is eight waves, over 200 of the dead, each new kind on its own before they mix, and the Pile last', () => {
+    expect(M.waves.length).toBe(8);
+    expect(megaTotal(M.waves)).toBeGreaterThan(200);
+    const first = (k) => M.waves.findIndex((w) => w[k]);
+    const kinds = ['riot', 'throwers', 'hollows', 'screamers'];
+    const at = kinds.map(first);
+    expect(new Set(at).size).toBe(kinds.length); // never two new things at once
+    expect(first('riot')).toBeGreaterThan(0); // and it opens with ones he knows
+    expect(M.waves.findIndex((w) => w.pile)).toBe(M.waves.length - 1);
+    expect(M.waves.filter((w) => w.breath).length).toBe(1);
+    expect(waveCount(M.waves[0])).toBe(35);
   });
 
-  it('finds the fence panel at a bearing, wrap-around included', () => {
-    const segs = [{ a0: 0.2, a1: 1.2 }, { a0: 1.2, a1: 2.4 }, { a0: 5.9, a1: 6.5 }];
-    expect(segmentAt(segs, 0.5)).toBe(0);
-    expect(segmentAt(segs, 2)).toBe(1);
-    expect(segmentAt(segs, 6.0)).toBe(2);
-    expect(segmentAt(segs, 0.1)).toBe(2); // past 2 pi
-    expect(segmentAt(segs, 3.5)).toBe(-1);
+  it('sends the next when few are left, never straight away, or when it has been long enough', () => {
+    expect(nextWave({ t: 20, left: 3, m: M })).toBe(true);
+    expect(nextWave({ t: 2, left: 0, m: M })).toBe(false);
+    expect(nextWave({ t: 20, left: 25, m: M })).toBe(false);
+    expect(nextWave({ t: M.most, left: 25, m: M })).toBe(true);
   });
 
-  it('ends when the last wave is in and few are left, or at its time', () => {
-    const base = { sent: 6, waves: 6, left: 2, endLeft: 3, t: 100, timeout: 420 };
+  it('ends only when the Pile and the last of them are down', () => {
+    const base = { sent: 8, waves: 8, pile: false, left: 2, endLeft: 3 };
     expect(megaOver(base)).toBe(true);
-    expect(megaOver({ ...base, left: 20 })).toBe(false);
-    expect(megaOver({ ...base, sent: 5 })).toBe(false);
-    expect(megaOver({ ...base, sent: 2, left: 60, t: 421 })).toBe(true);
+    expect(megaOver({ ...base, pile: true })).toBe(false);
+    expect(megaOver({ ...base, left: 9 })).toBe(false);
+    expect(megaOver({ ...base, sent: 7 })).toBe(false);
+  });
+
+  it("knows the side of the station he isn't on", () => {
+    const ctx = { gate: 0.5, tom: 1, rng: () => 0.5 };
+    expect(bearingOf('gate', ctx)).toBe(0.5);
+    expect(Math.cos(bearingOf('far', ctx) - 1)).toBeCloseTo(-1);
+    expect(Math.sin(bearingOf('left', ctx) - 1)).toBeCloseTo(1);
+    expect(Math.sin(bearingOf('right', ctx) - 1)).toBeCloseTo(-1);
   });
 });
 
-function rig(flags = ['blessingBuried']) {
+function rig(flags = ['quadReturned']) {
   const set = new Set(flags);
   const lines = [];
-  const said = [];
-  const spawned = { planned: 0, zombies: [] };
+  const played = [];
+  const events = [];
   const handlers = {};
-  const bus = { on: (e, fn) => { handlers[e] = fn; }, emit: (e, p) => handlers[e]?.(p) };
-  const quad = { x: 400, z: 300, gone: false, riding: false, setGone(g) { this.gone = g; } };
-  const segments = Array.from({ length: 8 }, (_, i) => ({ a0: (i * Math.PI) / 4, a1: ((i + 1) * Math.PI) / 4 }));
-  const state = { segments: segments.map(() => ({ health: 100 })) };
-  const enemies = { living: [], spawnPlanned: () => { spawned.planned++; return 1; }, spawnZombie: (x, z, o) => { const zb = { x, z, alive: true, ...o }; spawned.zombies.push(zb); return zb; } };
-  const player = { position: { x: 0, y: 0, z: 0 } };
+  const bus = { on: (e, fn) => { (handlers[e] ??= []).push(fn); }, emit: (e, p) => { events.push(e); for (const fn of handlers[e] ?? []) fn(p); } };
+  const enemies = { living: [], spawnPlanned: (plan, x, z, o) => { const zb = { x: x + o.ringMin, z, alive: true, mode: o.mode }; enemies.living.push(zb); return 1; } };
+  const siege = [];
+  const add = (kind, x, z) => { const zb = { siege: kind, x, z, alive: true, mode: 'chase' }; siege.push(zb); enemies.living.push(zb); return zb; };
+  const siegeDead = { spawn: add, clear() {} };
+  const screams = [];
+  const screamers = { spawn: (x, z, o) => { screams.push({ x, z, o }); return add('screamer', x, z); } };
+  const siegePile = { alive: false, lastStanding: 0, started: null, start(x, z, facing, o) { this.started = { x, z, facing, o }; this.alive = true; }, stop() { this.alive = false; } };
+  const clock = { phase: 'dusk', phaseElapsed: 0, currentPhase: { seconds: 100 } };
   let nights = 0;
   let dawns = 0;
+  const cutscenesFake = { active: false, namedAnchors: new Map(), play: (id, o) => { played.push(id); cutscenesFake.onDone = o.onDone; return true; } };
+  const player = { position: { x: 0, y: 0, z: 10 } };
   const m = new MegaNight(config, bus);
-  m.init({ ground: { heightAt: () => 0 }, player, quad, station: { overrunEnabled: true, layout: { centre: { x: 0, z: 0 }, radius: 28, segments }, state }, enemies, world: { variantMixAt: () => ({}) }, clock: { phase: 'day' }, dialogue: { play: (id) => lines.push(id) }, subtitles: { busy: false }, progress: { has: (f) => set.has(f), setFlag: (f, on = true) => (on ? set.add(f) : set.delete(f)) }, notify: (t) => said.push(t), sfx: { play() {} }, skipToNight: () => nights++, skipToDawn: () => dawns++, rng: () => 0.25 });
-  const tick = (s, dt = 0.1) => { for (let t = 0; t < s; t += dt) m.update(dt, true); };
-  return { m, set, lines, said, spawned, quad, state, enemies, player, tick, bus, nights: () => nights, dawns: () => dawns };
+  m.init({ player, station: { layout: { centre: { x: 0, z: 0 }, radius: 28, gate: { mid: { x: 0, z: 28 } } } }, enemies, world: { variantMixAt: () => ({}) }, clock, cutscenes: cutscenesFake, screamers, siegeDead, siegePile, dialogue: { play: (id) => lines.push(id) }, progress: { has: (f) => set.has(f), setFlag: (f, on = true) => (on === false ? set.delete(f) : set.add(f)) }, skipToNight: () => { nights++; clock.phase = 'night'; clock.phaseElapsed = 0; }, skipToDawn: () => dawns++, rng: () => 0.5 });
+  const tick = (s, dt = 0.25) => { for (let t = 0; t < s; t += dt) m.update(dt, true); };
+  const clear = () => { enemies.living.length = 0; };
+  return { m, set, lines, played, events, enemies, siege, screams, siegePile, clock, cutscenes: cutscenesFake, bus, tick, clear, player, nights: () => nights, dawns: () => dawns };
 }
 
 describe('the beat, start to end', () => {
-  it('the quad is gone the moment the Blessing is buried, and a ring marks where it stood', () => {
-    const before = rig([]);
-    expect(before.quad.gone).toBe(false);
-    before.set.add('blessingBuried');
-    before.bus.emit('cave:blessing');
-    expect(before.quad.gone).toBe(true);
-    expect(before.m.ring).toEqual({ x: 400, z: 300 });
-    const loaded = rig(['blessingBuried']);
-    expect(loaded.quad.gone).toBe(true);
+  it('holds dusk for him till the core is in', () => {
+    const r = rig();
+    r.clock.phaseElapsed = 99.9;
+    r.tick(1);
+    expect(r.clock.phaseElapsed).toBeLessThan(99);
+    const other = rig([]);
+    other.clock.phaseElapsed = 99.9;
+    other.tick(1);
+    expect(other.clock.phaseElapsed).toBe(99.9); // only on the way home from the ship
   });
 
-  it('finding the ring, the radio erupts; getting home starts the night', () => {
+  it('the core in: the scene, then night and the first wave', () => {
     const r = rig();
-    r.player.position.x = 400;
-    r.player.position.z = 303;
-    r.tick(0.2);
-    expect(r.set.has('quadMissing')).toBe(true);
-    r.tick(M.callAfter + 0.3);
-    expect(r.lines).toEqual(['mega.call.ellen']);
-    expect(r.m.state).toBe('idle'); // still out at the ring
-    r.player.position.x = M.startWithin - 5;
-    r.player.position.z = 0;
-    r.tick(0.2);
-    expect(r.m.state).toBe('night');
+    r.set.add('shipCoreFitted');
+    r.bus.emit('station:shipCore');
+    expect(r.played).toEqual(['mega.lit']);
+    expect(r.m.holdsSaves).toBe(true);
+    r.bus.emit('mega:nightfall');
     expect(r.nights()).toBe(1);
-    expect(r.m.station.overrunEnabled).toBe(false); // (scaffolding: the station holds out tonight)
+    r.cutscenes.onDone();
+    expect(r.nights()).toBe(1); // once
+    expect(r.m.state).toBe('night');
+    r.tick(M.first + 0.5);
+    expect(r.m.sent).toBe(1);
+    expect(r.enemies.living.length).toBe(35);
   });
 
-  it('the waves come, the Hollow tears a panel down, the Screamer calls more, and dawn ends it', () => {
-    const r = rig(['blessingBuried', 'quadMissing', 'megaNightCalled']);
-    r.enemies.living = Array.from({ length: 10 }, () => ({ x: 5, z: 5, alive: true })); // the yard's full of them
-    r.tick(M.firstAfter + M.every * (M.waves - 1) + 2);
-    expect(r.m.sent).toBe(M.waves);
-    expect(r.spawned.planned).toBeGreaterThanOrEqual(M.waves * M.perWave);
-    const hollow = r.spawned.zombies.find((z) => z.authored === 'hollow');
-    const screamer = r.spawned.zombies.find((z) => z.authored === 'screamer');
-    expect(hollow.kind).toBe('mutant');
-    expect(screamer.mode).toBe('linger');
-    expect(r.spawned.zombies.some((z) => z.authored === 'hanged')).toBe(true);
-    expect(r.lines).toContain('mega.screamer.ellen');
-    // the Hollow reaches the wire due east (bearing pi / 2: the panel from pi/4... index 1 or 2)
-    hollow.x = 29;
-    hollow.z = 0.01;
-    r.enemies.living = [hollow];
-    const sentBefore = r.spawned.planned;
-    r.tick(0.2);
-    expect(r.state.segments.filter((s) => s.health === 0).length).toBe(1);
-    expect(r.lines).toContain('mega.hollow.wyatt');
-    r.tick(5);
-    expect(r.state.segments.filter((s) => s.health === 0).length).toBe(1); // once
-    // the Screamer dead: no more answer its call
-    screamer.alive = false;
-    for (const z of r.spawned.zombies) if (z.authored === 'screamer') z.alive = false;
-    const p0 = r.spawned.planned;
-    r.tick(20);
-    expect(r.spawned.planned).toBe(p0);
-    expect(p0).toBeGreaterThanOrEqual(sentBefore);
-    expect(r.m.state).toBe('done'); // one left near home: under endLeft
+  it('goes through all eight, never dawn before the Pile is down', () => {
+    const r = rig(['quadReturned', 'shipCoreFitted']);
+    r.tick(M.pickUpAfter + M.first + 1); // (picked up mid-night: no scene)
+    expect(r.played).toEqual([]);
+    expect(r.m.sent).toBe(1);
+    for (let i = 2; i <= 8; i++) {
+      r.clear();
+      r.clock.phaseElapsed = 99;
+      r.tick(M.least + (M.waves[i - 2].breath ?? 0) + 1);
+      expect(r.m.sent, `wave ${i}`).toBe(i);
+      expect(r.clock.phaseElapsed).toBeLessThanOrEqual(100 - M.holdBeforeDawn);
+    }
+    const n = (k) => r.siege.filter((z) => z.siege === k).length;
+    const sum = (k) => M.waves.reduce((t, w) => t + (w[k] ?? 0), 0);
+    expect([n('riot'), n('thrower'), n('hollow'), n('screamer')]).toEqual([sum('riot'), sum('throwers'), sum('hollows'), sum('screamers')]);
+    expect(r.siegePile.started.o).toEqual({ from: 'trees' });
+    expect(r.siegePile.started.z).toBeLessThan(0); // across the station from him
+    r.clear();
+    r.tick(M.least + 5);
+    expect(r.m.state).toBe('night');
+    r.siegePile.alive = false;
+    r.siegePile.lastStanding = 3;
+    r.tick(2);
+    expect(r.m.state).toBe('night');
+    r.siegePile.lastStanding = 0;
+    r.tick(1);
+    expect(r.m.state).toBe('done');
     expect(r.dawns()).toBe(1);
-    expect(r.m.station.overrunEnabled).toBe(true);
     expect(r.set.has('megaNightDone')).toBe(true);
-    expect(r.lines.at(-1)).toBe('mega.after.ellen');
+    expect(r.lines).toEqual(['mega.after.ellen']);
+    expect(r.m.holdsSaves).toBe(false);
   });
 
-  it('a night left unfinished starts over; the ring is saved', () => {
-    const r = rig(['blessingBuried', 'quadMissing', 'megaNightCalled', 'megaNightStarted']);
-    expect(r.set.has('megaNightStarted')).toBe(false);
-    expect(r.m.saveState()).toEqual({ ring: { x: 400, z: 300 } });
-    const again = rig([]);
-    again.m.loadState({ ring: { x: 7, z: 9 } });
-    expect(again.m.ring).toEqual({ x: 7, z: 9 });
+  it('gives him the breath after the Hollow', () => {
+    const r = rig(['quadReturned', 'shipCoreFitted']);
+    r.tick(M.pickUpAfter + M.first + 1);
+    const at = M.waves.findIndex((w) => w.breath) + 1;
+    while (r.m.sent < at) {
+      r.clear();
+      r.tick(1);
+    }
+    r.clear();
+    r.tick(M.least + M.waves[at - 1].breath - 4);
+    expect(r.m.sent).toBe(at);
+    r.tick(6);
+    expect(r.m.sent).toBe(at + 1);
   });
 
-  it('the mothership gives it back rebuilt: the old quad stays gone, the ring goes', () => {
-    const r = rig();
-    r.m.returnQuad();
-    expect(r.quad.gone).toBe(true); // Earl's quad as it was never comes back; the alien quad is the mothership's to place
-    expect(r.set.has('quadReturned')).toBe(true);
-    r.m.reset();
-    expect(r.quad.gone).toBe(true);
+  it("stands the riot dead round the Screamer, between it and the station", () => {
+    const r = rig(['quadReturned', 'shipCoreFitted']);
+    r.m.start();
+    r.m.sent = M.waves.findIndex((w) => w.riotAt === 'screamer');
+    r.m.sendWave();
+    const s = r.screams[0];
+    const guard = r.siege.filter((z) => z.siege === 'riot');
+    expect(guard.length).toBe(6);
+    for (const g of guard) {
+      expect(Math.hypot(g.x - s.x, g.z - s.z)).toBeCloseTo(M.screamer.guard);
+      expect(Math.hypot(g.x, g.z)).toBeLessThan(Math.hypot(s.x, s.z) + 1);
+    }
   });
 });
 
 describe('its data', () => {
-  it('flags, lines, start points', () => {
+  it('flags, lines, the scene, start points', () => {
     const flags = progress.flags.map((f) => f.id);
-    for (const f of [...MEGA_FLAGS, 'quadReturned']) expect(flags).toContain(f);
+    for (const f of [...MEGA_FLAGS, 'quadReturned', 'shipCoreFitted']) expect(flags).toContain(f);
     const byId = new Map(dialogue.lines.map((l) => [l.id, l]));
-    for (const id of ['mega.call.ellen', 'mega.first.wyatt', 'mega.hollow.wyatt', 'mega.screamer.ellen', 'mega.after.ellen', 'mega.after.ellen2', 'mega.after.wyatt']) expect(byId.get(id)?.draft).toBe(true);
+    for (const id of ['ship.fitted.ellen', 'mega.after.ellen', 'mega.after.ellen2']) expect(byId.get(id)?.draft).toBe(true);
     for (const l of dialogue.lines) if (l.next) expect(byId.has(l.next)).toBe(true);
-    expect(laterFlags('ufo')).toContain('megaNightDone');
-    expect(laterFlags('megaNight')).not.toContain('quadMissing');
-    for (const f of laterFlags('ufo')) expect(flags).toContain(f);
+    const scene = cutscenes.cutscenes.find((c) => c.id === 'mega.lit');
+    expect(scene.tracks.some((t) => t.event === 'mega:nightfall')).toBe(true);
+    expect(laterFlags('plan')).toContain('megaNightDone');
+    expect(laterFlags('megaNight')).toContain('quadReturned');
+    expect(laterFlags('megaNight')).not.toContain('shipCoreFitted');
   });
 });

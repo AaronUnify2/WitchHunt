@@ -111,6 +111,19 @@ export class AlienQuad extends Quad {
     this.combat?.sfx?.engine?.(false);
   }
 
+  // Part Two: it's his now: where it stands and its power go with the run.
+  saveState() {
+    if (this.stored) return null;
+    return { x: this.x, z: this.z, heading: this.heading, power: this.power.charge, cells: this.cells };
+  }
+
+  loadState(d) {
+    if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return;
+    this.place(d.x, d.z, d.heading ?? 0);
+    if (Number.isFinite(d.power)) this.power.charge = Math.max(0, Math.min(this.power.capacity, d.power));
+    if (Number.isFinite(d.cells)) this.cells = Math.max(0, Math.min(this.qc.plasma.cells, d.cells));
+  }
+
   // Its lights (the headlamp, the underglow, the plasma's): made once, the
   // first time it's brought, then always in the scene (dark when off).
   ensureLights() {

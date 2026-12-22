@@ -66,6 +66,7 @@ import { GasStation } from '../encounters/GasStation.js';
 import { Quad } from '../world/Quad.js';
 import { Ute } from '../world/Ute.js';
 import { AlienQuad } from '../world/AlienQuad.js';
+import { Terminal } from '../world/Terminal.js';
 import { Dozer } from '../world/Dozer.js';
 import { DozerCampSite } from '../world/DozerCampSite.js';
 import { CordonDozer } from '../encounters/CordonDozer.js';
@@ -135,6 +136,7 @@ import { VehicleRadio } from '../world/VehicleRadio.js';
 import { AlienShield } from '../combat/AlienShield.js';
 import { Ambience, ambienceState } from '../audio/Ambience.js';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner.js';
+import { PartCard } from '../ui/PartCard.js';
 import { Rumble } from './Rumble.js';
 import { Settings } from './settings.js';
 import { UiSounds } from '../audio/uiSounds.js';
@@ -923,7 +925,7 @@ export class Game {
   initSouth(root) {
     const notify = (text) => this.toast.show(text);
     this.comms = new Comms(this.cfg, this.bus);
-    this.comms.init({ progress: this.progress, player: this.player, homeZ: this.station.layout.centre.z, demo: this.demo, deep: () => Boolean(this.mineRide?.below) || Boolean(this.bigfootCave?.inside) }); // Session 31: no radio down the mine
+    this.comms.init({ progress: this.progress, player: this.player, homeZ: this.station.layout.centre.z, demo: this.demo, deep: () => Boolean(this.mineRide?.below) || Boolean(this.bigfootCave?.inside), above: () => Boolean(this.mothership?.inside) }); // Session 31: no radio down the mine
     this.dialogue.comms = this.comms;
     this.radioStatus = new RadioStatus(this.cfg.comms);
     this.radioStatus.init(root);
@@ -1119,7 +1121,6 @@ export class Game {
     this.bigfootCave.init({ scene: this.scene, world: this.world, roadNorth: this.roadNorth, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, beetles: this.mineBeetles, flashlight: this.flashlight, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify });
     this.combat.promptSources.push(this.bigfootCave.hud);
     this.vehicles.busy?.push(this.bigfootCave.hud, this.roadNorth.hud);
-    // Build queue item 4: the missing quad and the mega night (encounters/MegaNight.js).
     // Round 2 (Aaron's play-test, Nov 13): the Screamer; Wyatt up the tower; Night 2's defence at the station.
     this.screamers = new Screamers(this.cfg, this.bus);
     this.screamers.init({ enemies: this.combat.enemies, world: this.world, station: this.station, player: this.player, sfx: this.combat.sfx, shake: (a) => this.player.shake?.(a), fx: this.combat.fx, colliders: this.colliders });
@@ -1127,13 +1128,19 @@ export class Game {
     this.sniper.init({ station: this.station, enemies: this.combat.enemies, clock: this.clock, progress: this.progress, fx: this.combat.fx, sfx: this.combat.sfx, dialogue: this.dialogue, rng: this.rng.fork('wyatt'), ground: this.world.ground });
     this.nightTwo = new NightTwo(this.cfg, this.bus);
     this.nightTwo.init({ director: this.director, lore: this.lore, station: this.station, enemies: this.combat.enemies, world: this.world, player: this.player, clock: this.clock, combat: this.combat, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, screamers: this.screamers, sniper: this.sniper, trailCams: this.trailCams, nightWatch: this.nightWatch, demo: this.demo, sfx: this.combat.sfx, notify, skipToPhase: (name) => this.skipToPhase(name) });
+    // Part Two's end: the mega night (encounters/MegaNight.js).
     this.megaNight = new MegaNight(this.cfg, this.bus);
-    this.megaNight.init({ scene: this.scene, ground: this.world.ground, player: this.player, quad: this.quad, station: this.station, enemies: this.combat.enemies, world: this.world, combat: this.combat, clock: this.clock, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify, skipToNight: () => { this.skipToPhase('night'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); }, skipToDawn: () => { this.skipToPhase('dawn'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); } });
+    this.megaNight.init({ cutscenes: this.cutscenes, screamers: this.screamers, siegeDead: this.siegeDead, siegePile: this.siegePile, player: this.player, station: this.station, enemies: this.combat.enemies, world: this.world, combat: this.combat, clock: this.clock, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify, skipToNight: () => { this.skipToPhase('night'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); }, skipToDawn: () => { this.skipToPhase('dawn'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); } });
     // Build queue item 5: the crashed UFO and the mothership (encounters/Mothership.js).
     this.mothership = new Mothership(this.cfg, this.bus);
-    this.mothership.init({ scene: this.scene, world: this.world, site: this.ufoSite, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, megaNight: this.megaNight, alienQuad: this.alienQuad, flashlight: this.flashlight, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, card: this.card, vhud: this.vehicleHud, notify });
+    this.mothership.init({ scene: this.scene, world: this.world, site: this.ufoSite, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, quad: this.quad, clock: this.clock, cutscenes: this.cutscenes, skipToPhase: (name) => this.skipToPhase(name), hint: (pad, key, done) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds, done), alienQuad: this.alienQuad, flashlight: this.flashlight, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, card: this.card, vhud: this.vehicleHud, notify });
     this.combat.promptSources.push(this.mothership.hud);
     this.vehicles.busy?.push(this.mothership.hud);
+    // Part Two: the alien terminal behind the quad, stood up at home (world/Terminal.js).
+    this.terminal = new Terminal(this.cfg, this.bus);
+    this.terminal.init({ scene: this.scene, ground: this.world.ground, colliders: this.colliders, player: this.player, station: this.station, alienQuad: this.alienQuad, mothership: this.mothership, shield: this.alienShield, progress: this.progress, demo: this.demo, sfx: this.combat.sfx });
+    this.combat.promptSources.push(this.terminal.hud);
+    this.vehicles.busy?.push(this.terminal.hud);
     // Build queue item 6: the Car Armory and Sheriff (encounters/CarArmory.js).
     this.carArmory = new CarArmory(this.cfg, this.bus);
     this.carArmory.init({ scene: this.scene, site: this.armorySite, player: this.player, combat: this.combat, explosives: this.explosives, enemies: this.combat.enemies, ground: this.world.ground, lore: this.lore, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify });
@@ -1297,6 +1304,8 @@ export class Game {
     this.objectiveBanner.init(root);
     // Session 15b (Aaron): control prompts in their own slot under the toast
     // (a later toast replaced them); their time doesn't run in a cutscene.
+    this.partCard = new PartCard(cfg.partCard); // Part Two: PART TWO and the rest, as each begins
+    this.partCard.init(root);
     this.hints = new Toast(cfg.ui);
     this.hints.init(this.topStack);
     this.hints.el.className = 'toast hint hidden';
@@ -1440,6 +1449,7 @@ export class Game {
     this.megaNight.addDebugItems(menu);
     this.nightTwo.addDebugItems(menu);
     this.mothership.addDebugItems(menu);
+    this.terminal.addDebugItems(menu); // Part Two
     this.carArmory.addDebugItems(menu);
     this.uteChase.addDebugItems(menu);
     this.milo.addDebugItems(menu);
@@ -1820,6 +1830,10 @@ export class Game {
       bus.on('player:respawned', () => this.runEnd.hide()), // debug "try again"
       // Nov 17: the Mothman's knockdown, while only Part One is out (CrashedPlane.blackout).
       bus.on('release:partOneEnded', () => this.endPartOne()),
+      // The game's in four parts (Aaron, Dec 22): each one's card as it begins; it plays straight on.
+      bus.on('plane:done', () => this.partCard.show('PART TWO')),
+      bus.on('mega:done', () => this.partCard.show('PART THREE')),
+      bus.on('cave:blessing', () => this.partCard.show('PART FOUR')),
       // M7: killing the witch wins the run. She bursts apart, the dead
       // collapse where they stand, and after a moment the ending plays.
       bus.on('witch:killed', () => {
@@ -1903,7 +1917,6 @@ export class Game {
     }
     this.paper.isOpen && this.paper.close();
     this.toast.clear();
-    this.toast.show("Part Two. Dawn at the crashed plane. Your radio's quiet");
   }
 
   // Nov 17: a debug story start (on a fresh run: see the debug menu's start items).
@@ -2126,7 +2139,9 @@ export class Game {
       outpost: this.outpost.saveState(), // Session 17 (M9.4): the outpost's beats (optional)
       quad: this.quad.saveState(), // Session 15b: where the quad bike was left (optional)
       ute: this.ute.saveState(), // build queue item 7: where the ute stands (optional; null until it's in the world)
-      megaNight: this.megaNight.saveState(), // build queue item 4: the scorched ring's place (optional)
+      alienQuad: this.alienQuad.saveState(), // Part Two: where the alien quad stands, its power (optional; null until he has it)
+      terminal: this.terminal.saveState(), // Part Two: where the alien terminal stands (optional; null until it's up)
+      mothership: this.mothership.saveState(), // Part Two: saved aboard, where (optional)
       farm: this.farm.saveState(), // Round 2: the Pruitt farm (optional)
       familyPlot: this.familyPlot.saveState(), // Nov 24: which of the Hanged are dead
       stations: this.stations.saveState(), // Round 2, step 5: what's been read off Ellen's board (optional)
@@ -2175,6 +2190,7 @@ export class Game {
       return;
     }
     if (this.tunnel?.holdsSaves?.(p.x, p.z)) return; // the tunnel's own checkpoint (Tunnel.holdsSaves)
+    if (this.megaNight?.holdsSaves) return; // Part Two: the retry's the core in his hands
     const c = this.clearingWatch.update(p.x, p.z, clearings);
     if (c) this.saveAtPlace(this.clearingWatch.label(c), ClearingWatch.spot(c, p.x, p.z));
   }
@@ -2283,7 +2299,6 @@ export class Game {
     this.cordonDozer.reset();
     this.bugZapper.reset();
     this.bigfootCave.reset();
-    this.megaNight.loadState(d.megaNight); // build queue item 4: where the quad stood
     this.megaNight.reset();
     this.screamers.clear();
     this.sniper.reset();
@@ -2292,7 +2307,10 @@ export class Game {
     this.familyPlot.loadState(d.familyPlot);
     this.stations.loadState(d.stations);
     this.funnel.reset();
+    this.alienQuad.loadState(d.alienQuad); // Part Two
     this.mothership.reset();
+    this.mothership.loadState(d.mothership);
+    this.terminal.loadState(d.terminal);
     this.carArmory.reset();
     this.ute.loadState(d.ute); // build queue item 7: where the ute stood
     this.uteChase.reset();
@@ -2582,6 +2600,7 @@ export class Game {
     if (!this.demo.active) this.caller.update(worldUp ? dt : 0, worldUp && this.combat.alive);
     // Nov 2026 (Aaron): a new objective pops up top left (it waits out cutscenes, papers, cards and menus).
     this.objectiveBanner.update(dt, !worldUp || this.demo.active);
+    this.partCard.update(dt, !worldUp || this.demo.active);
     // Nov 2026: the background sound (beds by day and night, the shop's, calls, gusts, the night music).
     const gs = this.gasStation;
     const pp = this.player.position;
@@ -2655,7 +2674,7 @@ export class Game {
     this.gates.update(dt, playing && first && !locked);
     // M9.2: the campsite's search points wait while another prompt shows.
     const busy = this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || (this.player.riding && this.player.riding.hud?.prompt);
-    const rideFree = !locked && !this.holler?.traps?.held && !(this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || this.campsite.hud.prompt || this.gasStation.hud.prompt || this.shelter.hud.prompt || this.outpost.hud.prompt || this.bigfootCave?.hud.prompt || this.roadNorth?.hud.prompt || this.bugZapper?.hud.prompt || this.mothership?.hud.prompt); // (build queue: a story prompt beside a parked vehicle comes first)
+    const rideFree = !locked && !this.holler?.traps?.held && !(this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || this.campsite.hud.prompt || this.gasStation.hud.prompt || this.shelter.hud.prompt || this.outpost.hud.prompt || this.bigfootCave?.hud.prompt || this.roadNorth?.hud.prompt || this.bugZapper?.hud.prompt || this.mothership?.hud.prompt || this.terminal?.hud.prompt); // (build queue: a story prompt beside a parked vehicle comes first)
     this.quad.update(dt, controls, playing && first, rideFree && !(this.player.riding && this.player.riding !== this.quad) && !this.experimental.some((v) => v.hud.prompt), daylight);
     let offered = Boolean(this.quad.hud.prompt) && !this.player.riding;
     for (const v of this.experimental) {
@@ -2701,6 +2720,7 @@ export class Game {
     if (story) this.screamers.update(dt, playing && this.combat.alive);
     if (story) this.sniper.update(dt, playing && this.combat.alive);
     if (story) this.mothership.update(dt, controls, playing && this.combat.alive, !locked && !busy);
+    if (story) this.terminal.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding && !this.mothership.hud.prompt);
     if (story) this.carArmory.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.uteChase.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.milo.update(dt, controls, outdoors, !locked && !busy && !this.player.riding); // Milo's barn
@@ -2736,6 +2756,7 @@ export class Game {
     for (const v of this.experimental) v.dispose();
     this.radio.dispose();
     this.alienShield.dispose();
+    this.terminal.dispose();
     this.clearing.dispose();
     this.vehicleHud.dispose();
     this.gates.dispose();
