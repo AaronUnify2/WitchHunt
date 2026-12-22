@@ -138,6 +138,7 @@ import { VehicleRadio } from '../world/VehicleRadio.js';
 import { AlienShield } from '../combat/AlienShield.js';
 import { Ambience, ambienceState } from '../audio/Ambience.js';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner.js';
+import { StationDial } from '../ui/StationDial.js';
 import { PartCard } from '../ui/PartCard.js';
 import { Rumble } from './Rumble.js';
 import { Settings } from './settings.js';
@@ -1305,6 +1306,8 @@ export class Game {
     this.toast.init(this.topStack);
     this.objectiveBanner = new ObjectiveBanner(cfg.objectiveBanner, this.bus, words); // Nov 2026 (Aaron)
     this.objectiveBanner.init(root);
+    this.stationDial = new StationDial(cfg.vehicleRadio.station); // Dec 22 (Aaron)
+    this.stationDial.init(root);
     // Session 15b (Aaron): control prompts in their own slot under the toast
     // (a later toast replaced them); their time doesn't run in a cutscene.
     this.partCard = new PartCard(cfg.partCard); // Part Two: PART TWO and the rest, as each begins
@@ -2600,6 +2603,7 @@ export class Game {
     if (!this.demo.active) this.caller.update(worldUp ? dt : 0, worldUp && this.combat.alive);
     // Nov 2026 (Aaron): a new objective pops up top left (it waits out cutscenes, papers, cards and menus).
     this.objectiveBanner.update(dt, !worldUp || this.demo.active);
+    this.stationDial.update(Boolean(worldUp && this.radio.on && this.radio.aboard), this.objectiveBanner.el);
     this.partCard.update(dt, !worldUp || this.demo.active);
     // Nov 2026: the background sound (beds by day and night, the shop's, calls, gusts, the night music).
     const gs = this.gasStation;

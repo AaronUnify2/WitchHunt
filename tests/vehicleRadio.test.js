@@ -38,7 +38,7 @@ function radio(songs = []) {
 }
 
 describe("the vehicles' radio", () => {
-  it('LB or RB aboard: on through each song there is, then off', () => {
+  it('LB or RB aboard: on, then off; one song after another', () => {
     const { r, quad, board } = radio(['radio2', 'radio1', 'night']);
     expect(r.songs).toEqual(['music/radio1.mp3', 'music/radio2.mp3']);
     r.update(0.1, press('radio'), live);
@@ -47,10 +47,26 @@ describe("the vehicles' radio", () => {
     const seen = [];
     for (let i = 0; i < 4; i++) {
       r.update(0.1, press('radio'), live);
-      seen.push(r.on ? r.song : 'off');
+      seen.push(r.on ? 'on' : 'off');
     }
-    expect(seen).toEqual([0, 1, 'off', 0]);
+    expect(seen).toEqual(['on', 'off', 'on', 'off']);
+    const played = [];
+    for (let i = 0; i < 4; i++) {
+      played.push(r.track);
+      r.next();
+    }
+    expect(played).toEqual(['music/radio1.mp3', 'music/radio2.mp3', 'music/radio1.mp3', 'music/radio2.mp3']);
     expect(config.input.gamepadBindings.radio).toEqual(['LB', 'RB']);
+  });
+
+  it('with a news bulletin and an advertisement in, they go between the songs in turn', () => {
+    const { r } = radio(['radio1', 'radio2', 'spot2', 'spot1']);
+    const played = [];
+    for (let i = 0; i < 5; i++) {
+      played.push(r.track.slice(6, -4));
+      r.next();
+    }
+    expect(played).toEqual(['radio1', 'spot1', 'radio2', 'spot2', 'radio1']);
   });
 
   it('works on any of them, and before there is a song to play', () => {
@@ -90,6 +106,7 @@ describe("the vehicles' radio", () => {
     const aboard = r.heard().gain;
     expect(r.heard(true).gain).toBeLessThan(aboard);
     board(null);
+    expect(R.speaker.left).toBeLessThan(R.speaker.aboard * 0.65); // Aaron: about half as loud once he's off it
     const at = (x) => {
       sfx.listener.x = x;
       return r.heard();

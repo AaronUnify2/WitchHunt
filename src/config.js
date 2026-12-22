@@ -1231,7 +1231,9 @@ export const config = {
     crouchTransitionSpeed: 8, // how fast the eye height eases between stand and crouch
     walkSpeed: 4.5, // metres per second at full stick
     sprintMultiplier: 1.6, // full sprint = walk x this (zombie speeds are multiples of it)
-    crouchMultiplier: 0.5,
+    // Dec 22 (Aaron: "when I'm sneaking, I move a fair bit faster ... 90% of [the regular running]. I'm just having a
+    // hard time getting close to the zombies without them turning around"): it was 0.5. Still silent (detection.hearing).
+    crouchMultiplier: 0.9,
     aimMultiplier: 0.6, // aiming or firing slows the player (DESIGN.md "Movement")
     acceleration: 30, // m/s^2 toward the stick's target speed
     deceleration: 40,
@@ -4184,8 +4186,10 @@ export const config = {
   },
 
   // Dec 22 (Aaron): the radio on every vehicle Tom drives, and the decoy it makes when he leaves it on
-  // (world/VehicleRadio.js). LB or RB aboard. Songs: public/audio/music/radio1.mp3, radio2.mp3 ... (none: dead air).
+  // (world/VehicleRadio.js). LB or RB aboard: on, off. Songs: public/audio/music/radio1.mp3, radio2.mp3 ... (none: dead
+  // air); between them: spot1.mp3, spot2.mp3 ... (the news, an advertisement: Aaron may make some).
   vehicleRadio: {
+    station: '98.3 FM  Alder County Radio', // Dec 22 (Aaron: "a little thing to the top left of the screen showing the radio station you're listening to")
     left: 120, // seconds it plays with nobody aboard before its battery goes (getting back on starts that again)
     // The dead within `radius` metres of it that can't see him come and stand round it, about `ring` metres off.
     // rolling: metres, for the quad rolling on by itself with the radio off (just its engine).
@@ -4194,8 +4198,9 @@ export const config = {
     // Its sound: how loud aboard, and at its own side when it's left; metres it carries; a small speaker's band (Hz),
     // `far` its top at the edge of hearing; the hiss under a song, and with no song; the dip under talk; the last
     // seconds of its battery, sinking. (Aaron, playing: "simply too loud": the two levels were 1.05 and 1.3. How far
-    // the dead hear it is lure.radius, not these.)
-    speaker: { aboard: 0.45, left: 0.55, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
+    // the dead hear it is lure.radius, not these. And again: "if the quad radio is on, but you're not on the bike, the
+    // volume is about halved once again": left was 0.55.)
+    speaker: { aboard: 0.45, left: 0.26, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
   },
 
   // Dec 22 (Aaron): the greys' shield and flit for Tom (combat/AlienShield.js). Debug menu only for now (Player).

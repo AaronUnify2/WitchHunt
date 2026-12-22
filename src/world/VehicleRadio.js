@@ -1,5 +1,8 @@
 // The radio on Tom's vehicles (Dec 22, Aaron: "a radio toggle on all vehicles"): the quad, the ute, the alien quad and
-// the dozer. A cheap set on a strap: LB or RB while he's aboard turns it on, through each song there is, and off.
+// the dozer. A cheap set on a strap: LB or RB while he's aboard turns it on, and off.
+//  - Dec 22 (Aaron: "we'll just have the songs play as a 2-track loop ... LB radio on, LB radio off"): one station. The
+//    songs play one after another, round again; between them, anything put in for it (spot1.mp3, spot2.mp3 ...: the
+//    news, an advertisement). Its name's top left while he's aboard with it on (ui/StationDial.js).
 //  - The songs: public/audio/music/radio1.mp3, radio2.mp3 ... (streamed, not decoded whole: they're long). With none
 //    there yet it's dead air: a hiss, which does everything else the music does.
 //  - A small speaker: no bottom, no top, a little hiss under it. It's on the music's volume, and down under talk.
@@ -17,6 +20,8 @@ export class VehicleRadio {
     this.on = false;
     this.at = null; // the vehicle it's playing on
     this.song = 0; // which of the songs (an index)
+    this.spot = -1; // which of the bits between them last played (an index), and
+    this.between = false; // is it playing now
     this.leftFor = 0; // seconds it's been playing with nobody aboard
     this.players = new Map(); // song file -> its <audio> and where it's plugged in
     this.level = 0; // what it's set to now (the overlay)
@@ -32,11 +37,38 @@ export class VehicleRadio {
 
   // The songs there are, in order: radio1, radio2 ...
   get songs() {
+    return this.named('radio');
+  }
+
+  // What goes between them: spot1, spot2 ...
+  get spots() {
+    return this.named('spot');
+  }
+
+  named(kind) {
     const music = this.sfx?.files?.music ?? {};
+    const number = (n) => Number(n.slice(kind.length) || 0);
     return Object.keys(music)
-      .filter((n) => /^radio\d*$/.test(n))
-      .sort((a, b) => Number(a.slice(5) || 0) - Number(b.slice(5) || 0))
+      .filter((n) => n.startsWith(kind) && /^\d*$/.test(n.slice(kind.length)))
+      .sort((a, b) => number(a) - number(b))
       .map((n) => music[n][0]);
+  }
+
+  // The file that's on, or null (nothing to play: dead air).
+  get track() {
+    const path = this.between ? this.spots[this.spot] : this.songs[this.song];
+    return path ?? null;
+  }
+
+  // That one's over: what's between them, if there is anything, then the next song.
+  next() {
+    if (!this.between && this.spots.length) {
+      this.spot = (this.spot + 1) % this.spots.length;
+      this.between = true;
+      return;
+    }
+    this.between = false;
+    this.song = (this.song + 1) % Math.max(1, this.songs.length);
   }
 
   // The vehicle Tom's aboard, if it's one with a radio.
@@ -61,19 +93,14 @@ export class VehicleRadio {
     this.sound(playing && outside && !quiet, talk);
   }
 
-  // Off, the first song, the next ..., off.
+  // On, or off. It comes back on where it was.
   press(v) {
-    const n = Math.max(1, this.songs.length);
-    if (!this.on || this.at !== v) {
-      this.on = true;
-      this.at = v;
-      this.song = Math.min(this.song, n - 1);
-    } else if (this.song + 1 < n) this.song++;
-    else {
+    if (this.on && this.at === v) {
       this.turnOff();
-      this.song = 0;
       return;
     }
+    this.on = true;
+    this.at = v;
     this.leftFor = 0;
     this.sfx.play?.('radioClick');
     this.bus.emit('radio:on', { vehicle: v, song: this.song });
@@ -136,7 +163,7 @@ export class VehicleRadio {
     N.gain.gain.setTargetAtTime(h.gain, t, 0.06);
     N.pan.pan.setTargetAtTime(h.pan, t, 0.06);
     N.top.frequency.setTargetAtTime(h.top, t, 0.1);
-    const path = this.on ? this.songs[this.song] ?? null : null;
+    const path = this.on ? this.track : null;
     N.hiss.gain.setTargetAtTime(path ? this.cfg.speaker.hiss : this.cfg.speaker.deadAir, t, 0.1);
     // One song at a time; and it stops where it is while the game's held.
     const running = live && this.on && path;
@@ -186,7 +213,12 @@ export class VehicleRadio {
     if (this.players.has(path) || typeof Audio === 'undefined') return;
     const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
     const el = new Audio(`${base}audio/${path}`);
-    el.loop = true;
+    el.onended = () => {
+      el.currentTime = 0;
+      const p = this.players.get(path);
+      if (p) p.want = false; // (played again from the top, if it's the only one there is)
+      if (this.track === path) this.next();
+    };
     el.preload = 'auto';
     this.set.ctx.createMediaElementSource(el).connect(this.set.input);
     this.players.set(path, { el, want: false });
@@ -196,7 +228,7 @@ export class VehicleRadio {
 
   overlayLine() {
     if (!this.on) return `radio off (${this.songs.length} songs)`;
-    return `radio ${this.songs[this.song] ?? 'dead air'} ${this.at.riding ? 'aboard' : `left ${Math.ceil(this.cfg.left - this.leftFor)}s`} level ${this.level.toFixed(2)}`;
+    return `radio ${this.track ?? 'dead air'} ${this.at.riding ? 'aboard' : `left ${Math.ceil(this.cfg.left - this.leftFor)}s`} level ${this.level.toFixed(2)}`;
   }
 
   dispose() {

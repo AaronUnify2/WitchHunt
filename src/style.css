@@ -3040,6 +3040,38 @@ body.in-viewer .objective-banner {
   visibility: hidden;
 }
 
+/* Dec 22 (Aaron): the radio's station, top left while it's on (ui/StationDial.js) */
+.station-dial {
+  position: absolute;
+  top: var(--safe);
+  left: var(--safe);
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.3em 0.7em;
+  background: var(--panel);
+  border-radius: 4px;
+  color: #d8c79a;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  white-space: pre;
+  pointer-events: none;
+  transition: transform 0.35s ease;
+}
+.station-dial-light {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: #e0862a;
+}
+.station-dial.hidden,
+body.in-cutscene .station-dial,
+body.in-viewer .station-dial,
+.paused .station-dial,
+.map-up .station-dial {
+  display: none;
+}
+
 /* ---- Dec 22: the settings (demo/DemoPanel.js's rows) and the controls page ---- */
 .settings-heading {
   margin-top: 0.7rem;
