@@ -9,7 +9,17 @@ explained through an affordance, consider revising the mechanic before adding ex
 his next ideas will come from; he expects to change some of the structure after. Don't treat the order, the parts or the numbers as settled.
 PLAYTEST round 137, OPEN_QUESTIONS #1040 on. **Waiting on:** his Part One notes.
 
-## Newest: the trail cam scenes rebuilt (Dec 22)
+**What starts what** (one flag each): `cellAsked` -> `planeCellFitted` -> `shipAsked` (Ellen; the beam opens) -> `shipEntered` -> `shieldTaken` (the gate up opens) -> `shipCoreTaken`
+(the elite wakes) -> `shipElite` (the lift comes down) -> `quadReturned` (dusk; held till he's home) -> `shipCoreFitted` (the night) -> `megaNightDone` (dawn; the plan).
+
+- **The band** (`combat/AlienShield.js`): 'player:kill' { zombie } feeds it; anything new that Tom can kill has to emit that (and get a worth in `config.alienShield.drink`).
+- **Aboard:** `Mothership.checkpoint('band' | 'core')`; loaded, `comeBack()` puts him up there. `comms:changed` has `ship: true` when it's the beam that did it.
+- **The siege dead** (`game.siegeDead.spawn('riot' | 'thrower' | 'hollow', x, z, { facing, mode })`): give a thrower or Hollow no mode near home, they run themselves.
+- **The valley's light** is `sky.valley` (ambient, fog, horizon), not a light. `config.megaNight.valley.night` x the fence's charge.
+- **Debug menu, Story:** a start for every beat; the mega night's next wave, from wave 5 or 8, end it. Enemies: each new kind to meet alone.
+- **There's one clock now**, under the map, inside and out (`ui/timeLeft.js`; `InteriorHud` is gone).
+
+## Before that: the trail cam scenes rebuilt (Dec 22)
 
 Night 1, Earl's tape and the family plot (`clip.night1`, `clip.pruittTape`, `clip.plot`), docs/TRAILCAM_PLAN.md. PLAYTEST round 136, OPEN_QUESTIONS #1036-1039.
 
@@ -50,7 +60,7 @@ at the tunnel open for ammunition (`world/RoadNorth.js`, saved). **The night mus
 held (`wrapThumb`), every hold re-posed so no wrist bends past 60 degrees held or aimed (`gunInHand.test.js` keeps it so); a weapon can have its
 own elbows (`elbows`, `elbowsAim`).
 **Part One's text audit** (docs/TEXT_AUDIT.md): 34 cuts, shorter objectives, six things to show instead, six mechanics to change: built since, above.
-**Next numbers: OPEN_QUESTIONS #1036, PLAYTEST round 136.**
+**Next numbers: OPEN_QUESTIONS #1060, PLAYTEST round 138.**
 
 ## Before that: the first notes from Aaron's big play-test (Dec 22)
 

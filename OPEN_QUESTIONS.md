@@ -88,7 +88,7 @@
 | 1053 | **The riot dead.** | Shots from the front never get through; the shins do, and the side does (you can walk round one). One flit kills one. A blast only knocks the shield aside for a moment. | `config.siegeDead.riot` |
 | 1054 | **The throwers.** | Never more than one throw every 6 seconds, however many there are; the fire takes 2 seconds to land, so stopping or turning gets clear. They throw at the tower too: Wyatt ducks for 5 seconds. | `config.siegeDead.thrower` |
 | 1055 | **The Hollow.** | About 45 seconds of rifle, or 13 of the alien quad's guns. It takes 2 seconds to pull a panel out, and any barricade with it. | `config.siegeDead.hollow` |
-| 1056 | **The Pile's numbers.** | About 85 rifle hits, and it falls with about seven bodies left. Ignore the ones it throws and it takes about four minutes. The last of the bodies get up once it's down. | `config.megaNight.pile`, `src/encounters/siegePile.js` |
+| 1056 | **The Pile's numbers.** | About 85 rifle hits, and it falls with about seven bodies left. Ignore the ones it throws and it takes about four minutes. The last of the bodies get up once it's down. | `config.siegePile`, `src/ai/SiegePile.js` |
 
 ## The mothership as a tower climb (Nov 26)
 
