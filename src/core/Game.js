@@ -274,6 +274,7 @@ export class Game {
     this.showMenu();
     this.addOverlayStats();
     this.addDebugMenuItems();
+    this.world.cover.survey(this.scene, [this.world.terrain.group, this.sky.group]); // Dec 22: no grass through the floors
     this.applyQuality(this.startQuality());
     this.director.setDrawDistance(this.drawDistance);
     this.wireEvents();
@@ -1561,6 +1562,7 @@ export class Game {
     this.atmosphere.setQuality(q);
     this.world.terrain.setTwoSizes(q.groundTwoSizes ?? true);
     this.world.forest.nearTrunks.setDistance(q.treeTrunks ?? 0);
+    this.world.cover.setQuality(q.groundCover ?? 0, q.groundCoverReach ?? 0);
     this.flashlight.setShadow(q.flashlightShadow, q.shadowMapSize);
     this.setFrameCap(q.frameCap);
   }
@@ -2322,6 +2324,7 @@ export class Game {
     const indoors = this.interiors.inside && !viewer.active && (!cs.ownCamera || cs.current?.data.indoors) ? this.interiors.inside : null;
     this.sky.interior = indoors?.light ?? null;
     this.atmosphere.inside = Boolean(indoors);
+    this.world.cover.hidden = Boolean(indoors);
     this.atmosphere.preUpdate(this.clock, this.sky);
     this.sky.update(dt, hour, camera);
     this.updateThermal();

@@ -99,6 +99,8 @@ export const config = {
         mistPuffs: 0, // drifting ground-mist billboards near you
         groundTwoSizes: false, // read each ground texture at two sizes (hides repeats; 3 more texture reads)
         treeTrunks: 0, // metres: trees this near you get a solid 3D trunk (0 = off)
+        groundCover: 0, // Dec 22: grass, ferns and leaves on the forest floor: squares across a 4 m tile (0 = off)...
+        groundCoverReach: 0, // ...and how far out, metres
         fireflies: 0, // Session 10: fireflies round you at night
         beamDust: 0, // motes of dust that show in the torch beam
         lightShafts: 0, // strength of the moonlight shafts in clearings (0 = off)
@@ -117,6 +119,8 @@ export const config = {
         mistPuffs: 54, // Aaron: triple the first count (18), now that they fade out from 25 m
         groundTwoSizes: true,
         treeTrunks: 30,
+        groundCover: 6,
+        groundCoverReach: 23,
         fireflies: 70,
         beamDust: 300,
         lightShafts: 0.8,
@@ -135,6 +139,8 @@ export const config = {
         mistPuffs: 96,
         groundTwoSizes: true,
         treeTrunks: 40,
+        groundCover: 7,
+        groundCoverReach: 27,
         fireflies: 120,
         beamDust: 500,
         lightShafts: 1,
@@ -1034,7 +1040,86 @@ export const config = {
     windStrength: 0.03, // sway at the treetop, as a fraction of sprite width
     windSpeed: 0.9,
     windSpatialScale: 0.15, // how much neighbouring trees sway out of step
+    // Dec 22: a gust (ambience.gusts' sound) blows through the trees and the grass with it.
+    gust: { seconds: 5.5, rise: 0.3, sway: 2.2, lean: 0.045 }, // rise: the share of it spent building; sway: this many times more sway at its height; lean: how far the tops are pushed over (as windStrength)
     glareRadiusRatio: 0.3, // how near the canopy counts as "close" for torch glare, as a fraction of sprite width
+  },
+
+  // Dec 22: the forest floor round Tom: grass, ferns, dead stalks, fallen
+  // leaves and twigs (render/GroundCover.js; which piece goes where:
+  // world/groundCover.js). How thick and how far: the Quality preset's
+  // groundCover (squares across a tile, at most one piece in each; 0 = off)
+  // and groundCoverReach.
+  groundCover: {
+    tile: 4, // metres: worked out a tile at a time as he moves
+    tilesPerFrame: 2,
+    maxHeight: 40, // metres above the ground: none drawn for a camera higher than this
+    jitter: 0.9, // how far from its square's middle a piece can stand (1 = anywhere in it)
+    cliffGap: 3.5, // metres kept clear along the foot of the cliff
+    // Each piece goes at its own distance, between nearest x the reach and the reach, shrinking over `over` metres.
+    // lens: none this close to the camera itself (metres).
+    fade: { nearest: 0.55, over: 3.5, lens: 0.7 },
+    // Per unit of the trees' windStrength, metres a metre-high blade's tip moves; gustLean: how far a gust lays it over.
+    wind: { sway: 1.6, flutter: 0.7, flutterSpeed: 3.7, gustLean: 0.4 },
+    alphaTest: 0.42,
+    // Where things grow. dirt / open: the ground's masks (0..1).
+    maxDirt: 0.45, // barer than this is bare
+    forestOpen: 0.35, // less open than this is under the trees (as undergrowth.maxOpen)
+    litterChance: 0.6, // of a square holding something, on leaf litter...
+    mossChance: 0.95, // ...and on moss
+    vergeChance: 0.92, // the grass round a clearing and along the pathways
+    vergeScale: 0.85,
+    edgeTaller: 0.35, // taller by this where the trees start
+    dirtChance: 0.045, // out on a clearing's bare dirt (none on a pathway's, or in the yard)
+    dirtScale: 0.7,
+    yardKeep: 0.6, // the yard at home: kept shorter and thinner
+    yardScale: 0.55,
+    mixes: {
+      moss: { grass: 5, tall: 1.2, fern: 1.3, plant: 1, leaves: 1.6, twigs: 0.5 },
+      litter: { leaves: 4, twigs: 1.8, fern: 1.4, plant: 1, dry: 1.6, stalks: 0.5, grass: 0.8 },
+      edge: { tall: 5, grass: 3, dry: 1.2, stalks: 0.9, fern: 0.5 },
+      verge: { grass: 5, dry: 1.3, leaves: 1.2, plant: 0.4 },
+      dirt: { dry: 2, leaves: 2.5, grass: 0.4 },
+    },
+    // height: metres (across, for the flat ones). aspect: width over height.
+    pieces: {
+      tall: { height: [0.5, 0.85], aspect: 1.1 },
+      grass: { height: [0.26, 0.5], aspect: 1.35 },
+      dry: { height: [0.24, 0.48], aspect: 1.2 },
+      fern: { height: [0.32, 0.58], aspect: 1.55 },
+      stalks: { height: [0.6, 1.05], aspect: 0.75 },
+      plant: { height: [0.2, 0.36], aspect: 1.4 },
+      leaves: { height: [0.7, 1.15], aspect: 1, flat: true },
+      twigs: { height: [0.7, 1.1], aspect: 1, flat: true },
+    },
+    // Where a floor, a roof or a wreck is over the ground (world/coveredGround.js): read off the drawn sets at load.
+    // cell: metres; above: metres over the ground a level surface counts between; minArea: m2, smaller pieces don't;
+    // level: how flat (1 = level); maxCells: bigger than this isn't a building.
+    covered: { cell: 0.5, above: [-0.3, 5.5], minArea: 0.12, level: 0.5, maxCells: 12000 },
+    // The painting (render/groundCoverSprites.js). Dark, like the ground textures: the torch lights it from close by.
+    look: {
+      cell: 256, // pixels per piece
+      brightness: [0.8, 1.15], // each piece's own shade
+      face: 0.12, // how far the standing ones turn to the light from where you are (0 = lit as the ground)
+      foot: 0x10140c,
+      grassDark: 0x1a2414,
+      grass: [0x2c3a1c, 0x34421f, 0x26341a],
+      grassLit: [0x445528, 0x4b5a2b, 0x3e4d24],
+      straw: [0x54492e, 0x484026, 0x5c5032],
+      fern: [0x34482a, 0x3e5230, 0x2c4026],
+      fernBrown: [0x5e4426, 0x503a22],
+      stalk: [0x584630, 0x4a3a28, 0x665238],
+      stalkDark: 0x2a2018,
+      plant: [0x2c4428, 0x36502e, 0x263c26],
+      plantDark: 0x182414,
+      plantTurned: [0x6a2c1e, 0x74441e],
+      leaves: [0x64432a, 0x704a26, 0x5a3022, 0x665230, 0x4c3622, 0x6e3e22],
+      leavesOld: [0x3e2c1c, 0x4a3420, 0x342618],
+      leafShadow: 0x140f0a,
+      needles: [0x5a4026, 0x6a4a2a, 0x4a3420],
+      twig: 0x4a3a2c,
+      twigDark: 0x1a130d,
+    },
   },
 
   // Player: first-person movement (feel signed off in the M0 play-test at 4.5 m/s)

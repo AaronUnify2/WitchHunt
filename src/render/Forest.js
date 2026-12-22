@@ -14,6 +14,15 @@ import { ChunkCuller } from './ChunkCuller.js';
 import { NearTrunks } from './NearTrunks.js';
 
 const MAX_SPRITES = 16; // size of the atlas rectangle table in the shader
+
+// Dec 22: how strongly a gust blows, 0..1, t seconds into one `seconds` long: up over `rise` of it, a slower fall.
+export function gustLevel(t, seconds, rise = 0.3) {
+  if (t <= 0 || t >= seconds) return 0;
+  const k = t / seconds;
+  const u = k < rise ? k / rise : (1 - k) / (1 - rise);
+  return u * u * (3 - 2 * u);
+}
+
 const ZERO_MATRIX = new THREE.Matrix4().makeScale(0, 0, 0);
 
 // Shared GLSL: which way a sprite faces (toward the camera on the ground
@@ -25,6 +34,7 @@ const BILLBOARD_COMMON = /* glsl */ `
   uniform float uWindStrength;
   uniform float uWindSpeed;
   uniform float uWindSpatialScale;
+  uniform float uGust;
   uniform vec4 uRects[${MAX_SPRITES}];
   uniform float uNormalUpBias;
   uniform vec2 uTintBrightness;
@@ -49,7 +59,9 @@ const BILLBOARD_BEGIN_VERTEX = /* glsl */ `
   vec3 transformed = vec3(position.x * bbDir.y, position.y, -position.x * bbDir.x);
   vec3 bbInst = bbInstancePosition();
   float bbSway = sin(uTime * uWindSpeed + (bbInst.x + bbInst.z) * uWindSpatialScale);
-  transformed.x += bbSway * uWindStrength * position.y * position.y;
+  // Dec 22: a gust pushes them over and shakes them (uGust, 0 between gusts).
+  bbSway += uGust * 0.5 * sin(uTime * 4.3 + bbInst.x * 1.7 + bbInst.z * 2.3);
+  transformed.x += (bbSway * uWindStrength + uGust * GUST_LEAN * (0.7 + 0.3 * sin(uTime * 2.1 - bbInst.x * 0.12))) * position.y * position.y;
   // Session 10: a tint from where it stands, so no two neighbours match.
   float bbTintA = fract(sin(dot(bbInst.xz, vec2(12.9898, 78.233))) * 43758.5453);
   float bbTintB = fract(sin(dot(bbInst.xz, vec2(39.3468, 11.1352))) * 24634.6345);
@@ -100,6 +112,7 @@ export class Forest {
       uWindStrength: { value: c.windStrength },
       uWindSpeed: { value: c.windSpeed },
       uWindSpatialScale: { value: c.windSpatialScale },
+      uGust: { value: 0 },
       uRects: { value: rects },
       uNormalUpBias: { value: c.normalUpBias },
       uTintBrightness: { value: new THREE.Vector2(c.tint.brightness[0], c.tint.brightness[1]) },
@@ -115,6 +128,7 @@ export class Forest {
       new THREE.MeshDepthMaterial({ map: this.atlas, alphaTest: c.alphaTest }),
       'forest-billboard-depth',
     );
+    this.wind = { t: 0, seconds: 0, strength: 0, level: 0 }; // Dec 22: the gust blowing now (gust())
     this.baseGeometry = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0); // base at y = 0
 
     this.culler = new ChunkCuller(c.chunkSize, c.cullRefreshDistance);
@@ -180,7 +194,7 @@ export class Forest {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.uniforms);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${BILLBOARD_COMMON}`)
+        .replace('#include <common>', `#include <common>\n#define GUST_LEAN ${this.cfg.gust.lean.toFixed(4)}\n${BILLBOARD_COMMON}`)
         .replace('#include <uv_vertex>', BILLBOARD_UV)
         .replace('#include <beginnormal_vertex>', BILLBOARD_NORMAL)
         .replace('#include <begin_vertex>', BILLBOARD_BEGIN_VERTEX);
@@ -241,8 +255,25 @@ export class Forest {
     return chunks;
   }
 
+  // Dec 22: a gust of wind through the trees and the grass (it blew only in the sound). strength 0..1.
+  gust(strength = 1, seconds = this.cfg.gust.seconds) {
+    Object.assign(this.wind, { t: 0, seconds, strength });
+  }
+
+  updateWind(dt) {
+    const w = this.wind;
+    if (w.seconds > 0) {
+      w.t += dt;
+      w.level = w.strength * gustLevel(w.t, w.seconds, this.cfg.gust.rise);
+      if (w.t >= w.seconds) w.seconds = 0;
+    }
+    this.uniforms.uGust.value = w.level;
+    this.uniforms.uWindStrength.value = this.cfg.windStrength * (1 + w.level * this.cfg.gust.sway);
+  }
+
   update(dt, cameraPosition) {
     this.uniforms.uTime.value += dt;
+    this.updateWind(dt);
     this.culler.update(cameraPosition.x, cameraPosition.z);
     this.nearTrunks.update(cameraPosition);
   }

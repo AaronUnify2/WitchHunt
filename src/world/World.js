@@ -9,6 +9,7 @@ import { GroundField } from './GroundField.js';
 import { Terrain } from './Terrain.js';
 import { Cliff } from '../render/Cliff.js';
 import { Forest } from '../render/Forest.js';
+import { GroundCover } from '../render/GroundCover.js';
 import { Landmarks } from '../render/Landmarks.js';
 import { Road } from '../render/Road.js';
 import { Cordon } from '../render/Cordon.js';
@@ -16,6 +17,7 @@ import { RoadNorthProps } from '../render/RoadNorthProps.js';
 import { Railway } from '../render/Railway.js';
 import { roadProps } from './road.js';
 import { gateLayout } from './gates.js';
+import { Rng } from '../core/Rng.js';
 import encountersData from '../data/encounters.json';
 import sigilGroundsData from '../data/sigilGrounds.json';
 import clearingTypesData from '../data/clearingTypes.json';
@@ -79,6 +81,9 @@ export class World {
     this.cordon.init(scene, colliders, this.map, this.ground);
     // M9.1: where the cluster's gates stand (built and run by Gates, in Game).
     this.gates = gateLayout(this.map, MAP_DATA.cluster.gates, cfg.map.gates);
+    // Dec 22: the forest floor's grass, ferns and leaves round Tom (Game surveys the buildings once they're up).
+    this.cover = new GroundCover(cfg.groundCover, cfg.quality.presets);
+    this.cover.init(scene, { ground: this.ground, terrain: this.terrain, map: this.map, forest: this.forest, colliders }, new Rng(`${this.seed}:groundCover`));
     this.buildMs = performance.now() - t0;
   }
 
@@ -139,6 +144,7 @@ export class World {
     this.terrain.update(dt, cameraPosition);
     this.cliff.update(dt, cameraPosition);
     this.forest.update(dt, cameraPosition);
+    this.cover.update(cameraPosition);
     this.landmarks.update(dt, cameraPosition);
     this.road.update(dt, cameraPosition);
     this.roadNorthProps?.update(dt, cameraPosition);
@@ -161,6 +167,7 @@ export class World {
     this.roadNorthProps?.dispose();
     this.railway?.dispose();
     this.cordon.dispose();
+    this.cover.dispose();
     this.forest.dispose();
     this.cliff.dispose();
     this.terrain.dispose();

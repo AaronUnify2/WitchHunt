@@ -16,6 +16,7 @@ import { makeLitterTexture, makeMossTexture, makePathTexture } from '../render/g
 import { makeNoiseTexture } from '../render/noiseTexture.js';
 import { ChunkCuller } from '../render/ChunkCuller.js';
 import { Rng } from '../core/Rng.js';
+import { smoothstep } from './noise.js';
 
 // World position for the mask and noise lookups.
 const GROUND_VERTEX_COMMON = /* glsl */ `
@@ -104,6 +105,8 @@ export class Terrain {
     masks.needsUpdate = true;
     this.textures.push(litter, moss, dirt, noise, masks);
     this.masks = masks; // the experimental dozer carves trails into it (updateMasks)
+    this.maskVersion = 0; // Dec 22: up one each time it does (render/GroundCover.js grows back round the cut)
+    this.noise = noise;
 
     // Mask texel centres sit on the mask grid points.
     const width = (g.maskNx - 1) * g.maskCell;
@@ -366,6 +369,14 @@ export class Terrain {
     this.culler.setDrawDistance(distance);
   }
 
+  // Dec 22: how mossy the ground is drawn at (x, z), 0..1: the shader's own sum, for the grass (render/GroundCover.js).
+  mossAt(x, z, open) {
+    const f = this.cfg.floor;
+    const { data, width } = this.noise.image;
+    const at = (v) => ((Math.floor((v / f.noiseMeters) * width) % width) + width) % width;
+    return smoothstep(f.mossThreshold[0], f.mossThreshold[1], data[(at(z) * width + at(x)) * 4] / 255 + open * f.mossOnOpen);
+  }
+
   // The experimental dozer: the mask cells in [i0, j0, i1, j1] rewritten
   // from the ground's masks; uploaded on the next frame drawn.
   updateMasks(box) {
@@ -381,6 +392,8 @@ export class Terrain {
       }
     }
     this.masks.needsUpdate = true;
+    this.maskBox = box;
+    this.maskVersion++;
   }
 
   dispose() {
