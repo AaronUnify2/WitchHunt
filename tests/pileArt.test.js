@@ -118,6 +118,7 @@ describe('the Pile, drawn', () => {
 describe('the dark that comes up with it', () => {
   const rig = () => {
     const sky = {};
+    const road = { lamps: 1 };
     const pile = { alive: true, phase: 'intro', burst: false, start() {}, stop() {}, beginFight() {} };
     const t = new Tunnel(config, { emit() {}, on: () => () => {} });
     t.init({
@@ -125,36 +126,39 @@ describe('the dark that comes up with it', () => {
       player: { position: { x: 0, y: 2, z: 20 } },
       progress: { has: () => false, setFlag() {} },
       pile,
-      makeGloom: () => new Gloom(config.tunnel.gloom, { scene: new THREE.Scene(), sky, ground: { heightAt: () => 2 } }),
+      makeGloom: () => new Gloom(config.tunnel.gloom, { scene: new THREE.Scene(), sky, ground: { heightAt: () => 2 }, lamps: (on) => (road.lamps = on) }),
     });
     const run = (s) => { for (let i = 0; i < s * 20; i++) t.updateGloom(0.05); };
-    return { t, sky, pile, run };
+    return { t, sky, road, pile, run };
   };
   const [close, lift] = config.tunnel.gloom.seconds;
 
   it('waits till it breaks the ground, closes in, and lifts when it dies', () => {
-    const { sky, pile, run } = rig();
+    const { sky, road, pile, run } = rig();
     run(1);
     expect(sky.gloom ?? null).toBe(null);
     pile.burst = true;
     run(close + 0.5);
     expect(sky.gloom.k).toBe(1);
     expect(pile.lamp.k).toBeGreaterThan(0.3); // the lamp's lit behind it
+    expect(road.lamps).toBe(0); // and it's the only one
     pile.alive = false;
     pile.phase = 'dead';
     run(lift / 2);
     expect(sky.gloom.k).toBeLessThan(1);
     run(lift);
     expect(sky.gloom).toBe(null);
+    expect(road.lamps).toBe(1);
     expect(pile.lamp.k).toBe(0);
   });
 
   it('is gone at once on a load', () => {
-    const { t, sky, pile, run } = rig();
+    const { t, sky, road, pile, run } = rig();
     pile.burst = true;
     run(close);
     t.gloom.clear();
     expect(sky.gloom).toBe(null);
+    expect(road.lamps).toBe(1);
     expect(t.gloom.group.visible).toBe(false);
   });
 });

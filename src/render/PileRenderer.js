@@ -317,7 +317,7 @@ export class PileRenderer {
         bright = reel ? 0.8 + beat * 0.2 : bare * (0.8 + beat * 0.2);
       } else {
         open = intro ? (this.woken > i * 0.14 ? 0.9 : 0) : rise > 0.55 ? (reel ? 1 : look.eyeOpen) : 0;
-        bright = Math.min(1, look.eyeBright + wind * 0.4 + (reel ? 0.4 : 0));
+        bright = Math.min(1, look.eyeBright + wind * 0.28 + (reel ? 0.4 : 0));
         const blink = frac(p.t * 0.11 + i * 0.37);
         if (!intro && !reel && blink < 0.022) open = 0;
       }

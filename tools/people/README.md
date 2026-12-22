@@ -21,6 +21,8 @@ The game only loads them (`src/render/people.js`); nothing here runs in it. With
 - `lids.py`: finds the eyes' openings and the skin beside them, for the lids the game closes over them (a face from a picture has its eyes open).
 - `ellen.py`, `wyatt.py`, `junie.py`: their measurements, colours, clothes. A new person is a file like these.
 - `agents.py`: the three Men in Black. There's no art of them: their faces are mixed from the family's and reshaped (`head.Blend`, `man`).
+- `townsfolk.py`: the six small people on the Pile (`pile1`..`pile6`, about 2,500 triangles each); their tops are painted pale and dyed in the game.
+- `pileheap.py`: the Pile's heap, its wound, its eyes' sockets and the thirty places its people go. Its `EYES` must match `config.pile.seams.at`. `SIZE=1024` makes it quicker.
 - `faces.json`: 478 points on each face in `docs/concept-art/<id>-2.jpg` (measured once with MediaPipe's face mesh).
 
 ## A new person

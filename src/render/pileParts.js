@@ -21,13 +21,15 @@ export class PileShade {
     };
   }
 
-  // wet: how much it shines, 0..1.
-  apply(s, wet) {
+  // wet: how much it shines, 0..1; cap: the brightest the scene's own lights make it.
+  apply(s, wet, cap = 0.8) {
     Object.assign(s.uniforms, this.uniforms);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uEyesAt, uEyesColor, uLampAt, uLampColor;\nuniform float uEyesLight, uLampLight, uFlash;')
       .replace('#include <opaque_fragment>', `
         {
+          // (Whatever comes right up to his torch isn't burnt out by it.)
+          outgoingLight *= ${cap.toFixed(2)} / max(${cap.toFixed(2)}, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)));
           vec3 V = normalize(vViewPosition);
           vec3 toE = (viewMatrix * vec4(uEyesAt, 1.0)).xyz + vViewPosition;
           float dE = length(toE);
@@ -86,7 +88,7 @@ export class PileHeap {
           diffuseColor.rgb = mix(diffuseColor.rgb, uMeat * (0.4 + grey * 9.0), bared);
           float hollow = vMeat * smoothstep(0.02, 0.16, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));
           float isMeat = max(vMeat, bared);
-          diffuseColor.rgb *= mix(1.0, 0.74, vMeat * (1.0 - hollow));`)
+          diffuseColor.rgb *= mix(1.0, 0.6, vMeat * (1.0 - hollow));`)
         // Wet and stringy, finer than it's sculpted.
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           vec3 w = vOwn * 23.0 + 2.5 * sin(vOwn.yzx * 9.0);
@@ -131,7 +133,7 @@ export class PileEyes {
           float thread = sin(atan(b.y, b.x) * 19.0 + 3.0 * sin(r * 9.0 + vEye.w)) * 0.5 + 0.5;
           vec3 iris = mix(mix(uCore, uIris, smoothstep(0.1, 0.62, r)), uRim, smoothstep(0.62, 0.98, r) + 0.18 * thread * smoothstep(0.35, 0.8, r));
           vec3 red = mix(mix(uHeartCore, uHeart, smoothstep(0.05, 0.5, r)), uHeartRim, smoothstep(0.55, 0.98, r) + 0.25 * thread * smoothstep(0.3, 0.8, r));
-          vec3 ball = mix(iris, red, vEye.z) * mix(0.22, 0.72, vEye.y);
+          vec3 ball = mix(iris, red, vEye.z) * mix(0.22, 0.72, vEye.y) * mix(0.62, 1.0, smoothstep(3.0, 12.0, length(vViewPosition))); // (close to, they'd burn out)
           float slit = length(vec2(b.x / mix(0.17, 0.2, vEye.z), b.y / mix(0.52, 0.66, vEye.z)));
           ball = mix(uPupil, ball, smoothstep(0.86, 1.06, slit));
           if (b.z < 0.0) ball = uRim * 0.2;
@@ -139,12 +141,12 @@ export class PileEyes {
           float edge = vEye.x * 1.12 * sqrt(max(0.0, 1.0 - b.x * b.x * 0.75));
           float shut = b.z < -0.2 ? 0.0 : smoothstep(edge - 0.02, edge + 0.03, abs(b.y + b.x * 0.12));
           float lid = b.y + b.x * 0.12;
-          float ridge = 0.7 + 0.45 * sin(lid * 24.0 + 1.5 * sin(b.x * 7.0)) * smoothstep(1.0, 0.3, abs(b.x));
-          ridge *= smoothstep(-0.02, 0.11, abs(lid)); // (shut: the dark line where they meet)
+          float ridge = 0.85 + 0.2 * sin(b.x * 13.0 + 2.0 * sin(lid * 5.0)) * smoothstep(0.75, 0.1, abs(lid));
+          ridge *= 0.12 + 0.88 * smoothstep(0.02, 0.2, abs(lid - 0.05 * sin(b.x * 5.0))); // (shut: the dark line where they meet, puckered)
           diffuseColor.rgb = mix(ball * 0.25, uLid * ridge, shut);
           totalEmissiveRadiance = ball * (1.0 - shut);
           specularStrength = mix(0.4, 0.5 * ridge, shut);`);
-      shade.apply(s, 0.5);
+      shade.apply(s, 0.5, 9); // (they glow)
     };
     material.customProgramCacheKey = () => 'pile-eyes';
     this.mesh = new THREE.InstancedMesh(geometry, material, count);
@@ -157,10 +159,10 @@ export class PileEyes {
     const glow = new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     glow.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEye;\nvarying vec4 vEye;\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEye = aEye;\nvAt = position.xy;\ntransformed = vec3(position.xy * 2.6, 1.15);');
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEye;\nvarying vec4 vEye;\nvarying vec2 vAt;\nvarying float vNear;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEye = aEye;\nvAt = position.xy;\ntransformed = vec3(position.xy * 2.6, 1.15);\nvNear = smoothstep(3.0, 13.0, length((modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz));');
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec4 vEye;\nvarying vec2 vAt;\nuniform vec3 uIris, uHeart;')
-        .replace('#include <map_fragment>', 'float d = max(0.0, 1.0 - length(vAt));\ndiffuseColor.rgb = mix(uIris, uHeart, vEye.z) * d * d * d * vEye.x * vEye.y * 0.3;');
+        .replace('#include <common>', '#include <common>\nvarying vec4 vEye;\nvarying vec2 vAt;\nvarying float vNear;\nuniform vec3 uIris, uHeart;')
+        .replace('#include <map_fragment>', 'float d = max(0.0, 1.0 - length(vAt));\ndiffuseColor.rgb = mix(uIris, uHeart, vEye.z) * d * d * d * vEye.x * vEye.y * mix(0.06, 0.3, vNear);');
     };
     glow.customProgramCacheKey = () => 'pile-eye-glow';
     this.halo = new THREE.InstancedMesh(halo, glow, count);
@@ -234,7 +236,7 @@ export class PileTendrils {
           float turn = vTube.x * 6.2832;
           float gnarl = 0.5 + 0.5 * sin(turn * 2.0 + vTube.y * 46.0 + 1.5 * sin(vTube.y * 23.0));
           float ring = 0.5 + 0.5 * sin(vTube.y * 150.0 + 2.0 * sin(turn));
-          vec3 sinew = mix(uSinew, uSinewLight, 0.65 * gnarl * gnarl + 0.2 * ring);
+          vec3 sinew = mix(uSinew, uSinewLight, 0.4 * gnarl * gnarl + 0.12 * ring + 0.12);
           float bone = vSpear * smoothstep(0.893, 0.905, vTube.y);
           diffuseColor.rgb = mix(sinew, uBone * (0.72 + 0.28 * smoothstep(0.9, 0.99, vTube.y) - 0.12 * ring), bone);`);
       shade.apply(s, 0.3);

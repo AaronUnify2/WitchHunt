@@ -6875,7 +6875,7 @@ export const config = {
     // an army lamp burning behind it; it lifts when the Pile dies. seconds: [closing in, lifting]; near, far: the fog
     // (metres); air, sky: their colours; ambient, light: what's left of the day (x); tint: the day's light; lamp: metres
     // from the barrier ([x, height, z]), its glow in the fog (metres across), how bright.
-    gloom: { seconds: [5, 9], near: 3, far: 52, air: 0x4e5b65, sky: 0x4a5761, tint: 0x9fb2c0, ambient: 0.68, light: 0.14, mist: 0.6, lamp: { at: [-6.2, 7, -1.2], glow: 17, core: 1.6, bright: 1, color: 0xdfe9f0, blink: 0.08 } } },
+    gloom: { seconds: [5, 9], near: 3, far: 52, air: 0x4e5b65, sky: 0x4a5761, tint: 0x9fb2c0, ambient: 0.68, light: 0.14, mist: 0.6, lamp: { at: [-6.2, 7, -1.2], glow: 23, core: 1.6, bright: 1, color: 0xdfe9f0, blink: 0.08 } } },
   // Nov 25 (Aaron): the Pile, Day 3's fight at the tunnel (ai/Pile.js; render/PileRenderer.js). A first pass, to tune
   // in play. bodies: its size at the start (Aaron: 30); magic: its real health (charges and seams only).
   pile: {
@@ -6962,7 +6962,7 @@ export const config = {
     // in its wound; pool: on the road; lampLight: the lamp behind it, along its edges (config.tunnel.gloom); idle:
     // tendrils always waving; eyeOpen, eyeBright: between blasts (0..1).
     look: { spin: 0.6, flesh: [0x1a0406, 0x34080e, 0x4a1016, 0x260a10], glow: 0x5cd02c, eyesLight: 0.9, hollow: 1.6, pool: { color: 0x78c81e, red: 0xff3018, size: 2.6, glow: 0.2 }, lampLight: 0.9, lamp: 0xdfe8ee,
-      coreLight: 0x86d23c, coreIntensity: 0.8, coreReach: 8, sinew: 0x2b1a10, sinewLight: 0x5c4024, bone: 0xcabd9a,
+      coreLight: 0x86d23c, coreIntensity: 0.8, coreReach: 8, sinew: 0x2a1d10, sinewLight: 0x57442a, bone: 0xcabd9a,
       iris: 0xb8e020, irisCore: 0xf0ff70, irisRim: 0x4c7a08, pupil: 0x050604, lid: 0x2c090a, heartDim: 0x5a0606, heartBright: 0xff2a18, heartCore: 0xffa070,
       idle: 4, eyeTease: 1.5, coreScale: 0.8, eyeOpen: 0.86, eyeBright: 0.72, warn: 0xd8ff60, charge: 0x3e4a2a, chargeLight: 0xff3020 },
   },

@@ -1324,3 +1324,16 @@ Take a **New Run**: most of these are in the first two days.
 - [ ] **The men in black:** three of them (square-jawed; long and gaunt; older, going grey). The opening at Site GZ, the one beside Dale on the news, the old programme.
 - [ ] **Armed, at the Car Armory** (Part Two): do they hold their guns like they mean it? Is each one easy to see and hit?
 - [ ] **Dale and Linda** are still the old figures. Do they look wrong now, beside the others?
+
+## Round 141: the Pile, rebuilt to your concept art (Dec 22)
+
+Quickest way in: the debug menu, Start from, "Day 3: the Pile at the tunnel (boss fight)".
+
+- [ ] **Beside your picture:** is it there? What's still missing?
+- [ ] **The people on it:** do they look alive on it, reaching and holding on? Do you notice them go as you shoot it?
+- [ ] **No legs:** carried from underneath, hauled by the four long tendrils, flung when it leaps. Does it move like something that heavy should?
+- [ ] **The red eye:** shut till a charge goes off, then open. Did you know to shoot it without being told?
+- [ ] **The dark and the fog:** right for a boss fight, or too hard to see the dead around you? Does it lift at a good pace after?
+- [ ] **The army charge:** easy to spot in the dark?
+- [ ] **On the tablet:** is it smooth, close in and in the middle of a blast?
+- [ ] **The mega night's Pile** (Part Two): the same body, its red heart opening as you strip it.

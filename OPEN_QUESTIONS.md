@@ -117,6 +117,13 @@
 | 1078 | **Their guns are new too** (pistol, SMG, scoped rifle), squared off and held properly, both hands on them. | The old ones were rounded lumps on a mitten. | `render/mibModel.js` |
 | 1079 | **The dead agents and the zombie agents are as they were:** sprites, and the low bodies at the sawmill and the holler. | You wanted zombies kept as sprites. | |
 | 1080 | **Dale and Linda are still the old figures.** | You didn't ask for them, but they look cartoonish beside the new people. | Left for now (Aaron, Dec 22: the Pile instead) |
+| 1081 | **The Pile turns to face you.** | Its wound, its eyes and the charge are all on its front now, so it always brings them round to you. | `config.pile.turn` |
+| 1082 | **A closed lid where the red eye is,** rather than nothing. | You can see there's something there before it opens. | `render/pileParts.js` `PileEyes` |
+| 1083 | **The road's street lamps go out as it comes up,** and come back after. | Your picture has one light, behind it. Two lamps fought with each other. | `render/gloom.js`, `RoadNorthProps.setLamps` |
+| 1084 | **The dark takes 5 seconds to close in and 9 to lift.** | Quick enough to feel like it did it; slow enough after to feel like relief. | `config.tunnel.gloom.seconds` |
+| 1085 | **Six different people, in twelve colours, make the thirty.** | More kinds cost the tablet more; the colours hide the repeats. | `tools/people/townsfolk.py` |
+| 1086 | **Once a body lands and gets up it's one of your usual zombies.** | You wanted zombies kept as sprites. | `ai/Pile.js` |
+| 1087 | **Your torch can't burn out a tendril that comes right up to your face.** | It was a white blaze across the screen, and you don't like torch glare. | `render/pileParts.js` `PileShade` |
 
 ## The mothership as a tower climb (Nov 26)
 

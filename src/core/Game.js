@@ -881,7 +881,7 @@ export class Game {
     this.tunnel.init({
       world: this.world, player: this.player, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, demo: this.demo, pile: this.pile,
       weapons: this.combat.weapons,
-      makeGloom: () => new Gloom(this.cfg.tunnel.gloom, { scene: this.scene, sky: this.sky, ground: this.world.ground }),
+      makeGloom: () => new Gloom(this.cfg.tunnel.gloom, { scene: this.scene, sky: this.sky, ground: this.world.ground, lamps: (on) => this.world.roadNorthProps?.setLamps(on) }),
       // Dec 1: the witch waiting on the tunnel's rubble (her own renderer: the game's witch is in her hut by day).
       makeWitch: () => {
         const r = new WitchRenderer(this.cfg.witch.look, this.rng.fork('tunnel-witch'));

@@ -1,7 +1,7 @@
 # The Pile, rebuilt to Aaron's concept art: the plan
 
 *Dec 22. Aaron: "turn your attention to the pile, i've uploaded some conce0t art that we got close too but didn't quite reach. Want to take a shot at achieving the vision?"*
-The art is `docs/concept-art/pile-eyes.jpg`. **Not built: waiting on his three picks (below).** The fight itself (attacks, damage, health, the charges, 30 bodies) stays as it is, whichever he picks.
+The art is `docs/concept-art/pile-eyes.jpg`. **Built, Dec 22** ("go with all your picks and build the pile": 1A, 2A, 3A). The fight itself (attacks, damage, health, the charges, 30 bodies) is as it was. What was built is at the end.
 
 ## What the art has that ours doesn't
 
@@ -34,9 +34,23 @@ The art is `docs/concept-art/pile-eyes.jpg`. **Not built: waiting on his three p
   shrinks and its meat shows as they go.
 - *Second draft:* the look only. The eyes are weak spots and the meat is what he shoots at. **So** `Pile.eyeSpots`, the mass and the charge's place all come from the new shape, and the tests check they line up.
 
-## His picks
+## His picks: all three A
 
 1. **How it gets about.** A (recommended): as in this picture, no great legs: the people under it carry it, long tendrils plant and haul, and fling it up for its leap. B: keep the four great legs from his other
    picture (`pile-legs.jpg`), remade smooth and gnarled.
 2. **The air.** A (recommended): as it climbs out, the morning goes dark and the fog closes in on the tunnel road, one army lamp burning behind it; it lifts when the Pile dies. B: leave the grey morning.
 3. **The red eye.** A (recommended): five yellow-green eyes as in the picture; the red one opens in the wound only after a charge goes off in it, so red means shoot here. B: always showing, as now.
+
+## As built
+
+- **The people** (`tools/people/townsfolk.py`, `public/people/pile1..6`, `render/pileBodies.js`): six bodies, not eight (a man in a jumper, a gaunt one barefoot, an older one in a beanie, two women, a soldier), their
+  tops dyed twelve colours, so no two together match. Every body's bones go into one texture, so all thirty are six draw calls. Eleven poses, each moving between two ends.
+- **The heap** (`tools/people/pileheap.py`, `render/pileParts.js` `PileHeap`): 56 people half sunk in it, the wound, and the thirty places the bodies stand, sit, cling, hang and carry it from (`seats`, in the file). As
+  bodies go it shrinks and the meat shows. **`EYES` there and `config.pile.seams.at` must match** (a test checks), or shots at the eyes miss.
+- **The eyes** (`PileEyes`): five on him, blinking one at a time; the sixth, the red one, is a shut lid until a charge goes off. They dim a little close to, so the slits stay readable.
+- **The tendrils** (`PileTendrils`): one draw call. Four planted, stepping (`drawHaul`), four waving, and the working ones.
+- **It faces Tom:** `Pile.face` comes round to him at `config.pile.turn`, so the wound, the eyes and the charge are always his side.
+- **The air** (`render/gloom.js`, `config.tunnel.gloom`): dark and fog over 5 s from the moment it breaks the ground, 9 s to lift. The post's own street lamps die, so the one lamp behind it is the only light.
+- **No new lights.** Its eyes' green, the lamp's edge and the torch cap are worked out in its own materials (`PileShade`).
+- **The cost** (headless; not measured on the tablet): its people, heap, eyes and tendrils are 13 to 15 draw calls and 127,000 triangles. The whole view is about 140 to 165 draw calls (it was 213 to 218) and 390,000 to 460,000 triangles
+  (it was 337,000). Its people cast no shadows of their own; the heap and tendrils do.

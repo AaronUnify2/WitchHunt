@@ -482,6 +482,13 @@ export class RoadNorthProps {
       return geo;
     };
     const poolMat = this.hold(new THREE.MeshBasicMaterial({ color: k.lampPool ?? 0x7a6a48, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    const warm = lit.color.clone();
+    this.dimLamps = (on) => {
+      coneMat.opacity = 0.5 * on;
+      poolMat.opacity = 0.35 * on;
+      coneMat.visible = poolMat.visible = on > 0.01;
+      lit.color.copy(warm).multiplyScalar(0.06 + 0.94 * on);
+    };
     const face = (s, w, d) => {
       const m = new THREE.Mesh(this.hold(new THREE.BoxGeometry(w, 0.03, d)), lit);
       m.position.set(s.x, s.y - 0.02, s.z);
@@ -507,6 +514,11 @@ export class RoadNorthProps {
       cone.rotation.set(0.5, 0, 0);
       this.group.add(cone);
     }
+  }
+
+  // Dec 22: the post's lamps, 1 lit .. 0 dead (they go out as the Pile comes up: render/gloom.js).
+  setLamps(on) {
+    this.dimLamps?.(on);
   }
 
   updatePost(dt) {

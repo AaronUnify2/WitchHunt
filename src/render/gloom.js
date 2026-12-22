@@ -6,9 +6,11 @@
 import * as THREE from 'three';
 
 export class Gloom {
-  // cfg: config.tunnel.gloom; ctx: { scene, sky, ground }.
-  constructor(cfg, { scene, sky, ground }) {
+  // cfg: config.tunnel.gloom; ctx: { scene, sky, ground, lamps? (how lit the road's
+  // own lamps are, 1 to 0: they die as it comes up, so there's only the one) }.
+  constructor(cfg, { scene, sky, ground, lamps = null }) {
     this.cfg = cfg;
+    this.lamps = lamps;
     this.sky = sky;
     this.ground = ground;
     this.k = 0;
@@ -60,6 +62,7 @@ export class Gloom {
     this.t += dt;
     const k = this.k * this.k * (3 - 2 * this.k);
     this.sky.gloom = k > 0 ? Object.assign((this.said ??= { ...this.cfg }), { k }) : null;
+    this.lamps?.(this.k <= 0 ? 1 : on ? Math.max(0, 1 - this.k * 3) * (Math.sin(this.t * 37) > -0.3 ? 1 : 0.2) : 1 - Math.min(1, this.k * 3));
     this.group.visible = k > 0 && Boolean(at);
     if (!this.group.visible) {
       this.at.k = 0;
@@ -74,7 +77,7 @@ export class Gloom {
     const dip = Math.sin(this.t * 1.7) * Math.sin(this.t * 0.61) > 0.93 ? 0.45 : 1;
     const lit = Math.min(1, this.k * 2.2) * dip * (1 - L.blink * (0.5 + 0.5 * Math.sin(this.t * 31)));
     this.face.color.set(L.color).multiplyScalar(0.15 + 0.85 * lit);
-    this.glows[0].material.opacity = L.bright * 0.75 * lit * k;
+    this.glows[0].material.opacity = L.bright * 0.95 * lit * k;
     this.glows[1].material.opacity = L.bright * lit;
     Object.assign(this.at, { x, y: g + L.at[1], z, k: lit * k });
   }

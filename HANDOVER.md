@@ -3,9 +3,13 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Next: the Pile, rebuilt to his concept art (Dec 22)
+## The Pile, rebuilt to his concept art (Dec 22)
 
-**docs/PILE_PLAN.md.** Planned, critiqued and revised; **waiting on his three picks, nothing built.** He chose it over redoing Dale and Linda.
+**docs/PILE_PLAN.md**, "As built". His picks: all A. **On the branch; main waits on his yes.** Dale and Linda stay as they are for now (his call: the Pile instead).
+- Made by `tools/people/townsfolk.py` (its people) and `pileheap.py` (the heap; about two minutes; `SIZE=1024` for a quick look). Move an eye there and move it in `config.pile.seams.at` too.
+- `render/PileRenderer.js` decides where everything goes; `pileBodies.js` the people and their poses; `pileParts.js` the heap, eyes, tendrils and the light on them; `gloom.js` the dark (through `Sky.gloom`).
+- Without the files (the tests) it's a plain lump: `tests/pileArt.test.js` loads them itself.
+- If the tablet struggles: fewer waving tendrils (`look.idle`), or smaller bodies (`townsfolk.py`'s triangle counts).
 
 ## The people, made to look real (Dec 22)
 
@@ -17,7 +21,7 @@ Wyatt, Junie and the agents the same way. **All of them are in the game** (on ma
 - `FamilyRenderer.lampLit`: a scene's camera lamp (the material's emissive) in their own colours; `people[i].own.value` 0 makes it flat (the heat scope).
 - **Eyelids:** faces from pictures have their eyes open, so `lampLit` draws lids over them (`.bin` header `lids`, from `tools/people/lids.py`); `people[i].shut.value` 0..1; they blink (`config.family.blink`) and sleep.
 - **The agents** (`agent1..3`, `config.mibAgents.men`): `MibRenderer` gives each his own body, and the weapon a mesh of its own on `wristR` (`mibModel.js`: `WEAPONS`' grip and rake, `holdOf` the wrists' frames in the weapon's); `hold()` aims the weapon, then reaches both hands to it.
-- **Still old:** Dale and Linda (`familyLooks.js`); ask him. Dead agents (sawmill, holler) are low bodies in the sets; zombies stay sprites.
+- **Still old:** Dale and Linda (`familyLooks.js`), left for now by his choice. Dead agents (sawmill, holler) are low bodies in the sets; zombies stay sprites.
 
 ## His Part One notes, built (Dec 22)
 
