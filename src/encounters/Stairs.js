@@ -20,7 +20,7 @@
 //     fence (cellAsk), and the goal is the fence box (story/Objectives.js).
 //
 // Saved through story flags: stairsSeen, stairsClimbed, junieFound,
-// junieHome, cellAsked. Saved with Junie following, she's beside him again on load.
+// junieHome, cellAsked, shipAsked. Saved with Junie following, she's beside him again on load.
 // Off in Demo mode.
 //
 // Events: 'stairs:climbed', 'junie:found', 'junie:home'.
@@ -69,7 +69,7 @@ export function cellAsk({ taken, fitted }) {
   return taken ? 'home.cell.ask' : 'home.cell.back';
 }
 
-const FLAGS = ['stairsSeen', 'stairsMoths', 'stairsClimbed', 'junieFound', 'junieHome', 'cellAsked'];
+const FLAGS = ['stairsSeen', 'stairsMoths', 'stairsClimbed', 'junieFound', 'junieHome', 'cellAsked', 'shipAsked'];
 const JUNIE = 2;
 
 export class Stairs {
@@ -137,7 +137,10 @@ export class Stairs {
 
   update(dt, input, playing, canInteract) {
     if (!this.ready || this.demo?.active) return;
-    if (playing) this.updateCellAsk(dt);
+    if (playing) {
+      this.updateCellAsk(dt);
+      this.updateShipAsk(dt);
+    }
     const p = this.player.position;
     const foot = this.site.spots.foot;
     const d = Math.hypot(p.x - foot.x, p.z - foot.z);
@@ -380,8 +383,19 @@ export class Stairs {
     if (this.askIn > 0 || this.subtitles?.busy) return;
     this.set('cellAsked');
     const id = cellAsk({ taken: this.has('planeCellTaken'), fitted: this.has('planeCellFitted') });
+    if (this.has('planeCellFitted')) this.set('shipAsked'); // (the same line)
     this.dialogue?.play(id, {}, null);
     this.bus.emit('junie:cellAsked', { id });
+  }
+
+  // Part Two (Aaron): the cell in the fence, "we need more alien batteries": the ship that came down. Once, a few
+  // seconds after it's fitted, face to face. The beam takes him from then on (encounters/Mothership.js).
+  updateShipAsk(dt) {
+    if (!this.has('cellAsked') || !this.has('planeCellFitted') || this.has('shipAsked') || this.cutscenes?.active) return;
+    this.shipIn = (this.shipIn ?? this.ec.shipAskAfter) - dt;
+    if (this.shipIn > 0 || this.subtitles?.busy) return;
+    this.set('shipAsked');
+    this.dialogue?.play('home.cell.fitted', {}, null);
   }
 
   homecoming() {
@@ -393,7 +407,6 @@ export class Stairs {
       this.station?.setPresent?.(JUNIE, true);
       this.state = 'idle';
       this.bus.emit('junie:home');
-      this.notify?.("Junie's home. The family are three again");
     };
     if (!this.cutscenes?.play('junie.homecoming', { onDone: home })) home();
   }

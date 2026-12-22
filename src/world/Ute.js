@@ -862,6 +862,7 @@ export class Ute extends Quad {
       player.shake(r.shake * (mutant ? 1.8 : 1));
       this.combat.sfx?.play('fenceHit', z);
       this.bus.emit('weapon:hit', { killed, part: 'body', melee: true });
+      if (killed) this.bus.emit('player:kill', { zombie: z });
       if (dir > 0 && speed > q.splats.minSpeed) this.splat();
     }
     // The witch, if she's in the way.

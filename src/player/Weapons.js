@@ -682,6 +682,7 @@ export class Weapons {
     if (target.takeHit) return target.takeHit(amount, part, weapon, at, from);
     const killed = this.enemies.damage(target, amount, part, weapon, at, from);
     if (!killed) this.enemies.provoke?.(target, this.player.position?.x ?? from.x, this.player.position?.z ?? from.z); // Dec 22
+    else this.bus?.emit('player:kill', { zombie: target }); // Part Two: the band drinks it (combat/AlienShield.js)
     return killed;
   }
 

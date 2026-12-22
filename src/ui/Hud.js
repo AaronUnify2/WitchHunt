@@ -166,13 +166,22 @@ export class Hud {
   // s: AlienShield.view, or null.
   updateShield(s, view) {
     this.set('battery', s ? s.cells : 0, (n) => {
-      this.batteryEl.innerHTML = '<i><span></span></i>'.repeat(n);
-      this.batteryEls = [...this.batteryEl.querySelectorAll('span')];
+      this.batteryEl.innerHTML = `${'<i><span></span></i>'.repeat(n)}${n ? '<b><span></span></b>' : ''}`;
+      this.batteryEls = [...this.batteryEl.querySelectorAll('i span')];
+      this.xpEl = this.batteryEl.querySelector('b');
+      this.last.xpAt = undefined;
       this.last.batteryAt = undefined;
     });
     if (s) {
       this.set('batteryAt', Math.round(s.charge * 100), () => this.batteryEls.forEach((el, i) => (el.style.width = `${Math.round(Math.max(0, Math.min(1, s.charge * s.cells - i)) * 100)}%`)));
       this.set('batteryLow', !s.ready, (low) => this.batteryEl.classList.toggle('low', low));
+      // Part Two: experience, a line under the cells (none once there's nothing left to buy); enough of it, the lot glows.
+      this.set('xpAt', s.xp === null || s.xp === undefined ? -1 : Math.round(s.xp * 100), (v) => {
+        if (!this.xpEl) return;
+        this.xpEl.style.display = v < 0 ? 'none' : '';
+        this.xpEl.firstChild.style.width = `${Math.max(0, v)}%`;
+      });
+      this.set('xpBuy', Boolean(s.buy), (on) => this.batteryEl.classList.toggle('buy', on));
     }
     const flash = s?.flash ?? 0;
     const o = this.cfg.shield;

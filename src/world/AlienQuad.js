@@ -506,6 +506,7 @@ export class AlienQuad extends Quad {
       player.shake(r.shake);
       this.combat.sfx?.play('fenceHit', z);
       this.bus.emit('weapon:hit', { killed, part: 'body', melee: true });
+      if (killed) this.bus.emit('player:kill', { zombie: z });
       if (this.boosting) {
         const c = new THREE.Color(this.qc.look.vein).multiplyScalar(2);
         this.combat.fx?.emit?.(z.x, (z.y ?? 0) + 1, z.z, 10, c, 5);

@@ -730,6 +730,7 @@ export class Dozer extends Quad {
         z.z = at.z;
         const dmg = (pinned ? k.pinned : k.push) * dt * scale;
         const killed = this.enemies.damage(z, dmg, 'body', { id: 'dozer', stagger: pinned ? 1 : k.stagger * 0.3, knockback: 0 }, { x: z.x, y: (z.y ?? 0) + 0.9, z: z.z }, { x: this.x, z: this.z });
+        if (killed) this.bus.emit('player:kill', { zombie: z });
         if (pinned) this.gore(z, killed);
         continue;
       }
@@ -739,6 +740,7 @@ export class Dozer extends Quad {
         const onTrack = Math.abs(Math.abs(lx) - DOZER.track.x) < DOZER.track.width / 2 + zr;
         if (onTrack) {
           const killed = this.enemies.damage(z, k.tracks * dt * scale, 'body', { id: 'dozer', stagger: 1, knockback: 0 }, { x: z.x, y: (z.y ?? 0) + 0.3, z: z.z }, { x: this.x, z: this.z });
+          if (killed) this.bus.emit('player:kill', { zombie: z });
           this.gore(z, killed);
         }
         // Knocked down as it goes over them; the ones between the tracks come out the back.

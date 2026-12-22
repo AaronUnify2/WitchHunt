@@ -873,7 +873,8 @@ export class Quad {
       if (Math.hypot(z.x - fx, z.z - fz) > q.ram.reach + z.radius) continue;
       const k = Math.abs(this.speed) / q.maxSpeed;
       z.rammedUntil = performance.now() + 600;
-      this.enemies.damage(z, q.ram.damage * k * (z.kind === 'mutant' ? q.ram.mutantScale : 1), 'body', { stagger: q.ram.stagger, knockback: q.ram.knockback * k }, { x: z.x, y: z.y + 1, z: z.z }, { x: this.x, z: this.z });
+      const killed = this.enemies.damage(z, q.ram.damage * k * (z.kind === 'mutant' ? q.ram.mutantScale : 1), 'body', { stagger: q.ram.stagger, knockback: q.ram.knockback * k }, { x: z.x, y: z.y + 1, z: z.z }, { x: this.x, z: this.z });
+      if (killed) this.bus?.emit('player:kill', { zombie: z });
       this.speed *= z.kind === 'mutant' ? q.ram.mutantKeep : q.ram.keep;
       player?.shake(q.ram.shake);
       this.combat.sfx?.play('fenceHit', z);

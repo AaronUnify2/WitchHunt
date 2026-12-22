@@ -816,7 +816,7 @@ export class Game {
     this.quad.radioOn = () => this.radio.on && this.radio.at === this.quad;
     // Dec 22 (Aaron): the greys' shield and flit, charged by driving the alien quad (debug menu: Player).
     this.alienShield = new AlienShield(this.cfg, this.bus);
-    this.alienShield.init({ player: this.player, combat: this.combat, alienQuad: this.alienQuad });
+    this.alienShield.init({ scene: this.scene, player: this.player, combat: this.combat, alienQuad: this.alienQuad });
     this.player.dashFov = this.cfg.alienShield.flit.fov;
     this.alienShield.releases.push(
       () => this.witch.traps.snare && this.witch.traps.free(this.player),
@@ -1134,7 +1134,6 @@ export class Game {
     this.mothership.init({ scene: this.scene, world: this.world, site: this.ufoSite, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, megaNight: this.megaNight, alienQuad: this.alienQuad, flashlight: this.flashlight, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, card: this.card, vhud: this.vehicleHud, notify });
     this.combat.promptSources.push(this.mothership.hud);
     this.vehicles.busy?.push(this.mothership.hud);
-    this.bus.on('station:shipCore', () => this.dialogue.play('ship.fitted.ellen'));
     // Build queue item 6: the Car Armory and Sheriff (encounters/CarArmory.js).
     this.carArmory = new CarArmory(this.cfg, this.bus);
     this.carArmory.init({ scene: this.scene, site: this.armorySite, player: this.player, combat: this.combat, explosives: this.explosives, enemies: this.combat.enemies, ground: this.world.ground, lore: this.lore, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify });

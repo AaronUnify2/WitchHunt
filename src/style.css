@@ -526,6 +526,7 @@ body.in-viewer .final-battle {
 /* Dec 22: the alien shield's battery, in cells */
 .hud-battery {
   display: flex;
+  flex-wrap: wrap;
   gap: 3px;
   margin-top: 5px;
 }
@@ -544,8 +545,31 @@ body.in-viewer .final-battle {
   background: #5fd8ff;
 }
 
-.hud-battery.low span {
+.hud-battery.low i span {
   background: #4a7f92;
+}
+
+/* Part Two: experience, under the cells; enough for an upgrade and the whole of it glows */
+.hud-battery b {
+  flex: 0 0 100%;
+  height: 2px;
+  background: rgba(8, 26, 34, 0.7);
+}
+
+.hud-battery b span {
+  background: #d6fff2;
+}
+
+.hud-battery.buy i,
+.hud-battery.buy b {
+  box-shadow: 0 0 6px #9bf5e0;
+  animation: band-ready 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes band-ready {
+  to {
+    box-shadow: 0 0 12px #d6fff2;
+  }
 }
 
 /* Dec 22: his breath: there only while it isn't full */

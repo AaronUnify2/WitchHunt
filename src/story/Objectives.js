@@ -256,9 +256,9 @@ export class Objectives {
     }
     // ---- Junie taken (Session 26) ----
     if (has('junieTaken') && !has('familyAccount')) {
-      if (g.comms?.state === 'dead') return step('radioHome', "Your radio's smashed. Nobody could reach you all night. Get home.", L.cabin.frontDoor);
+      if (g.comms?.state === 'dead') return step('radioHome', 'Get home.', L.cabin.frontDoor);
       // Session 32 (Aaron: no drive home for a chat): he's told where he wakes, over the radio, in a moment.
-      return step('radioWait', "Dawn. Your radio's quiet. Raise them.");
+      return step('radioWait', 'Raise them on the radio.');
     }
     if (watching('junieClip')) return step('junieClip', 'Watch the south path camera.');
     // Session 32 (Aaron: "we won't call attention to it"): the plane's power cell is no goal here. The fence box still
@@ -268,98 +268,91 @@ export class Objectives {
       const ch = g.church;
       // ---- the old church and the time capsule (Session 26) ----
       if (!has('churchVisited') || !ch?.ready) return step('findJunie', 'Find Junie. Head south.', spine('timeCapsule'));
-      if (!has('plaqueRead')) return step('churchLook', 'Look round the old church. There\'s a plaque on a stone by the door.', ch.spot('plaque'));
+      if (!has('plaqueRead')) return step('churchLook', 'Look round the old church.', ch.spot('plaque'));
       if (!has('capsuleDug')) {
-        if (!g.combat.weapons.has('shovel')) return step('capsuleShovel', 'Something is buried in front of the plaque stone. Fetch the shovel.', st.shovelSpot());
-        return step('capsuleDig', 'Dig in front of the plaque stone.', ch.spot('capsule'));
+        if (!g.combat.weapons.has('shovel')) return step('capsuleShovel', 'Fetch the shovel.', st.shovelSpot());
+        return step('capsuleDig', 'Dig by the plaque.', ch.spot('capsule'));
       }
       if (!has('capsuleOpened')) return step('capsuleOpen', 'Open the copper box.', ch.spot('capsule'));
       if (!has('capsuleRead')) return step('capsuleRead', 'Read the 1903 account.', L.cabin.frontDoor);
       // ---- the stairs, the place beyond, Junie home (Session 26) ----
       if (has('junieFound')) return step('junieHome', 'Take Junie home.', L.cabin.frontDoor);
-      if (g.placeBeyond?.inside) return step('beyond', 'Never follow the voice. Take the silent path.');
-      if (has('stairsKnown') && !has('stairsClimbed')) return step('stairs', "Find Amos Pruitt's staircase, a half day east of the church.", spine('stairs'));
-      if (has('stairsKnown')) return step('climb', 'Climb the stairs. Take the silent way, every time.', spine('stairs'));
+      if (g.placeBeyond?.inside) return step('beyond', 'Take the silent path.');
+      if (has('stairsKnown') && !has('stairsClimbed')) return step('stairs', 'Find the staircase, east of the church.', spine('stairs'));
+      if (has('stairsKnown')) return step('climb', 'Climb the stairs.', spine('stairs'));
       return step('findJunie', 'Find Junie.', spine('stairs'));
     }
     // Session 33 (Aaron: "Ellen could say she wants to upgrade the fence naturally after the reunion... we can use
     // the alien shard"): the plane's power cell has its goal again, once Junie's home. Never searched the grey
     // (an old save): back to the plane for it first.
     if (has('junieHome') && !has('planeCellFitted') && pl?.ready) {
-      if (has('planeCellTaken')) return step('planeCell', "Fit the plane's alien power cell to the fence box. Ellen wants the fence stronger.", L.fenceBox);
-      return step('planeCellBack', 'Go back to the crashed plane and search the creature. Ellen wants what it dropped, for the fence.', pl.grey);
+      if (has('planeCellTaken')) return step('planeCell', 'Fit the alien cell to the fence box.', L.fenceBox);
+      return step('planeCellBack', 'Go back to the crashed plane and search the creature.', pl.grey);
     }
+    // ---- the ship that came down (Part Two; docs/PART_TWO_PLAN.md) ----
+    const ms = g.mothership;
+    if (has('planeCellFitted') && has('junieHome') && ms?.ready && !has('shipCoreFitted')) {
+      if (ms.inside) {
+        if (!has('shipCoreTaken')) return step('shipCore', 'Find what powers the ship.');
+        return step('shipQuad', 'Get to your quad.');
+      }
+      if (!has('shipCoreTaken')) return step(has('shipEntered') ? 'shipBack' : 'ufoGo', has('shipEntered') ? 'Go back up for the core.' : 'Find the ship that came down in the south.', ms.beamAt);
+      return step('coreFit', 'Fit the core to the fence box.', L.fenceBox);
+    }
+    // ---- the mega night (Part Two's end) ----
+    if (has('shipCoreFitted') && g.megaNight && !has('megaNightDone')) return step('megaNight', 'Hold the station.');
     // ---- the family's plan and the army's dozer (build queue item 1) ----
     const dz = g.cordonDozer;
-    if (has('cellAsked') && dz?.ready && !has('dozerHome')) {
-      if (!has('familyPlan')) return step('plan', 'Go inside. The family have been talking.', L.cabin.frontDoor);
-      if (!has('earlMaps')) return step('earlMaps', "Fetch Earl's maps from the corkboard in his storm shelter, behind his store.", sh?.hatchAt ?? sh?.frame);
+    if (has('megaNightDone') && dz?.ready && !has('dozerHome')) {
+      if (!has('familyPlan')) return step('plan', 'Go inside.', L.cabin.frontDoor);
+      if (!has('earlMaps')) return step('earlMaps', "Fetch Earl's maps from his storm shelter.", sh?.hatchAt ?? sh?.frame);
       if (!has('dozerTaken')) {
-        if (!has('dozerSeen')) return step('dozerFind', "Follow the cordon east to where the army's clearing crew stopped. Their dozer has a winch.", dz.site.place);
-        if (!has('dozerKey')) return step('dozerKey', "Find the dozer's keys in the crew's camp.", dz.site.spots.box);
-        if (!has('dozerBattery')) return step('dozerBattery', "The dozer's battery is dead. Fit the spare from beside the generator.", g.combat.inventory.batteries > 0 ? g.dozer : dz.site.spots.battery);
+        if (!has('dozerSeen')) return step('dozerFind', "Find the army's dozer, east along the cordon.", dz.site.place);
+        if (!has('dozerKey')) return step('dozerKey', "Find the dozer's keys.", dz.site.spots.box);
+        if (!has('dozerBattery')) return step('dozerBattery', 'Fit the spare battery in the dozer.', g.combat.inventory.batteries > 0 ? g.dozer : dz.site.spots.battery);
         return step('dozerStart', 'Climb up on the dozer.', g.dozer);
       }
-      return step('dozerHome', 'Drive the dozer home, through the checkpoint.', L.cabin.frontDoor);
+      return step('dozerHome', 'Drive the dozer home.', L.cabin.frontDoor);
     }
     // ---- the bug-zapper night (build queue item 2) ----
     const zp = g.bugZapper;
     if (has('dozerHome') && zp && !has('mothmanZapped')) {
-      if (zp.state === 'idle') return zp.blocked && zp.blocked !== 'started' ? step('zapperPrep', "The dozer's home. Fill the fence at the fence box before you call the Mothman down.", L.fenceBox) : step('zapperGo', "Fire the lure flares in the yard. The family are ready.", zp.spot);
-      if (zp.state === 'hooked') return step('zapperShoot', "It's on the cable. Bring it down.");
-      return step('zapperHook', 'Get on the dozer and hook the Mothman when it comes in close (B at it).', g.dozer);
+      if (zp.state === 'idle') return zp.blocked && zp.blocked !== 'started' ? step('zapperPrep', 'Charge the fence.', L.fenceBox) : step('zapperGo', 'Fire the flares.', zp.spot);
+      if (zp.state === 'hooked') return step('zapperShoot', 'Bring it down.');
+      return step('zapperHook', 'Hook the Mothman from the dozer.', g.dozer);
     }
     // ---- the Bigfoot cave (build queue item 3) ----
     const cv = g.bigfootCave;
     if (has('mothmanZapped') && cv?.ready && !has('blessingBuried')) {
       if (cv.inside) {
-        if (!has('mothmanDead')) return step('caveMothman', 'Go deeper. Finish the Mothman.');
-        if (!has('bigfootFreed')) return step('caveFree', 'Cut the thing in the silk free, at the back of the cave.');
-        return step('caveOut', 'Go back out to the road.');
+        if (!has('mothmanDead')) return step('caveMothman', 'Finish the Mothman.');
+        if (!has('bigfootFreed')) return step('caveFree', 'Cut him free.');
+        return step('caveOut', 'Get out of the cave.');
       }
-      if (has('bigfootFreed')) return step('blessingBury', 'Bury the Blessing in the yard at home.', cv.burySpot);
-      if (!g.roadNorth.brushCleared) return step('caveGo', "The Mothman's gone to ground at the end of the old road, north of the gas station. Take the dozer and clear the brush.", g.roadNorth.layout.brush);
+      if (has('bigfootFreed')) return step('blessingBury', 'Bury the Blessing at home.', cv.burySpot);
+      if (!g.roadNorth.brushCleared) return step('caveGo', 'Take the dozer to the end of the old road north.', g.roadNorth.layout.brush);
       return step('caveEnter', 'Go into the cave.', cv.mouth);
-    }
-    // ---- the missing quad and the mega night (build queue item 4) ----
-    const mg = g.megaNight;
-    if (has('blessingBuried') && mg && !has('megaNightDone')) {
-      if (!has('quadMissing')) return step('quadFetch', 'Bigfoot is free and the voice in the trees is gone. Fetch the quad from where you left it.', mg.ring ?? g.quad);
-      if (mg.state === 'night') return step('megaNight', `Hold the station. Wave ${Math.min(mg.sent, mg.plan.length)} of ${mg.plan.length}.`);
-      return step('megaHome', 'The station is under attack. Get home.', L.cabin.frontDoor);
-    }
-    // ---- the crashed UFO and the mothership (build queue item 5) ----
-    const ms = g.mothership;
-    if (has('megaNightDone') && ms?.ready && !has('shipCoreFitted')) {
-      if (ms.inside) {
-        // Nov 26: the tower climb (encounters/Mothership.js): the core and the quad are both at the top.
-        if (!has('shipCoreTaken')) return step('shipCore', 'Climb. Whatever drives the ship is up at the top of that glass column.');
-        if (!has('quadReturned')) return step('shipQuad', 'Your quad is in the workshop at the top. Ride it into the hangar and onto the beam.');
-        return step('shipDown', 'The beam in the hangar, or the pad at the bottom: down.');
-      }
-      if (!has('shipCoreTaken')) return step(has('shipEntered') ? 'shipBack' : 'ufoGo', has('shipEntered') ? 'Go back up the beam for the core.' : 'Find the ship that came down in the south. Ellen wants what drives it for the fence.', ms.beamAt);
-      return step('coreFit', "Take the ship's core home and fit it to the fence box.", L.fenceBox);
     }
     // ---- the Car Armory and Sheriff (build queue item 6) ----
     const ar = g.carArmory;
-    if (has('shipCoreFitted') && ar?.ready && !has('sheriffFreed')) {
-      if (!has('armorySeen')) return step('armoryGo', "Somebody is still transmitting on the Men in Black's channel, in the south past the crashed ship. Find them.", ar.site.place);
+    if (has('blessingBuried') && ar?.ready && !has('sheriffFreed')) {
+      if (!has('armorySeen')) return step('armoryGo', "Find who's still transmitting, south past the ship.", ar.site.place);
       const todo = [];
       if (!has('armoryLooted')) todo.push(ar.site.spots.crates);
       if (!has('turretFound')) todo.push(ar.site.spots.turret);
       if (!has('armoryDocs')) todo.push(ar.site.spots.docs);
       todo.push(ar.site.spots.cage);
-      return steps('armoryIn', 'Search the Car Armory: its stores, its files, and whatever they are keeping in the cages at the back. Someone in there is alive, and shooting.', todo);
+      return steps('armoryIn', 'Search the Car Armory.', todo);
     }
     // ---- the ute chase and the garage (build queue item 7) ----
     const uc = g.uteChase;
     if (has('sheriffFreed') && uc?.ready && !has('sheriffHome')) {
-      if (!has('uteTaken')) return step('uteGo', 'The alarms are going. Get to the truck in the motor pool: Sheriff will take its gun.', g.ute);
-      if (!has('uteEscaped')) return step('uteRun', 'Drive. Get clear of the base.', ar.site.spots.gate);
-      return step('uteHome', 'Sheriff is hurt. Get him home.', L.cabin.frontDoor);
+      if (!has('uteTaken')) return step('uteGo', 'Get to the truck.', g.ute);
+      if (!has('uteEscaped')) return step('uteRun', 'Get clear of the base.', ar.site.spots.gate);
+      return step('uteHome', 'Get Sheriff home.', L.cabin.frontDoor);
     }
-    if (has('sheriffHome')) return step('afterSheriff', "Sheriff's in the garage outside the gate. Bring him scrap. (The story's next stretch, the killdozer and the portal, isn't built yet.)", uc?.sheriffSpot ?? null);
-    if (has('junieHome') && !has('blessingBuried')) return step('afterJunie', "Junie's home. Keep the station running, and dig up her sigils.");
+    if (has('sheriffHome')) return step('afterSheriff', 'Bring Sheriff scrap.', uc?.sheriffSpot ?? null);
+    if (has('junieHome') && !has('blessingBuried')) return step('afterJunie', 'Keep the station running, and dig up her sigils.');
     return step('free', 'Keep the station running, and dig up her sigils.');
   }
 

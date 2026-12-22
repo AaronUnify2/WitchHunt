@@ -160,6 +160,7 @@ export class Player {
     let go = this.rooted ? 0 : to - d.gone; // (caught by the leg on the way: that's the end of it)
     d.gone = to;
     let stopped = false;
+    let edge = false; // aboard the mothership: a deck's edge
     let halted = this.rooted;
     while (go > 1e-6) {
       const step = Math.min(go, 0.2);
@@ -168,14 +169,15 @@ export class Player {
       const z = p.z;
       p.x += d.x * step;
       p.z += d.z * step;
-      if (this.platform?.room) keepInRoom(p, this.platform, this.cfg.radius);
+      if (this.platform?.tower) edge = !this.dashOnDeck(p, x, z);
+      else if (this.platform?.room) keepInRoom(p, this.platform, this.cfg.radius);
       else {
         resolveCircles(p, this.cfg.radius, this.colliders.query(p.x, p.z, this.cfg.radius, this.nearby), true);
         this.ground.clamp(p);
       }
-      stopped = (p.x - x) * d.x + (p.z - z) * d.z < step * 0.35 && !this.slipRound(d, x, z, step);
+      stopped = !edge && (p.x - x) * d.x + (p.z - z) * d.z < step * 0.35 && !this.slipRound(d, x, z, step);
       if (!stopped && d.side && (p.x - x) * d.x + (p.z - z) * d.z >= step * 0.35) d.side = 0; // past it
-      halted = d.onStep?.() === false || stopped;
+      halted = d.onStep?.() === false || stopped || edge;
       if (halted) break;
     }
     // Out of it at a run (at a standstill, if something stopped it).
@@ -186,6 +188,28 @@ export class Player {
     if (!over && !halted) return;
     this.dashing = null;
     d.onEnd?.(stopped);
+  }
+
+  // One step of a dash aboard the mothership: out of its walls and onto the floor that's there. Where there isn't one
+  // (a deck's edge, a hole), back where he was and false: he stops dead, he's never thrown off.
+  dashOnDeck(p, x, z) {
+    const pl = this.platform;
+    const ph = pl.physicsAt ? pl.physicsAt(p) : pl.physics;
+    const at = (this.dashAt ??= { x: 0, z: 0 });
+    at.x = p.x - pl.x;
+    at.z = p.z - pl.z;
+    const y = p.y - pl.y;
+    pl.tower.confine(at, this.cfg.radius, y, ph.height ?? 1.8, ph.step);
+    const floor = pl.tower.floorAt(at.x, at.z, y, ph.step);
+    if (floor < y - ph.step) {
+      p.x = x;
+      p.z = z;
+      return false;
+    }
+    p.x = pl.x + at.x;
+    p.z = pl.z + at.z;
+    p.y = pl.y + floor;
+    return true;
   }
 
   // Dead against a trunk or a post, on a dash that goes round them (`round`: the thickest it will): a step to the side
@@ -247,7 +271,10 @@ export class Player {
     this.updateFeedback(dt);
     this.updateStance(input);
     this.jumpWanted = input.wasPressed('jump') ? this.cfg.jumpBuffer ?? 0 : this.jumpWanted - dt;
-    if (this.platform?.tower && !this.glide) this.updateTower(dt, input); // Nov 26: the mothership's tower (floors at every height, low gravity)
+    if (this.platform?.tower && !this.glide) {
+      if (this.dashing) this.updateDash(dt); // Part Two: the flit works aboard
+      else this.updateTower(dt, input); // Nov 26: the mothership's tower (floors at every height, low gravity)
+    }
     else {
       if (this.glide) this.updateGlide(dt);
       else if (this.dashing) this.updateDash(dt);

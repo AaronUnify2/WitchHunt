@@ -264,6 +264,7 @@ export class Plasma {
         const f = splashFalloff(d, r);
         if (f <= 0) continue;
         const killed = this.combat.enemies.damage(e, k.splashDamage * power * f, 'body', weapon, { x: e.x, y: (e.y ?? 0) + 1, z: e.z }, at);
+        if (killed) this.bus.emit('player:kill', { zombie: e });
         if (killed || f > 0.5) this.bus.emit('weapon:hit', { killed, part: 'body', melee: false });
       }
       const w = this.witch;

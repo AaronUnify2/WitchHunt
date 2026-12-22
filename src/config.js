@@ -4206,7 +4206,20 @@ export const config = {
     // up after. noise: metres. damage: the dead (mutantScale of it to a mutant; other: the witch, a grey, a beetle and
     // the rest). reach: metres round him, past the target's own radius; height: how far up it reaches. reel: seconds the
     // witch is thrown off. stoppedBy: anything big at least this wide (m) stops him, if it lives.
-    flit: { cost: 6.6, metres: 18, seconds: 0.2, ease: 1.7, round: 0.7, rest: 0.25, stick: 0.5, shieldFor: 1.5, noise: 45, damage: 150, mutantScale: 0.4, other: 60, reach: 0.75, height: 1.9, stagger: 0.8, knockback: 7, reel: 1.2, stoppedBy: 0.3, shake: 0.35, hitShake: 0.5, bumpShake: 0.9, puff: 18, fov: 1.3 },
+    flit: { cost: 6.6, metres: 18, seconds: 0.2, ease: 1.7, round: 0.7, rest: 0.25, stick: 0.5, shieldFor: 1.5, noise: 45, damage: 150, mutantScale: 0.4, other: 60, reach: 0.75, height: 1.9, stagger: 0.8, knockback: 7, reel: 1.2, stoppedBy: 0.3, shake: 0.35, hitShake: 0.5, bumpShake: 0.9, puff: 18, fov: 1.3,
+      tower: { metres: 9, seconds: 0.18 } }, // aboard the mothership: it's all short floors and edges
+    // Part Two (docs/PART_TWO_PLAN.md): what each kill's worth to it (battery first, then experience).
+    drink: { zombie: 2, riot: 5, thrower: 6, hollow: 15, screamer: 8, mutant: 12, grey: 6, mechanic: 3, elite: 40 },
+    // The three upgrades, and what the first, second and third of them cost, whichever they are.
+    upgrades: ['hook', 'shield', 'flit'],
+    prices: [100, 250, 400],
+    // The hook: degrees off the middle of his look; thick: the radius of what it'll catch (m); short: how far off it he's
+    // set down; up: where on it (m above his feet); speed: m/s.
+    hook: { cost: 5, range: 26, least: 3, degrees: 7, thick: [0.05, 1.6], short: 1.1, up: 2.6, speed: 48, ease: 1.4, noise: 20, shake: 0.3, lookEvery: 0.1 },
+    // The better shield as it bursts.
+    burst: { radius: 6, damage: 30, knockback: 14, reel: 1.5 },
+    // The light that comes to his wrist: bits a kill, seconds on the way, size (m), how far it rises first.
+    wisps: { max: 72, bits: 3, seconds: [0.45, 0.8], size: 0.16, rise: 0.9, color: 0x5fd8ff, wrist: { side: -0.3, down: 0.35, ahead: 0.45 }, glint: 0.32, line: 0.02 },
   },
 
   // ---- Experimental vehicles (debug menu only: "Experimental vehicles") ----
@@ -5353,7 +5366,7 @@ export const config = {
   carArmory: {
     radius: 30, // metres from its middle the set reaches (for drawing it)
     encounter: {
-      needs: 'shipCoreFitted', // Ellen's pointed him at the channel
+      needs: 'blessingBuried', // Ellen's pointed him at the channel (Part Two: it was shipCoreFitted)
       seenBeyond: 14, // metres outside the set: Ellen's line as he comes up to it
       drawBeyond: 60, // its people are posed within this of the set
       deadBeyond: 40, // the yard's dead are there by the time he's this near
@@ -5506,7 +5519,7 @@ export const config = {
   dozerCamp: {
     radius: 22, // metres from its middle the set reaches (for drawing it)
     encounter: {
-      needs: 'cellAsked', // Ellen's asked for the power cell: the plan is the next thing said at home
+      needs: 'megaNightDone', // Part Two: the morning after the mega night, the plan is the next thing said at home
       planAfter: 1.5, // seconds indoors with the family before they start
       sweepDistance: 34, // metres from the camp's middle: the arrival sweep (once)
       crewWithin: 60, // metres: the crew's dead are there by the time he's this near
