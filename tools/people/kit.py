@@ -120,12 +120,13 @@ class Weights:
         """`name` takes the share k (0..1) of every vertex from what's there already."""
         self.W *= (1 - k)[:, None]; self.W[:, self.sk.i(name)] += k; return self
 
-def trunk_weights(P, sk, legs=None):
-    """The hips up to the head by height; the arms along themselves; legs: (y from, y to, most) for a coat or a skirt."""
-    w = Weights(sk, len(P)).all('hips'); y = P[:, 1]
+def trunk_weights(P, sk, legs=None, lift=None):
+    """The hips up to the head by height; the arms along themselves; legs: (y from, y to, most) for a coat or a skirt;
+    lift(y): the height on the usual adult's trunk, for someone built differently."""
+    w = Weights(sk, len(P)).all('hips'); y = lift(P[:, 1]) if lift else P[:, 1]
     w.give('spine', step(1.0, 1.14, y)).give('chest', step(1.16, 1.3, y)).give('neck', step(1.43, 1.49, y))
     if legs:
-        k = step(legs[0], legs[1], y) * legs[2]
+        k = step(legs[0], legs[1], P[:, 1]) * legs[2]
         side = step(-0.045, 0.045, P[:, 0])
         w.give('hipL', k * side); w.give('hipR', k * (1 - side) / np.maximum(1 - k * side, 1e-6))
     return arms_weights(w, P, sk)

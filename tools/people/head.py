@@ -17,7 +17,7 @@ def srgb(h): return np.array([(h >> 16) & 255, (h >> 8) & 255, h & 255]) / 255
 class Head:
     """name: who (faces.json); iris: metres between the middles of the eyes (sets the scale); chin: its height;
     window: the edge of the hair round the face, in the picture's pixels; depth: x the measured depth."""
-    def __init__(self, name, iris, chin, window, skin, depth=1.0, front=0.1, cranium=None, neck=0.052, ear=True, flat=0.85, nose=0.84, lips=(0.60, 0.33, 0.30), lit='L', age=0.0):
+    def __init__(self, name, iris, chin, window, skin, depth=1.0, front=0.1, cranium=None, neck=0.052, ear=True, flat=0.85, nose=0.84, lips=(0.60, 0.33, 0.30), lit='L', age=0.0, iris_colour=0x4a3222, trim=(21, 11), nape=0.02, mouth=0.0, cheeks=0.0, rested=0.0, sharp=0.9):
         L = np.array(FACES[name]); self.L = L; self.chin = chin
         self.s = np.linalg.norm(L[468, :2] - L[473, :2]) / iris
         self.cx = (L[10, 0] + L[152, 0] + L[168, 0] * 2) / 4; self.py = L[152, 1]
@@ -27,7 +27,7 @@ class Head:
         self.M = M; self.eye = (M[468, 1] + M[473, 1]) / 2; self.ear_y = self.eye - 0.014; self.neck_r = neck
         c = cranium or {}
         self.cr = (np.array(c.get('at', [0, self.eye + 0.036, 0.002])), np.array(c.get('r', [0.0725, 0.082, 0.096])))
-        self.ears = ear; self.iris_colour = srgb(0x4a3222)
+        self.ears = ear; self.iris_colour = srgb(iris_colour); self.trim = trim; self.nape = nape; self.mouth = mouth; self.cheeks = cheeks; self.rested = rested; self.sharp = sharp
         self.res = 0.0007; self.x0, self.y0 = -0.13, chin - 0.06; nx, ny = int(0.26 / self.res), int(0.34 / self.res)
         X, Y = np.meshgrid(self.x0 + np.arange(nx) * self.res, self.y0 + np.arange(ny) * self.res)
         # The front of the face, near is +z; past its edge it's drawn on back round the skull.
@@ -77,9 +77,16 @@ class Head:
         face = smax((z - self.on(self.Z, P)) / self.on(self.G, P), self.on(self.oval, Q), 0.012)
         back = 0.022 - 0.032 * step(self.chin, self.ear_y, P[:, 1]) # the jaw's own back edge
         face = smax(face, back - z, 0.02)
+        if self.cheeks:  # a child's: rounder than the flat picture shows
+            c = P * [1, 1, 1]; c[:, 0] = np.abs(c[:, 0]); M = self.M; at = [0.036, (M[205, 1] + M[425, 1]) / 2 - 0.004, (M[205, 2] + M[425, 2]) / 2 - 0.0275 + self.cheeks]
+            face = smin(face, ell(c, at, [0.027, 0.028, 0.03]), 0.018)
         d = smin(smin(self.skull(P), face, 0.03), self.neck(P), 0.016)
         if self.ears: d = smin(d, self.ear(P), 0.005)
         return d
+
+    def bare(self, P):
+        """Her head without its ears: what hair grows on."""
+        was, self.ears = self.ears, False; d = self.sdf(P); self.ears = was; return d
 
     def ear(self, P):
         q = P * [1, 1, 1]; q[:, 0] = np.abs(q[:, 0]) - self.cr[1][0] + 0.0035
@@ -96,7 +103,7 @@ class Head:
         h, w = crop.shape[:2]
         # Only the skin inside the hair's edge; past it, the nearest skin, softened.
         poly = np.round((np.asarray(self.window, float) - self.px0)).astype(np.int32)
-        m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [poly], 1); m = cv2.erode(m, np.ones((21, 11), np.uint8)) > 0
+        m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [poly], 1); m = cv2.erode(m, np.ones(self.trim, np.uint8)) > 0
         # The side of the face in the light stands in for most of the one in the dark, mirrored down the middle.
         X, Y = np.meshgrid(np.arange(w, dtype=float), np.arange(h, dtype=float)); mid = [self.L[i, 0] - self.px0[0] for i in (10, 168, 4, 152)]
         mx = np.interp(Y, [self.L[i, 1] - self.px0[1] for i in (10, 168, 4, 152)], mid); way = 1 if self.lit == 'L' else -1  # (their left is on the picture's right)
@@ -128,7 +135,7 @@ class Head:
         c = np.where(m[..., None], c, soft + (fill - soft) * np.exp(-far / 1.2)[..., None])
         c = c * (np.asarray(skin) / c[plain].mean(0))
         big = cv2.resize(c.astype(np.float32), None, fx=self.k, fy=self.k, interpolation=cv2.INTER_CUBIC)
-        blur = cv2.GaussianBlur(big, (0, 0), self.k * 1.1); self.img = np.clip(big + (big - blur) * 0.9, 0, 1)
+        blur = cv2.GaussianBlur(big, (0, 0), self.k * 1.1); self.img = np.clip(big + (big - blur) * self.sharp, 0, 1)
         self.skin = np.asarray(skin, float)
 
     def look(self, P):
@@ -141,11 +148,19 @@ class Head:
         k = step(0.34, 0.75, N[:, 2]) * step(self.chin - 0.012, self.chin + 0.004, P[:, 1])
         c = side * (1 - k)[:, None] + self.look(P) * k[:, None]
         c = c * (1 + 0.035 * noise(P, 900) + 0.03 * noise(P, 420))[:, None]  # pores
+        if self.rested:  # the shadows round her eyes in the picture, eased
+            for i in (468, 473): g = np.exp(-(((P[:, 0] - self.M[i, 0]) / 0.021) ** 2 + ((P[:, 1] - self.M[i, 1] - 0.001) / 0.0125) ** 2)); lum = np.clip((self.skin.sum() - c.sum(1)) / self.skin.sum(), 0, 1); c = c + (self.skin * [1.0, 0.97, 0.95] - c) * (self.rested * g * step(0.05, 0.4, lum) * (P[:, 2] > 0.04))[:, None]
         c = self.eyes(P, N, c)
         # The lips' own colour, and a little blood in the cheeks and the nose.
         M = self.M; q = P[:, :2]; front = P[:, 2] > 0.04
         lip = polygon(q, M[[61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146], :2]); lum = (c @ [0.3, 0.59, 0.11]) / (self.skin @ [0.3, 0.59, 0.11])
         k = front * step(0.0009, -0.0012, lip) * 0.6; c = c * (1 - k)[:, None] + self.lips * (lum * k)[:, None]
+        if self.mouth:
+            # (Small in the picture: the line between the lips, drawn in, and the shade under the lower one.)
+            pts = M[[61, 78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 291], :2]; e = np.full(len(q), 1.0)
+            for i in range(len(pts) - 1):
+                a, b = pts[i], pts[i + 1]; v = b - a; t = np.clip(((q - a) @ v) / (v @ v), 0, 1); e = np.minimum(e, np.linalg.norm(q - a - t[:, None] * v, axis=1))
+            c = c * (1 - self.mouth * front * (0.55 * np.exp(-(e / 0.0009) ** 2)))[:, None]
         if self.age:
             # The lines of the years: from the nose to the corners of the mouth, under the eyes, at their corners, and across the brow.
             def crease(ids, w, off=(0, 0)):
@@ -165,7 +180,7 @@ class Head:
             e = step(0.004, 0.0, self.ear(P)); c = c * (1 + e[:, None] * (np.array([1.0, 0.93, 0.91]) - 1))
         # Hair starting under the hair's edge.
         w = self.on(self.win, P); behind = step(0.012, -0.012, P[:, 2]) * step(self.ear_y + 0.0, self.ear_y + 0.03, P[:, 1])
-        nape = step(-0.02, -0.045, P[:, 2]) * step(self.chin + 0.02, self.chin + 0.035, P[:, 1])
+        nape = step(-0.02, -0.045, P[:, 2]) * step(self.chin + self.nape, self.chin + self.nape + 0.015, P[:, 1])
         k = np.maximum(np.maximum(step(-0.0015, 0.0035, w + 0.0016 * noise(P * [1, 0.25, 1], 700)) * (P[:, 1] > self.ear_y - 0.01), behind), nape)
         if self.ears: k = k * (1 - e)
         return c * (1 - k)[:, None] + hair(P, N) * k[:, None]

@@ -48,6 +48,17 @@ function lampLit(material, lamp) {
   return own;
 }
 
+// Junie's rabbit, held to her chest: one arm under him, the other hand on his back (Nov 26), so he shows. Dec 22: worked
+// out for the new Junie, and the same wherever she's holding him.
+function holdRabbit(set) {
+  set('shoulderR', 0.03, 0.55, -0.16);
+  set('elbowR', -1.29, -0.54, 0.24);
+  set('wristR', 0.35, -0.21, 0.83); // under its bottom
+  set('shoulderL', -0.02, -0.61, 0.19);
+  set('elbowL', -1.71, 0.19, -0.09);
+  set('wristL', 0.07, 0.09, -0.64); // on its back
+}
+
 export class FamilyRenderer {
   // cfg: config.family; ids: who, in order (config.story.family).
   constructor(cfg, ids) {
@@ -145,6 +156,7 @@ export class FamilyRenderer {
         set('elbowR', -0.25);
         set('spine', 0.04, sin * 0.06);
         set('chest', 0, -sin * 0.08);
+        if (p.idle === 'hug') holdRabbit(set); // (Dec 22: she doesn't let go of him to walk)
         pose[n] = -Math.abs(Math.cos(s)) * 0.025;
         break;
       }
@@ -171,11 +183,14 @@ export class FamilyRenderer {
         const breath = Math.sin(t * 1.4) * 0.012;
         set('spine', 0.05 + breath);
         set('chest', 0.04);
-        set('shoulderR', -0.45, 0.3, -0.2);
-        set('elbowR', -1.9);
-        set('shoulderL', -1.3, 0, -0.45);
-        set('elbowL', -0.25);
-        set('neck', 0.1, 0, -0.1);
+        set('shoulderR', 0, 0.56, -0.69); // (Dec 22: worked out for the new Wyatt: the hands on the rifle, not by it)
+        set('elbowR', -2.61, -0.09, 0.1);
+        set('wristR', 0.66, -0.64, -0.79);
+        set('shoulderL', -1.05, 0.13, -0.34);
+        set('elbowL', -0.47, 0.41, -0.77);
+        set('wristL', -0.24, 0.45, 0.62);
+        set('neck', 0.16, 0, 0.1);
+        set('head', 0.1, 0, 0.12);
         set('kneeL', 0.1);
         set('hipL', -0.08);
         break;
@@ -587,15 +602,10 @@ export class FamilyRenderer {
         set('chest', 0.12 + breath);
         // The head falls toward the one beside them: Junie to her right, the others to their left.
         const side = p.idle === 'hug' ? 1 : -1;
-        set('neck', 0.55, 0, 0.3 * side);
-        set('head', 0.7, 0.1 * side, 0.45 * side);
+        set('neck', 0.3, 0, 0.24 * side);
+        set('head', 0.4, 0.1 * side, 0.34 * side);
         if (p.idle === 'hug') {
-          set('shoulderR', -0.45, 0.75, 0.16);
-          set('elbowR', -1.5);
-          set('wristR', 0.4, 0, 0.6);
-          set('shoulderL', -0.45, -0.6, -0.18);
-          set('elbowL', -1.65);
-          set('wristL', 0.5, 0, -0.5);
+          holdRabbit(set);
         } else {
           // Arms limp at the sides, the hands on the floor.
           set('shoulderR', 0.15, 0, -0.2);
@@ -623,14 +633,9 @@ export class FamilyRenderer {
         set('neck', 0.05);
         set('head', 0, on ? 0 : 0.35);
         if (on) {
-          set('shoulderR', -0.6, 0.75, 0.16);
-          set('elbowR', -1.75);
-          set('wristR', 0.4, 0, 0.6);
-          set('shoulderL', -0.6, -0.6, -0.18);
-          set('elbowL', -1.85);
-          set('wristL', 0.5, 0, -0.5);
+          holdRabbit(set);
         } else {
-          set('shoulderL', -0.6, 0.2, 0.92);
+          set('shoulderL', -0.5, 0.2, 0.7);
           set('elbowL', -0.95);
           set('shoulderR', -0.35, 0.2, -0.15);
           set('elbowR', -1.0);
@@ -690,6 +695,14 @@ export class FamilyRenderer {
         set('kneeR', 2.3);
         set('ankleR', -0.6);
         set('spine', 0.15);
+        if (p.idle === 'folded') {
+          // Dec 22: Ellen, to Junie home again: both arms out to her, the hands at her shoulders (they stayed folded).
+          for (const [s, g] of [['L', 1], ['R', -1]]) {
+            set(`shoulder${s}`, -1.42, 0, 0.02 * g);
+            set(`elbow${s}`, -0.28);
+            set(`wrist${s}`, 0.1, 0, -0.15 * g);
+          }
+        }
         pose[n] = -0.42 * this.heightOf(p);
         break;
       case 'down':
@@ -748,13 +761,8 @@ export class FamilyRenderer {
         set('shoulderL', -0.2, -0.55, -0.12);
         set('elbowL', -0.85);
         break;
-      case 'hug': // hugging her rabbit to her chest (Nov 26: one arm under it, the other hand on its back, so it shows)
-        set('shoulderR', -0.45, 0.75, 0.16);
-        set('elbowR', -1.5);
-        set('wristR', 0.4, 0, 0.6); // curled round its bottom
-        set('shoulderL', -0.45, -0.6, -0.18);
-        set('elbowL', -1.65);
-        set('wristL', 0.5, 0, -0.5); // on its back
+      case 'hug':
+        holdRabbit(set);
         break;
       default:
         set('shoulderR', 0.02 * breath, 0, -0.06);

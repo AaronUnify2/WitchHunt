@@ -74,6 +74,10 @@ class Hand:
         d = smin(d, chain(q, *self.thumb, 0.003), 0.010)
         return d * self.k
 
+def hand_weights(hd, sk, s):
+    """The hand with the wrist; the end of it up the sleeve stays with the forearm, so it can't bend out through the cuff."""
+    return lambda P: Weights(sk, len(P)).all('wrist' + s).give('elbow' + s, step(0.002, 0.02, hd.own(P)[:, 1]))
+
 def hand_colour(hd, skin, nail=(1.12, 1.0, 0.98)):
     def f(P, N):
         q = hd.own(P); c = np.broadcast_to(skin, P.shape) * (1 + 0.06 * fbm(P, 60) + 0.03 * noise(P, 700))[:, None]

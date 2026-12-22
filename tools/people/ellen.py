@@ -176,6 +176,6 @@ pieces = [
 ]
 for s in 'LR':
     hd = Hand(sk, s, 0.172, curl=1.7)
-    pieces.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0016, 1000, hand_colour(hd, SKIN), lambda P, s=s: Weights(sk, len(P)).all('wrist' + s), 1.7))
+    pieces.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0016, 1000, hand_colour(hd, SKIN), hand_weights(hd, sk, s), 1.7))
 
 if __name__ == '__main__': build(sys.argv, 'ellen', sk, pieces)

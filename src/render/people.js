@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 
-export const PEOPLE = ['ellen'];
+export const PEOPLE = ['ellen', 'wyatt', 'junie'];
 
 const HEIGHT = 1.7; // metres, as sculpted
 const loaded = new Map(); // id -> { header, arrays, map }
@@ -63,19 +63,18 @@ export function readPerson(buffer) {
 }
 
 // { geometry, joints ({ name: { i, parent, p } }, as buildFigure's), inverses ([Matrix4], in the joints' order), map },
-// at this person's height and width; or null.
-export function buildPerson(id, { height = HEIGHT, width = 1 } = {}) {
+// at this person's height (their build's their own, as sculpted); or null.
+export function buildPerson(id, { height = HEIGHT } = {}) {
   const src = loaded.get(id);
   if (!src) return null;
   if (built.has(id)) return built.get(id);
   const { header, map } = src;
   const k = height / HEIGHT;
-  const w = k * width;
   const [lo, hi] = header.box;
   const position = new Float32Array(src.position.length);
   for (let i = 0; i < position.length; i++) {
     const a = i % 3;
-    position[i] = (lo[a] + (src.position[i] / 65535) * (hi[a] - lo[a])) * (a === 1 ? k : w);
+    position[i] = (lo[a] + (src.position[i] / 65535) * (hi[a] - lo[a])) * k;
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
@@ -86,12 +85,12 @@ export function buildPerson(id, { height = HEIGHT, width = 1 } = {}) {
   geometry.setIndex(new THREE.BufferAttribute(src.index, 1));
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
-  const joints = Object.fromEntries(header.joints.map(([name, parent, x, y, z], i) => [name, { i, parent, p: new THREE.Vector3(x * w, y * k, z * w) }]));
+  const joints = Object.fromEntries(header.joints.map(([name, parent, x, y, z], i) => [name, { i, parent, p: new THREE.Vector3(x * k, y * k, z * k) }]));
   const inverses = header.joints.map(([name]) => {
     const [x, y, z] = header.sculpted[name];
     const arm = /^(shoulder|elbow|wrist)([LR])$/.exec(name);
     const m = new THREE.Matrix4().makeRotationZ(arm ? header.armOut * (arm[2] === 'L' ? 1 : -1) : 0);
-    return m.setPosition(x * w, y * k, z * w).invert();
+    return m.setPosition(x * k, y * k, z * k).invert();
   });
   const body = { geometry, joints, inverses, map };
   built.set(id, body);
