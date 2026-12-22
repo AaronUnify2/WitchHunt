@@ -13,7 +13,11 @@
 //      - a horde up the campground trail, and a second group from the south behind it;
 //      - two mutants, one from each side, each with a few of the dead round it;
 //      - the Screamer at the treeline south of the gate, calling more in every few seconds until
-//        it's put down (ai/Screamers.js).
+//        it's put down (ai/Screamers.js). Dec 22 (Aaron: "the witch should arrive in a cutscene and spawn the
+//        screamer in. That way the screamer is also connected to the witch"): she walks out of the trees, burns her
+//        sigil into the ground and raises it out of it (night2.witchCalls; callScreamer).
+//     Dec 22 (Aaron: "I was running a bit ahead, and it felt like it took a while"): each part comes as soon as the
+//     last is nearly down, or after its few seconds, whichever's first.
 //     The clock holds short of dawn until it's over.
 //  4. After: the camera at the Pruitts' family plot (held back while the fight was on) has caught
 //     the witch burying another; the family's talk; the night fades to dawn (night2Done). At that
@@ -26,6 +30,7 @@
 
 import { zoneOf } from '../base/stationLayout.js';
 import { DEBUG } from '../debug/DebugMenu.js';
+import { holdOn, stillUp } from '../ai/Zombie.js';
 
 export const NIGHT2_FLAGS = ['night2Prep', 'night2Started', 'night2Done'];
 
@@ -36,7 +41,12 @@ export function night2Count(n) {
   return n.horde.count + n.horde.second + n.mutants.escort * n.mutants.sides.length;
 }
 
+// Is the second group due? left: the first's still up; t: seconds since they rose.
 // Is act 2 due? left: act 1's dead still up; t: seconds since act 1's second group.
+export function secondDue(left, t, n) {
+  return left <= n.mutants.whenLeft || t >= n.horde.secondAfter;
+}
+
 export function act2Due(left, t, n) {
   return left <= n.mutants.whenLeft || t >= n.mutants.after;
 }
@@ -49,6 +59,16 @@ export function act3Due(mutantsLeft, t, n) {
 // Is the night over? screamerDone: it was sent and is down; left: the living near home.
 export function night2Over({ screamerSent, screamerAlive, left, endLeft, t, timeout }) {
   return (screamerSent && !screamerAlive && left <= endLeft) || t >= timeout;
+}
+
+// How far it is from `from` along bearing `a` (0 = due south, + east) to the edge of a clearing it's inside (pure).
+export function edgeAlong(from, a, clearing) {
+  const ux = Math.sin(a);
+  const uz = Math.cos(a);
+  const dx = from.x - clearing.x;
+  const dz = from.z - clearing.z;
+  const b = dx * ux + dz * uz;
+  return Math.sqrt(Math.max(0, b * b - (dx * dx + dz * dz - clearing.radius ** 2))) - b;
 }
 
 export class NightTwo {
@@ -69,6 +89,7 @@ export class NightTwo {
       // Dec 1 (Aaron: the Screamer's death as a cutscene): night2.screamerDeath calls these.
       this.bus.on('night2:transform', () => this.scene && (this.scene.transform = 0)),
       this.bus.on('night2:wyattShot', () => this.wyattShot()),
+      this.bus.on('night2:raise', () => this.raiseScreamer()), // night2.witchCalls: up out of her sigil
     ];
     // The forecast shows what's coming (the forecast must match what happens).
     this.nightWatch?.scripted?.push(() => this.forecastPart());
@@ -105,6 +126,8 @@ export class NightTwo {
     this.mutants = [];
     this.screamer = null;
     this.screamerSent = false;
+    this.pinned = null; // it, while her scene's on it
+    this.calling = null; // where she's raising it ({ x, z }), from the moment it's due
     this.afterT = -1;
     this.fading = null;
     this.said = new Set();
@@ -118,7 +141,12 @@ export class NightTwo {
   // The Screamer's zombie while it's up (the goal's marker).
   get screamerAt() {
     const z = this.screamer?.z;
-    return z?.alive ? { x: z.x, z: z.z } : null;
+    return this.screamerUp ? { x: z.x, z: z.z } : null;
+  }
+
+  // Dec 22: still that one, not whoever has its place in the pool since (ai/Zombie.js stillUp).
+  get screamerUp() {
+    return stillUp(this.screamer);
   }
 
   // ---- each frame ------------------------------------------------------------------------------
@@ -276,7 +304,8 @@ export class NightTwo {
     this.t += dt;
     this.actT += dt;
     this.holdPhase('night', n.holdBeforeDawn);
-    const alive = (list) => list.filter((z) => z.alive).length;
+    this.pinScreamer();
+    const up = (list) => list.filter(stillUp).length;
     if (this.act === 0 && this.t >= n.horde.first) {
       this.act = 1;
       this.actT = 0;
@@ -284,23 +313,27 @@ export class NightTwo {
       this.dialogue?.play('night2.horde.wyatt');
       this.bus.emit('night2:act', { index: 1 });
     }
-    if (this.act === 1 && !this.said.has('second') && this.actT >= n.horde.secondAfter) {
+    if (this.act === 1 && !this.said.has('second') && secondDue(up(this.first), this.actT, n)) {
       this.said.add('second');
       this.first.push(...this.sendGroup(0, n.horde.out, n.horde.second));
       this.secondT = 0;
     }
     if (this.act === 1 && this.said.has('second')) {
       this.secondT += dt;
-      if (act2Due(alive(this.first), this.secondT, n)) {
+      if (act2Due(up(this.first), this.secondT, n)) {
         this.act = 2;
         this.actT = 0;
         this.mutantIndex = 0;
+        this.sinceMutant = 0;
         this.bus.emit('night2:act', { index: 2 });
       }
     }
     if (this.act === 2) {
       const m = n.mutants;
-      if (this.mutantIndex < m.sides.length && this.actT >= this.mutantIndex * m.gap) {
+      const due = this.mutantIndex === 0 || this.sinceMutant >= m.gap || (up(this.mutants) === 0 && this.sinceMutant >= m.atOnce);
+      this.sinceMutant += dt;
+      if (this.mutantIndex < m.sides.length && due) {
+        this.sinceMutant = 0;
         const side = m.sides[this.mutantIndex];
         const a = (side * Math.PI) / 180;
         const at = this.ringPoint(a, m.out);
@@ -310,7 +343,7 @@ export class NightTwo {
           z.health = m.health;
           const p = this.player.position;
           this.enemies.brain.chase(z, p.x, p.z, 60);
-          this.mutants.push(z);
+          this.mutants.push(holdOn(z));
           this.combat?.sfx?.play('mutantRoar', { x: at.x, z: at.z, range: 160 }); // Dec 22: he hears which side it's on
         }
         this.sendGroup(a, m.out + 4, m.escort);
@@ -320,24 +353,78 @@ export class NightTwo {
       }
       if (this.mutantIndex >= m.sides.length) {
         this.lastMutantT += dt;
-        if (act3Due(alive(this.mutants), this.lastMutantT, n)) {
-          this.act = 3;
-          this.actT = 0;
-          const a = (n.screamer.side * Math.PI) / 180;
-          const at = this.ringPoint(a, n.screamer.out);
-          const L = this.station.layout;
-          // Dec 1 (Aaron: it took about 2 minutes to come; his pick: walk in sooner): n.screamer.maxCalls screams.
-          this.screamer = this.screamers?.spawn(at.x, at.z, { faceX: L.centre.x, faceZ: L.centre.z, authored: 'night2', maxCalls: n.screamer.maxCalls ?? null }) ?? null;
-          this.screamerSent = true;
-          // Dec 1: the killing blow, whoever lands it, plays its death scene; Wyatt's shot does the kill.
-          if (this.screamer?.z) this.screamer.z.lastStand = () => this.killScene();
-          this.bus.emit('night2:act', { index: 3 });
-        }
+        if (act3Due(up(this.mutants), this.lastMutantT, n) && !this.cutscenes?.active) this.callScreamer();
       }
     }
     const L = this.station.layout;
     const left = this.enemies.living.filter((z) => z.alive && Math.hypot(z.x - L.centre.x, z.z - L.centre.z) < n.nearHome).length;
-    if (night2Over({ screamerSent: this.screamerSent, screamerAlive: Boolean(this.screamer?.z?.alive), left, endLeft: n.endLeft, t: this.t, timeout: n.timeout })) this.over();
+    if (night2Over({ screamerSent: this.screamerSent, screamerAlive: this.screamerUp, left, endLeft: n.endLeft, t: this.t, timeout: n.timeout })) this.over();
+  }
+
+  // Dec 22: act 3. The witch, out of the trees across from the gate, raises the Screamer (night2.witchCalls); the
+  // zombie's the real one, up out of the ground at the scene's 'night2:raise' (or as it ends, if it's skipped first).
+  callScreamer() {
+    this.act = 3;
+    this.actT = 0;
+    this.bus.emit('night2:act', { index: 3 });
+    const at = this.screamerSpot();
+    this.calling = at;
+    const c = this.station.layout.centre;
+    // (An anchor's ahead is (-sin yaw, -cos yaw): from the trees toward the station.)
+    const anchors = { night2Call: { x: at.x, z: at.z, yaw: Math.atan2(at.x - c.x, at.z - c.z) } };
+    const done = () => {
+      this.raiseScreamer();
+      this.letScreamerGo();
+    };
+    if (!this.cutscenes?.play?.('night2.witchCalls', { anchors, onDone: done })) done();
+  }
+
+  // On the open ground just inside home's clearing, at the trees; not where Tom's standing.
+  screamerSpot() {
+    const s = this.nc.screamer;
+    const L = this.station.layout;
+    const home = this.world?.map?.clearings?.find((c) => c.key === 'home');
+    const p = this.player?.position ?? L.centre;
+    let best = null;
+    for (const side of [s.side, ...(s.elsewhere ?? [])]) {
+      const a = (side * Math.PI) / 180;
+      const out = home ? Math.max(12, edgeAlong(L.centre, a, home) - s.inside - L.radius) : s.out;
+      const at = this.ringPoint(a, out);
+      const d = Math.hypot(at.x - p.x, at.z - p.z);
+      if (d >= s.clearOfTom) return at;
+      if (!best || d > best.d) best = { at, d };
+    }
+    return best.at;
+  }
+
+  // While her scene's on it, it stands where it came up, lit for the camera (the dead walk on, and Wyatt shoots).
+  pinScreamer() {
+    const z = this.pinned?.z;
+    if (!z || !stillUp(this.pinned)) return;
+    z.x = this.calling.x;
+    z.z = this.calling.z;
+    z.kbX = z.kbZ = 0;
+    z.health = z.maxHealth;
+    z.sceneLit = this.nc.screamer.lit;
+  }
+
+  letScreamerGo() {
+    if (stillUp(this.pinned)) this.pinned.z.sceneLit = 0;
+    this.pinned = null;
+  }
+
+  // Once: out of the ground where she called it, screaming as soon as it's up.
+  raiseScreamer() {
+    if (this.screamerSent || this.state !== 'night' || !this.calling) return;
+    const n = this.nc;
+    const c = this.station.layout.centre;
+    const at = this.calling;
+    this.screamerSent = true;
+    // Dec 1 (Aaron: it took about 2 minutes to come in; his pick: walk in sooner): n.screamer.maxCalls screams.
+    this.screamer = this.screamers?.spawn(at.x, at.z, { faceX: c.x, faceZ: c.z, authored: 'night2', maxCalls: n.screamer.maxCalls ?? null, rise: true, first: n.screamer.first }) ?? null;
+    // Dec 1: the killing blow, whoever lands it, plays its death scene; Wyatt's shot does the kill.
+    if (this.screamer?.z) this.screamer.z.lastStand = () => this.killScene();
+    if (this.cutscenes?.active) this.pinned = this.screamer;
   }
 
   onScream() {
@@ -488,7 +575,7 @@ export class NightTwo {
     }
     for (const z of list) z.authored = 'night2';
     if (list.length) this.enemies.formMarch(list, { leader: null, radius: this.cfg.zombies.horde.radius });
-    return list;
+    return list.map(holdOn);
   }
 
   restoreOverrun() {

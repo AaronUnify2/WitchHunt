@@ -37,6 +37,13 @@ const ALIVE = new Set(['rise', 'walk', 'attack', 'stagger', 'dormant', 'wake', '
 // clothes, hair and build (render/zombieLook.js). Cosmetic: a plain
 // counter, never the game's random numbers.
 let lookCounter = 0;
+
+// Dec 22: which one it is. A zombie's place in the pool comes back as another a few seconds after it's dead (or gone
+// to ground), so whoever keeps hold of one asks with stillUp(held), not z.alive. (Aaron, Night 2: the Screamer dropped
+// fast; its place became one of the dead at the outpost, and the night waited on that one, its marker over it.)
+let lives = 0;
+export const holdOn = (z) => ({ z, life: z.life });
+export const stillUp = (held) => Boolean(held?.z?.alive && held.z.life === held.life);
 function nextLookSeed() {
   lookCounter = (lookCounter + 1) | 0;
   return lookCounter;
@@ -98,6 +105,7 @@ export class Zombie {
     this.kind = opts.kind ?? 'zombie';
     this.variant = opts.variant ?? 'citizen';
     this.lookSeed = nextLookSeed(); // Session 13: its clothes, hair and build (cosmetic)
+    this.life = ++lives; // Dec 22: which one it is (holdOn, stillUp)
     this.applyBody(opts.body ?? this.cfg);
     this.state = opts.rise ? 'rise' : 'walk';
     this.x = x;

@@ -64,12 +64,13 @@ export class Screamers {
 
   // One at (x, z), facing (faceX, faceZ). Returns its entry { z, t, calls, age, comingIn } or null.
   // Dec 1: maxCalls (optional): this one's screams before it walks in (Night 2's: Aaron, it waited too long).
-  spawn(x, z, { faceX = x, faceZ = z + 1, authored = 'screamer', maxCalls = null } = {}) {
-    const zb = this.enemies.spawnZombie(x, z, { variant: 'screamer', mode: 'linger', linger: { x, z, r: this.sc.linger }, facing: Math.atan2(faceX - x, faceZ - z), authored, speedRange: this.sc.speedRange });
+  // Dec 22: rise: up out of the ground first; first: seconds to its first scream (else config's).
+  spawn(x, z, { faceX = x, faceZ = z + 1, authored = 'screamer', maxCalls = null, rise = false, first = null } = {}) {
+    const zb = this.enemies.spawnZombie(x, z, { variant: 'screamer', mode: 'linger', linger: { x, z, r: this.sc.linger }, facing: Math.atan2(faceX - x, faceZ - z), authored, rise, speedRange: this.sc.speedRange });
     if (!zb) return null;
     zb.sightScale = 0;
     zb.deaf = true;
-    const entry = { z: zb, t: this.sc.first, calls: 0, age: 0, comingIn: false, wind: 0, strike: null, strikeCool: 0, dustT: 0, maxCalls, held: false };
+    const entry = { z: zb, life: zb.life, t: first ?? this.sc.first, calls: 0, age: 0, comingIn: false, wind: 0, strike: null, strikeCool: 0, dustT: 0, maxCalls, held: false };
     this.list.push(entry);
     this.bus.emit('screamer:spawned', { zombie: zb });
     return entry;
@@ -83,6 +84,8 @@ export class Screamers {
     if (!playing || !this.list.length) return;
     const c = this.sc;
     const p = this.player.position;
+    // (One gone some other way than killed: its place in the pool may be another's by now.)
+    if (this.list.some((s) => s.z.life !== s.life && s.life !== undefined)) this.list = this.list.filter((s) => s.life === undefined || s.z.life === s.life);
     for (const s of this.list) {
       const z = s.z;
       if (!z.alive) continue;

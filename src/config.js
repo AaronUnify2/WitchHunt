@@ -7068,11 +7068,17 @@ export const config = {
     // (prepLate: the same, if it's night already); handSeconds: the hold on the platform.
     holdMax: 240, askAfter: 40, prepMax: 150, prepLate: 10, handSeconds: 1.0, reserveRounds: 20, holdBeforeDawn: 25, cantFall: true,
     horde: { first: 6, count: 10, out: 42, secondAfter: 22, second: 6 },
-    mutants: { whenLeft: 3, after: 75, sides: [78, -62], gap: 22, out: 40, health: 384, escort: 4 }, // Nov 16: health doubled (240 before); rebalance -20% (480 before)
+    // Dec 22 (Aaron: "I was running a bit ahead, and it felt like it took a while for the screamer to spawn"): quicker
+    // all through (after was 75, gap 22, the Screamer's after 80), and nothing waits its time out once what's before
+    // it is down: the second group at whenLeft of the first; the second mutant atOnce seconds after the first falls.
+    mutants: { whenLeft: 4, after: 45, sides: [78, -62], gap: 12, atOnce: 2, out: 40, health: 384, escort: 4 }, // Nov 16: health doubled (240 before); rebalance -20% (480 before)
     // Dec 1 (Aaron: it took about 2 minutes to come in; his pick: sooner): maxCalls: its screams before it walks on
     // the fence (the Screamers' default is 8). transform: its death scene's change (night2.screamerDeath; sprite only):
     // seconds, how much taller and thinner it grows, its shudder, how often the green flickers up it.
-    screamer: { after: 80, side: 6, out: 44, maxCalls: 3, transform: { seconds: 3, taller: 0.38, thinner: 0.14, shudder: 0.06, flashEvery: 0.35, lit: 0.85, inside: 6, wyattGlow: 0x161c28 } }, // wyattGlow: his faint light on the tower for the scene (emissive) // lit: how lit it's held in the scene (0..1, as a floodlight); inside: metres inside home's clearing it staggers out to
+    // Dec 22: where the witch raises it: `inside` metres in from the edge of home's clearing at bearing `side` (or
+    // `elsewhere`, if Tom's within clearOfTom of it: he'd gone to wait where it comes up). first: seconds from the
+    // ground breaking to its scream (it takes zombies.riseSeconds to climb out).
+    screamer: { after: 40, side: 6, elsewhere: [-26, 34], inside: 5, clearOfTom: 20, first: 1.7, lit: 0.7, out: 44, maxCalls: 3, transform: { seconds: 3, taller: 0.38, thinner: 0.14, shudder: 0.06, flashEvery: 0.35, lit: 0.85, inside: 6, wyattGlow: 0x161c28 } }, // wyattGlow: his faint light on the tower for the scene (emissive) // lit: how lit it's held in the scene (0..1, as a floodlight); inside: metres inside home's clearing it staggers out to
     nearHome: 95, endLeft: 2, timeout: 480, afterDelay: 4, talkMin: 6,
   },
 
