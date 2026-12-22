@@ -7,6 +7,27 @@
 import * as THREE from 'three';
 import { findKeyframes, lerp, sunDirection } from './skyPalette.js';
 import { makeMoonTexture } from './proceduralTextures.js';
+import { makeNoiseTexture } from './noiseTexture.js';
+
+// Dec 22: thin moving cloud (the sky was a plain gradient). How much of it
+// lies in a direction, 0..1: the direction laid out on a flat sheet
+// overhead, two reads of one noise texture sliding over each other so it
+// changes as it goes, thinning into the haze at the horizon. The dome, the
+// stars and the moon all ask the same thing, so the stars go out behind the
+// same cloud you see.
+const CLOUDS = /* glsl */ `
+  uniform sampler2D uCloudNoise;
+  uniform vec4 uCloudFlow; // the big shapes' drift x, z; the small ones'
+  uniform vec4 uCloudShape; // scale, cover (0..1), softness, how much there is of it now
+  float cloudAt(vec3 dir) {
+    vec2 at = dir.xz / (max(dir.y, 0.0) + 0.22) * uCloudShape.x;
+    vec3 big = texture2D(uCloudNoise, at + uCloudFlow.xy).rgb;
+    vec3 small = texture2D(uCloudNoise, at * 2.7 + big.b * 0.08 + uCloudFlow.zw).rgb;
+    float n = big.r * 0.52 + big.g * 0.26 + small.g * 0.14 + small.b * 0.08;
+    float edge = 1.0 - uCloudShape.y;
+    return smoothstep(edge - uCloudShape.z, edge + uCloudShape.z, n) * smoothstep(0.02, 0.24, dir.y) * uCloudShape.w;
+  }
+`;
 
 const DOME_VERTEX = /* glsl */ `
   varying vec3 vDir;
@@ -20,10 +41,25 @@ const DOME_FRAGMENT = /* glsl */ `
   uniform vec3 uTop;
   uniform vec3 uHorizon;
   uniform float uExponent;
+  uniform vec3 uCloudLook; // how far it covers the sky, how dark its thick parts are, its lit edge's strength
+  uniform vec3 uCloudSun; // toward the sun (or the moon)
+  uniform vec3 uCloudGlow; // the light in its edges
+  uniform float uCloudTight; // how close round the sun (or moon) the light keeps
+  ${CLOUDS}
   varying vec3 vDir;
   void main() {
-    float h = pow(clamp(vDir.y, 0.0, 1.0), uExponent);
-    gl_FragColor = vec4(mix(uHorizon, uTop, h), 1.0);
+    vec3 dir = normalize(vDir);
+    float h = pow(clamp(dir.y, 0.0, 1.0), uExponent);
+    vec3 sky = mix(uHorizon, uTop, h);
+    if (uCloudShape.w > 0.0 && dir.y > 0.02) {
+      float cloud = cloudAt(dir);
+      // Its colour is the hour's own: the horizon's light in the thin of it, duller where it's thick.
+      vec3 body = mix(uHorizon, uTop, 0.25 + 0.2 * h) * mix(1.12, uCloudLook.y, cloud);
+      sky = mix(sky, body, cloud * uCloudLook.x);
+      float toward = pow(max(dot(dir, uCloudSun), 0.0), uCloudTight);
+      sky += uCloudGlow * (cloud * (1.0 - cloud * 0.75) * toward * uCloudLook.z);
+    }
+    gl_FragColor = vec4(sky, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -35,9 +71,12 @@ const STAR_VERTEX = /* glsl */ `
   uniform float uSize;
   uniform float uTwinkleSpeed;
   uniform float uTwinkleAmount;
+  uniform float uCloudHide;
+  ${CLOUDS}
   varying float vTwinkle;
   void main() {
     vTwinkle = 1.0 - uTwinkleAmount * (0.5 + 0.5 * sin(uTime * uTwinkleSpeed + aPhase));
+    if (uCloudShape.w > 0.0) vTwinkle *= 1.0 - uCloudHide * min(1.0, cloudAt(normalize(position)) * 1.25);
     gl_PointSize = uSize;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -66,6 +105,24 @@ export class Sky {
 
   init(scene) {
     const c = this.cfg;
+    const k = c.clouds;
+    // Dec 22: the clouds, shared by the dome, the stars and the moon.
+    this.cloudNoise = makeNoiseTexture(
+      k.noiseSize,
+      [
+        [{ cells: 5, weight: 0.7 }, { cells: 11, weight: 0.3 }],
+        [{ cells: 14, weight: 0.6 }, { cells: 31, weight: 0.4 }],
+        [{ cells: 23, weight: 0.5 }, { cells: 57, weight: 0.5 }],
+      ],
+      this.rng.fork('clouds'),
+    );
+    this.cloudNoise.minFilter = THREE.LinearMipmapLinearFilter;
+    this.cloudNoise.generateMipmaps = true;
+    this.cloudUniforms = {
+      uCloudNoise: { value: this.cloudNoise },
+      uCloudFlow: { value: new THREE.Vector4() },
+      uCloudShape: { value: new THREE.Vector4(k.scale, k.cover.day, k.softness, 1) },
+    };
     // Pre-convert key colours once; blending reuses scratch colours.
     this.keys = c.keys.map((k) => {
       const key = { ...k };
@@ -103,6 +160,11 @@ export class Sky {
       uTop: { value: new THREE.Color() },
       uHorizon: { value: new THREE.Color() },
       uExponent: { value: this.cfg.gradientExponent },
+      ...this.cloudUniforms,
+      uCloudLook: { value: new THREE.Vector3() },
+      uCloudSun: { value: new THREE.Vector3(0, 1, 0) },
+      uCloudGlow: { value: new THREE.Color() },
+      uCloudTight: { value: 4 },
     };
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(1, segments, segments / 2),
@@ -141,6 +203,8 @@ export class Sky {
       uSize: { value: c.starSize },
       uTwinkleSpeed: { value: c.starTwinkleSpeed },
       uTwinkleAmount: { value: c.starTwinkleAmount },
+      ...this.cloudUniforms,
+      uCloudHide: { value: c.clouds.hideStars },
     };
     this.stars = new THREE.Points(
       geometry,
@@ -168,6 +232,17 @@ export class Sky {
         fog: false,
       }),
     );
+    // Dec 22: the cloud passing over it (its own look at the same cloud).
+    this.moon.material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, this.cloudUniforms, { uCloudHide: { value: this.cfg.clouds.hideMoon } });
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vMoonDir;')
+        .replace('gl_Position = projectionMatrix * mvPosition;', 'gl_Position = projectionMatrix * mvPosition;\n  vMoonDir = transpose(mat3(viewMatrix)) * mvPosition.xyz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vMoonDir;\nuniform float uCloudHide;\n${CLOUDS}`)
+        .replace('#include <map_fragment>', '#include <map_fragment>\n  if (uCloudShape.w > 0.0) diffuseColor.a *= 1.0 - uCloudHide * cloudAt(normalize(vMoonDir));');
+    };
+    this.moon.material.customProgramCacheKey = () => 'clouded-moon';
     this.moon.renderOrder = -1;
     this.moon.position.copy(this.moonDir);
     this.moon.scale.setScalar(this.cfg.moonSize);
@@ -288,10 +363,40 @@ export class Sky {
       this.moon.visible = false;
     }
 
+    this.updateClouds(stars);
+
     this.group.position.copy(camera.position);
     this.group.scale.setScalar(camera.far * this.cfg.domeFraction);
     this.light.target.position.copy(camera.position);
     this.light.position.copy(camera.position).addScaledVector(this.lightDir, this.cfg.lightDistance);
+  }
+
+  // Dec 22: the clouds now. They take their colour from the sky they're in, so the
+  // blood night's are its red, and fog (a fog night, the funnel's wall) hides them with the rest of the sky.
+  updateClouds(stars) {
+    const k = this.cfg.clouds;
+    const u = this.cloudUniforms;
+    const wrap = (v) => v - Math.floor(v);
+    const t = this.time * k.drift;
+    u.uCloudFlow.value.set(wrap(t), wrap(t * 0.35), wrap(t * 1.7), wrap(-t * 0.4));
+    const night = this.night;
+    const shape = u.uCloudShape.value;
+    shape.y = lerp(k.cover.day, k.cover.night, night);
+    shape.w = this.thermal ? 0 : (1 - this.fogNight) * (1 - this.wall);
+    const d = this.domeUniforms;
+    d.uCloudLook.value.set(lerp(k.cloud.day, k.cloud.night, night), lerp(k.thick.day, k.thick.night, night), 1);
+    // The light in their edges: the sun's, strongest when it's low (dawn and dusk); the moon's at night.
+    const sunUp = this.sunDir.y > -0.12;
+    if (sunUp && stars < 0.5) {
+      const low = 1 - Math.min(1, Math.abs(this.sunDir.y) / k.lowSun);
+      d.uCloudSun.value.set(this.sunDir.x, Math.max(0.05, this.sunDir.y), this.sunDir.z).normalize();
+      d.uCloudGlow.value.copy(this.light.color).multiplyScalar(lerp(k.glow.day, k.glow.low, low));
+      d.uCloudTight.value = k.spread.sun;
+    } else {
+      d.uCloudSun.value.copy(this.moonDir);
+      d.uCloudGlow.value.set(this.cfg.moonColor).multiplyScalar(k.glow.moon * stars);
+      d.uCloudTight.value = k.spread.moon;
+    }
   }
 
   // The quality preset's draw distance (fog nights close in from it).
@@ -303,6 +408,7 @@ export class Sky {
   }
 
   dispose() {
+    this.cloudNoise.dispose();
     this.group.traverse((obj) => {
       obj.geometry?.dispose();
       obj.material?.map?.dispose();
