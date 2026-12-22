@@ -37,8 +37,8 @@
 //    news.farmWaits seconds at most. (It was on from that call, and called him only near home once it had been said: on the
 //    quad he was at the farm, and it was gone, first.) Linda's on the desk (Dale's
 //    not), the studio's half lit, and the story's moved on: the release 'contained', the tunnel a 'rockslide' (the army's
-//    own pictures), a hotline for the families who left by Route 9, the lights a weather balloon. In front of the kids
-//    Ellen holds the line; once Tom steps out of the cabin she tells him, alone, over the radio (news2.ellen.radio,
+//    own pictures), a hotline for the families who left by Route 9, the lights a weather balloon. After it
+//    the family say it straight (Dec 22, Aaron: they've just seen it was the army); once Tom steps out of the cabin Ellen says who the Pile was, to him alone, over the radio (news2.ellen.radio,
 //    news2Told: a report's after line, nc.tellAfter seconds outside).
 //
 // Saved through its flag (news1Seen, data/progress.json). Events: 'news:offered' { id }, 'news:seen' { id },

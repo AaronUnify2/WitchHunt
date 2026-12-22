@@ -2502,12 +2502,13 @@ export class Game {
     if (!lamps) this.flashlight.handBack();
     if (lamps) this.flashlight.lend(lamps.ir, lamps.torch);
     else if (this.sweepTorch && cs.active && cs.ownCamera) {
-      this.flashlight.update(dt, this.lockedInput, cs.camera, []); // Nov 24: a sweep's torch, from its camera
+      this.flashlight.update(dt, this.lockedInput, cs.camera, this.familyPlot.hanged?.glareCircles(cs.camera.position, this.cfg.zombies.glareRange, []) ?? []); // Nov 24: a sweep's torch, from its camera
       this.flashlight.brighten(this.sweepTorch.bright);
     } else if (playing) {
       this.flashlight.platform = this.player.platform;
       this.flashlight.stowed = this.player.riding === this.dozer; // (its own lamps are lit)
       const glare = this.station.familyGlare(this.player.position, this.combat.glareExtras(this.player.position)); // Dec 22: and the family's faces
+      this.familyPlot.hanged?.glareCircles(this.player.position, this.cfg.zombies.glareRange, glare); // Dec 22
       if (this.stairs.glareCircle) glare.push(this.stairs.glareCircle); // Session 33: Junie close in the beam dims it, as the dead do
       this.flashlight.update(dt, controls, this.player.camera, glare);
     } else if (viewer.active) {

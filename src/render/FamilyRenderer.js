@@ -458,6 +458,46 @@ export class FamilyRenderer {
         set('ankleL', 0.4);
         break;
       }
+      case 'flail': {
+        // Dec 22: its rope shot through: falling, arms and legs flung about.
+        const f = Math.sin(t * 17 + p.seed);
+        set('shoulderR', -2.0 + f * 0.7, 0, -0.7);
+        set('shoulderL', -1.7 - f * 0.7, 0, 0.7);
+        set('elbowR', -0.4);
+        set('elbowL', -0.5);
+        set('spine', -0.25);
+        set('neck', -0.4, 0, 0.6);
+        set('head', -0.2, 0.2, 0.4);
+        set('hipR', -0.7 - f * 0.5);
+        set('hipL', -0.4 + f * 0.5);
+        set('kneeR', 0.9);
+        set('kneeL', 0.7);
+        break;
+      }
+      case 'crawl': {
+        // Dec 22: on its belly, dragging itself along by its arms, one after the other, its legs trailing dead behind
+        // it, its broken neck bent up so the face is on you.
+        const c = p.poseTime * 5;
+        const sw = Math.sin(c);
+        set('root', 1.36);
+        set('spine', -0.22, sw * 0.12, sw * 0.1);
+        set('chest', -0.2, sw * 0.18);
+        set('neck', -0.55, 0, 0.45);
+        set('head', -0.5, 0.15, 0.3);
+        set('shoulderR', -2.35 + sw * 0.55, 0, -0.35);
+        set('shoulderL', -2.35 - sw * 0.55, 0, 0.35);
+        set('elbowR', -0.55 - Math.max(0, -sw) * 1.0);
+        set('elbowL', -0.55 - Math.max(0, sw) * 1.0);
+        set('hipR', 0.12, 0, -0.1);
+        set('hipL', 0.05 + sw * 0.08, 0, 0.14);
+        set('kneeR', 0.15);
+        set('kneeL', 0.35);
+        set('ankleR', 0.7);
+        set('ankleL', 0.7);
+        pose[n] = 0.17 * this.heightOf(p);
+        pose[n + 1] = -0.35 * this.heightOf(p);
+        break;
+      }
       case 'swing': {
         // Swooping down at you: one hand high on the rope, the other flung out ahead to rake, legs swept back.
         const k = Math.min(1, p.poseTime / 0.25);

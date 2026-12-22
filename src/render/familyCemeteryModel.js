@@ -1,16 +1,14 @@
 // The Pruitts' family plot (Nov 24, Aaron: "just a few headstones, no fences or anything like that ... a big dead
 // tree in the center of the family cemetery, like a big dead tree"). Built in the clearing's own frame (its centre
 // at the origin, unturned: x east, z north), one static mesh.
-//  - Dec 9 (the Act One rework, Aaron's pick): a weeping willow in place of the dead oak (a graveyard tree). A short,
-//    thick, leaning trunk; boughs arching up and out; a curtain of hanging fronds round it, down nearly to the
-//    ground (config familyPlot.willow). Four nests high in its crown (willow.limbs) hold the Hanged's hearts (drawn by
-//    encounters/FamilyPlot.js), and each Hanged's rope runs down from its heart. Pass 2 (Dec 9): the fronds are their
-//    own mesh (fronds()): crossed ribbons that curve out from the crown and fall, tapering, dark at the top and paler
-//    at the tips, swaying in a slow wind (update(t)).
+//  - Dec 22 (Aaron: "a big, tall, dead, creepy tree"): in place of Dec 9's weeping willow. A bare old trunk, fluted and
+//    twisted, on roots that claw out through the graves, a split hollow in its face, broken off at the top; four great
+//    limbs reaching out and crooking down at the ends (config familyPlot.tree.limbs), each with a rope wound round it
+//    (the Hanged's: encounters/FamilyPlot.js draws them); over them a crown of bare branches forking down to twigs;
+//    old empty nooses left on it. One mesh with the stones.
 //  - Six headstones round it (config familyPlot.stones): round-topped, a cross, a square one, a small one; leaning,
 //    mossed, their lettering worn to lines; a low mound before each, and dead flowers on one.
-// Returns { group, hearts: [{ x, y, z }] (each heart's nest, local; the ropes hang from them), canopy (metres: under
-// the fronds), colliders: [{ x, z, r }], update(t) (the fronds' sway), dispose }.
+// Returns { group, knots: [{ x, y, z }] (where each rope's tied, local), colliders: [{ x, z, r }], dispose }.
 
 import * as THREE from 'three';
 import { SetBuilder } from './setBuilder.js';
@@ -21,8 +19,8 @@ const DEG = Math.PI / 180;
 export function buildFamilyCemetery(cfg, { weather = null } = {}) {
   const k = cfg.look.colors;
   const b = new SetBuilder({ colors: k }, null, 91);
-  const hearts = willow(b, k, cfg.willow);
-  const colliders = [{ x: 0, z: 0, r: cfg.willow.trunk[0] + 0.1 }];
+  const knots = deadTree(b, k, cfg.tree);
+  const colliders = [{ x: 0, z: 0, r: cfg.tree.trunk[0] + 0.1 }];
   for (const s of cfg.stones) {
     stone(b, k, s);
     colliders.push({ x: s[0], z: s[1], r: 0.32 });
@@ -35,161 +33,177 @@ export function buildFamilyCemetery(cfg, { weather = null } = {}) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
-  const fr = fronds(cfg.willow, k, 92);
-  group.add(fr.mesh);
   return {
     group,
-    hearts,
-    canopy: cfg.willow.curtain[1],
+    knots,
     colliders,
-    update: (t) => fr.update(t),
     dispose() {
       geometry.dispose();
       material.dispose();
-      fr.dispose();
     },
   };
 }
 
-// A tapered branch from (x0, y0, z0) along a yaw (radians) and a rise (radians up from level), `len` long.
-function branch(b, color, x0, y0, z0, yaw, rise, len, r0, r1, sides = 7) {
-  const g = new THREE.CylinderGeometry(r1, r0, len, sides, 1, true).translate(0, len / 2, 0);
-  b.push(x0, y0, z0, yaw, Math.PI / 2 - rise, 0);
-  b.put(g, color);
-  b.pop();
-  const dx = Math.sin(yaw) * Math.cos(rise) * len;
-  const dz = Math.cos(yaw) * Math.cos(rise) * len;
-  return { x: x0 + dx, y: y0 + Math.sin(rise) * len, z: z0 + dz };
-}
-
-function willow(b, k, w) {
-  const r = () => b.rand();
-  const [rb, rt] = w.trunk;
-  // The trunk: short, thick, leaning, ridged; roots flaring into the graves.
-  b.push(0, 0, 0, 0, 0.06, -0.08);
-  b.put(new THREE.CylinderGeometry(rt, rb, w.height + 0.1, 10, 1, true).translate(0, w.height / 2, 0), k.bark);
-  b.pop();
-  for (let i = 0; i < 16; i++) b.box(0.06, 0.4 + r() * 1.2, 0.04, r() < 0.5 ? k.barkDark : k.barkPale, Math.cos(i * 2.4) * rb * 0.95, 0.3 + r() * (w.height - 0.6), Math.sin(i * 2.4) * rb * 0.95, -i * 2.4, 0, (r() - 0.5) * 0.3);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + r() * 0.4;
-    branch(b, k.bark, Math.sin(a) * rb * 0.6, 0.3, Math.cos(a) * rb * 0.6, a, -0.45 - r() * 0.2, 1.2 + r() * 0.7, 0.26, 0.05);
+// A limb swept through `pts` (Vector3s), its radius from r0 to r1 (a power of the way along), `sides` round. shape:
+// (angle, s) => a factor on the radius (the flutes and flares of the trunk).
+function sweep(pts, r0, r1, sides, { power = 1, shape = null } = {}) {
+  const n = pts.length;
+  const ring = [];
+  const up = new THREE.Vector3(0, 0, 1);
+  const dir = new THREE.Vector3();
+  const u = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    dir.subVectors(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]).normalize();
+    if (Math.abs(dir.dot(up)) > 0.95) up.set(1, 0, 0);
+    u.crossVectors(up, dir).normalize();
+    v.crossVectors(dir, u);
+    up.copy(v); // carried along: the rings never spin
+    const s = i / (n - 1);
+    const r = r0 + (r1 - r0) * Math.pow(s, power);
+    const row = [];
+    for (let j = 0; j < sides; j++) {
+      const a = (j / sides) * Math.PI * 2;
+      const k = r * (shape ? shape(a, s) : 1);
+      row.push(pts[i].clone().addScaledVector(u, Math.cos(a) * k).addScaledVector(v, Math.sin(a) * k));
+    }
+    ring.push(row);
   }
-  const top = { x: 0.2, y: w.height, z: -0.15 };
-  // The boughs: up and out from the top of the trunk, then arching over and down at their ends.
-  for (let i = 0; i < w.boughs; i++) {
-    const yaw = (i / w.boughs) * Math.PI * 2 + r() * 0.5;
-    const up = branch(b, k.bark, top.x, top.y, top.z, yaw, 0.75 + r() * 0.25, 2.6 + r() * 0.8, rt * 0.7, 0.16);
-    const over = branch(b, k.bark, up.x, up.y, up.z, yaw + (r() - 0.5) * 0.3, 0.05 + r() * 0.2, 1.6 + r() * 0.6, 0.16, 0.08);
-    branch(b, k.barkDark, over.x, over.y, over.z, yaw + (r() - 0.5) * 0.4, -0.5, 1.4 + r() * 0.5, 0.08, 0.03, 5);
-  }
-  // The crown's dark mass over the boughs (the fronds hang round it: fronds()).
-  b.put(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(w.curtain[1] * 0.78, 2.4, w.curtain[1] * 0.78), k.leafDark, 0, w.crown - 1.9, 0);
-  // The hearts' nests: knotted wood high in the crown.
-  const hearts = [];
-  for (const L of w.limbs) {
-    const yaw = L.yaw * DEG;
-    const x = Math.sin(yaw) * L.reach;
-    const z = Math.cos(yaw) * L.reach;
-    b.put(new THREE.TorusGeometry(0.5, 0.09, 5, 10).rotateX(Math.PI / 2), k.barkDark, x, L.y - 0.45, z);
-    // A knotted root down to it from the bough above, so it hangs from the tree.
-    b.put(new THREE.CylinderGeometry(0.06, 0.1, 1.4, 5, 1, true), k.bark, x, L.y + 0.7, z);
-    hearts.push({ x, y: L.y, z });
-  }
-  return hearts;
-}
-
-// Dec 9 (pass 2): the willow's curtain. Each frond two crossed ribbons (one across, one along its radius) that leave
-// the crown curving outward and fall, narrowing, to a ragged tip; coloured dark at the top to pale at the tip, each a
-// little its own. One mesh, both sides drawn; a slow wind sways the lower parts (the shader, by height).
-function fronds(w, k, seed) {
-  let r0 = seed * 9301 + 49297;
-  const r = () => ((r0 = (r0 * 9301 + 49297) % 233280) / 233280);
-  const segs = w.frondSegments ?? 5;
-  const [c0, c1] = w.curtain;
   const pos = [];
-  const col = [];
-  const top = new THREE.Color(k.leafDark);
-  const mid = new THREE.Color(k.leaf);
-  const tip = new THREE.Color(k.leafPale);
-  const c = new THREE.Color();
-  for (let i = 0; i < w.strands; i++) {
-    const a = r() * Math.PI * 2;
-    const rr = c0 + (c1 - c0) * Math.sqrt(r());
-    const outer = (rr - c0) / (c1 - c0);
-    const y1 = w.crown - Math.pow(outer, 1.6) * 2.8 + r() * 0.3; // a dome: the outer fronds hang from lower down
-    const y0 = w.hem[0] + (1 - outer) * (w.hem[1] - w.hem[0]) + r() * 0.5;
-    const len = Math.max(0.6, y1 - y0);
-    const ox = Math.sin(a);
-    const oz = Math.cos(a);
-    const out = 0.25 + r() * 0.35; // how far it bellies out as it falls
-    const w0 = 0.1 + r() * 0.08;
-    const jitter = 0.85 + r() * 0.3;
-    // The spine: out from the crown, then down; the points down it.
-    const pts = [];
-    for (let j = 0; j <= segs; j++) {
-      const s = j / segs;
-      const o = rr + out * Math.sin(Math.min(1, s * 1.6) * Math.PI * 0.5);
-      pts.push({ x: ox * o, y: y1 - len * s, z: oz * o, s });
-    }
-    for (const across of [true, false]) {
-      // Across: tangent to the ring; along: the radius.
-      const ax = across ? oz : ox;
-      const az = across ? -ox : oz;
-      for (let j = 0; j < segs; j++) {
-        const p = pts[j];
-        const q = pts[j + 1];
-        const wp = w0 * (1 - p.s * 0.65) * (j % 2 ? 1.12 : 0.9);
-        const wq = w0 * (1 - q.s * 0.65) * ((j + 1) % 2 ? 1.12 : 0.9) * (j + 1 === segs ? 0.25 : 1);
-        const quad = [
-          [p.x - ax * wp, p.y, p.z - az * wp, p.s],
-          [p.x + ax * wp, p.y, p.z + az * wp, p.s],
-          [q.x + ax * wq, q.y, q.z + az * wq, q.s],
-          [p.x - ax * wp, p.y, p.z - az * wp, p.s],
-          [q.x + ax * wq, q.y, q.z + az * wq, q.s],
-          [q.x - ax * wq, q.y, q.z - az * wq, q.s],
-        ];
-        for (const [x, y, z, sv] of quad) {
-          pos.push(x, y, z);
-          if (sv < 0.5) c.copy(top).lerp(mid, sv * 2);
-          else c.copy(mid).lerp(tip, (sv - 0.5) * 2);
-          col.push(c.r * jitter, c.g * jitter, c.b * jitter);
-        }
-      }
+  const push = (...q) => q.forEach((p) => pos.push(p.x, p.y, p.z));
+  for (let i = 0; i + 1 < n; i++) {
+    for (let j = 0; j < sides; j++) {
+      const j1 = (j + 1) % sides;
+      push(ring[i][j], ring[i][j1], ring[i + 1][j1], ring[i][j], ring[i + 1][j1], ring[i + 1][j]);
     }
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  const uniforms = { uTime: { value: 0 }, uCrown: { value: w.crown }, uSway: { value: w.sway ?? 0.14 } };
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uCrown;\nuniform float uSway;')
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        float droop = clamp((uCrown - position.y) / 6.0, 0.0, 1.0);
-        float ph = uTime * 0.7 + position.x * 0.35 + position.z * 0.27;
-        transformed.x += sin(ph) * uSway * droop * droop;
-        transformed.z += cos(ph * 0.8 + 1.3) * uSway * 0.7 * droop * droop;`,
-      );
+  for (let j = 0; j < sides; j++) push(ring[n - 1][j], ring[n - 1][(j + 1) % sides], pts[n - 1]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// A bare branch from `at` along `dir`, crooked, forking into thinner ones (`depth` more times), each bending `hook` down
+// (or up) as it goes: a dead tree's claws.
+function crooked(b, k, r, at, dir, len, r0, depth, hook = -0.05) {
+  const segs = depth > 1 ? 6 : depth ? 4 : 3;
+  const d = dir.clone().normalize();
+  const pts = [at.clone()];
+  const step = len / segs;
+  for (let i = 0; i < segs; i++) {
+    d.x += (r() - 0.5) * 0.75;
+    d.z += (r() - 0.5) * 0.75;
+    d.y += (r() - 0.5) * 0.6 + hook * (i / segs) * 2;
+    d.normalize();
+    pts.push(pts[i].clone().addScaledVector(d, step));
+  }
+  const sides = depth > 1 ? 6 : depth ? 4 : 3;
+  b.put(sweep(pts, r0, r0 * (depth ? 0.32 : 0.12), sides), depth > 1 || r() < 0.6 ? k.bark : k.barkDark);
+  if (!depth) return;
+  const forks = depth > 1 ? 4 : 3;
+  for (let i = 0; i < forks; i++) {
+    const j = Math.min(segs, 2 + Math.floor((i / forks) * (segs - 1)) + (r() < 0.4 ? 1 : 0));
+    const out = pts[j].clone().sub(pts[j - 1]).normalize();
+    out.x += (r() - 0.5) * 1.9;
+    out.z += (r() - 0.5) * 1.9;
+    out.y += (r() - 0.35) * 0.9;
+    crooked(b, k, r, pts[j], out, len * (0.42 + r() * 0.22), r0 * (1 - (j / segs) * 0.62) * 0.55, depth - 1, hook);
+  }
+}
+
+function deadTree(b, k, t) {
+  const r = () => b.rand();
+  const [rb, rt] = t.trunk;
+  // The trunk's line: a slow lean one way and back, broken off at the top.
+  const line = (y) => V(Math.sin(y * 0.33) * 0.42 + y * 0.03, y, Math.sin(y * 0.24 + 1.1) * 0.5 - 0.44);
+  const pts = Array.from({ length: 16 }, (_, i) => line((i / 15) * t.height));
+  b.put(
+    sweep(pts, rb, rt, 18, {
+      power: 0.75,
+      shape: (a, s) => {
+        const w = a + s * Math.PI * 2 * t.twist;
+        const foot = Math.exp(-s * t.height * 0.9);
+        return 1 + 0.13 * Math.cos(5 * w) + 0.07 * Math.cos(11 * w + 1) + foot * (0.45 + 0.4 * Math.max(0, Math.cos(4 * a + 0.6)));
+      },
+    }),
+    k.bark,
+  );
+  // Splinters where it broke.
+  const top = pts[15];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const at = top.clone().add(V(Math.cos(a) * rt * 0.7, -0.1, Math.sin(a) * rt * 0.7));
+    b.put(sweep([at, at.clone().add(V((r() - 0.5) * 0.2, 0.5 + r() * 1.1, (r() - 0.5) * 0.2))], 0.11, 0.01, 4), i % 2 ? k.barkPale : k.barkDark);
+  }
+  // Long scars where the bark's come away, and a split hollow in its face (toward the way in, -z).
+  for (let i = 0; i < 12; i++) {
+    const a = i * 2.4;
+    const y = 1.2 + r() * 8;
+    const at = line(y);
+    const rr = rb + (rt - rb) * Math.pow(y / t.height, 0.75);
+    b.box(0.09 + r() * 0.08, 0.9 + r() * 1.6, 0.05, i % 3 ? k.barkPale : k.barkDark, at.x + Math.sin(a) * rr * 1.02, y, at.z + Math.cos(a) * rr * 1.02, a, 0, (r() - 0.5) * 0.25);
+  }
+  {
+    const at = line(2.5);
+    b.put(new THREE.SphereGeometry(1, 9, 7).scale(0.24, 0.85, 0.16), k.hollow, at.x + 0.05, 2.5, at.z - rb * 0.86, 0, 0.06, 0.12);
+    for (const side of [-1, 1]) b.put(sweep([V(at.x + side * 0.1, 1.55, at.z - rb * 0.95), V(at.x + side * 0.34, 2.4, at.z - rb * 0.98), V(at.x + side * 0.12, 3.5, at.z - rb * 0.86)], 0.1, 0.06, 5), k.barkDark);
+  }
+  // The roots, clawing out over the ground and into it.
+  for (let i = 0; i < t.roots; i++) {
+    const a = (i / t.roots) * Math.PI * 2 + r() * 0.5;
+    const len = 2.4 + r() * 1.8;
+    const bend = (r() - 0.5) * 0.9;
+    const at = (d, y, off = 0) => V(Math.sin(a + off) * d, y, Math.cos(a + off) * d);
+    b.put(sweep([at(rb * 0.7, 0.75), at(rb * 1.35, 0.3, bend * 0.2), at(rb + len * 0.45, 0.16, bend * 0.6), at(rb + len, -0.12, bend)], 0.32, 0.07, 6), i % 2 ? k.bark : k.barkDark);
+  }
+  // The four limbs with the ropes on: out of the trunk, up, out, and crooked down at the end into claws.
+  const knots = [];
+  const wind = (x, y, z, rr, yaw) => {
+    for (let i = 0; i < 3; i++) b.put(new THREE.TorusGeometry(rr + 0.02, 0.028, 5, 10), k.rope, x + Math.sin(yaw) * (i - 1) * 0.055, y, z + Math.cos(yaw) * (i - 1) * 0.055, yaw);
   };
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'willowFronds';
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return {
-    mesh,
-    update(t) {
-      uniforms.uTime.value = t;
-    },
-    dispose() {
-      geometry.dispose();
-      material.dispose();
-    },
-  };
+  for (const L of t.limbs) {
+    const yaw = L.yaw * DEG;
+    const at = (d, y, off = 0) => V(Math.sin(yaw + off) * d, y, Math.cos(yaw + off) * d);
+    const from = line(L.y - 1.9);
+    const side = r() < 0.5 ? -1 : 1;
+    const pts2 = [from, at(0.9, L.y - 1.0, 0.1 * side).add(V(from.x * 0.6, 0, from.z * 0.6)), at(L.reach * 0.45, L.y + 0.35, 0.16 * side), at(L.reach * 0.72, L.y + 0.05, -0.06 * side), at(L.reach, L.y + 0.12), at(L.reach + 0.9, L.y + 0.35, 0.08 * side), at(L.reach + 1.9, L.y - 0.35, 0.02)];
+    b.put(sweep(pts2, 0.42, 0.07, 8), k.bark);
+    wind(Math.sin(yaw) * L.reach, L.y + 0.12, Math.cos(yaw) * L.reach, 0.19, yaw);
+    knots.push({ x: Math.sin(yaw) * L.reach, y: L.y, z: Math.cos(yaw) * L.reach });
+    // Its claws: at the elbow, and off the end.
+    const out = V(Math.sin(yaw), 0, Math.cos(yaw));
+    for (let i = 0; i < 5; i++) crooked(b, k, r, pts2[i < 2 ? 2 : 6], out.clone().add(V((r() - 0.5) * 1.6, i < 2 ? 0.7 : (r() - 0.6) * 1.1, (r() - 0.5) * 1.6)), 1.3 + r() * 1.2, i < 2 ? 0.12 : 0.06, 1, -0.22);
+  }
+  // The crown: bare branches forking up and out, the lowest of them stubs and claws.
+  for (let i = 0; i < t.crown; i++) {
+    const s = i / (t.crown - 1);
+    const y = t.height * (0.6 + s * 0.38);
+    const a = i * 2.4 + r() * 0.5;
+    const up = 0.35 + s * 1.1;
+    crooked(b, k, r, line(y), V(Math.sin(a), up, Math.cos(a)), 4.6 - s * 1.3 + r() * 0.8, 0.27 - s * 0.1, 2, -0.04);
+  }
+  for (let i = 0; i < 5; i++) {
+    const y = 3.6 + i * 0.8 + r() * 0.5;
+    const a = 0.8 + i * 2.1;
+    const rr = rb + (rt - rb) * Math.pow(y / t.height, 0.75);
+    crooked(b, k, r, line(y).add(V(Math.sin(a) * rr * 0.8, 0, Math.cos(a) * rr * 0.8)), V(Math.sin(a), 0.25, Math.cos(a)), 1.0 + r() * 1.1, 0.13, i % 2, -0.1);
+  }
+  // The old nooses: an empty rope off a crooked limb of its own, its loop hanging open.
+  for (const [yawDeg, reach, y, len] of t.nooses) {
+    const yaw = yawDeg * DEG;
+    const x = Math.sin(yaw) * reach;
+    const z = Math.cos(yaw) * reach;
+    const from = line(y - 0.9);
+    b.put(sweep([from, V(x * 0.5, y - 0.1, z * 0.5), V(x, y, z), V(x * 1.3, y - 0.25, z * 1.3)], 0.17, 0.03, 6), k.barkDark);
+    wind(x, y, z, 0.1, yaw);
+    b.put(new THREE.CylinderGeometry(0.02, 0.02, len, 5, 1, true), k.ropeDark, x, y - len / 2, z);
+    b.put(new THREE.TorusGeometry(0.16, 0.02, 5, 12).scale(0.8, 1.3, 1), k.ropeDark, x, y - len - 0.2, z, yaw + 0.6);
+    b.put(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 6), k.ropeDark, x, y - len + 0.02, z);
+  }
+  return knots;
 }
 
 // A headstone: [x, z, yaw degrees, kind], leaning, mossed, its lettering worn; a mound before it.

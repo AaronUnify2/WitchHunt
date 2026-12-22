@@ -1,5 +1,5 @@
-// Nov 24 (Aaron: the Hanged at the Pruitts' plot). Dec 9 (the Act One rework, his picks): the tree is the enemy:
-// each swings on a rope from its own heart in the willow; shots wound it, its heart kills it.
+// Nov 24 (Aaron: the Hanged at the Pruitts' plot). Dec 9 (the Act One rework): the tree is the enemy: each swings on a
+// rope from its own limb. Dec 22 (his pick): shoot the rope and it drops; finish it on the ground before it's back up.
 import { describe, it, expect } from 'vitest';
 import { Hanged, turnToward } from '../src/ai/Hanged.js';
 import { buildFamilyCemetery } from '../src/render/familyCemeteryModel.js';
@@ -7,7 +7,7 @@ import { hasPlaceholder } from '../src/audio/Sfx.js';
 import { config } from '../src/config.js';
 
 const cfg = config.familyPlot.hanged;
-const W = config.familyPlot.willow;
+const W = config.familyPlot.tree;
 const flat = { heightAt: () => 0 };
 const DEG = Math.PI / 180;
 
@@ -18,8 +18,8 @@ function rig() {
   const sounds = [];
   const combat = { weapons: { extraTargets: [] }, hurtPlayer: (a) => hurt.push(a) };
   const H = new Hanged(cfg, { player, combat, colliders: null, ground: flat, bus: { emit: (e, d) => events.push([e, d]) }, rng: { next: () => 0.5 }, makeBody: null, sfx: (n) => sounds.push(n) });
-  const hearts = W.limbs.map((L) => ({ x: Math.sin(L.yaw * DEG) * L.reach, y: L.y, z: Math.cos(L.yaw * DEG) * L.reach }));
-  H.hang(hearts, { x: 0, z: 0 }, ['hangedA', 'hangedB', 'hangedC', 'hangedD']);
+  const knots = W.limbs.map((L) => ({ x: Math.sin(L.yaw * DEG) * L.reach, y: L.y, z: Math.cos(L.yaw * DEG) * L.reach }));
+  H.hang(knots, { x: 0, z: 0 }, ['hangedA', 'hangedB', 'hangedC', 'hangedD']);
   const step = (s) => {
     for (let t = 0; t < s; t += 1 / 30) H.update(1 / 30);
   };
@@ -37,16 +37,22 @@ function awake() {
 }
 
 describe('the Hanged (Dec 9: the tree is the enemy)', () => {
-  it('four hang under their hearts in the willow, feet off the ground; bodies and hearts are targets, the ropes are not', () => {
+  it('four hang on their ropes, feet off the ground; the bodies and the ropes are targets', () => {
     const { H, combat } = rig();
     expect(H.list).toHaveLength(4);
     for (const h of H.list) {
       expect(h.state).toBe('hang');
       expect(h.y).toBeCloseTo(cfg.feetUp);
-      expect(h.heart.y).toBeGreaterThan(h.end.y);
-      expect(h.rope).toBeUndefined(); // can't be cut: bullets pass through
+      expect(h.rope).toHaveLength(cfg.rope.pieces);
+      expect(h.rope.every((q) => q.targetable)).toBe(true);
+      // Its pieces run the whole way, from its knot down to over its head.
+      const top = Math.max(...h.rope.map((q) => q.y + q.height));
+      const foot = Math.min(...h.rope.map((q) => q.y));
+      expect(top).toBeGreaterThan(h.knot.y - 0.2);
+      expect(foot).toBeGreaterThan(h.end.y);
+      expect(foot).toBeLessThan(h.end.y + 0.6);
     }
-    expect(combat.weapons.extraTargets).toEqual([H.target, H.heartTarget]);
+    expect(combat.weapons.extraTargets).toEqual([H.target, H.ropeTarget]);
   });
 
   it('wake one by one when Tom comes within wakeAt, and go up their ropes into the tree (they never drop)', () => {
@@ -100,85 +106,102 @@ describe('the Hanged (Dec 9: the tree is the enemy)', () => {
     expect(h.yanked).toBe(true);
   });
 
-  it('shots never kill it: at woundAt it goes up to its heart, which opens while it heals; then it shuts', () => {
+  it('on its rope nothing hurts it: it shrugs a shot off, and the green runs up its rope', () => {
     const { H, player, named, step } = awake();
     player.position = { x: 0, z: -40 };
     const h = H.list[1];
-    h.takeHit(cfg.woundAt + 500, 'head');
+    expect(h.shrugs).toBe(true); // no hit marker
+    h.takeHit(50, 'head', null, { x: h.x, y: h.y + 1.6, z: h.z }, { x: 0, y: 1.7, z: -40 });
     expect(h.alive).toBe(true);
-    expect(h.state).toBe('heal');
-    expect(h.targetable).toBe(false);
-    step(cfg.rope.perch / cfg.rope.reel + 0.4);
-    expect(h.heart.open).toBe(true);
-    expect(named('hanged:heartOpen')).toHaveLength(1);
-    step(cfg.heal.seconds + 0.1);
-    expect(h.heart.open).toBe(false);
-    expect(h.wound).toBe(0);
-    expect(h.targetable).toBe(true);
+    expect(h.hp).toBe(cfg.ground.hp);
+    expect(h.pulse).toBe(0);
+    expect(named('hanged:shrugged')).toHaveLength(1);
+    expect(Math.hypot(h.kick.x, h.kick.z)).toBeGreaterThan(0); // it swings
+    step(cfg.rope.pulse + 0.1);
+    expect(h.pulse).toBe(-1);
+    // Enough of them fray the rope through anyway.
+    for (let i = 0; i < 6; i++) h.takeHit(50, 'body');
+    expect(h.state).toBe('drop');
   });
 
-  it('its heart: no use from outside the canopy; from under it, an open heart shot through kills its Hanged', () => {
+  it('its rope shot through: it drops, and lies there; hurt on the ground, it dies there', () => {
     const { H, player, named, step } = awake();
+    player.position = { x: 0, z: -40 };
     const h = H.list[2];
-    h.takeHit(cfg.woundAt, 'body');
-    step(cfg.rope.perch / cfg.rope.reel + 0.4);
-    expect(h.heart.open).toBe(true);
-    // From outside: not a target, and a hit does nothing.
-    player.position = { x: 0, z: -(cfg.hearts.canopy + 3) };
-    step(0.05);
-    expect(h.heart.targetable).toBe(false);
-    expect(h.heart.takeHit(999)).toBe(false);
-    expect(h.alive).toBe(true);
-    // Under the canopy.
-    player.position = { x: 0, z: -2 };
-    step(0.05);
-    expect(h.heart.targetable).toBe(true);
-    expect(h.heart.takeHit(cfg.hearts.hp)).toBe(true);
+    h.rope[4].takeHit(cfg.rope.hp - 1);
+    expect(h.state).toBe('perch');
+    h.rope[4].takeHit(2);
+    expect(h.state).toBe('drop');
+    expect(h.rope.every((q) => q.owner === h)).toBe(true);
+    step(1.6);
+    expect(h.state).toBe('stun');
+    expect(h.y).toBeCloseTo(0);
+    expect(h.height).toBeLessThan(1);
+    expect(h.shrugs).toBe(false);
+    expect(h.rope.some((q) => q.targetable)).toBe(false);
+    expect(named('hanged:cut')).toHaveLength(1);
+    expect(named('hanged:landed')).toHaveLength(1);
+    expect(h.takeHit(cfg.ground.hp - 1, 'body')).toBe(false);
+    expect(h.takeHit(2, 'body')).toBe(true);
     expect(h.alive).toBe(false);
-    expect(h.heart.alive).toBe(false);
     expect(named('hanged:killed')).toHaveLength(1);
-    step(2);
+    step(1);
     expect(h.state).toBe('dead');
   });
 
-  it('the second way: heavy fire on a shut heart from under the canopy cracks it open for good', () => {
+  it('left on the ground it crawls back under its limb, to the noose come down for it, and goes up again, as hurt as it was', () => {
     const { H, player, named, step } = awake();
-    player.position = { x: 0, z: -2 };
-    step(0.05);
-    const h = H.list[3];
-    expect(h.heart.open).toBe(false);
-    h.heart.takeHit(cfg.hearts.shell - 1);
-    expect(h.heart.open).toBe(false);
-    h.heart.takeHit(2);
-    expect(h.heart.open).toBe(true);
-    expect(named('hanged:heartOpen')[0][1].forced).toBe(true);
-    // It stays open through a heal.
-    h.takeHit(cfg.woundAt, 'body');
-    step(cfg.rope.perch / cfg.rope.reel + cfg.heal.seconds + 0.6);
-    expect(h.heart.open).toBe(true);
-    h.heart.takeHit(cfg.hearts.hp);
-    expect(h.alive).toBe(false);
+    player.position = { x: 0, z: -40 };
+    const h = H.list[0];
+    h.end.x = -h.knot.x; // cut down on the far side of the trunk: it goes round
+    h.end.z = -h.knot.z;
+    h.rope[0].takeHit(cfg.rope.hp);
+    step(1.6);
+    h.takeHit(40, 'body');
+    let near = Infinity;
+    let t = 0;
+    for (; t < 15 && !named('hanged:retied').length; t += 0.1) {
+      step(0.1);
+      near = Math.min(near, Math.hypot(h.end.x, h.end.z));
+    }
+    expect(named('hanged:retied')).toHaveLength(1);
+    expect(near).toBeGreaterThan(W.trunk[0]);
+    expect(t).toBeGreaterThan(cfg.ground.stun + cfg.ground.tie); // time to finish it
+    step(2);
+    expect(H.onRope(h)).toBe(true);
+    expect(h.end.y).toBeGreaterThan(4);
+    expect(h.hp).toBe(cfg.ground.hp - 40);
+    expect(h.ropeHp).toBe(cfg.rope.hp); // a new rope
   });
 
-  it('out of every rope\'s reach: they throw debris down at him, and their wounds heal', () => {
+  it('straight under its limb there are still seconds enough to finish it', () => {
+    const { H, player, named, step } = awake();
+    player.position = { x: 0, z: -40 };
+    const h = H.list[3];
+    h.rope[0].takeHit(cfg.rope.hp);
+    let down = 0;
+    for (let t = 0; t < 15 && !named('hanged:retied').length; t += 0.05) {
+      step(0.05);
+      if (!h.shrugs) down += 0.05;
+    }
+    expect(down).toBeGreaterThan(3);
+  });
+
+  it('out of every rope\'s reach: they throw debris down at him', () => {
     const { H, player, hurt, named, step } = awake();
     player.position = { x: 0, z: -20 };
-    const h = H.list[0];
-    h.wound = 100;
     step(cfg.debris.every[1] + cfg.debris.flight + 0.5);
     expect(named('hanged:throw').length).toBeGreaterThan(0);
     expect(hurt).toContain(cfg.debris.damage);
-    expect(h.wound).toBeLessThan(100);
   });
 
   it('all four dead: allDead, and the save knows which', () => {
     const { H, player, named, step } = awake();
     player.position = { x: 0, z: -1 };
     step(0.05);
-    for (const h of H.list) {
-      h.heart.takeHit(cfg.hearts.shell);
-      h.heart.takeHit(cfg.hearts.hp);
-    }
+    for (const h of H.list) h.rope[0].takeHit(cfg.rope.hp);
+    step(1.6);
+    for (const h of H.list) h.takeHit(cfg.ground.hp, 'body');
     expect(named('hanged:allDead')).toHaveLength(1);
     expect(H.deadIndices().sort()).toEqual([0, 1, 2, 3]);
     H.hang(H.list.map((h) => h.knot), { x: 0, z: 0 }, ['hangedA'], [0, 2]);
@@ -196,18 +219,23 @@ describe('the Hanged (Dec 9: the tree is the enemy)', () => {
   });
 });
 
-describe('the family plot (Dec 9: the willow)', () => {
-  it('builds: the willow with a heart\'s nest for each Hanged, six headstones, colliders', () => {
+describe('the family plot (Dec 22: a big, tall, dead tree)', () => {
+  it('builds: a knot for each Hanged, six headstones, colliders; tall, bare, and not too heavy', () => {
     const m = buildFamilyCemetery(config.familyPlot);
-    expect(m.hearts).toHaveLength(W.limbs.length);
-    expect(m.hearts.length).toBeGreaterThanOrEqual(cfg.count);
-    expect(m.canopy).toBe(W.curtain[1]);
+    expect(m.knots).toHaveLength(cfg.count);
     expect(m.colliders).toHaveLength(1 + config.familyPlot.stones.length);
-    // The hearts sit within the canopy, high up; the sigil goes in at (2.5, 1.5): clear of the stones.
-    for (const h of m.hearts) {
-      expect(Math.hypot(h.x, h.z)).toBeLessThan(cfg.hearts.canopy);
-      expect(h.y).toBeGreaterThan(4);
+    for (const h of m.knots) {
+      expect(h.y).toBeGreaterThan(7);
+      // Each rope lets its Hanged down to a man's height and well out past its limb.
+      expect(cfg.rope.max).toBeGreaterThan(h.y - 1.5 + 3);
+      // And under it, where it lands and is hoisted from, there's no headstone.
+      for (const s of config.familyPlot.stones) expect(Math.hypot(s[0] - h.x, s[1] - h.z)).toBeGreaterThan(0.6);
     }
+    const g = m.group.children[0].geometry;
+    expect(g.boundingBox ?? (g.computeBoundingBox(), g.boundingBox)).toBeTruthy();
+    expect(g.boundingBox.max.y).toBeGreaterThan(15);
+    expect(g.boundingBox.max.y).toBeLessThan(24);
+    expect(g.getAttribute('position').count / 3).toBeLessThan(16000);
     for (const s of config.familyPlot.stones) expect(Math.hypot(s[0] - 2.5, s[1] - 1.5)).toBeGreaterThan(1.5);
     m.dispose();
   });

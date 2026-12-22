@@ -463,7 +463,7 @@ describe('NewsReports: report 2 (the game side)', () => {
     run(n, 10);
     expect(playedLines).toEqual(['news2.ellen.radio']);
     expect(lines['news2.ellen.radio'].channel).toBe('radio');
-    expect(lines['news2.ellen.radio'].text).toMatch(/Nobody's coming/);
+    expect(lines['news2.ellen.radio'].text).toMatch(/That was them/);
   });
 });
 
@@ -504,7 +504,7 @@ describe('news.report2 (Dec 21: Day 3, home from the tunnel)', () => {
   it("says Linda's lines on Aaron's timestamps, Wyatt's under the take, then the family, each line gone before the next", () => {
     expect(said2.map((e) => e.line)).toEqual([
       'news2.linda.1', 'news2.linda.2', 'news2.linda.3', 'news2.wyatt.1', 'news2.linda.4', 'news2.linda.5', 'news2.linda.6', 'news2.linda.7',
-      'news2.junie.1', 'news2.ellen.1', 'news2.wyatt.2', 'news2.ellen.2',
+      'news2.wyatt.2', 'news2.junie.1', 'news2.ellen.1', // Dec 22: they know it was the army
     ]);
     expect(take.offset).toBe(0);
     expect(existsSync(new URL('../public/audio/sfx/news2.mp3', import.meta.url))).toBe(true);
@@ -524,7 +524,8 @@ describe('news.report2 (Dec 21: Day 3, home from the tunnel)', () => {
       expect(said2[i].at, said2[i].line).toBeGreaterThanOrEqual(said2[i - 1].at + prev.text.length / lps + prev.hold + gap - 1e-6);
     }
     const room = r2.tracks.find((e) => e.do === 'osd' && e.osd === null && e.at > T0);
-    expect(at('news2.junie.1')).toBeGreaterThan(room.at);
+    expect(at('news2.wyatt.2')).toBeGreaterThan(room.at);
+    expect(lines['news2.wyatt.2'].text).toMatch(/The army blew that tunnel/);
     for (const id of said2.map((e) => e.line)) expect(lines[id].draft && lines[id].cued).toBe(true);
   });
 
@@ -551,9 +552,9 @@ describe('news.report2 (Dec 21: Day 3, home from the tunnel)', () => {
     const glance = r2.tracks.find((e) => e.do === 'gaze' && e.actor === 'linda' && e.pos);
     expect(glance.at).toBeGreaterThan(at('news2.linda.5'));
     expect(glance.at).toBeLessThan(at('news2.linda.6'));
-    // Ellen holds the line for the kids, and looks at Tom.
+    // Ellen tells the kids straight, and looks at Tom.
     const toTom = r2.tracks.find((e) => e.do === 'face' && e.actor === 'ellen' && e.toward === 'player');
-    expect(toTom.at).toBeGreaterThan(at('news2.ellen.2'));
+    expect(toTom.at).toBeGreaterThan(at('news2.ellen.1'));
   });
 });
 

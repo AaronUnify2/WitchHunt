@@ -6983,42 +6983,38 @@ export const config = {
   },
   familyPlot: {
     sweepAt: 50, // its sweep (sweep.plot) plays once as Tom first comes this near the tree (Nov 25, Aaron: further out; was 30, 12 m inside its edge)
-    // The dead oak at the plot's centre; its limbs (yaw degrees, reach, height at the rope); ropes to the necks.
-    // Nov 25 (Aaron: "make sure there are exactly four hanged at the Pruitt cemetery": the four campers): a fourth limb.
-    // Dec 9 (the Act One rework, Aaron's pick): a weeping willow in place of the dead oak (render/familyCemeteryModel.js).
-    // trunk [base, top] radii and height m; crown: the top of the fronds; boughs; strands: fronds in the curtain, from
-    // curtain [inner, outer] m round the trunk, their hems hem [outer, inner] m off the ground. limbs: the hearts'
-    // nests (yaw degrees, reach m out, y m up), on the old oak's limbs' bearings so the sweep still finds the first.
-    // Pass 2: frondSegments down each frond; sway: metres the lowest parts move in the wind.
-    willow: { trunk: [0.85, 0.55], height: 2.6, crown: 7.4, boughs: 9, strands: 420, frondSegments: 5, sway: 0.14, curtain: [2.6, 6.6], hem: [0.4, 1.9],
-      // Pass 2: the hearts hang below the boughs (they were lost among them, looking up from under the canopy).
-      limbs: [{ yaw: 20, reach: 3.2, y: 4.9 }, { yaw: 100, reach: 3.0, y: 4.7 }, { yaw: 150, reach: 3.0, y: 4.6 }, { yaw: 255, reach: 3.3, y: 5.0 }] },
+    // Dec 22 (Aaron: "Could we have a big, tall, dead, creepy tree?"): in place of the willow (render/familyCemeteryModel.js).
+    // trunk: radii at the foot and where it breaks, height m; twist: turns up it; limbs: the four the Hanged's ropes are
+    // tied to (yaw degrees, reach m out, y m up; the first's where the sweep finds it); crown: the bare limbs over them;
+    // nooses: old empty ropes left on it ([yaw, reach, y, length]); roots.
+    tree: { trunk: [1.05, 0.34], height: 14.5, twist: 0.7, roots: 8, crown: 9,
+      limbs: [{ yaw: 20, reach: 4.0, y: 8.3 }, { yaw: 100, reach: 4.6, y: 9.0 }, { yaw: 165, reach: 4.1, y: 7.9 }, { yaw: 262, reach: 4.8, y: 8.8 }],
+      nooses: [[62, 2.9, 7.6, 1.6], [214, 3.2, 7.2, 1.1], [315, 3.4, 9.4, 2.0]] },
     // The headstones: [x, z, yaw degrees, kind] round the tree (the clearing's own frame, unturned); the sigil goes
     // in at (2.5, 1.5) (NightTwo.ensurePlot), clear of them.
     stones: [[-4.2, 3.4, 12, 'round'], [-1.6, 5.6, -8, 'round'], [4.8, 4.6, 20, 'cross'], [5.6, -2.2, 96, 'square'], [-5.4, -2.6, -70, 'round'], [0.6, -5.4, 180, 'small']],
     hanged: {
       count: 4, feetUp: 0.95, // Nov 25: four, the campers off the camcorder's tape (was 3) // their feet this far off the ground as they hang
       wakeAt: 12, // metres from the tree that wakes them (or a shot)
+      atOnce: 2, apart: 1.3, // Dec 22: this many down at him at a time, this far apart round him (radians)
       dropEvery: 1.1, snapSeconds: 0.55, // one by one: a head snaps up, and it's away up its rope
       turnRate: 7, radius: 0.38,
       reach: 1.35, windup: 0.32, damage: 6, recover: 1.1, // the claw as it dangles by him (Nov 25: 6, was 8)
-      // Dec 9 (the Act One rework, Aaron's picks; ai/Hanged.js): each swings on a rope from its own heart, high in the
-      // willow. woundAt: the damage it takes before it goes up to heal (his pick: 240, its old health); shots alone
-      // never kill it. rope: max length m, perch (reeled up short among the fronds), reel m/s. perch: [min, max] s
-      // between its swoops. swoop: seconds out to him (on an arc dipping sag m), stopping stopShort m short, hitting
-      // within hitRange for damage. dangle: seconds by him, following at follow m/s; snap: past the rope's reach by
-      // this many m it's yanked back up. heal: seconds at its heart (its heart open). regen: wound healed a second while
-      // he's out of every rope's reach. hearts: canopy m (he must be within this of the trunk to hurt one); shell: the
-      // damage to force a shut one open (for good); hp: an open one's; pulse: beats a second. debris: thrown down at
-      // him while he's out of reach.
-      woundAt: 240,
-      rope: { max: 10, perch: 1.8, reel: 8 },
-      perch: [1.2, 2.6],
-      swoop: { seconds: 0.75, sag: 1.2, stopShort: 0.9, hitRange: 1.3, damage: 6 },
-      dangle: { seconds: 2.4, follow: 2.5, snap: 1.5 },
-      heal: { seconds: 7 },
-      regen: 15,
-      hearts: { canopy: 6.5, shell: 40, hp: 12, hitRadius: 0.4, pulse: 1.2, climb: 0.8 }, // climb (Dec 22): beads of green a second up a healing one's rope (pass 2: 0.4, was 0.32: seen from under the canopy) (Dec 21, Aaron's playtest: shell 40, hp 12, a fifth of 200 / 60)
+      // Dec 22 (Aaron's pick; ai/Hanged.js): shoot the rope and it drops; finish it on the ground before it climbs back up.
+      // rope: max length m, perch (reeled up short under its limb), reel m/s; hp: the damage that parts it (one rifle
+      // round, or a few pellets); bodyShare: how much of a shot to a body on its rope goes into the rope; pieces and
+      // hitRadius: what's shot at down it; kick: how hard a shot swings it; pulse: seconds the green takes to run up it.
+      // perch: [min, max] s between its swoops. swoop: seconds out to him (on an arc dipping sag m), stopping stopShort m
+      // short, hitting within hitRange for damage. dangle: seconds by him, following at follow m/s; snap: past the rope's
+      // reach by this many m it's yanked back up. ground: hp (kept from one fall to the next); stun s in the dirt; crawl
+      // m/s back to under its limb; lower: seconds the new noose takes; tie: seconds to get it on; rake: how near it
+      // claws him as it crawls; carry: how much of its swing it keeps, falling; lying: how tall it is [down, crawling];
+      // wide: and how wide; trunk: kept this far from the tree's middle. debris: thrown at him while he's out of reach.
+      rope: { max: 12.5, perch: 1.8, reel: 7, hp: 30, bodyShare: 0.15, pieces: 12, hitRadius: 0.22, kick: 2.2, pulse: 0.6 },
+      perch: [1.0, 2.2],
+      swoop: { seconds: 0.95, sag: 1.6, stopShort: 0.9, hitRange: 1.3, damage: 6 },
+      dangle: { seconds: 2.6, follow: 2.5, snap: 1.5 },
+      ground: { hp: 110, stun: 2.2, crawl: 2.1, lower: 1.6, tie: 1.1, rake: 1.15, carry: 0.45, lying: [0.5, 0.75], wide: 0.5, trunk: 1.7 },
       debris: { every: [2.4, 3.8], flight: 1.1, reach: 1.4, damage: 8, lead: 0.5 },
       sway: { amount: 0.06, rate: 0.5 },
     },
@@ -7026,7 +7022,7 @@ export const config = {
       weather: { maxLuma: 0.38, grime: 0.6 },
       colors: {
         bark: 0x2a2620, barkDark: 0x1a1814, barkPale: 0x302c26, knot: 0x0c0a08, rope: 0x4a4230, ropeDark: 0x2e281c,
-        leaf: 0x3a4430, leafDark: 0x262e20, leafPale: 0x4a5236, heart: 0x4a0c0c, heartOpen: 0xc02818, heartDead: 0x140a08, debris: 0x2a2218, // Dec 9: the willow's fronds; the hearts
+        ropeGlow: 0x58ff60, hollow: 0x040303, debris: 0x2a2218,
         stone: 0x5a5a56, stoneDark: 0x3e3e3a, moss: 0x2e3a22, lichen: 0x5a5a3e, letters: 0x1e1e1c, mound: 0x2a2218, moundGrass: 0x26301c,
         fresh: 0x3a2a1c, flowersDead: 0x2a2010,
       },
