@@ -140,11 +140,11 @@ export class Player {
     this.shoveV.z = 0;
   }
 
-  // Dec 22 (the alien shield's flit): thrown along (x, z) (a unit vector) for `metres` at `speed`, in small steps, so
-  // nothing solid's gone through. It follows the ground; in the air it carries level. onStep(): each small step, false
+  // Dec 22 (the alien shield's flit): thrown along (x, z) (a unit vector) for `metres` over `seconds`, in small steps, so
+  // nothing solid's gone through. ease: 1 is one speed; more, faster off the mark. round: slipRound. It follows the ground; in the air it carries level. onStep(): each small step, false
   // to stop there. onEnd(stopped): stopped short by something solid.
-  startDash({ x, z, speed, metres, onStep = null, onEnd = null }) {
-    this.dashing = { x, z, speed, left: metres, onStep, onEnd };
+  startDash({ x, z, metres, seconds, ease = 1, round = 0, onStep = null, onEnd = null }) {
+    this.dashing = { x, z, metres, seconds, ease, round, t: 0, gone: 0, side: 0, onStep, onEnd };
     this.shoveV.x = 0;
     this.shoveV.z = 0;
     this.crouched = false;
@@ -154,8 +154,11 @@ export class Player {
   updateDash(dt) {
     const d = this.dashing;
     const p = this.position;
-    let go = this.rooted ? 0 : Math.min(d.left, d.speed * dt); // (caught by the leg on the way: that's the end of it)
-    d.left -= go;
+    d.t = Math.min(d.seconds, d.t + dt);
+    const over = d.t > d.seconds - 1e-6;
+    const to = over ? d.metres : d.metres * (1 - (1 - d.t / d.seconds) ** d.ease); // hard off the mark, easing into the end
+    let go = this.rooted ? 0 : to - d.gone; // (caught by the leg on the way: that's the end of it)
+    d.gone = to;
     let stopped = false;
     let halted = this.rooted;
     while (go > 1e-6) {
@@ -170,19 +173,37 @@ export class Player {
         resolveCircles(p, this.cfg.radius, this.colliders.query(p.x, p.z, this.cfg.radius, this.nearby), true);
         this.ground.clamp(p);
       }
-      stopped = (p.x - x) * d.x + (p.z - z) * d.z < step * 0.35;
+      stopped = (p.x - x) * d.x + (p.z - z) * d.z < step * 0.35 && !this.slipRound(d, x, z, step);
+      if (!stopped && d.side && (p.x - x) * d.x + (p.z - z) * d.z >= step * 0.35) d.side = 0; // past it
       halted = d.onStep?.() === false || stopped;
       if (halted) break;
     }
-    if (halted) d.left = 0;
     // Out of it at a run (at a standstill, if something stopped it).
     const out = halted ? 0 : this.cfg.walkSpeed * this.cfg.sprintMultiplier;
     this.velocity.x = d.x * out;
     this.velocity.z = d.z * out;
     this.verticalSpeed = Math.max(0, this.verticalSpeed);
-    if (d.left > 0) return;
+    if (!over && !halted) return;
     this.dashing = null;
     d.onEnd?.(stopped);
+  }
+
+  // Dead against a trunk or a post, on a dash that goes round them (`round`: the thickest it will): a step to the side
+  // instead of forward, the nearer way, and the same way till he's past. False: it isn't one, or there's no room beside it.
+  slipRound(d, x, z, step) {
+    if (!d.round || this.platform?.room) return false;
+    const p = this.position;
+    const r = this.cfg.radius;
+    const ax = x + d.x * step;
+    const az = z + d.z * step;
+    const trunk = this.colliders.query(ax, az, r, this.nearby).find((c) => !c.seg && !c.off && !c.noBody && c.r <= d.round && Math.hypot(ax - c.x, az - c.z) < r + c.r);
+    if (!trunk) return false;
+    d.side ||= Math.sign((x - trunk.x) * d.z - (z - trunk.z) * d.x) || 1;
+    p.x = x + d.z * d.side * step;
+    p.z = z - d.x * d.side * step;
+    resolveCircles(p, r, this.colliders.query(p.x, p.z, r, this.nearby), true);
+    this.ground.clamp(p);
+    return Math.hypot(p.x - x, p.z - z) > step * 0.25;
   }
 
   // Nov 16 (Aaron: the grey's mind scramble ray): for seconds, the move

@@ -241,8 +241,8 @@ describe('the flit', () => {
     expect(player.position.z).toBeGreaterThan(-4);
   });
 
-  it('trunks, walls and a closed gate stop him: nothing is gone through, however slow the frames', () => {
-    for (const c of [{ x: 0, z: -4, r: 0.35, top: 10 }, segmentCollider(-5, -4, 5, -4, 0.06, 0, 3, false), { ...segmentCollider(-5, -4, 5, -4, 0.06, 0, 3, false), playerOnly: true }]) {
+  it('anything thick, walls and a closed gate stop him: nothing is gone through, however slow the frames', () => {
+    for (const c of [{ x: 0, z: -4, r: 1.2, top: 10 }, segmentCollider(-5, -4, 5, -4, 0.06, 0, 3, false), { ...segmentCollider(-5, -4, 5, -4, 0.06, 0, 3, false), playerOnly: true }]) {
       for (const dt of [1 / 60, 1 / 10]) {
         const { player, step, played } = setup({ colliders: [c] });
         step(dt, input(AHEAD, 'shield'), dt);
@@ -252,6 +252,47 @@ describe('the flit', () => {
         expect(played).toContain('impact');
       }
     }
+  });
+
+  it('hard off the mark, easing into the end', () => {
+    const { player, step } = setup();
+    step(1 / 60, input(AHEAD, 'shield'));
+    const first = -player.position.z;
+    step(F.seconds / 2 - 1 / 60);
+    const half = -player.position.z;
+    step(F.seconds / 2);
+    expect(first).toBeGreaterThan((F.metres / F.seconds / 60) * 1.3);
+    expect(half).toBeGreaterThan(F.metres * 0.6);
+    expect(half).toBeLessThan(F.metres * 0.8);
+    expect(player.dashing).toBeNull();
+  });
+
+  it('slips round a trunk, dead on or to one side, and never through it', () => {
+    for (const x of [0, 0.3, -0.3, 0.6]) {
+      for (const dt of [1 / 60, 1 / 10]) {
+        const trunk = { x, z: -6, r: 0.35, top: 10 };
+        const { player, step, played } = setup({ colliders: [trunk] });
+        let nearest = Infinity;
+        const query = player.ground.clamp;
+        player.ground.clamp = (p) => {
+          nearest = Math.min(nearest, Math.hypot(p.x - trunk.x, p.z - trunk.z));
+          query(p);
+        };
+        step(dt, input(AHEAD, 'shield'), dt);
+        step(0.5, IDLE, dt);
+        expect(player.position.z).toBeLessThan(-F.metres + 2);
+        expect(Math.abs(player.position.x)).toBeLessThan(1.2);
+        expect(nearest).toBeGreaterThan(config.player.radius + trunk.r - 1e-6);
+        expect(played).not.toContain('impact');
+      }
+    }
+    // A wall of them: along it, not through it.
+    const wall = Array.from({ length: 41 }, (_, i) => ({ x: (i - 20) * 0.6, z: -6, r: 0.35, top: 10 }));
+    const { player, step } = setup({ colliders: wall });
+    step(1 / 60, input(AHEAD, 'shield'));
+    step(0.6);
+    expect(player.position.z).toBeGreaterThan(-6);
+    expect(player.dashing).toBeNull();
   });
 
   it('strikes the witch and throws her off, breaks a totem, and leaves dynamite and Milo alone', () => {

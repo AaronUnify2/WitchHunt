@@ -174,7 +174,7 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 999 | **How far the quad rolls on.** | About 45 m from full speed on open ground; the brush, a tree or a wall stops it short. | `config.quad.bail.coast`, `brush` |
 | 1000 | **What a full battery holds.** | Five flits, or 30 seconds of shield, or 100 points of hits: any mix. More and he never needs the quad; less and it's gone in one fight. | `config.alienShield.battery`, `shield`, `flit.cost` |
 | 1001 | **How long it takes to fill.** | 40 seconds of driving, at any speed over a walk. The boost is no quicker. | `config.alienShield.battery.fillSeconds` |
-| 1002 | **How far a flit goes.** | 9 m, about four long strides, the way you're facing (not the way the stick leans). | `config.alienShield.flit.metres` |
+| 1002 | **How far a flit goes.** | 18 m in 0.2 s (Aaron, Dec 22; was 9 m in 0.32 s), the way you're facing (not the way the stick leans). | `config.alienShield.flit.metres` |
 | 1003 | **How hard it hits.** | An ordinary one dies even on the last nights; a mutant loses an eighth (it takes 8, more than a battery). The witch and the others lose 60 (she has 1,000). | `config.alienShield.flit.damage`, `mutantScale`, `other` |
 | 1004 | **Too little left for a flit.** | LB while pushing forward puts the shield up instead, if there's anything in it, and never drops it by mistake. | `shieldButton` in `combat/AlienShield.js` |
 | 1005 | **The hit that breaks it.** | Is spent on it, however big, as the grey's shield is. So even a sliver of battery stops one hit. | `AlienShield.absorb` |
@@ -206,6 +206,7 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 1031 | **Near a sigil it goes quiet.** | Within 28 m the background drops to a quarter, so the crickets have something to come back from. | `config.ambience.sigilHush` |
 | 1032 | **What stands open.** | Unsearched car doors and boots, and 18 drawers, boxes and cupboards at the campsite, gas station, farm and outpost. The cars' hoods don't: every car has one. | `ajar` in each place's data; `config.vehicles.ajar` |
 | 1033 | **Left in, as they weren't on your list.** | "West fence repaired (-3 scrap)" and the like when you spend scrap, and the debug menu's own messages. | `src/base/Station.js` |
+| 1035 | **A flit goes round trunks and posts** (Aaron agreed to the plan). What's thin enough to go round? | Anything up to 0.7 m in radius. Of 1,000 flits in random directions through the forest, 95 in 100 go the whole way. | `config.alienShield.flit.round`, `Player.slipRound` |
 | 1034 | **The tape's card doesn't say D-pad down.** | It works from the card, but only the prompt that waits on screen says so. | `cardActions` in `src/ui/InspectCard.js` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)

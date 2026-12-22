@@ -8,7 +8,7 @@
 //    battery for a point of damage, and drains slowly while it's up. The hit that empties it is spent on it (as the grey's is), and it bursts.
 //    He can shoot from inside it. It glows: up, he can't hide, and he's seen as if his torch were on.
 //  - The flit: the shield comes up and he's thrown forward the way he's facing, through whatever's in the way
-//    ("doing damage like a vehicle collision"). A big one, a trunk or a wall stops him. It's loud. It tears him out of
+//    ("doing damage like a vehicle collision"). He slips round a trunk; a big one, a wall or a fence stops him. It's loud. It tears him out of
 //    a snare or a trap. The shield drops by itself a moment after, if the flit was what put it up.
 //  - No flit up the lookout tower or in the mothership's tower (a fall): there it's just the shield.
 //
@@ -191,7 +191,7 @@ export class AlienShield {
     this.raise(kept ? 0 : f.shieldFor);
     this.rest = f.seconds + f.rest;
     this.struck = new Set();
-    p.startDash({ x: -Math.sin(p.yaw), z: -Math.cos(p.yaw), speed: f.metres / f.seconds, metres: f.metres, onStep: () => this.ram(), onEnd: (stopped) => this.landed(stopped) });
+    p.startDash({ x: -Math.sin(p.yaw), z: -Math.cos(p.yaw), metres: f.metres, seconds: f.seconds, ease: f.ease, round: f.round, onStep: () => this.ram(), onEnd: (stopped) => this.landed(stopped) });
     this.combat.sfx?.play('flit');
     p.shake(f.shake);
     this.combat.enemies.alert(p.position.x, p.position.z, f.noise);

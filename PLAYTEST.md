@@ -1163,6 +1163,14 @@ All five of your picks from docs/TEXT_AUDIT.md, and three times the shield and f
 - [ ] **RB** passes a gun with no ammunition; the weapon cross still has it.
 - [ ] **The shield and flit:** 90 seconds of shield, or 15 flits, from a full battery. Enough now? Too much?
 
+## Round 135 (Dec 22: the flit)
+
+Turn the alien shield on from the debug menu (Player). LB while pushing forward.
+- [ ] **Does it feel like a flit now?** Twice as far (18 m), in less time, and it eases off so you can see where you've landed.
+- [ ] **In the forest:** you slip round trunks. Does it ever send you somewhere you didn't mean to go?
+- [ ] **In the compound and near walls:** is 18 m too far? 14 m is the other choice.
+- [ ] **The view stretching:** too much, or not enough?
+
 ## Round 133 (Dec 22: Tom's hands)
 
 - [ ] **Every gun, the shovel, the maul and the saw:** do his hands look the right size and sit right? Say which weapon if not, and which hand.

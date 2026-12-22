@@ -4196,11 +4196,14 @@ export const config = {
     // lastsSeconds: up and untouched, full to empty. perDamage: battery for each point of damage it stops.
     // least: battery it takes to put it up.
     shield: { lastsSeconds: 90, perDamage: 1 / 3, least: 2, flashSeconds: 0.45, burstShake: 1.4, hitShake: 0.35 },
+    // (Aaron, Dec 22: "not very flitty ... cover more ground": it was 9 m in 0.32 s at one speed; the grey's own takes
+    // 0.16 s.) ease: 1 is one speed all the way; more, harder off the mark and slower into the end. round: he slips
+    // round a trunk or a post this thick (its radius, m) or less; anything more stops him.
     // cost: battery (fifteen to a full one). stick: how far forward the stick must be. shieldFor: seconds the shield stays
     // up after. noise: metres. damage: the dead (mutantScale of it to a mutant; other: the witch, a grey, a beetle and
     // the rest). reach: metres round him, past the target's own radius; height: how far up it reaches. reel: seconds the
     // witch is thrown off. stoppedBy: anything big at least this wide (m) stops him, if it lives.
-    flit: { cost: 6.6, metres: 9, seconds: 0.32, rest: 0.25, stick: 0.5, shieldFor: 1.5, noise: 45, damage: 150, mutantScale: 0.4, other: 60, reach: 0.75, height: 1.9, stagger: 0.8, knockback: 7, reel: 1.2, stoppedBy: 0.3, shake: 0.35, hitShake: 0.5, bumpShake: 0.9, puff: 18, fov: 1.14 },
+    flit: { cost: 6.6, metres: 18, seconds: 0.2, ease: 1.7, round: 0.7, rest: 0.25, stick: 0.5, shieldFor: 1.5, noise: 45, damage: 150, mutantScale: 0.4, other: 60, reach: 0.75, height: 1.9, stagger: 0.8, knockback: 7, reel: 1.2, stoppedBy: 0.3, shake: 0.35, hitShake: 0.5, bumpShake: 0.9, puff: 18, fov: 1.3 },
   },
 
   // ---- Experimental vehicles (debug menu only: "Experimental vehicles") ----

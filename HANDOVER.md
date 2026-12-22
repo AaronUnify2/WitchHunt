@@ -6,9 +6,14 @@ explained through an affordance, consider revising the mechanic before adding ex
 ## Next: Part Two's new order, planned with Aaron (Dec 22; nothing built)
 
 **docs/PART_TWO_PLAN.md** has all of it: the fence, then the alien ship, then the mega night (far harder; three new dead and the Pile with no charges), then
-Bigfoot, then the Car Armory. His decisions and Claude's proposals are marked. **Don't build until he says so.** The Pile (his): no weak spot; the bodies on it are its armour.
+Bigfoot, then the Car Armory. His decisions and Claude's proposals are marked. **Don't build until he says so**: he wants to plan it deeper first (Dec 22). The Pile (his): no weak spot; the bodies on it are its armour.
 
-## Newest: the text audit's picks, built (Dec 22)
+## Newest: a faster, longer flit (Dec 22)
+
+18 m in 0.2 s (`config.alienShield.flit`: `metres`, `seconds`, `ease`, `round`, `fov`), and he goes round trunks (`Player.slipRound`). PLAYTEST round 135,
+OPEN_QUESTIONS #1035. Any other dash: `Player.startDash({ x, z, metres, seconds, ease, round })`.
+
+## Before that: the text audit's picks, built (Dec 22)
 
 All five of Aaron's picks from docs/TEXT_AUDIT.md (1A to 5A), and the shield and flit x3. PLAYTEST round 134, OPEN_QUESTIONS #1026-1034.
 **On main** with everything below. **Waiting on:** his play.
@@ -33,7 +38,7 @@ at the tunnel open for ammunition (`world/RoadNorth.js`, saved). **The night mus
 held (`wrapThumb`), every hold re-posed so no wrist bends past 60 degrees held or aimed (`gunInHand.test.js` keeps it so); a weapon can have its
 own elbows (`elbows`, `elbowsAim`).
 **Part One's text audit** (docs/TEXT_AUDIT.md): 34 cuts, shorter objectives, six things to show instead, six mechanics to change: built since, above.
-**Next numbers: OPEN_QUESTIONS #1035, PLAYTEST round 135.**
+**Next numbers: OPEN_QUESTIONS #1036, PLAYTEST round 136.**
 
 ## Before that: the first notes from Aaron's big play-test (Dec 22)
 
