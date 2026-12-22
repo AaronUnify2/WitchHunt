@@ -1731,6 +1731,8 @@ export const config = {
       // Fixed colours (dark albedos: the torch blows out anything light).
       blood: 0x2e0404, // the mouth, and the blood on the body
       eyes: 0xc8c090, // the pale eyes are meant to catch the torch
+      flesh: 0x3a0d0a, // Dec 22 (the redraw): torn right through
+      boots: 0x1c1712, soles: 0x33302a, // ...its boots, and the line of the sole
       // The blood on the body (Aaron: different on each zombie): spots
       // drawn by the shader in a grid of cells over each frame, in atlas
       // pixels. amount: how bloody a zombie is (skew > 1: most lightly);
