@@ -1,7 +1,22 @@
-# Part Two: the new order
+# Part Two (and what follows it): the new order
 
-Planned with Aaron, Dec 22. **Nothing here is built.** It replaces the order in DESIGN.md "The story spine after the outpost", beats 6 to 10, once it is.
+Planned with Aaron, Dec 22. **Being built** (Dec 22, his go-ahead: "Once the plan has been updated, go to work on making a playable part 2"). It replaces the
+order in DESIGN.md "The story spine after the outpost", beats 6 to 10.
 Marked **(his)** where it's Aaron's decision, **(mine)** where it's Claude's proposal and he can change it.
+
+## Five ideas added (Dec 22)
+
+His ideas, and what putting them in changed. **(his)** for the idea, **(mine)** for how it works.
+
+| His idea | How it goes in | What it replaced |
+|---|---|---|
+| **The game is four parts, not three** | One: to the crashed plane. **Two: Junie, the fence, the ship, the mega night; it ends at that dawn.** Three: the plan, the Mothman, the cave, the Blessing. Four: the Car Armory and Sheriff, then what was Part Three | Part Two running all the way to the Car Armory |
+| **Kills refill the shield first; anything extra becomes experience** | One wisp of light off each kill, one place it goes: into the shield until that's full, then toward the next upgrade. Holding on to the shield is what earns | The ship's glowing conduits as chargers: nothing to learn there now |
+| **An alien terminal on a trailer behind the quad, set up at home, to buy upgrades** | The greys hitched it to the quad they rebuilt. Pull up at home, hold X: its legs drop, its mast goes up, and that's where it stays | A menu |
+| **An elite alien soldier as the ship's boss** | He comes when Tom pulls the core, between him and the quad. He has what Tom has: a shield, and a flit he uses to run Tom down | The two mechanics being the only thing at the top |
+| **The witch turns up and summons the Mothman before his fights** | At home, the flares go up and she's the one who answers: out of the trees, arms up, one look at Tom, and gone as he drops in. In the cave she's stood over him where he fell; the same arms, the same look; and he gets up | The cave's Mothman lying there half dead, which made for a weak last fight |
+
+She's also there as the mega night starts: the fence lights the valley, and the light finds her. **(mine)** That's three times in a row it's her doing it, with nobody saying so.
 
 ## The order
 
@@ -14,6 +29,8 @@ Marked **(his)** where it's Aaron's decision, **(mine)** where it's Claude's pro
 | 5 | **The family's plan.** They can't do that twice. Earl's Bigfoot, his maps, the army's dozer. Then the Mothman, called down on the fence at home | The way to the cave |
 | 6 | **The cave.** The Mothman dies, Bigfoot's freed, the Blessing's buried | The Blessing; the Caller's gone; the radio's clear |
 | 7 | **The Car Armory.** With the radio clear, they hear somebody alive down there. Sheriff, the ute *(the encounter's unchanged)* | Sheriff |
+
+**Part Two is 1 to 4. Part Three is 5 and 6. Part Four starts at 7.** All of it plays on without stopping; a title card comes up as each part begins. **(mine)**
 
 After that it's as it was: the killdozer, the portal, the hut.
 
@@ -34,8 +51,13 @@ now has a reason the player has just lived through. And the small cell working i
 - **The wristband (his).** It comes off a guard near the start, and has the shield and the flit in it from the first moment. The player's already watched the grey at
   the crashed plane use both, so they should come naturally: nothing explains them but one button picture, LB, once. The guard uses both on him too, before he falls. **(mine)**
 - **The flit has to work aboard, then (mine).** Today it's switched off in the tower, because 18 metres would throw him off a deck. Instead it stops dead at an edge.
-- **Recharging aboard (mine).** The quad that fills the battery is at the top. The ship's glowing blue conduits fill it instead: stand by one and the light runs
-  across to him.
+- **Recharging aboard:** what he kills does it (his; above). The guard's own band comes off half full.
+- **The elite (his), at the top.** Pulling the core turns the ship red, and he drops into the workshop between Tom and the quad: a head taller, plated, his own shield up.
+  **(mine)** from here:
+  - *He shoots in threes*, and moves between bursts. Tom's shield takes them; so does a bench.
+  - *He runs Tom down.* He leans, his shield flares white, and he flits straight through where Tom's standing. A sidestep or a flit gets clear, and he skids: bare and open for a moment.
+  - *His shield comes back* if he's left alone. A flit into him while it's up bursts it at once, and that's the lesson for the riot dead later.
+  - Down to a third he does it all faster. He falls, everything he had goes into the band, and the quad's lift comes down.
 - **The family's real voices aboard (mine).** Up there he's above whatever's jamming the south. On the ground it's still only the Caller.
 - **Once he has the core, the way he came in goes dark (mine).** Today he can leave without the quad, which would send him into the mega night with no way to
   refill the shield. The hangar becomes the only way out.
@@ -45,10 +67,11 @@ now has a reason the player has just lived through. And the small cell working i
 
 - **Fighting the aliens earns him experience, and by the time he's back at the workshop he has enough for one upgrade (his).** To choose from, for example: a grappling
   hook, a better shield, a better flit. **(his)**
-- **It starts with the band (mine).** Nothing in Part One changes. What he kills gives off a wisp of light, and the band drinks it.
-- **He always has enough for one, never two (mine).** The fights he can't avoid aboard add up to the first price by themselves, so nobody comes home short, and the first
-  one's a real choice.
-- **How he knows, with no text or numbers on screen (mine):** the band on his wrist glows once there's enough to spend.
+- **It starts with the band (mine).** Nothing in Part One changes. What he kills gives off a wisp of light, and the band drinks it: the shield first, then experience (his).
+- **He always has enough for one, never two (mine).** The elite's death makes it up to the first price if he's short, and the second price is more than the ship holds.
+- **How he knows, with no text or numbers on screen (mine):** a thin line under the shield's gauge fills once the shield's full, and the whole gauge glows when there's enough to spend.
+- **The terminal (his)** comes down the runway behind him and home behind the quad. Its screen is three pictures; each fills with light as he earns, and a full one can be taken.
+  Prices go up with each he takes, whichever he picks: 100, 250, 400. **(mine)** An ordinary zombie is worth 2, so a flit (6.6) through four of them pays for itself.
 - **He gets to spend it before the night (mine).** The mega night starts when he fits the core, so he picks the moment. What the night earns him he can spend in its breath, halfway.
 
 | Upgrade | First guess at what it does **(mine)** | When he'd want it |
@@ -90,7 +113,7 @@ The Hanged isn't in this night any more: a drop out of the trees that he couldn'
 
 About 220 of the dead, against 150 in the rough version; 25 fight at once, as now.
 
-- **Refilling the shield means riding the alien quad**, so it means going out among them. That's the night's main choice.
+- **The alien quad fills the shield fast; kills only trickle it back.** So it still means going out among them. That's the night's main choice.
 - **Riding round all night mustn't be the answer:** throwers aim at the quad, a Hollow stops it dead, and its guns have their own meter.
 - **Shown, not told:** the rough version's pop-up lines go ("Something huge is coming through the trees"). Trees going over say it better.
 
@@ -116,6 +139,7 @@ First guesses. With nothing dragged back, that's about 85 rifle hits (it's about
 
 ## 5 to 7. After it
 
+- **She calls him (his), at home and in the cave** (the table at the top). In the cave it means he's on his feet, and fast: he leaps the length of the chamber, and rakes. **(mine)**
 - **The Mothman at home.** The fence has to be able to hurt him, and it's the big core that makes it strong enough. The shield's for his dives. **(mine)**
 - **The Mothman's fight needs the fence half full**, which with the big core is fifteen car batteries, straight after a night that drained it. So the big core refills
   the fence by itself over a day, which is what Ellen says it'll do. **(mine)**
@@ -133,17 +157,20 @@ First guesses. With nothing dragged back, that's about 85 rifle hits (it's about
 4. **The tablet.** The Pile, two Hollows and a full crowd at the lit-up station is the most the game will have drawn. Measure it before tuning anything.
 5. **Upgrades on top of the shield.** Each fight after the ship has to be hard for a Tom who picked any one of the three.
 6. **Fifteen flits a battery** might be too many once the shield's part of the story (it was tripled for playing with on its own). Decide after he's played the night.
+7. **Kills paying for flits could turn into never stopping.** That's fun against a crowd and mustn't be an answer to everything: riot dead, throwers, Hollows and the Pile are all
+   worth less than they cost to flit. If he never runs out, the first fix is what a kill's worth.
+8. **She's in three scenes in a row.** Same arms, same look, a few seconds each. Any longer and she's a tour guide.
 
 ## The order to build it in
 
 1. **The new order, start to end:** what follows what, the ship's beam taking the quad up, the way out, dusk, the radio aboard, Ellen's lines. The night still the rough one.
-2. **The guard and the wristband**, the flit aboard, the conduits, experience and the three upgrades.
+2. **The guard and the wristband**, the flit aboard, the elite, experience, the trailer's terminal and the three upgrades.
    *He can play from the fence to the mega night here.*
 3. **The three new dead**, each on the debug menu to meet alone.
 4. **The Pile with no charges**, on the debug menu.
 5. **The mega night**, the eight waves, able to fall, back to dusk.
    *He plays the night here.*
-6. **After it:** the fence refilling, the quad on the dozer, the Mothman's two fights retuned, the Car Armory's new start.
+6. **After it:** the fence refilling, the quad on the dozer, her summoning, the Mothman's two fights retuned, the Car Armory's new start, the parts' title cards.
 
 ## Kept for later, on purpose
 
