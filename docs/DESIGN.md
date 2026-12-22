@@ -2268,7 +2268,7 @@ Mostly synthesised with the Web Audio API (oscillators, filtered noise, a few sh
 - **Calls**, one-off sounds from a random direction some way off (crows, a branch, an owl, a howl: `dayCall`, `nightCall`): every 1-2.5 min by day, **2.5-6 min by night** (Aaron, Nov 23: far too often at 20-60 s). **Gusts** (`windGust`) every 35-90 s. The beds are plain textures so a 10-15 s loop doesn't give itself away; the character is in the calls, which never repeat in a pattern.
 - **Indoors:** inside the station's cabin (either room) and the shop before the mutant, the outdoors comes **only through the walls** (about 14%), with no calls or gusts; an interior (the storm shelter, the mine) muffles it likewise.
 - **Quiet** in the CCTV-style and black cutscenes (footage from elsewhere: Aaron) and at the menu; first-person ones keep it.
-- **Night music** (`music/night.mp3`, outdoors once it's 60% dark, long fades): built, **no file yet**.
+- **Night music** (`music/night.mp3`, outdoors once it's 60% dark, long fades): built; Aaron's track is in (Dec 22, 3:38).
 
 **Enemies:** groans, the lunge, swipes, rising from the ground, bodies dropping, the mutant's growls, roar and slam, Tom thrown onto the forecourt (`bodyThud`). **Dormant enemies don't groan** (the gas station's and the campsite's waiting mutants; Aaron: heard thrashing in the shop from outside).
 

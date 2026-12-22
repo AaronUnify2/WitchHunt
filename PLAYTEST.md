@@ -1157,7 +1157,7 @@ Stealth:
 - [ ] **The storm shelter and the outpost:** a way in without a fight? (The shelter's the hard one: try the radio.)
 
 The radio and the quad:
-- [ ] **LB or RB on the quad:** the radio. Static until `public/audio/music/radio1.mp3` is there. Then: does the song sound like a cheap radio, and is it loud enough over the engine?
+- [ ] **LB or RB on the quad:** your first song, then the second, then off. Do they sound like a cheap radio, and are they loud enough over the engine?
 - [ ] **Leave it on and get off:** the dead come and stand round it. Two minutes, then it dies.
 - [ ] **A at speed:** jump off, and the quad rolls on without you. Aim it at a clearing with the radio on, wait in the bushes, then come up behind them.
 - [ ] Any trouble with A or LB/RB on the quad doing something you didn't want?

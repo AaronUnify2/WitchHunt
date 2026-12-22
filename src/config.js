@@ -3215,7 +3215,7 @@ export const config = {
     touch: 2.5, // always noticed this close...
     // Dec 22 (Aaron: stealth): ...unless he's crouched, within `degrees` of straight behind it and not shining a torch
     // about at night: then it neither sees nor feels him till he's all but touching it. (Not one that's after him.)
-    behind: { degrees: 75, touch: 1.1, rapt: 0.4 }, // rapt: how far one staring at a radio left on sees, as a share
+    behind: { degrees: 75, touch: 1.1, rapt: 0.2 }, // rapt: how far one staring at a radio left on sees, as a share
     // Dec 22: "What was that?" An ordinary zombie that notices him from further than `near` metres stops and turns to look
     // first: `seconds` [near, at `far` metres or more] of seeing him before it comes. Out of its sight for `doubt`
     // seconds, it walks over to where it saw him (at `pace`), looks about for `pause`, and gives up after `look`.
@@ -4145,12 +4145,12 @@ export const config = {
     left: 120, // seconds it plays with nobody aboard before its battery goes (getting back on starts that again)
     // The dead within `radius` metres of it that can't see him come and stand round it, about `ring` metres off.
     // rolling: metres, for the quad rolling on by itself with the radio off (just its engine).
-    lure: { radius: 45, rolling: 30, ring: 2.6 },
+    lure: { radius: 45, rolling: 30, ring: 3.2 },
     hush: { range: 9, carries: 0.5 }, // small noises this near it carry only this share as far (config.stealth.startle)
     // Its sound: how loud aboard, and at its own side when it's left; metres it carries; a small speaker's band (Hz),
     // `far` its top at the edge of hearing; the hiss under a song, and with no song; the dip under talk; the last
     // seconds of its battery, sinking.
-    speaker: { aboard: 0.62, left: 0.9, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.012, deadAir: 0.11, underTalk: 0.45, sinks: 6 },
+    speaker: { aboard: 1.05, left: 1.3, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
   },
 
   // ---- Experimental vehicles (debug menu only: "Experimental vehicles") ----
