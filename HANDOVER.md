@@ -4,7 +4,7 @@
 
 Aaron asked for a big evaluation of Part One, approved the whole list and said to push each batch to main. All of it is built:
 `docs/PART_ONE_AUDIT.md` (ticked, with the why of each), DESIGN "The Part One pass" (what's true now), PLAYTEST round 128,
-OPEN_QUESTIONS #972 on. **Waiting on:** his play. The things only he can judge are in round 128: the new sounds (nobody's heard them),
+OPEN_QUESTIONS #972-988. **Next numbers: OPEN_QUESTIONS #989, PLAYTEST round 129.** **Waiting on:** his play. The things only he can judge are in round 128: the new sounds (nobody's heard them),
 the rumble, the one-handed options' speeds, and **the frame rate on his tablet** (it was about 57).
 
 **What's new to know:**

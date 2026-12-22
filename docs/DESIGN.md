@@ -135,6 +135,7 @@ Everything past the cordon. **Redesigned with Aaron on Nov 8** as one story spin
 - **Settings** (`core/settings.js`, kept on the device) and a **Controls** page (`ui/ControlsPage.js`), from the pause menu and the main menu. Five **one-handed options**, all off by default: aim pressed on and off; a "Hold X" that carries on once it's started; sprint by itself; the trigger held for shot after shot; walking turns the view. They sit in the input, not in each system (`core/inputAssist.js`).
 - **The screen:** one column at the top middle for alarms and messages, the goal on the left, the map and the time of day on the right; subtitles stand above the health and the pack.
 - **Sound:** one mix with a limiter, far sounds duller, the music and forest dip under talk (`audio/Mixer.js`).
+- **The look:** the zombies redrawn, still sprites (`render/zombieFigure.js`, `zombiePoses.js`); Tom's hands and sleeves on everything he holds, the gun lowered at a sprint and trailing a turn, spent cases (`player/Arms.js`, `gunMotion.js`, `SpentCases.js`); grass, ferns, leaves and twigs on the forest floor (`render/GroundCover.js`); blood that stains the ground; one wind for the trees, the grass, the falling leaves and the gust that's heard; thin cloud, lit at dusk and by the moon; breath in the cold. No rain (Aaron).
 
 ## Core loop
 

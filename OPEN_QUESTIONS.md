@@ -1,5 +1,7 @@
 # Open questions
 
+**The Part One pass (Dec 22):** all 84 on the list you approved. My calls are #972-988 below. Try it from PLAYTEST round 128.
+
 **The mothership as a tower climb (Nov 26):** your four concept pictures and your answers (one picture at a time), built: the plan is docs/MOTHERSHIP_PLAN.md. My calls in building it are #812-832 below; the second pass (your picks: picture 1's detail, the saucer to match) is #833-837; your note that the greys couldn't be killed, #838; the new core-hall picture and your pillars note, #839-845; the quad's escape down the runway, #846-853. The story beats aboard wait, as you asked, until the dungeon's settled.
 
 **The news rebuilt to your take (Dec 21, later):** your Suno take and timestamps; my calls are #946-953. Try it from PLAYTEST round 124.
@@ -142,6 +144,13 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 979 | **Walking turns the view.** | 105 degrees a second at full stick, slower while aiming, and the sidestep drops to a third. Off on the quad and the vehicles. | `config.input.assist.steer` |
 | 980 | **Junie's line when he's hurt.** | Once a run, under 25 health for two seconds, away from home. Ellen's: under 40 as he comes in, once a day. | `config.hurtLines` |
 | 981 | **The goal's box is narrower.** | A quarter of the screen, so it never touches the messages in the middle. | `.objective-banner` |
+| 982 | **A refusal's sound.** | The buzz when something can't be done is now two soft taps, everywhere (about nine places). | `denied` in `audio/partOneRecipes.js` |
+| 983 | **Swings and wind-ups borrow your groans.** | Cut short, slowed or raised from your own recordings, so they belong to the same voices. One in 0.8 s at most, within 8 m. | `config.sfx.windup` |
+| 984 | **Reloads lift the gun.** | It tilts up so his hand can be seen at work, where it used to dip off the screen. The pump's timing moved to suit; check it against its sound. | `config.viewModel.reloadPose`, `pump` |
+| 985 | **The flare gun has no hands.** | It isn't drawn in his hands at all yet. | `player/ViewModel.js` |
+| 986 | **The zombies' brightness.** | A touch up (0.45 to 0.5), as the shaded drawing is darker; a far crowd at night still reads slightly darker than before. | `config.zombies.albedoScale` |
+| 987 | **Where grass grows.** | Thick on moss, leaves and ferns under the trees, tallest where the trees stop, short in the yard, none on paths or the road. None on the low preset. | `config.groundCover` |
+| 988 | **Leaves fall by day, breath shows by night and dawn.** | More leaves in a gust; no breath in the cabin, in cutscenes or down a scope. | `config.fog.leaves`, `config.fog.breath` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 
