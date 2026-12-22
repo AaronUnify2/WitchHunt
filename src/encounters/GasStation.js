@@ -5,7 +5,7 @@
 //  1. The forecourt pack: a handful of citizens hanging about the pumps
 //     and cars (they're there before Tom arrives: risen as he nears).
 //  2. Arrival: the establishing sweep from the road, across the pumps to
-//     the HOME OF BIGFOOT sign; Wyatt: no lights, their truck's gone.
+//     the HOME OF BIGFOOT sign; Wyatt: the lights are on, their truck's gone (Dec 22, Aaron: the power's on).
 //     Sets gasStationVisited.
 //  3. The first mutant: crouched and still at the back of the centre aisle
 //     (dormant). A few steps into the dark shop, a first-person moment
@@ -96,6 +96,7 @@ export class GasStation {
     this.floorY = this.levelFloor();
     this.props = new GasStationProps(this.gc.look, this.data, this.cfg.props?.weather);
     this.props.init(scene, this.frame, this.ground, this.floorY);
+    this.buildLamps();
     if (scene?.add) {
       scene.add(this.props.scannerTray.group);
       this.lids = new SearchLids();
@@ -331,6 +332,31 @@ export class GasStation {
   inside(l = this.local()) {
     const b = this.data.building;
     return l.x > b.x0 && l.x < b.x1 && l.z > b.z0 && l.z < b.z1;
+  }
+
+  // Dec 22 (Aaron: "let's look after the player with some light here"): the shop's, the back rooms', the pumps' and the
+  // two bulkhead lamps' light (config.gasStation.lamps), lent by world/PlaceLights.js.
+  buildLamps() {
+    for (const l of this.gc.lamps ?? []) {
+      const [x, z, y] = l.at;
+      const w = frameToWorld(this.frame, x, z);
+      this.placeLights?.add({ ...l, x: w.x, z: w.z, y: (l.inside ? this.floorY : this.ground.heightAt(w.x, w.z)) + y });
+    }
+  }
+
+  // How brightly a zombie at (x, z) is lit by the canopy's lamps or the shop's: 0..1 (ZombieRenderer's lit).
+  litAt(x, z) {
+    if (!this.frame) return 0;
+    const f = this.frame;
+    const dx = x - f.x;
+    const dz = z - f.z;
+    if (Math.abs(dx) > 30 || Math.abs(dz) > 30) return 0;
+    const l = { x: dx * f.rx + dz * f.rz, z: dx * f.fx + dz * f.fz };
+    const { strength, margin } = this.gc.litDead;
+    if (this.inside(l)) return strength;
+    const c = this.data.canopy;
+    const out = Math.hypot(Math.max(0, c.x0 - l.x, l.x - c.x1), Math.max(0, c.z0 - l.z, l.z - c.z1));
+    return strength * Math.max(0, 1 - out / margin);
   }
 
   // ---- each frame -----------------------------------------------------------------------------------

@@ -63,6 +63,7 @@ import { StoryProgress } from '../story/StoryProgress.js';
 import { Gates } from '../world/Gates.js';
 import { Campsite } from '../encounters/Campsite.js';
 import { GasStation } from '../encounters/GasStation.js';
+import { PlaceLights } from '../world/PlaceLights.js';
 import { Quad } from '../world/Quad.js';
 import { Ute } from '../world/Ute.js';
 import { AlienQuad } from '../world/AlienQuad.js';
@@ -627,8 +628,13 @@ export class Game {
     });
     this.combat.promptSources.push(this.campsite.hud);
     // Session 15b (M9.3 pass 1): the gas station's set.
+    // Dec 22 (Aaron): the places' electric lights: Earl's store and the farmhouse (world/PlaceLights.js).
+    this.placeLights = new PlaceLights(this.cfg.placeLights);
+    this.placeLights.init(this.scene);
     this.gasStation = new GasStation(this.cfg, this.bus);
+    this.station.placeLit = (x, z) => this.gasStation.litAt(x, z);
     this.gasStation.init(this.scene, {
+      placeLights: this.placeLights,
       lore: this.lore, // Session 17: Earl's note goes to the ledger once read
       world: this.world,
       player: this.player,
@@ -851,7 +857,7 @@ export class Game {
     this.deepForest.init({ moths: this.moths, player: this.player, ground: this.world.ground, clock: this.clock, interiors: this.interiors, cutscenes: this.cutscenes, rng: this.rng.fork('deepForest'), beetles: this.forestBeetles });
     // Round 2 (Aaron's play-test, Nov 13): the Pruitt farm, Day 3's way into the outpost.
     this.farm = new PruittFarm(this.cfg, this.bus);
-    this.farm.init(this.scene, { world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
+    this.farm.init(this.scene, { placeLights: this.placeLights, world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
     this.combat.promptSources.push(this.farm.hud);
     // Nov 25 (Aaron): Day 3's fight at the tunnel, the Pile (ai/Pile.js; drawn by render/PileRenderer.js).
     this.pile = new Pile(this.cfg.pile, this.bus, {
@@ -2530,6 +2536,7 @@ export class Game {
     this.world.cover.hidden = Boolean(indoors);
     this.atmosphere.preUpdate(this.clock, this.sky);
     this.megaNight?.light(dt);
+    this.placeLights.update(cs.ownCamera ? null : dt, camera.position.x, camera.position.z);
     this.sky.update(dt, hour, camera);
     this.updateThermal();
     this.atmosphere.setViewport(this.renderer.canvas.height, camera.fov);

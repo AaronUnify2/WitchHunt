@@ -5,7 +5,7 @@
 //    grimed windows either side of a glass double door hanging open, the
 //    back rooms behind a partition (the office behind the counter, the
 //    stockroom with its shut back door).
-//  - Inside, dark even by day (the roof shades it; no lights): the counter
+//  - Inside (Dec 22, Aaron: the power's on; it was too dark): lit tubes, the counter
 //    and register, shelf runs (one knocked over) with goods, drinks
 //    coolers, a crude carved Bigfoot by the door, a board of blurry
 //    sighting photos, plaster footprint casts. The office: desk, chair,
@@ -21,14 +21,14 @@
 //    roof; outside, an ice chest under the left window, a rack of oil
 //    cans by the door, a propane cage on the east wall, an air pump at
 //    the forecourt's edge, a stack of tyres and a pallet out back;
-//  - inside: a drop ceiling's grid with dead fluorescent tubes (one hangs
+//  - inside: a drop ceiling's grid with fluorescent tubes (one dead, hanging
 //    by a chain), price strips on the shelves' edges, stains on the floor;
 //  - the forecourt mottled and oil-dark round the pumps, with expansion
 //    joints, cracks and weeds in them;
 //  - the pumps: a plinth, a brand band, a hose looping down to its
 //    holstered nozzle; blown, twisted black stumps, torn panels and a
 //    ragged scorch;
-//  - the canopy: its underside's panels, dead light boxes, the band peeled
+//  - the canopy: its underside's panels, light boxes, the band peeled
 //    off and hanging at the sagging corner.
 // Played straight: faded, dusty, sad. Dull, dark colours (the torch-glare
 // rule). Session 19: the static parts are ONE vertex-coloured mesh per
@@ -53,6 +53,7 @@ export class GasStationProps {
     this.weather = weather ? weatherFor(weather, cfg.weather) : null;
     this.keep = [];
     this.parts = new Map(); // colour -> [geometries in world space]
+    this.litParts = new Map(); // Dec 22: what glows of itself (the tubes, the light boxes): drawn unlit
   }
 
   // frame: the gas station's. ground: heightAt(x, z). floorY: the store's floor.
@@ -74,7 +75,9 @@ export class GasStationProps {
     this.sign();
     this.dumpster();
     this.dressing();
+    this.bulkheads();
     this.flush(this.group);
+    this.flushLit(this.group);
     this.buildPumpUnits(); // Session 18 (Aaron): the pumps go up when shot: each island's its own mesh, whole and wrecked
     scene.add(this.group);
   }
@@ -89,6 +92,24 @@ export class GasStationProps {
     const mesh = new THREE.Mesh(this.hold(geo), this.material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    into.add(mesh);
+  }
+
+  // Dec 22 (the power's on): the parts `make` puts down glow of themselves.
+  glowing(make) {
+    const solid = this.parts;
+    this.parts = this.litParts;
+    make();
+    this.parts = solid;
+  }
+
+  flushLit(into) {
+    const geo = bakeParts(this.litParts, { weather: null, baseAt: () => 0, seed: 5 });
+    this.litParts.clear();
+    if (!geo) return;
+    const mesh = new THREE.Mesh(this.hold(geo), this.hold(new THREE.MeshBasicMaterial({ vertexColors: true })));
+    mesh.name = 'gasStationLit';
     mesh.matrixAutoUpdate = false;
     into.add(mesh);
   }
@@ -201,8 +222,14 @@ export class GasStationProps {
   }
 
   // A textured flat board (a sign, the photos, the note): its own mesh.
-  board(texture, width, height, x, z, y, yawDeg, { doubleSided = false, tiltX = 0, emissive = 0 } = {}) {
+  // glow (Dec 22): lit from inside, its own picture shining this strongly.
+  board(texture, width, height, x, z, y, yawDeg, { doubleSided = false, tiltX = 0, emissive = 0, glow = 0 } = {}) {
     const mat = this.hold(new THREE.MeshLambertMaterial({ map: this.hold(texture), side: doubleSided ? THREE.DoubleSide : THREE.FrontSide, emissive, emissiveIntensity: emissive ? 1 : 0 }));
+    if (glow) {
+      mat.emissive.set(0xffffff);
+      mat.emissiveMap = mat.map;
+      mat.emissiveIntensity = glow;
+    }
     const mesh = new THREE.Mesh(this.hold(new THREE.PlaneGeometry(width, height)), mat);
     const w = frameToWorld(this.frame, x, z);
     mesh.position.set(w.x, y, w.z);
@@ -274,7 +301,7 @@ export class GasStationProps {
     const leaf = b.door.width / 2;
     pane(leaf, doorTop - 0.05, d0, b.z1 - 0.05, fy + 0.02, -70, -leaf / 2);
     pane(leaf, doorTop - 0.05, d1, b.z1 - 0.05, fy + 0.02, 35, leaf / 2);
-    const gMat = this.hold(new THREE.MeshLambertMaterial({ color: k.glass, transparent: true, opacity: this.cfg.glassOpacity, side: THREE.DoubleSide, depthWrite: false }));
+    const gMat = this.hold(new THREE.MeshLambertMaterial({ color: k.glass, emissive: this.cfg.windowLit, transparent: true, opacity: this.cfg.glassOpacity, side: THREE.DoubleSide, depthWrite: false }));
     const gMesh = new THREE.Mesh(this.hold(mergeGeometries(glass)), gMat);
     glass.forEach((g) => g.dispose());
     this.group.add(gMesh);
@@ -284,7 +311,7 @@ export class GasStationProps {
     // The roof: a flat slab overhanging the front, a parapet, the fascia board.
     this.span(b.x0 - 0.3, b.x1 + 0.3, b.z0 - 0.3, b.z1 + 0.9, fy + H, 0.25, k.roof);
     this.span(b.x0 - 0.3, b.x1 + 0.3, b.z1 + 0.85, b.z1 + 0.95, fy + H - 0.5, 1.15, k.fascia);
-    this.board(fasciaTexture(this.cfg), (b.x1 - b.x0) * 0.7, 0.75, 0, b.z1 + 0.97, fy + H + 0.08, 0);
+    this.board(fasciaTexture(this.cfg), (b.x1 - b.x0) * 0.7, 0.75, 0, b.z1 + 0.97, fy + H + 0.08, 0, { glow: this.cfg.signGlow });
     // Session 19: the parapet's cap; lap siding on the sides and back; a
     // gutter along the back and two downpipes; the roof's AC unit and vent.
     const cap = fy + H + 0.25;
@@ -359,13 +386,14 @@ export class GasStationProps {
     // Session 19 (Aaron: a brown box beside the phone muddled it): the postcard rack's gone from the counter.
     // Shelf runs, the goods on them, one knocked over.
     for (const sh of s.shelves) this.shelf(sh, k, fy);
-    // The drinks coolers along the wall: dark glass fronts, dead.
+    // The drinks coolers along the wall: glass fronts, lit.
     const co = s.coolers;
     const len = Math.abs(co.z1 - co.z0);
     this.box(0.8, 2.0, len, co.x, (co.z0 + co.z1) / 2, fy, k.coolerBody);
     for (let i = 0; i < 3; i++) {
       const zc = co.z0 + ((co.z1 - co.z0) * (i + 0.5)) / 3;
-      this.box(0.04, 1.6, len / 3 - 0.15, co.x - 0.41, zc, fy + 0.25, k.coolerGlass);
+      this.glowing(() => this.box(0.04, 1.6, len / 3 - 0.15, co.x - 0.41, zc, fy + 0.25, k.coolerLit));
+      for (let j = 0; j < 4; j++) this.box(0.02, 0.03, len / 3 - 0.15, co.x - 0.44, zc, fy + 0.6 + j * 0.36, k.shelfDark); // its shelves, dark across the light
     }
     // The carved Bigfoot by the door: crude, chainsaw-cut, taller than Tom.
     this.statue(s.statue, k, fy);
@@ -373,7 +401,7 @@ export class GasStationProps {
     const pb = s.photoBoard;
     this.board(photoBoardTexture(this.cfg), pb.width, 1.3, pb.x, pb.z, fy + 1.9, -90);
     for (const cst of s.casts) this.box(0.24, 0.05, 0.4, cst.x, cst.z, fy + 1.62, k.plaster);
-    // Session 19: the drop ceiling's grid under the roof, its dead tubes (one hanging by a chain).
+    // Session 19: the drop ceiling's grid under the roof, its tubes (one dead, hanging by a chain; Dec 22: the rest lit).
     const b = this.data.building;
     const ceil = fy + b.height - 0.03;
     for (let gx = b.x0 + 1.2; gx < b.x1 - 0.2; gx += 1.2) this.span(gx - 0.02, gx + 0.02, b.partitionZ, b.z1, ceil, 0.03, k.ceilingGrid);
@@ -382,7 +410,10 @@ export class GasStationProps {
       if (hang) {
         this.bar([fx - 0.5, ceil, fz], [fx - 0.45, ceil - 0.55, fz], 0.008, k.metal);
         this.box(1.2, 0.08, 0.28, fx, fz, ceil - 0.75, k.fixture, 0, { rotZ: 0.55 });
-      } else this.box(1.2, 0.07, 0.3, fx, fz, ceil - 0.07, k.fixture);
+      } else {
+        this.box(1.2, 0.07, 0.3, fx, fz, ceil - 0.07, k.fixture);
+        this.glowing(() => this.box(1.1, 0.03, 0.2, fx, fz, ceil - 0.1, k.tubeLit));
+      }
     }
     // Stains on the lino.
     for (let i = 0; i < 6; i++) {
@@ -563,9 +594,11 @@ export class GasStationProps {
           if (j >= 2) this.box(0.032, 0.035, 0.072, a.x + a.w / 2 + 0.03, a.z + zz, y + 0.105, k.plaster);
         }
       }
-      // The beer sign over it, dead: a dark board, the tube's loops.
+      // The beer sign over it: a dark board, the tube's loops (Dec 22: lit).
       this.box(0.04, 0.42, 0.9, a.x, a.z, fy + a.h + 0.2, k.screen);
-      for (const [dz, dy, w, h] of [[-0.26, 0.1, 0.22, 0.2], [0.02, 0.1, 0.22, 0.2], [0.28, 0.1, 0.18, 0.2], [0, 0.04, 0.76, 0.03]]) this.box(0.02, h, w, a.x + 0.03, a.z + dz, fy + a.h + 0.2 + dy, k.neonDead ?? k.calendarTop);
+      this.glowing(() => {
+        for (const [dz, dy, w, h] of [[-0.26, 0.1, 0.22, 0.2], [0.02, 0.1, 0.22, 0.2], [0.28, 0.1, 0.18, 0.2], [0, 0.04, 0.76, 0.03]]) this.box(0.02, h, w, a.x + 0.03, a.z + dz, fy + a.h + 0.2 + dy, k.neonLit);
+      });
       // On the counter: the lottery stand, a jar, the penny dish, a bell, a charity can, a stack of stickers.
       const c = this.data.store.counter;
       const cy = fy + c.height + 0.05;
@@ -1026,10 +1059,13 @@ export class GasStationProps {
     // The fascia band round it, faded red.
     this.box(w + 0.1, 0.5, 0.08, cx, cz, top - 0.45, k.canopyBand, 0, { rotX: tipX, rotZ: tipZ, oz: d / 2 + 0.04, oy: 0 });
     this.box(w + 0.1, 0.5, 0.08, cx, cz, top - 0.45, k.canopyBand, 0, { rotX: tipX, rotZ: tipZ, oz: -d / 2 - 0.04, oy: 0 });
-    // Session 19: the underside's panel seams and its dead light boxes.
+    // Session 19: the underside's panel seams and its light boxes (Dec 22: lit).
     const tilt = { rotX: tipX, rotZ: tipZ };
     for (let oz = -d / 2 + 0.9; oz < d / 2 - 0.3; oz += 0.9) this.box(w - 0.1, 0.03, 0.05, cx, cz, top, k.canopyUnder, 0, { ...tilt, oy: -0.23, oz });
     for (const [ox, oz] of this.cfg.canopyLights) this.box(1.1, 0.09, 0.45, cx, cz, top, k.lightBox, 0, { ...tilt, ox, oz, oy: -0.29 });
+    this.glowing(() => {
+      for (const [ox, oz] of this.cfg.canopyLights) this.box(1.0, 0.03, 0.36, cx, cz, top, k.tubeLit, 0, { ...tilt, ox, oz, oy: -0.31 });
+    });
     // The band peeled away at the low corner, hanging.
     const low = this.cfg.peel;
     this.box(1.5, 0.48, 0.05, c.x0 + low.x, c.z1 + 0.1, top - c.sag - 0.95, k.canopyBand, low.yaw, { rotZ: low.tilt });
@@ -1055,7 +1091,7 @@ export class GasStationProps {
     this.box(bw + 0.2, bh + 0.2, 0.15, s.x, s.z, y + s.height - 0.1, k.signFrame, 90, { rotZ: 0.04 });
     const tex = signTexture(this.cfg);
     for (const side of [1, -1]) {
-      this.board(tex, bw, bh, s.x + side * 0.09, s.z, y + s.height + bh / 2, side > 0 ? 90 : -90, { tiltX: 0 }).rotation.z = 0.04 * side;
+      this.board(tex, bw, bh, s.x + side * 0.09, s.z, y + s.height + bh / 2, side > 0 ? 90 : -90, { tiltX: 0, glow: this.cfg.signGlow }).rotation.z = 0.04 * side;
     }
   }
 
@@ -1068,6 +1104,29 @@ export class GasStationProps {
     // A couple of split rubbish bags beside it.
     this.box(0.6, 0.45, 0.5, d.x + 1.4, d.z + 0.2, y, k.bag, 20);
     this.box(0.5, 0.4, 0.5, d.x + 1.2, d.z + 0.9, y, k.bag, -30);
+  }
+
+  // Dec 22 (Aaron: "maybe chuck a little bunker light on the back door of the building and the side of the building near
+  // those gas bottles"): caged bulkhead lamps on the wall, and the back rooms' bare tubes.
+  bulkheads() {
+    const b = this.data.building;
+    const k = this.cfg.colors;
+    const fy = this.floorY;
+    const lamp = (x, z, y, across) => {
+      const [w, d] = across ? [0.34, 0.16] : [0.16, 0.34];
+      this.box(w, 0.24, d, x, z, y, k.lampCage);
+      const [ox, oz] = across ? [0, -0.05] : [0.05, 0];
+      this.glowing(() => this.box(w - 0.08, 0.16, d - 0.04, x + ox, z + oz, y + 0.04, k.lampLit));
+      for (const s of [-0.08, 0, 0.08]) this.box(across ? 0.015 : 0.02, 0.2, across ? 0.02 : 0.015, x + (across ? s : 0.1), z + (across ? -0.1 : s), y + 0.02, k.lampCage);
+    };
+    lamp(b.backDoor.x, b.z0 - 0.1, fy + 2.32, true);
+    const p = this.data.dressing.propane;
+    lamp(b.x1 + 0.1, p.z, fy + 2.3, false);
+    const ceil = fy + b.height - 0.03;
+    for (const [x, z] of this.cfg.backTubes) {
+      this.box(1.2, 0.07, 0.3, x, z, ceil - 0.07, k.fixture);
+      this.glowing(() => this.box(1.1, 0.03, 0.2, x, z, ceil - 0.1, k.tubeLit));
+    }
   }
 
   // Session 19: what stands about the store (data: gasStation.json dressing).

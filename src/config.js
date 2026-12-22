@@ -3647,7 +3647,22 @@ export const config = {
 
   // The roadside gas station (M9.3; encounters/GasStation.js,
   // data/gasStation.json). Session 15b pass 1: the set.
+  // Dec 22 (Aaron): the places' electric lights (world/PlaceLights.js): count point lights, always in the scene, lent to
+  // the lamps nearest the camera within reach metres; fade: seconds up or down.
+  placeLights: { count: 4, reach: 95, fade: 0.35 },
+
   gasStation: {
+    // Dec 22 (Aaron: "why don't we just go ahead and put the power on?"): Earl's lights, in the station's frame
+    // ([x, z, y above the floor (inside) or the ground]). litDead: how strongly the dead under the canopy are lit.
+    lamps: [
+      { id: 'shopLeft', at: [-3.6, -6.8, 2.5], inside: true, color: 0xe8f0d8, intensity: 24, distance: 13, decay: 1.1 },
+      { id: 'shopRight', at: [4.0, -6.8, 2.5], inside: true, color: 0xe8f0d8, intensity: 24, distance: 13, decay: 1.1 },
+      { id: 'back', at: [0.6, -12.9, 2.5], inside: true, color: 0xffdca8, intensity: 18, distance: 12, decay: 1.1 },
+      { id: 'canopy', at: [1.0, 3.8, 3.7], color: 0xe8f0e0, intensity: 60, distance: 24, decay: 1.25 },
+      { id: 'backDoor', at: [5.5, -15.9, 2.75], color: 0xffc880, intensity: 9, distance: 11, decay: 1.3 },
+      { id: 'side', at: [8.9, -7.4, 2.6], color: 0xffc880, intensity: 9, distance: 11, decay: 1.3 },
+    ],
+    litDead: { strength: 0.32, margin: 3 },
     floorLift: 0.18, // the store's floor this far above the highest ground under it
     // Pass 2 (Session 15b): the beats.
     arriveInset: 0, // metres inside the clearing's edge that count as arriving (the sweep)
@@ -3711,7 +3726,7 @@ export const config = {
       sign: { width: 3.6, height: 2.25 }, // the HOME OF BIGFOOT board
       // Session 19 (style pass 2): lap siding (rows every `step` m from
       // `from` up, `out` proud of the wall); the roof's AC unit (frame x, z);
-      // the shop's dead fluorescent fixtures ([x, z, hanging]); the
+      // the shop's fluorescent fixtures ([x, z, hanging (dead)]); the
       // forecourt's grid (cells), oil darkening round the pumps, mottling,
       // expansion joints every `joint` m, cracks, weeds; the canopy's light
       // boxes ([x, z] from its middle); the band peeled at its low corner.
@@ -3719,6 +3734,9 @@ export const config = {
       roofUnit: { x: 3.5, z: -11.5 },
       fixtures: [[-4.5, -5.6, false], [-4.5, -8.6, false], [1.5, -5.6, false], [1.5, -8.6, true], [5.6, -7.2, false]],
       forecourt: { cellsX: 52, cellsZ: 28, oil: 0.55, mottle: 0.3, joint: 4.2, cracks: 9, edgeWeeds: 26 },
+      backTubes: [[-4.2, -12.8], [3.6, -12.6]], // Dec 22: the office's and the stockroom's
+      windowLit: 0x5a5236, // Dec 22: the grimed windows, the shop's light behind them
+      signGlow: 2.4, // Dec 22: the HOME OF BIGFOOT board and the fascia's letters, lit from inside
       canopyLights: [[-6, -1.2], [-6, 1.2], [-1.2, -1.2], [-1.2, 1.2], [3.6, -1.2], [3.6, 1.2], [7.2, 0]],
       peel: { x: 1.2, yaw: 14, tilt: 0.45 },
       weather: { rust: [0x232426, 0x3a3a2a, 0x2a3a2c, 0x3a3a38, 0x2e2a22, 0x2c2a26, 0x3a3c3a, 0x34342c, 0x2e3430] },
@@ -3743,6 +3761,11 @@ export const config = {
         acGrille: 0x1a1a1a,
         ceilingGrid: 0x2a2824,
         fixture: 0x3a3a36,
+        tubeLit: 0xd8e4cc, // Dec 22: the power's on: the tubes, the light boxes, the bulkhead lamps, the coolers, the neon
+        lampLit: 0xffd49a,
+        coolerLit: 0x5c7680,
+        neonLit: 0xff5a48,
+        lampCage: 0x24262a,
         priceStrip: 0x3a3424,
         joint: 0x262624,
         crack: 0x1c1c1a,
@@ -7042,9 +7065,10 @@ export const config = {
     },
     hold: { take: 0.8, look: 0.45, generator: 1.2 },
     light: { color: 0xffc078, intensity: 7, distance: 11, decay: 1.2 },
+    lamps: { porchLight: {}, bulb: { intensity: 13, distance: 13, decay: 1.05 }, kidsBulb: { intensity: 10, distance: 11, decay: 1.05 }, yardLamp: { intensity: 9 }, pilot: { color: 0xff2a18, intensity: 2.2, distance: 6, off: true } }, // Dec 22 (Aaron: too dark inside): each its own over light's
     look: {
       weather: { maxLuma: 0.4, grime: 0.5 },
-      glow: { bulb: 0xffd9a0 },
+      glow: { bulb: 0xffd9a0, pilot: 0xff2a18 },
       colors: {
         stone: 0x3c3a36, skirt: 0x2e2a24, floor: 0x4a3a28, floorDark: 0x2e2418, clap: 0x5c5a50, clapDark: 0x3e3c36, plaster: 0x55503f, trim: 0x3a3a34, glass: 0x2e3438,
         curtain: 0x5a4a3a, curtainKitchen: 0x4a3028, curtainKids: 0x3a4a5a, door: 0x3a2a1e, screen: 0x24282a, iron: 0x1c1e20, ceiling: 0x4a4234, tin: 0x2a332e, tinDark: 0x202722, tinRust: 0x3e2c1e,

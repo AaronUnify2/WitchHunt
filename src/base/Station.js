@@ -562,7 +562,7 @@ export class Station {
           best = Math.max(best, Math.min(1, Math.max(0, (f.litEdge - d) / (f.litEdge - 0.6))));
         }
       }
-      z.lit = Math.max(best, z.sceneLit ?? 0); // Dec 1: a cutscene can light one (Night 2's Screamer, its death scene)
+      z.lit = Math.max(best, z.sceneLit ?? 0, this.placeLit?.(z.x, z.z) ?? 0); // Dec 22: Earl's canopy and shop lamps (GasStation.litAt). // Dec 1: a cutscene can light one (Night 2's Screamer, its death scene)
     }
   }
 

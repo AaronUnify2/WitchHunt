@@ -5265,7 +5265,7 @@
       "id": "sweep.gasStation",
       "name": "Arriving at the gas station (establishing sweep)",
       "style": "sweep",
-      "_note": "Session 15b (M9.3): anchor gasStation: its frame (x right, z toward the road; data/gasStation.json). From up over the road, across the pumps and the car bonnets, up to the HOME OF BIGFOOT sign (12.2, 5.8, 6.5 m up; Session 25: moved in off the power line). Wyatt: no lights, their truck's gone. Session 18 (Aaron: Tom comes in from behind the store, on the campsite trail): from up behind the store, round its side, across the pumps to the sign. Session 25 (Aaron: that's the way Tom walks round): round the west side (+x) instead, staying west of the store (x past 8) and north of the canopy (z past 6.4) to end on the sign.",
+      "_note": "Session 15b (M9.3): anchor gasStation: its frame (x right, z toward the road; data/gasStation.json). From up over the road, across the pumps and the car bonnets, up to the HOME OF BIGFOOT sign (12.2, 5.8, 6.5 m up; Session 25: moved in off the power line). Wyatt: the lights are on, their truck's gone (Dec 22). Session 18 (Aaron: Tom comes in from behind the store, on the campsite trail): from up behind the store, round its side, across the pumps to the sign. Session 25 (Aaron: that's the way Tom walks round): round the west side (+x) instead, staying west of the store (x past 8) and north of the canopy (z past 6.4) to end on the sign.",
       "camera": [
         {
           "at": 0,

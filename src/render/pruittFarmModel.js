@@ -316,6 +316,8 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
   b.spot('journal', -4.75, F, 3.4);
   b.spot('journalOn', -4.35, F + 0.795, 4.5);
   b.spot('bulb', -4.6, F + 2.3, 4.6);
+  b.spot('kidsBulb', -9.9, F + 2.3, 4.6); // Dec 22 (Aaron: too dark in there): one over the children's room too
+  b.box(0.012, 0.25, 0.012, c.cable, -9.9, F + 2.46, 4.6);
   // The bulb's flex and shade over the table.
   b.box(0.012, 0.3, 0.012, c.iron, -4.6, F + 2.46, 4.6);
   b.put(new THREE.CylinderGeometry(0.05, 0.16, 0.1, 10, 1, true), c.shade, -4.6, F + 2.32, 4.6);
@@ -558,6 +560,7 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
   b.post(G.x, 0, G.z, 0.55, 0.9);
   b.spot('generator', G.x + 1.0, 0, G.z - 0.5);
   b.spot('switch', G.x - 0.95, 1.4, G.z - 0.5);
+  b.spot('pilot', G.x - 0.93, 1.62, G.z - 0.5);
 
   // ---- the yard ----
   // The yard lamp on its pole by the track, the cable sagging to it from the eaves.
@@ -684,7 +687,14 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
   innerBulb.position.set(-sp.bulb.x, sp.bulb.y, sp.bulb.z);
   const yardBulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), glowMat);
   yardBulb.position.set(-sp.yardLamp.x, sp.yardLamp.y, sp.yardLamp.z);
-  group.add(porchBulb, innerBulb, yardBulb);
+  const kidsBulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), glowMat);
+  kidsBulb.position.set(-sp.kidsBulb.x, sp.kidsBulb.y, sp.kidsBulb.z);
+  // Dec 22 (Aaron: "let's make it that you can turn the generator back on"; you could, but nothing said so): the red
+  // pilot lamp on its switch box, lit while it's shut down.
+  const pilotMat = new THREE.MeshBasicMaterial({ color: rgb(look.glow.pilot) });
+  const pilot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), pilotMat);
+  pilot.position.set(-sp.pilot.x, sp.pilot.y, sp.pilot.z);
+  group.add(porchBulb, innerBulb, kidsBulb, yardBulb, pilot);
   const journal = ownMesh(
     [
       [0.2, 0.035, 0.27, look.colors.journal, 0, 0.018, 0, 0.3],
@@ -712,12 +722,13 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
     group,
     spots,
     colliders,
-    parts: { porchBulb, innerBulb, yardBulb, journal, shotgun: gun },
+    parts: { porchBulb, innerBulb, kidsBulb, yardBulb, pilot, journal, shotgun: gun },
     dispose() {
       geometry.dispose();
       material.dispose();
       glowMat.dispose();
-      for (const m of [porchBulb, innerBulb, yardBulb, journal, gun]) m.geometry.dispose();
+      pilotMat.dispose();
+      for (const m of [porchBulb, innerBulb, kidsBulb, yardBulb, pilot, journal, gun]) m.geometry.dispose();
     },
   };
 }

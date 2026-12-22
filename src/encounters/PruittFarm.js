@@ -172,8 +172,6 @@ export class PruittFarm {
       const wash = [toWorld(this.place, 15.5, 2.0), toWorld(this.place, 15.5, 7.9)];
       this.colliderList.push({ ...segmentCollider(wash[0].x, wash[0].z, wash[1].x, wash[1].z, 0.06, this.y + 0.6, this.y + 1.95, false), glare: true, noBody: true, glareOnly: true, what: 'pruittFarm' });
       for (const c of this.colliderList) this.colliders?.insert(c);
-      // The two bulbs' light (the generator's): the porch, and over the kitchen table.
-      const L = this.fc.light;
       // The glimpse's light on the oak's top: always in the scene, dark until then (switching a light on and
       // off makes three.js rebuild its shaders: a hitch).
       {
@@ -186,13 +184,12 @@ export class PruittFarm {
         this.oakLight.position.set(o.x + (cx / cl) * 3, o.y + 1.2, o.z + (cz / cl) * 3);
         scene.add(this.oakLight);
       }
-      this.lights = ['porchLight', 'bulb'].map((name) => {
-        const light = new THREE.PointLight(L.color, L.intensity, L.distance, L.decay);
+      // The bulbs' light (the generator's): the porch, the kitchen, the children's room, the yard (config
+      // pruittFarm.lamps; lent by world/PlaceLights.js, Dec 22).
+      for (const [name, own] of Object.entries(this.fc.lamps)) {
         const s = this.spots[name];
-        light.position.set(s.x, s.y - 0.05, s.z);
-        scene.add(light);
-        return light;
-      });
+        this.placeLights?.add({ ...this.fc.light, ...own, id: name, x: s.x, y: s.y - 0.05, z: s.z, on: () => this.generatorOn !== Boolean(own.off) }); // off: the pilot lamp, lit while it's shut down
+      }
     }
     this.cutscenes?.namedAnchors?.set('pruittFarm', () => frameAnchor(this.frame));
     this.cutscenes?.namedAnchors?.set('mothmanSpot', () => {
@@ -551,8 +548,9 @@ export class PruittFarm {
 
   applyGenerator() {
     const on = this.generatorOn;
-    for (const light of this.lights ?? []) light.visible = on;
-    if (this.model) for (const k of ['porchBulb', 'innerBulb', 'yardBulb']) this.model.parts[k].visible = on;
+    if (!this.model) return;
+    for (const k of ['porchBulb', 'innerBulb', 'kidsBulb', 'yardBulb']) this.model.parts[k].visible = on;
+    this.model.parts.pilot.visible = !on;
   }
 
   switchGenerator() {
@@ -689,7 +687,6 @@ export class PruittFarm {
     this.scarecrow?.dispose();
     this.scarecrow = null;
     this.model?.dispose();
-    for (const l of this.lights ?? []) l.removeFromParent();
     this.oakLight?.removeFromParent();
   }
 }
