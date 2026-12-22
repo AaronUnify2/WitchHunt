@@ -1335,5 +1335,7 @@ Quickest way in: the debug menu, Start from, "Day 3: the Pile at the tunnel (bos
 - [ ] **The red eye:** shut till a charge goes off, then open. Did you know to shoot it without being told?
 - [ ] **The dark and the fog:** right for a boss fight, or too hard to see the dead around you? Does it lift at a good pace after?
 - [ ] **The army charge:** easy to spot in the dark?
+- [ ] **The torch on it, and off:** wet but not shiny? Still easy to see with the torch off?
 - [ ] **On the tablet:** is it smooth, close in and in the middle of a blast?
 - [ ] **The mega night's Pile** (Part Two): the same body, its red heart opening as you strip it.
+- [ ] **The men in black in your torch** (the Car Armory, Part Two): no more white glare off their faces and shirts?

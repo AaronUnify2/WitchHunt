@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { buildPerson } from './people.js';
+import { softTorch } from './torchSoft.js';
 
 export class PileShade {
   constructor(look) {
@@ -18,19 +19,20 @@ export class PileShade {
       uLampColor: { value: new THREE.Color(look.lamp ?? 0xffffff) },
       uLampLight: { value: 0 },
       uFlash: { value: 0 },
+      uFill: { value: 0 },
     };
   }
 
-  // wet: how much it shines, 0..1; cap: the brightest the scene's own lights make it.
-  apply(s, wet, cap = 0.8) {
+  // wet: how much it shines, 0..1; fill: how much of the grey light all round it takes (it's to be seen without a torch).
+  apply(s, wet, fill) {
     Object.assign(s.uniforms, this.uniforms);
+    softTorch(s, { knee: 0.25, top: 0.7, spread: 1.8 });
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uEyesAt, uEyesColor, uLampAt, uLampColor;\nuniform float uEyesLight, uLampLight, uFlash;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 uEyesAt, uEyesColor, uLampAt, uLampColor;\nuniform float uEyesLight, uLampLight, uFlash, uFill;')
       .replace('#include <opaque_fragment>', `
         {
-          // (Whatever comes right up to his torch isn't burnt out by it.)
-          outgoingLight *= ${cap.toFixed(2)} / max(${cap.toFixed(2)}, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)));
           vec3 V = normalize(vViewPosition);
+          outgoingLight += diffuseColor.rgb * vec3(0.82, 0.93, 1.0) * uFill * ${fill.toFixed(2)} * (0.3 + 0.7 * max(0.0, dot(normal, V)));
           vec3 toE = (viewMatrix * vec4(uEyesAt, 1.0)).xyz + vViewPosition;
           float dE = length(toE);
           toE /= dE;
@@ -67,7 +69,7 @@ export class PileHeap {
       geometry = new THREE.IcosahedronGeometry(2, 3).translate(0, 2, 0); // (without the files: a plain lump of the right size)
       geometry.setAttribute('aMeat', new THREE.BufferAttribute(new Uint8Array(geometry.attributes.position.count).fill(255), 1, true));
     }
-    this.material = new THREE.MeshPhongMaterial({ map: body?.map ?? null, color: body ? 0xffffff : look.flesh[1], shininess: 55, specular: 0x2a2020 });
+    this.material = new THREE.MeshPhongMaterial({ map: body?.map ?? null, color: body ? 0xffffff : look.flesh[1], shininess: 45, specular: 0x1c1414 });
     this.material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.uniforms);
       s.vertexShader = s.vertexShader
@@ -95,7 +97,7 @@ export class PileHeap {
           normal = normalize(normal + (0.06 + 0.3 * isMeat) / (1.0 + 0.09 * length(vViewPosition)) * vec3(sin(w.x + w.y * 0.6), sin(w.y * 0.9 + w.z), sin(w.z + w.x * 0.7)) * (0.6 + 0.4 * sin(vOwn.y * 41.0 + w.x)));`)
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = 0.12 + 0.88 * isMeat;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * hollow * uGlow + uRed * (0.35 + 0.65 * isMeat) * (0.2 + grey);');
-      shade.apply(s, 0.4);
+      shade.apply(s, 0.3, 2.4);
     };
     this.material.customProgramCacheKey = () => 'pile-heap';
     this.mesh = new THREE.Mesh(geometry, this.material);
@@ -118,7 +120,7 @@ export class PileEyes {
     geometry.setAttribute('aEye', this.state);
     const c = (h) => ({ value: new THREE.Color(h) });
     const uniforms = { uIris: c(look.iris), uCore: c(look.irisCore), uRim: c(look.irisRim), uHeart: c(look.heartBright), uHeartCore: c(look.heartCore), uHeartRim: c(look.heartDim), uPupil: c(look.pupil), uLid: c(look.lid) };
-    const material = new THREE.MeshPhongMaterial({ shininess: 80, specular: 0x303030 });
+    const material = new THREE.MeshPhongMaterial({ shininess: 80, specular: 0x1c1c1c });
     material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms);
       s.vertexShader = s.vertexShader
@@ -143,10 +145,10 @@ export class PileEyes {
           float lid = b.y + b.x * 0.12;
           float ridge = 0.85 + 0.2 * sin(b.x * 13.0 + 2.0 * sin(lid * 5.0)) * smoothstep(0.75, 0.1, abs(lid));
           ridge *= 0.12 + 0.88 * smoothstep(0.02, 0.2, abs(lid - 0.05 * sin(b.x * 5.0))); // (shut: the dark line where they meet, puckered)
-          diffuseColor.rgb = mix(ball * 0.25, uLid * ridge, shut);
+          diffuseColor.rgb = mix(ball * 0.1, uLid * ridge, shut);
           totalEmissiveRadiance = ball * (1.0 - shut);
           specularStrength = mix(0.4, 0.5 * ridge, shut);`);
-      shade.apply(s, 0.5, 9); // (they glow)
+      shade.apply(s, 0.35, 2.5);
     };
     material.customProgramCacheKey = () => 'pile-eyes';
     this.mesh = new THREE.InstancedMesh(geometry, material, count);
@@ -239,7 +241,7 @@ export class PileTendrils {
           vec3 sinew = mix(uSinew, uSinewLight, 0.4 * gnarl * gnarl + 0.12 * ring + 0.12);
           float bone = vSpear * smoothstep(0.893, 0.905, vTube.y);
           diffuseColor.rgb = mix(sinew, uBone * (0.72 + 0.28 * smoothstep(0.9, 0.99, vTube.y) - 0.12 * ring), bone);`);
-      shade.apply(s, 0.3);
+      shade.apply(s, 0.22, 1.2);
     };
     material.customProgramCacheKey = () => 'pile-tendril';
     this.mesh = new THREE.Mesh(geometry, material);

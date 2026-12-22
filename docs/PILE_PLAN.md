@@ -51,6 +51,6 @@ The art is `docs/concept-art/pile-eyes.jpg`. **Built, Dec 22** ("go with all you
 - **The tendrils** (`PileTendrils`): one draw call. Four planted, stepping (`drawHaul`), four waving, and the working ones.
 - **It faces Tom:** `Pile.face` comes round to him at `config.pile.turn`, so the wound, the eyes and the charge are always his side.
 - **The air** (`render/gloom.js`, `config.tunnel.gloom`): dark and fog over 5 s from the moment it breaks the ground, 9 s to lift. The post's own street lamps die, so the one lamp behind it is the only light.
-- **No new lights.** Its eyes' green, the lamp's edge and the torch cap are worked out in its own materials (`PileShade`).
+- **No new lights.** Its eyes' green, the lamp's edge and the torch cap are worked out in its own materials (`PileShade`), and so is a little grey light from all round (`look.fill`), so it can be seen with the torch off.
 - **The cost** (headless; not measured on the tablet): its people, heap, eyes and tendrils are 13 to 15 draw calls and 127,000 triangles. The whole view is about 140 to 165 draw calls (it was 213 to 218) and 390,000 to 460,000 triangles
   (it was 337,000). Its people cast no shadows of their own; the heap and tendrils do.

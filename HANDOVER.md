@@ -9,6 +9,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 - Made by `tools/people/townsfolk.py` (its people) and `pileheap.py` (the heap; about two minutes; `SIZE=1024` for a quick look). Move an eye there and move it in `config.pile.seams.at` too.
 - `render/PileRenderer.js` decides where everything goes; `pileBodies.js` the people and their poses; `pileParts.js` the heap, eyes, tendrils and the light on them; `gloom.js` the dark (through `Sky.gloom`).
 - Without the files (the tests) it's a plain lump: `tests/pileArt.test.js` loads them itself.
+- **Anything pale and solid that Tom can shine his torch on** needs `render/torchSoft.js` in its material and a circle in the torch's glare check (`Game.update`, by `flashlight.update`), or it burns out white.
 - If the tablet struggles: fewer waving tendrils (`look.idle`), or smaller bodies (`townsfolk.py`'s triangle counts).
 
 ## The people, made to look real (Dec 22)

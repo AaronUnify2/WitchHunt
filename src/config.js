@@ -6959,9 +6959,9 @@ export const config = {
     turn: 2.6,
     haul: { angles: [0.72, -0.8, 1.95, -2.05], reach: 0.95, height: 1.5, stride: 2.0, stepSeconds: 0.42, stepHeight: 0.9, thick: 0.15 },
     // Its look (render/pileParts.js). flesh: the meat, dark to light; glow, eyesLight: its eyes' green on itself; hollow:
-    // in its wound; pool: on the road; lampLight: the lamp behind it, along its edges (config.tunnel.gloom); idle:
+    // in its wound; pool: on the road; lampLight: the lamp behind it, along its edges (config.tunnel.gloom); fill: the grey light on it from all round; idle:
     // tendrils always waving; eyeOpen, eyeBright: between blasts (0..1).
-    look: { spin: 0.6, flesh: [0x1a0406, 0x34080e, 0x4a1016, 0x260a10], glow: 0x5cd02c, eyesLight: 0.9, hollow: 1.6, pool: { color: 0x78c81e, red: 0xff3018, size: 2.6, glow: 0.2 }, lampLight: 0.9, lamp: 0xdfe8ee,
+    look: { spin: 0.6, flesh: [0x1a0406, 0x34080e, 0x4a1016, 0x260a10], glow: 0x5cd02c, eyesLight: 0.9, hollow: 1.6, pool: { color: 0x78c81e, red: 0xff3018, size: 2.6, glow: 0.2 }, lampLight: 0.9, lamp: 0xdfe8ee, fill: 0.9,
       coreLight: 0x86d23c, coreIntensity: 0.8, coreReach: 8, sinew: 0x2a1d10, sinewLight: 0x57442a, bone: 0xcabd9a,
       iris: 0xb8e020, irisCore: 0xf0ff70, irisRim: 0x4c7a08, pupil: 0x050604, lid: 0x2c090a, heartDim: 0x5a0606, heartBright: 0xff2a18, heartCore: 0xffa070,
       idle: 4, eyeTease: 1.5, coreScale: 0.8, eyeOpen: 0.86, eyeBright: 0.72, warn: 0xd8ff60, charge: 0x3e4a2a, chargeLight: 0xff3020 },
@@ -6997,6 +6997,7 @@ export const config = {
     fx: { emergeShake: 0.45, scrap: { r: 0.13, g: 0.1, b: 0.08 }, hit: { scraps: 18, scrapSpeed: 3.2, spray: 30, spraySpeed: 5.5, out: 0.7 } },
     look: {
       light: false, // (no light of its own: a new one recompiles every shader)
+      fill: 0.3, // (it's night: less of it to be seen by)
       // Its heart, as it's stripped: how much bigger; the red in the meat round it.
       heart: { grow: 0.35, flesh: 0x8c0c08 },
       heartCore: 0xff6c34,

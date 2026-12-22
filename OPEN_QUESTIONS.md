@@ -123,7 +123,8 @@
 | 1084 | **The dark takes 5 seconds to close in and 9 to lift.** | Quick enough to feel like it did it; slow enough after to feel like relief. | `config.tunnel.gloom.seconds` |
 | 1085 | **Six different people, in twelve colours, make the thirty.** | More kinds cost the tablet more; the colours hide the repeats. | `tools/people/townsfolk.py` |
 | 1086 | **Once a body lands and gets up it's one of your usual zombies.** | You wanted zombies kept as sprites. | `ai/Pile.js` |
-| 1087 | **Your torch can't burn out a tendril that comes right up to your face.** | It was a white blaze across the screen, and you don't like torch glare. | `render/pileParts.js` `PileShade` |
+| 1087 | **The torch can't burn the Pile or the men in black out white any more,** and it dims when an agent's close, as it does for the dead. | You spotted it on the men in black: at 2 metres he was a white blaze. | `render/torchSoft.js`, `CarArmory.glareCircles` |
+| 1088 | **The Pile can be seen with the torch off.** | It's morning in that fight, and without the torch its heap was black. A little grey light of its own, less on the mega night. | `config.pile.look.fill`, `config.siegePile.look.fill` |
 
 ## The mothership as a tower climb (Nov 26)
 

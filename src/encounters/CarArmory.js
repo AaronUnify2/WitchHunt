@@ -219,6 +219,18 @@ export class CarArmory {
     this.aliens.update([this.sheriff], dt);
   }
 
+  // The agents as the torch's glare check sees them (Dec 22: they blazed white in it), pushed onto `out`.
+  glareCircles(origin, range, out) {
+    if (!this.mibs) return out;
+    for (const a of this.agents) {
+      const k = a.look;
+      if (!a.alive || Math.hypot(k.x - origin.x, k.z - origin.z) > range) continue;
+      const c = (a.glare ??= { x: 0, z: 0, r: 0.3, vr: 0.3, base: 0, top: 0 });
+      out.push(Object.assign(c, { x: k.x, z: k.z, base: k.y, top: k.y + 1.35 }));
+    }
+    return out;
+  }
+
   hitAgent(a, amount) {
     if (!a.alive) return false;
     a.health -= amount;

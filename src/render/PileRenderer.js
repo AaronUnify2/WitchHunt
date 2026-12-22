@@ -111,6 +111,7 @@ export class PileRenderer {
     const U = this.shade.uniforms;
     U.uFlash.value = p.flash > 0 ? p.flash * 1.6 : 0;
     U.uLampLight.value = p.lamp ? p.lamp.k * p.cfg.look.lampLight : 0;
+    U.uFill.value = p.cfg.look.fill * (p.lamp ? p.lamp.k : 1);
     if (p.lamp) U.uLampAt.value.set(p.lamp.x, p.lamp.y, p.lamp.z);
     if (live) this.drawLive(dt);
     else {

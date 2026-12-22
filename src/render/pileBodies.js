@@ -73,7 +73,7 @@ export class PileBodies {
         skinned(s);
         s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTop;\nattribute vec3 aDye;\nvarying vec3 vDye;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDye = mix(vec3(1.0), aDye, aTop);\ntransformed = bodyAt;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDye;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vDye;');
-        shade.apply(s, 0.12);
+        shade.apply(s, 0.08, 0.5);
       };
       material.customProgramCacheKey = () => 'pile-body';
       const mesh = new THREE.Mesh(geometry, material);

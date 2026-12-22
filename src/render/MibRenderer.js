@@ -27,6 +27,7 @@ import { buildFigure, buildBones } from './figureKit.js';
 import { familySpec } from './familyLooks.js';
 import { holdOf, WEAPONS, WEAPON_IDS, weaponGeometry } from './mibModel.js';
 import { buildPerson } from './people.js';
+import { softTorch } from './torchSoft.js';
 
 let plain = null; // the old figure, without their files (the tests)
 
@@ -55,6 +56,7 @@ export class MibRenderer {
     this.POSE_SIZE = this.ROOT_Y + 1;
     this.holds = Object.fromEntries(WEAPON_IDS.map((id) => [id, holdOf(id)]));
     this.steel = new THREE.MeshLambertMaterial({ vertexColors: true }); // the weapons'
+    this.steel.onBeforeCompile = (s) => softTorch(s);
     this.steel.color.setScalar(this.cfg.albedo);
     this.time = 0;
     this.base = new THREE.Color().setScalar(this.cfg.albedo);
@@ -83,6 +85,7 @@ export class MibRenderer {
     const { root, bones, list } = buildBones(body.joints);
     const material = body.map ? new THREE.MeshLambertMaterial({ map: body.map }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.copy(this.base);
+    material.onBeforeCompile = (s) => softTorch(s); // (his face and his shirt, in Tom's torch)
     const mesh = new THREE.SkinnedMesh(body.geometry, material);
     mesh.add(root);
     if (body.inverses) mesh.bind(new THREE.Skeleton(list, body.inverses.map((m) => m.clone())), new THREE.Matrix4());
