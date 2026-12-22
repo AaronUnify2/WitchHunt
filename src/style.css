@@ -154,15 +154,13 @@ body {
   gap: 0.45rem;
   pointer-events: none;
 }
-/* Paused, the menu has the screen; on the map the column drops under its goal line, which says the banner's. */
+/* Paused, the menu has the screen; on the map, the map (its own top line says the goal). The game's held for both. */
 .paused .top-stack,
 .paused .objective-banner,
 .paused .subtitles,
-.map-up .objective-banner {
-  visibility: hidden;
-}
+.map-up .objective-banner,
 .map-up .top-stack {
-  top: calc(var(--safe) + 3.4rem);
+  visibility: hidden;
 }
 .toast {
   white-space: pre-line; /* Plan #11: the dawn toast's second line */
@@ -1239,9 +1237,9 @@ body.in-viewer .final-battle {
 /* M6: Continue / New run on the start screen (placeholder until the main menu) */
 .start-choices {
   display: flex;
-  gap: 1.2rem;
+  gap: min(1.2rem, 1.4vh); /* Dec 22: eight rows and the title on a tablet's screen, under the browser's bar */
   justify-content: center;
-  margin: 1rem 0;
+  margin: min(1rem, 1.4vh) 0;
 }
 
 .start-choices.hidden {
@@ -1251,7 +1249,7 @@ body.in-viewer .final-battle {
 .start-choices button {
   font: inherit;
   font-size: 1.1em;
-  padding: 0.8rem 1.6rem;
+  padding: min(0.8rem, 1.35vh) 1.6rem;
   background: rgba(40, 34, 24, 0.9);
   color: #e8dcc0;
   border: 1px solid #8a7450;

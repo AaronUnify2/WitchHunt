@@ -2355,7 +2355,7 @@ export class Game {
   messagesHeld() {
     return Boolean(
       this.card?.isOpen || this.paper?.isOpen || this.cutscenes?.active ||
-      this.pauseMenu?.isOpen || this.weaponCross?.isOpen || this.demo?.panel?.isOpen // Dec 22: they ran out behind the pause menu
+      this.mapUi?.isOpen || this.pauseMenu?.isOpen || this.weaponCross?.isOpen || this.demo?.panel?.isOpen // Dec 22: they ran out behind the pause menu and the map
     );
   }
 
@@ -2537,8 +2537,9 @@ export class Game {
       if (this.cutscenes.active || held) this.combat.sfx.engine(false); // Dec 22: and while the game's paused
     }
     this.toast.update(dt, this.messagesHeld()); // Nov 15: not under a card, a paper or a cutscene
-    if (!this.cutscenes.active && !held) this.hints.update(dt);
-    if (!held) this.alert.update(dt);
+    const onMap = this.mapUi.isOpen; // (they're out of sight under it: they wait)
+    if (!this.cutscenes.active && !held && !onMap) this.hints.update(dt);
+    if (!held && !onMap) this.alert.update(dt);
     this.demo.update(dt, running && !held && !this.debugMenu.isOpen && !this.mapUi.isOpen && this.combat.alive);
     if (this.state === 'running' && this.demo.active) this.mapUi.setObjective(null); // Session 22: no story to point at
     else if (this.state === 'running') {
