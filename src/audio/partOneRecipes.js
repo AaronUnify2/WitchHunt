@@ -200,6 +200,22 @@ export const PART_ONE_RECIPES = {
     if (s.playSlice('mutantGroan', pos, { seconds: seconds * 0.95, rate: 0.56 * jitter(0.05), gain: 0.38, fadeIn: seconds * 0.3, fade: seconds * 0.3 })) return;
     s.tone(o, { seconds, wave: 'sawtooth', freq: 46, endFreq: 38, gain: 0.4, attack: seconds * 0.35, vibrato: 3 });
   },
+  // Dec 22: a hit on the mega night's Pile. opts.bare 0..1: into the bodies packed on it, a dull thud that goes nowhere;
+  // into its own meat, a sharp wet slap that opens it.
+  pileHit(s, pos, opts) {
+    const bare = Math.max(0, Math.min(1, opts?.bare ?? 0));
+    const dull = 1 - bare;
+    const o = s.out(pos?.x, pos?.z, 0.55 + 0.35 * bare);
+    const k = jitter(0.1);
+    s.noiseBurst(o, { seconds: 0.1 + 0.05 * dull, freq: (320 + 500 * bare) * k, endFreq: 140, gain: 0.7 + 0.2 * bare, attack: 0.004 });
+    s.tone(o, { seconds: 0.13, wave: 'triangle', freq: (150 + 60 * bare) * k, endFreq: 85, gain: 0.5 * dull + 0.15 });
+    if (bare < 0.15) return;
+    s.noiseBurst(o, { seconds: 0.09, type: 'bandpass', freq: 1300 * k, endFreq: 2500, q: 2.2, gain: 0.8 * bare, attack: 0.008 });
+    for (let i = 0; i < 3; i++) {
+      const f = 520 + Math.random() * 700;
+      s.noiseBurst(o, { seconds: 0.06, type: 'bandpass', freq: f, endFreq: f * 1.8, q: 4, gain: 0.55 * bare, attack: 0.01, delay: 0.05 + i * 0.05 });
+    }
+  },
 
   // ---- the shovel on things (W8). opts.surface: 'wood', 'stone', 'metal', or none (a bit of each). ----
   shovelClank(s, pos, opts) {

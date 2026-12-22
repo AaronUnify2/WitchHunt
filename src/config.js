@@ -3390,11 +3390,11 @@ export const config = {
     recipeGain: {
       stepDirt: 1, stepGrass: 1, stepWood: 0.5, stepRoad: 0.5, // (Aaron, playing: in the cabin and on the road, half)
       land: 1, winded: 1, heartbeat: 1,
-      zombieWonder: 1, zombieSwing: 1, mutantWindup: 1, pileWindup: 1, shovelClank: 1,
+      zombieWonder: 1, zombieSwing: 1, mutantWindup: 1, pileWindup: 1, pileHit: 1, shovelClank: 1,
       uiMove: 1, uiPick: 1, uiBack: 1, denied: 1,
     },
     // Dec 22: sounds a crowd would run together: at least this many seconds between them.
-    minGap: { zombieWonder: 1.6, zombieSwing: 0.3, mutantWindup: 0.2, uiMove: 0.05 },
+    minGap: { zombieWonder: 1.6, zombieSwing: 0.3, mutantWindup: 0.2, pileHit: 0.06, uiMove: 0.05 },
     // Dec 22 (A1): far sounds sound far. How high a sound's top end reaches (Hz): near by, at the end of its range,
     // through a building's walls, and down into an interior; behind: how much less from right behind him (0..1).
     distance: {
@@ -6727,6 +6727,43 @@ export const config = {
     legs: { count: 4, raise: 1.5, reach: 1.35, stride: 2.2, stepSeconds: 0.32, stepHeight: 0.7, thick: 0.5 },
     look: { spin: 0.6, flesh: [0x1a0406, 0x34080e, 0x4a1016, 0x260a10], vein: 0x5ae860, veinGlow: 0.45, coreLight: 0x6ac860, coreIntensity: 0.7, coreReach: 8,
       sinew: 0x24120e, sinewGlow: 0x061408, bone: 0xb8ac8a, eye: 0x9a8c56, iris: 0xa8e818, irisDim: 0x3a4a10, irisCore: 0xd8ff50, heartDim: 0x4a0a0a, heartBright: 0xff2a20, heartCore: 0xffa080, dimEyes: 18, dimEye: 0x56621a, pack: 0x46462a, lobe: 0x3e0a10, pupil: 0x060404, idle: 4, eyeTease: 1.5, coreScale: 0.8, eyeShut: 0.35, warn: 0xd8ff60, charge: 0x3e4a2a, chargeLight: 0xff3020 },
+  },
+
+  // The mega night's Pile (Dec 22; docs/PART_TWO_PLAN.md; ai/SiegePile.js): only what differs from config.pile, which
+  // it's laid over. null: it hasn't got one.
+  siegePile: {
+    charge: null, bonus: null, skitter: null, // no charges, so nothing to open it up: it's brute force
+    lines: null, // (nobody says anything: he can see it)
+    leash: 130, // metres from the trees it came out of
+    // Aaron: "the damage that is done by shooting it multiplied by how many zombies are left attached to it". What a hit
+    // does, x what it says: with every body on it, and with none; a straight line between (about 1 at half).
+    armour: { full: 0.1, none: 2 },
+    shots: { perBody: 90, magicPerDamage: 0.057 }, // as the tunnel's: about 85 rifle hits, if nothing's dragged back
+    dynamite: { shed: 5, magic: 8 }, // (its magic x the armour, like any hit)
+    // A flit into it: `shed` bodies, if he had `run` metres at it (less for less: none from a standstill), and `reel`
+    // seconds before it's after him again.
+    flit: { shed: 4, run: 6, reel: 0.8 },
+    // Either quad: bodies off (Earl's, with the jaws on, the alien's on its boost), and a hit of `wound` damage.
+    ram: { shed: 2, shedSpiked: 4, shedBoosting: 6, wound: 60 },
+    attacks: { grab: { shielded: 12 } }, // what its grab costs him sliding off the shield (damage, to the battery)
+    // Getting through the fence and round the yard. girth: how wide it is, x its meat; room: metres more it keeps off a
+    // building's corners; stand: metres from the wire it rears up at; past: metres in before it's through; margin: how far
+    // in from a panel's ends it hits it, and turn: how far round the wire it goes at a time (radians); homeRadius: the
+    // compound's, if the map doesn't say.
+    wire: { girth: 0.85, room: 0.8, stand: 0.6, past: 1.2, margin: 0.06, turn: 0.25, homeRadius: 42 },
+    // The trees: how far back in them it starts (metres), how near its meat one has to be to go down (`first`: as it
+    // comes out), at most `max` of them a night (they stay down), and none once it's smaller than `least` (metres).
+    trees: { back: 5, reach: 0.4, first: 3, max: 12, least: 1.6 },
+    // A hit on it: dark scraps off the bodies, its green out of the bare meat (how many, by how bare it is; m/s), `out`
+    // metres toward him.
+    fx: { emergeShake: 0.45, scrap: { r: 0.13, g: 0.1, b: 0.08 }, hit: { scraps: 18, scrapSpeed: 3.2, spray: 30, spraySpeed: 5.5, out: 0.7 } },
+    look: {
+      light: false, // (no light of its own: a new one recompiles every shader)
+      // Its heart, as it's stripped: how much bigger and brighter; the red in the meat round it, the glow in front of it
+      // and on the ground under it (all unlit).
+      heart: { grow: 0.6, flesh: 0x8c0c08, glow: 0xff3018, glowSize: 5, haloGlow: 0.55, ground: 3.4, groundGlow: 0.5 },
+      heartCore: 0xff6c34,
+    },
   },
   familyPlot: {
     sweepAt: 50, // its sweep (sweep.plot) plays once as Tom first comes this near the tree (Nov 25, Aaron: further out; was 30, 12 m inside its edge)

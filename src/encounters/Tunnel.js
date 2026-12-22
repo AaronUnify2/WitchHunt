@@ -45,7 +45,7 @@ export class Tunnel {
     this.witchTarget = { alive: true, targetable: false, hitRadius: 0.45, height: 2.3, headBottom: 1.95, headRadius: 0.2, facing: Math.PI, x: 0, y: 0, z: 0, noAssist: true, takeHit: () => { this.provoked = true; return false; } };
     this.weapons?.extraTargets?.push(this.witchTarget);
     this.unsub = [
-      this.bus?.on?.('pile:dead', () => this.set('tunnelCleared')),
+      this.bus?.on?.('pile:dead', (e) => !e?.id && this.set('tunnelCleared')), // (id: the mega night's Pile, ai/SiegePile.js)
       this.bus?.on?.('player:respawned', () => this.pile?.stop?.()), // a retry: it comes up whole again
     ].filter(Boolean);
     this.reset();

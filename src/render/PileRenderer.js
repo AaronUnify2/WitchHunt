@@ -9,6 +9,8 @@
 //    Some always out, waving; some planted in the ground ahead as it hauls itself along; and the working ones
 //    (reaching for the fallen, the lash, the grab). One draw call for every segment, one for every tip.
 //  - The army charge on its surface, blinking; the tells' rings on the ground.
+//  - Dec 22: the mega night's (ai/SiegePile.js; look.heart): no light of its own; its heart, dim and half shut under
+//    the heap, opens, swells and shines red through it as the bodies come off (pile.bare), and the meat with it.
 
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -39,8 +41,11 @@ export class PileRenderer {
     this.group.visible = false;
     ctx.scene.add(this.group);
     this.buildCore(look);
-    this.light = new THREE.PointLight(look.coreLight, look.coreIntensity, look.coreReach, 1.6);
-    this.group.add(this.light);
+    if (look.light !== false) {
+      this.light = new THREE.PointLight(look.coreLight, look.coreIntensity, look.coreReach, 1.6);
+      this.group.add(this.light);
+    }
+    if (look.heart) this.buildHeart(look.heart);
     // The charge: a boxy army pack, a red light on it.
     this.charge = new THREE.Group();
     this.charge.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.26), new THREE.MeshLambertMaterial({ color: look.charge })));
@@ -192,6 +197,39 @@ export class PileRenderer {
     });
   }
 
+  // The mega night's: the red of its heart, coming through: a glow in the air before it and one on the ground, both
+  // unlit (a new light would recompile every shader); the meat's own red is its material's emissive.
+  buildHeart(H) {
+    const n = 64;
+    const px = new Uint8Array(n * n * 4);
+    for (let i = 0; i < n * n; i++) {
+      const d = Math.hypot((i % n) - (n - 1) / 2, Math.floor(i / n) - (n - 1) / 2) / (n / 2);
+      px.fill(Math.round(255 * Math.max(0, 1 - d) ** 2.2), i * 4, i * 4 + 4);
+    }
+    const map = new THREE.DataTexture(px, n, n);
+    map.magFilter = map.minFilter = THREE.LinearFilter;
+    map.needsUpdate = true;
+    const mat = () => ({ map, color: H.glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    this.halo = new THREE.Sprite(new THREE.SpriteMaterial(mat()));
+    this.pool = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(mat()));
+    this.flesh = new THREE.Color(H.flesh);
+    this.group.add(this.halo, this.pool);
+  }
+
+  // How far its heart shows, 0..1: its bareness, with its beat. (at: where it is; toTom: the way it faces.)
+  drawHeart(at, g, r, toTom, bare, beat) {
+    const H = this.pile.cfg.look.heart;
+    const k = bare * (0.75 + beat * 0.3);
+    this.core.material.emissive.copy(this.flesh).multiplyScalar(k);
+    this.halo.visible = this.pool.visible = k > 0.02;
+    this.halo.position.set(at.x + Math.sin(toTom) * 0.5, at.y, at.z + Math.cos(toTom) * 0.5);
+    this.halo.scale.setScalar(H.glowSize * (0.6 + 0.4 * bare));
+    this.halo.material.opacity = k * H.haloGlow;
+    this.pool.position.set(this.pile.x + Math.sin(toTom) * r * 0.6, g + 0.12, this.pile.z + Math.cos(toTom) * r * 0.6);
+    this.pool.scale.setScalar(H.ground);
+    this.pool.material.opacity = k * H.groundGlow;
+  }
+
   // The tendrils: one instanced mesh of tapered sinew segments, one of bone hooks.
   buildTendrils(look) {
     const seg = new THREE.CylinderGeometry(0.85, 1, 1, 7, 1).translate(0, 0.5, 0);
@@ -232,7 +270,11 @@ export class PileRenderer {
       const g = this.heightAt(p.x, p.z);
       const r = p.deathRadius ?? 1.5;
       this.placeCore(p.x, g + r * 0.6 * (1 - k), p.z, r * 0.6 * (1 + 0.5 * Math.sin(Math.min(1, k * 2) * Math.PI)) * (1 - k * 0.9), p.t, 1 - k);
-      this.light.intensity = p.cfg.look.coreIntensity * 2 * (1 - k);
+      if (this.light) this.light.intensity = p.cfg.look.coreIntensity * 2 * (1 - k);
+      if (this.halo) {
+        this.drawHeart({ x: p.x, y: g + r * 0.6 * (1 - k), z: p.z }, g, r, p.facing, (1 - k) ** 2 * 1.4, 1);
+        for (const m of this.lobes) m.visible = false; // (its face goes with it)
+      }
       for (const m of [this.charge, this.bonusCharge, this.slamRing, this.lashRing, this.leapRing, ...this.eyes]) m.visible = false;
     }
     if (live) this.drawLive(dt);
@@ -319,7 +361,7 @@ export class PileRenderer {
     this.lashRing.visible = lashing;
     if (lashing) {
       const d = p.cfg.attacks.lash.dodge;
-      this.lashRing.position.set(a.at.x, this.heightAt(a.at.x, a.at.z) + 0.22, a.at.z);
+      this.lashRing.position.set(a.at.x, (p.tomUp ? pp.y : this.heightAt(a.at.x, a.at.z)) + 0.22, a.at.z); // (tomUp: the tower's platform)
       this.lashRing.scale.setScalar(d * (1.4 - 0.4 * wind));
       this.lashRing.material.opacity = 0.3 + 0.4 * wind;
     }
@@ -406,8 +448,12 @@ export class PileRenderer {
     });
     this.veinUniforms.uVeinGlow.value = look.veinGlow * (0.7 + beat * 0.6 + wind * 0.8 + (reel ? 1 : 0));
     // Her green off its eyes, onto the ground in front of it.
-    this.light.position.set(mx + Math.sin(toTom) * 1.6, g + 0.6, mz + Math.cos(toTom) * 1.6);
-    this.light.intensity = look.coreIntensity * (0.6 + beat * 0.5 + (reel ? 0.4 : 0));
+    if (this.light) {
+      this.light.position.set(mx + Math.sin(toTom) * 1.6, g + 0.6, mz + Math.cos(toTom) * 1.6);
+      this.light.intensity = look.coreIntensity * (0.6 + beat * 0.5 + (reel ? 0.4 : 0));
+    }
+    const bare = look.heart ? p.bare * rise : 0; // (the mega night's: how far its heart shows)
+    if (look.heart) this.drawHeart(spots[p.cfg.seams.heart.index], g, r, toTom, bare, beat);
     // The charge.
     const ch = p.phase === 'fight' && p.cycle === 'charge';
     this.charge.visible = ch;
@@ -439,13 +485,17 @@ export class PileRenderer {
         want = look.eyeShut + (1 - look.eyeShut) * k;
         bright = k;
       } else if (p.phase === 'intro' && rise < 0.6) want = 0;
+      const heart = p.seams[i]?.heart;
+      if (heart && bare > 0) {
+        want = look.eyeShut + (1 - look.eyeShut) * bare;
+        bright = bare * (0.8 + beat * 0.2);
+      }
       e.userData.open += (want - e.userData.open) * Math.min(1, dt * 12);
       const o = e.userData.open;
       e.visible = o > 0.02;
       if (!e.visible) return;
       const s = spots[i];
-      const heart = p.seams[i]?.heart;
-      const size = (heart ? p.cfg.seams.heart.hitRadius : p.cfg.seams.hitRadius) * (0.95 + 0.15 * bright); // (spaced so they don't overlap)
+      const size = (heart ? p.cfg.seams.heart.hitRadius : p.cfg.seams.hitRadius) * (0.95 + 0.15 * bright) * (heart && bare ? 1 + look.heart.grow * bare : 1); // (spaced so they don't overlap)
       e.position.set(s.x, s.y, s.z);
       e.scale.setScalar(size);
       e.lookAt(pp.x, (pp.y ?? g) + 1.6, pp.z);
@@ -529,7 +579,7 @@ export class PileRenderer {
     if (lashing) this.tendril(top, { x: top.x + Math.sin(p.t * 9) * 0.8, y: top.y + 1.4 + wind, z: top.z + Math.cos(p.t * 9) * 0.8 }, 0.15, 1.2, p.t * 10, true);
     if (p.lash) {
       p.lash.t += dt;
-      if (p.lash.t < 0.35) this.tendril(top, { x: p.lash.to.x, y: this.heightAt(p.lash.to.x, p.lash.to.z) + 1.0, z: p.lash.to.z }, 0.15, 0.3, p.t * 4, true);
+      if (p.lash.t < 0.35) this.tendril(top, { x: p.lash.to.x, y: (p.lash.to.y ?? this.heightAt(p.lash.to.x, p.lash.to.z)) + 1.0, z: p.lash.to.z }, 0.15, 0.3, p.t * 4, true);
       else p.lash = null;
     }
     // Nov 26: an idle tendril snapping out at him, in close.
