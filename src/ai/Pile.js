@@ -35,6 +35,10 @@
 //
 // Events: 'pile:emerge', 'pile:fight', 'pile:charge', 'pile:blast', 'pile:shed' { n }, 'pile:reclaimed',
 // 'pile:cut', 'pile:attack' { kind }, 'pile:dead'.
+//
+// Dec 22: there's a second one, the mega night's (ai/SiegePile.js: no charges, no weak spots, its bodies its armour).
+// Whatever only the tunnel's has is guarded here (a config without charge, bonus or armour), and the other's events
+// carry an `id`: a listener that means the tunnel's leaves those alone.
 
 export const STAGES = ['large', 'medium', 'small'];
 
@@ -67,10 +71,11 @@ export class Pile {
       y: 0,
       z: 0,
       ramAs: this, // Dec 22: the alien flit strikes it once, eyes and all
-      takeHit: (amount, part, weapon, at, from) => this.hitMass(amount, from),
+      takeHit: (amount, part, weapon, at, from) => this.hitMass(amount, from, weapon, at),
     };
-    this.charge = { noRam: true, alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blast() };
-    this.bonusCharge = { noRam: true, alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blastBonus() };
+    const packR = cfg.charge?.hitRadius ?? 0; // (none on the mega night's: never shown)
+    this.charge = { noRam: true, alive: true, targetable: true, hitRadius: packR, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blast() };
+    this.bonusCharge = { noRam: true, alive: true, targetable: true, hitRadius: packR, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blastBonus() };
     // Its eyes (the weak spots once a blast has torn it open): Nov 25, Aaron's artist's rendition: a cluster on its face.
     this.seams = Array.from({ length: cfg.seams.count ?? 3 }, (_, i) => {
       const heart = cfg.seams.heart?.index === i;
@@ -104,6 +109,17 @@ export class Pile {
     const c = this.cfg;
     const k = Math.sqrt(Math.max(0, this.bodies) / c.bodies);
     return c.minRadius + (c.radius - c.minRadius) * k;
+  }
+
+  // What a hit takes out of it now, x what it says (cfg.armour, the mega night's: the bodies on it are its armour).
+  get softness() {
+    const a = this.cfg.armour;
+    return a ? a.none + (a.full - a.none) * Math.min(1, this.bodies / this.cfg.bodies) : 1;
+  }
+
+  // Its events, marked if it isn't the tunnel's.
+  tell(event, data) {
+    this.bus?.emit(event, this.id ? { ...data, id: this.id } : data);
   }
 
   get alive() {
@@ -167,7 +183,7 @@ export class Pile {
       this.phase = 'intro'; // (its cutscene says the lines and makes the noise)
       return;
     }
-    this.bus?.emit('pile:emerge', { x, z });
+    this.tell('pile:emerge', { x, z });
     this.say('emerge');
     // Pass 2: the ground heaves.
     this.sound('mutantRoar');
@@ -204,7 +220,7 @@ export class Pile {
     this.eyeTease = 0;
     this.cycleT = 0;
     this.attackCool = this.cfg.attacks.firstAfter;
-    this.bus?.emit('pile:fight', {});
+    this.tell('pile:fight', {});
   }
 
   // How far up out of the ground it is, 0..1 (the view's).
@@ -288,7 +304,7 @@ export class Pile {
       }
       if (this.phase === 'emerge' && this.t >= this.cfg.emergeSeconds) {
         this.phase = 'fight';
-        this.bus?.emit('pile:fight', {});
+        this.tell('pile:fight', {});
       }
       if (this.phase === 'fight') {
         this.trackTom(dt);
@@ -315,18 +331,23 @@ export class Pile {
     const hud = this.combat?.hud;
     if (!hud?.boss) return;
     if (this.alive && this.phase !== 'intro') {
-      hud.boss(this.magic / this.cfg.magic, { name: `THE PILE  ·  ${this.bodies}`, owner: 'pile' });
+      hud.boss(this.magic / this.cfg.magic, this.bar);
       this.barShown = true;
     } else if (this.barShown) {
-      hud.boss(null, { owner: 'pile' });
+      hud.boss(null, { owner: this.bar.owner });
       this.barShown = false;
     }
+  }
+
+  get bar() {
+    return { name: `THE PILE  ·  ${this.bodies}`, owner: 'pile' };
   }
 
   // The charge cycle.
   updateCycle(dt) {
     const c = this.cfg;
     this.cycleT += dt;
+    if (!c.charge) return; // (the mega night's: scrambling till it falls)
     if (this.cycle === 'reel') {
       if (this.cycleT >= c.seams.seconds) this.setCycle('scramble');
       return;
@@ -351,7 +372,7 @@ export class Pile {
     if (due && !this.attack) {
       this.beepT = 0;
       this.setCycle('charge');
-      this.bus?.emit('pile:charge', {});
+      this.tell('pile:charge', {});
       this.say('charge');
     }
   }
@@ -413,7 +434,7 @@ export class Pile {
     // Rolling into him (any stage): its touch.
     if (d <= this.radius + c.contact.reach && this.contactCool <= 0 && this.cycle !== 'reel' && this.air <= 0.5) {
       this.contactCool = c.contact.every;
-      this.hurt(c.contact.damage, 1);
+      this.hurt(c.contact.damage, 1, 'contact');
     }
     if (this.cycle === 'reel') {
       this.attack = null;
@@ -434,7 +455,7 @@ export class Pile {
       if (B && B.kinds.includes(kind) && d <= this.radius + B.within && this.bonusCool <= 0 && this.cycle === 'scramble' && !this.bonus) this.bonus = { kind };
       if (kind === 'lash') this.attack.left = 1 + Math.floor(this.rng() * (c.lash.flurry ?? 1)) % (c.lash.flurry ?? 1);
       if (kind === 'leap') this.sound('mutantRoar');
-      this.bus?.emit('pile:attack', { kind });
+      this.tell('pile:attack', { kind });
       if (kind !== 'leap' && kind !== 'shriek') this.sound('pileWindup', this.x, this.z, { seconds: c[kind].windup, range: 60 }); // Dec 22: heard coming, as the leap and the shriek are
       if (kind === 'shriek') this.combat?.sfx?.play?.('screamer', { x: this.x, z: this.z });
       return;
@@ -471,7 +492,7 @@ export class Pile {
     // The lunge: its touch hits as it goes.
     if (a.kind === 'lunge' && a.state === 'strike' && d <= this.radius + c.lunge.reach && !a.hit) {
       a.hit = true;
-      this.hurt(c.lunge.damage, 1.4);
+      this.hurt(c.lunge.damage, 1.4, 'lunge');
     }
   }
 
@@ -495,7 +516,7 @@ export class Pile {
     const p = this.player.position;
     if (a.kind === 'slam') {
       this.player.shake?.(c.slam.shake);
-      if (d <= this.radius + c.slam.reach) this.hurt(c.slam.damage, 2);
+      if (d <= this.radius + c.slam.reach) this.hurt(c.slam.damage, 2, 'slam');
       this.combat?.sfx?.play?.('fenceHit', { x: this.x, z: this.z });
     } else if (a.kind === 'leap') {
       // Up: from here to where he stood as it left (no further than its leash).
@@ -515,12 +536,12 @@ export class Pile {
       this.puff(this.x, this.z, 22, 'dust', 6, 0.2);
       this.puff(this.x, this.z, 12, 'rubble', 7, 0.2);
       this.player.shake?.(0.5);
-      this.bus?.emit('pile:leap', { x: tx, z: tz });
+      this.tell('pile:leap', { x: tx, z: tz });
     } else if (a.kind === 'lash') {
       // A tendril whips out at him: a hit if he's still where it struck.
       this.lash = { t: 0, to: { x: a.at.x, z: a.at.z } };
       this.sound('ropeSnap', a.at.x, a.at.z);
-      if (Math.hypot(p.x - a.at.x, p.z - a.at.z) <= c.lash.dodge) this.hurt(c.lash.damage, 1);
+      if (Math.hypot(p.x - a.at.x, p.z - a.at.z) <= c.lash.dodge) this.hurt(c.lash.damage, 1, 'lash');
     } else if (a.kind === 'fling') {
       // A body off itself, thrown at him: it lands where he was, and gets up.
       if (this.bodies > 1) {
@@ -581,7 +602,7 @@ export class Pile {
     this.surge = S.seconds;
     this.surgeCool = S.every[0] + this.rng() * (S.every[1] - S.every[0]);
     this.sound('mutantGroan');
-    this.bus?.emit('pile:surge', {});
+    this.tell('pile:surge', {});
   }
 
   // Its idle tendrils snapping at him when he's in close (not while it's attacking, reeling or holding him).
@@ -599,7 +620,7 @@ export class Pile {
     this.snapCool = S.every;
     this.snap = { t: 0, to: { x: p.x, z: p.z }, side: this.rng() < 0.5 ? -1 : 1 };
     this.sound('ropeSnap', p.x, p.z);
-    this.hurt(S.damage, 0.6);
+    this.hurt(S.damage, 0.6, 'snap');
   }
 
   // Nov 26 (Aaron: "skittery, like an injured spider on the explosion"): reeling, it jerks about in short darts,
@@ -672,13 +693,13 @@ export class Pile {
       this.puff(this.x + Math.sin(ang) * r, this.z + Math.cos(ang) * r, 14, 'dust', 7, 0.2);
       this.puff(this.x + Math.sin(ang) * r, this.z + Math.cos(ang) * r, 8, 'rubble', 9, 0.2);
     }
-    if (d <= this.radius + k.reach) this.hurt(k.damage, 2.2);
+    if (d <= this.radius + k.reach) this.hurt(k.damage, 2.2, 'leap');
     if (d <= this.radius + k.knock && !this.player.riding) {
       const ux = d > 0.01 ? dx / d : Math.sin(this.facing);
       const uz = d > 0.01 ? dz / d : Math.cos(this.facing);
       this.shove = { vx: (ux * k.distance) / k.seconds, vz: (uz * k.distance) / k.seconds, t: k.seconds };
     }
-    this.bus?.emit('pile:landed', { x: this.x, z: this.z });
+    this.tell('pile:landed', { x: this.x, z: this.z });
     if (k.shed && this.bodies > k.shed + 1) this.shed(k.shed);
   }
 
@@ -695,7 +716,8 @@ export class Pile {
     if (s.t <= 0) this.shove = null;
   }
 
-  hurt(damage, shake) {
+  // how: which of its attacks.
+  hurt(damage, shake, how) {
     this.combat?.hurtPlayer?.(damage, shake);
   }
 
@@ -704,6 +726,7 @@ export class Pile {
   // A shot into the mass: every perBody of damage knocks one off (none while it's coming up).
   hitMass(amount, from) {
     if (this.phase !== 'fight') return false;
+    const soft = this.softness;
     this.flash = 0.12;
     this.chipped += amount;
     const per = this.cfg.shots.perBody;
@@ -717,7 +740,7 @@ export class Pile {
     // light): every round into it takes a little of the magic too (shots.magicPerDamage); the charges stay the
     // main way down.
     const m = this.cfg.shots.magicPerDamage ?? 0;
-    if (m > 0) this.hurtMagic(amount * m);
+    if (m > 0) this.hurtMagic(amount * m * soft);
     return false;
   }
 
@@ -736,7 +759,7 @@ export class Pile {
     const at = this.chargeSpot();
     this.charges++;
     this.explosives?.blast?.(at.x, this.ground?.heightAt?.(at.x, at.z) ?? 0, at.z, { ...this.explosives.ec, ...c.blast }, 'pile');
-    this.bus?.emit('pile:blast', { x: at.x, z: at.z });
+    this.tell('pile:blast', { x: at.x, z: at.z });
     this.setCycle('reel');
     this.release();
     this.shed(Math.max(1, Math.round(this.bodies * c.shedShare)), at);
@@ -755,7 +778,7 @@ export class Pile {
     this.bonus = null;
     this.bonusCool = B.every;
     this.explosives?.blast?.(at.x, this.ground?.heightAt?.(at.x, at.z) ?? 0, at.z, { ...this.explosives.ec, ...c.blast, playerDamage: c.blast.playerDamage * (B.playerDamageScale ?? 1) }, 'pile');
-    this.bus?.emit('pile:blast', { x: at.x, z: at.z, bonus: true });
+    this.tell('pile:blast', { x: at.x, z: at.z, bonus: true });
     this.setCycle('reel');
     this.release();
     this.shed(Math.max(1, Math.round(this.bodies * c.shedShare)), at);
@@ -769,8 +792,9 @@ export class Pile {
     if (this.phase !== 'fight' || e?.source === 'pile') return;
     if (Math.hypot(e.x - this.x, e.z - this.z) > this.radius + (e.radius ?? 0)) return;
     const c = this.cfg.dynamite;
+    const soft = this.softness;
     this.shed(c.shed, e);
-    this.hurtMagic(c.magic);
+    this.hurtMagic(c.magic * soft);
   }
 
   hurtMagic(amount) {
@@ -791,11 +815,11 @@ export class Pile {
       const dist = c.distance[0] + this.rng() * (c.distance[1] - c.distance[0]);
       this.throwBody(this.x + Math.sin(a) * dist, this.z + Math.cos(a) * dist, c.flight, false);
     }
-    this.bus?.emit('pile:shed', { n });
+    this.tell('pile:shed', { n });
     // Pass 2: they scream as they go, and its green bleeds out where they tore off.
     this.sound(n >= 3 ? 'camperScream' : 'groan');
     this.puff(this.x, this.z, Math.min(30, 6 + n * 3), 'magic', 5, this.radius);
-    if (this.bodies <= 0 && this.alive) this.die();
+    if (this.bodies <= 0 && this.alive && !this.cfg.armour) this.die();
   }
 
   // A body in the air from its top to (tx, tz), landing in `flight` seconds.
@@ -827,7 +851,7 @@ export class Pile {
     const p = this.player.position;
     this.sound('bodyThud', f.tx, f.tz);
     this.puff(f.tx, f.tz, 8, 'dust', 3, 0.05);
-    if (f.atTom && Math.hypot(p.x - f.tx, p.z - f.tz) <= this.cfg.attacks.fling.reach) this.hurt(this.cfg.attacks.fling.damage, 1.2);
+    if (f.atTom && Math.hypot(p.x - f.tx, p.z - f.tz) <= this.cfg.attacks.fling.reach) this.hurt(this.cfg.attacks.fling.damage, 1.2, 'fling');
     if (this.looseAlive >= this.cfg.maxLoose) return;
     const z = this.enemies?.spawnZombie?.(f.tx, f.tz, { variant: f.seed < 0.25 ? 'army' : 'citizen', rise: true, authored: 'pile' });
     if (!z) return;
@@ -892,7 +916,7 @@ export class Pile {
           this.tendrils.splice(i, 1);
           this.bodies = Math.min(this.cfg.bodies, this.bodies + 1);
           this.reclaimedSince++;
-          this.bus?.emit('pile:reclaimed', {});
+          this.tell('pile:reclaimed', {});
         } else {
           t.head.x += (dx / d) * step;
           t.head.z += (dz / d) * step;
@@ -908,7 +932,7 @@ export class Pile {
     const i = this.tendrils.indexOf(t);
     if (i < 0) return false;
     this.tendrils.splice(i, 1);
-    this.bus?.emit('pile:cut', {});
+    this.tell('pile:cut', {});
     if (t.state === 'drag' && t.body) {
       const z = this.enemies?.spawnZombie?.(t.body.x, t.body.z, { variant: t.body.variant ?? 'citizen', rise: true, authored: 'pile' });
       if (z) {
@@ -959,16 +983,22 @@ export class Pile {
     g.head.z = p.z;
     if (d <= this.radius + 0.7 || g.t >= c.holdMax) {
       // Into it: torn at, and flung back out.
-      this.hurt(c.damage, 2);
-      p.x -= (dx / d) * c.throwBack;
-      p.z -= (dz / d) * c.throwBack;
-      this.ground?.clamp?.(p);
+      this.hurt(c.damage, 2, 'grab');
+      this.throwTom(-dx / d, -dz / d, c.throwBack);
       this.release();
       return;
     }
     const step = c.drag * dt;
     p.x += (dx / d) * step;
     p.z += (dz / d) * step;
+  }
+
+  // Tom flung `metres` along (ux, uz), out of its grab.
+  throwTom(ux, uz, metres) {
+    const p = this.player.position;
+    p.x += ux * metres;
+    p.z += uz * metres;
+    this.ground?.clamp?.(p);
   }
 
   // Let go of him (shot through, a blast, its death).
@@ -980,7 +1010,7 @@ export class Pile {
   // The grab's tendril shot through.
   cutGrab() {
     if (!this.grab) return false;
-    this.bus?.emit('pile:cut', { grab: true });
+    this.tell('pile:cut', { grab: true });
     this.sound('ropeSnap');
     this.release();
     return false;
@@ -999,7 +1029,7 @@ export class Pile {
     this.ramCool = r.every;
     this.shed(q.spiked ? r.shedSpiked : r.shed, { x: q.x, z: q.z });
     q.speed *= r.keep;
-    this.hurt(r.damage, 1.6);
+    this.hurt(r.damage, 1.6, 'ram');
   }
 
   // ---- the end -----------------------------------------------------------------------------------------------
@@ -1023,7 +1053,7 @@ export class Pile {
     // Its tendrils let go: what they were dragging drops.
     for (const t of [...this.tendrils]) this.cut(t);
     this.tendrils.length = 0;
-    this.bus?.emit('pile:dead', { x: this.x, z: this.z });
+    this.tell('pile:dead', { x: this.x, z: this.z });
     this.say('dead');
     // Pass 2: the magic goes out of it all at once: a burst of green, a shake.
     this.deathRadius = this.cfg.minRadius + (this.cfg.radius - this.cfg.minRadius) * 0.5;
@@ -1135,7 +1165,7 @@ export class Pile {
     // The grab's tendril: points along it (a little thicker: he has to hit it to get free).
     if (this.grab) {
       const gt = this.grab;
-      gt.targets ??= Array.from({ length: 5 }, () => ({ alive: true, targetable: true, noAssist: true, hitRadius: this.cfg.attacks.grab.hitRadius, height: 0.6, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.cutGrab() }));
+      gt.targets ??= Array.from({ length: 5 }, () => ({ alive: true, targetable: true, noAssist: true, hitRadius: this.cfg.attacks.grab.hitRadius, height: 0.6, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: (amount, part, weapon) => this.cutGrab(weapon) }));
       gt.targets.forEach((pt, k) => {
         const f = (k + 1) / 6;
         pt.x = this.x + (gt.head.x - this.x) * f;
@@ -1147,7 +1177,7 @@ export class Pile {
     // Each tendril: a few points along it (thin, no aim assist).
     const pts = this.cfg.tendrils.points;
     for (const t of this.tendrils) {
-      t.targets ??= Array.from({ length: pts }, () => ({ alive: true, targetable: true, noAssist: true, hitRadius: this.cfg.tendrils.hitRadius, height: 0.5, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.cut(t) }));
+      t.targets ??= Array.from({ length: pts }, () => ({ alive: true, targetable: true, noAssist: true, hitRadius: this.cfg.tendrils.hitRadius, height: 0.5, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: (amount, part, weapon) => this.cut(t, weapon) }));
       for (let k = 0; k < pts; k++) {
         const f = (k + 1) / (pts + 1);
         const pt = t.targets[k];

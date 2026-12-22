@@ -216,12 +216,12 @@ export class Dozer extends Quad {
     this.spinParts(dt);
     this.daylight = daylight;
     this.device = input.activeDevice;
+    this.clearing?.update(dt); // (stored too: the mega night's Pile fells trees)
     if (this.stored) {
       this.hud.prompt = '';
       this.hud.progress = 0;
       return;
     }
-    this.clearing?.update(dt);
     if (!playing) {
       this.hud.prompt = '';
       if (!this.riding) this.combat.sfx?.engine?.(false);

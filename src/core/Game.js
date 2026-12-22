@@ -98,6 +98,7 @@ import { PruittFarm } from '../encounters/PruittFarm.js';
 import { FamilyPlot } from '../encounters/FamilyPlot.js'; // Nov 24: the Pruitts' family plot and the Hanged
 import { Tunnel } from '../encounters/Tunnel.js';
 import { Pile } from '../ai/Pile.js';
+import { SiegePile } from '../ai/SiegePile.js';
 import { PileRenderer } from '../render/PileRenderer.js';
 import { WitchRenderer } from '../render/WitchRenderer.js'; // Dec 1: the witch waiting at the tunnel
 import { ClearingWatch } from './clearingCheckpoints.js'; // Dec 1: a save as Tom comes into a clearing
@@ -859,6 +860,12 @@ export class Game {
       dialogue: this.dialogue,
       makeView: (pile) => new PileRenderer(pile, { scene: this.scene, zombieCfg: this.cfg.zombies, share: this.combat.zombieRenderer, ground: this.world.ground, camera: () => this.player.position }),
     });
+    // Dec 22: the mega night's, out of the trees at home and through the fence (ai/SiegePile.js).
+    this.siegePile = new SiegePile(this.cfg, this.bus, {
+      ground: this.world.ground, player: this.player, combat: this.combat, explosives: this.explosives, station: this.station, clearing: this.clearing, quads: [this.quad, this.alienQuad],
+      makeView: (pile) => new PileRenderer(pile, { scene: this.scene, zombieCfg: this.cfg.zombies, share: this.combat.zombieRenderer, ground: this.world.ground, camera: () => this.player.position }),
+    });
+    this.alienShield.releases.push(() => this.siegePile.tearOut());
     this.tunnel = new Tunnel(this.cfg, this.bus); // Nov 25 (Aaron): Day 3, the caved-in tunnel on the road north
     this.tunnel.init({
       world: this.world, player: this.player, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, demo: this.demo, pile: this.pile,
@@ -1431,6 +1438,7 @@ export class Game {
     this.farm.addDebugItems(menu);
     this.familyPlot.addDebugItems(menu);
     this.tunnel.addDebugItems(menu); // Nov 25: the Pile
+    this.siegePile.addDebugItems(menu); // Dec 22: the mega night's
     this.junieTaken.addDebugItems(menu); // Session 26
     this.caller.addDebugItems(menu);
     this.church.addDebugItems(menu);
@@ -2688,6 +2696,7 @@ export class Game {
     if (first) this.familyPlot.update(dt, outdoors, seenFrom.position); // Nov 24: the Hanged
     if (first) this.tunnel.update(dt, playing && this.combat.alive); // Nov 25: Day 3's tunnel
     if (first) this.pile.update(dt, playing && this.combat.alive); // and its Pile
+    if (first) this.siegePile.update(dt, playing && this.combat.alive); // the mega night's
     if (first) this.stations.update(dt); // Round 2, step 5
     if (first && playing) this.funnel.update(dt); // Round 2, step 6
     if (first) this.comms.update(); // Session 26: the radio's reach
@@ -2761,6 +2770,7 @@ export class Game {
     this.plane.dispose();
     this.farm.dispose();
     this.pile?.dispose();
+    this.siegePile?.dispose();
     this.tunnel?.dispose();
     this.familyPlot.dispose();
     this.stations.dispose();
