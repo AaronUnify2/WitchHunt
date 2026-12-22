@@ -2513,6 +2513,7 @@ export class Game {
       const glare = this.station.familyGlare(this.player.position, this.combat.glareExtras(this.player.position)); // Dec 22: and the family's faces
       this.familyPlot.hanged?.glareCircles(this.player.position, this.cfg.zombies.glareRange, glare); // Dec 22
       this.carArmory?.glareCircles(this.player.position, this.cfg.zombies.glareRange, glare); // Dec 22: the men in black
+      for (const r of [this.plane?.renderer, this.mothership?.renderer, this.carArmory?.aliens]) r?.glareCircles(this.player.position, this.cfg.zombies.glareRange, glare); // ...and the greys
       if (this.stairs.glareCircle) glare.push(this.stairs.glareCircle); // Session 33: Junie close in the beam dims it, as the dead do
       this.flashlight.update(dt, controls, this.player.camera, glare);
     } else if (viewer.active) {

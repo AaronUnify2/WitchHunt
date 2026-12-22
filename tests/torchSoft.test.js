@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { CarArmory } from '../src/encounters/CarArmory.js';
 import { config } from '../src/config.js';
+import { AlienRenderer } from '../src/render/AlienRenderer.js';
 import { MibRenderer } from '../src/render/MibRenderer.js';
 import { softTorch } from '../src/render/torchSoft.js';
 
@@ -38,5 +39,19 @@ describe('the torch on people', () => {
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ x: 3, z: 0, base: 2 });
     expect(out[0].top).toBeGreaterThan(3);
+  });
+
+  it('is held down on the greys, and dims for one close to', () => {
+    const r = new AlienRenderer(config.aliens.grey);
+    r.init(new THREE.Scene(), 2);
+    const s = lambert();
+    r.pool[0].mesh.material.onBeforeCompile(s);
+    expect(s.fragmentShader).toContain('reflectedLight.directDiffuse *= held');
+    expect(r.glareCircles({ x: 0, z: 0 }, 6, [])).toEqual([]);
+    const grey = (x, state = 'idle') => ({ active: true, x, y: 1, z: 0, facing: 0, state, timer: 0, walked: 0, flash: 0, stage: 0 });
+    r.update([grey(2), grey(30)], 0.1);
+    expect(r.glareCircles({ x: 0, z: 0 }, 6, [])).toHaveLength(1);
+    r.update([grey(2, 'corpse')], 0.1);
+    expect(r.glareCircles({ x: 0, z: 0 }, 6, [])).toHaveLength(0);
   });
 });

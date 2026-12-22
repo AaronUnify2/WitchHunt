@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { buildFigure, buildBones } from './figureKit.js';
 import { alienSpec, ALIEN_JOINTS, KIT_STAGES } from './alienModel.js';
+import { softTorch } from './torchSoft.js';
 
 const NAMES = ALIEN_JOINTS.map(([name]) => name);
 const B = Object.fromEntries(NAMES.map((n, i) => [n, i]));
@@ -61,6 +62,7 @@ export class AlienRenderer {
     const { root, list } = buildBones(this.joints);
     const material = new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.copy(this.base);
+    material.onBeforeCompile = (s) => softTorch(s, { top: 0.5 });
     const mesh = new THREE.SkinnedMesh(this.geometry, material);
     mesh.add(root);
     mesh.bind(new THREE.Skeleton(list));
@@ -149,7 +151,19 @@ export class AlienRenderer {
     one.watchLight.position.y += w.light.lift * this.watchK;
   }
 
+  // The ones out, as the torch's glare check sees them (Dec 22: like the men in black, they blazed white in it).
+  glareCircles(origin, range, out) {
+    this.circles ??= [];
+    (this.out ?? []).forEach((a, i) => {
+      if (!a?.active || a.state === 'corpse' || Math.hypot(a.x - origin.x, a.z - origin.z) > range) return;
+      const c = (this.circles[i] ??= { x: 0, z: 0, r: 0.25, vr: 0.25, base: 0, top: 0 });
+      out.push(Object.assign(c, { x: a.x, z: a.z, base: a.y, top: a.y + this.cfg.height }));
+    });
+    return out;
+  }
+
   update(aliens, dt = 0) {
+    this.out = aliens;
     this.time += dt;
     this.frame = (this.frame ?? 0) + 1;
     let n = 0;

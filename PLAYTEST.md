@@ -1332,10 +1332,16 @@ Quickest way in: the debug menu, Start from, "Day 3: the Pile at the tunnel (bos
 - [ ] **Beside your picture:** is it there? What's still missing?
 - [ ] **The people on it:** do they look alive on it, reaching and holding on? Do you notice them go as you shoot it?
 - [ ] **No legs:** carried from underneath, hauled by the four long tendrils, flung when it leaps. Does it move like something that heavy should?
-- [ ] **The red eye:** shut till a charge goes off, then open. Did you know to shoot it without being told?
-- [ ] **The dark and the fog:** right for a boss fight, or too hard to see the dead around you? Does it lift at a good pace after?
+- [x] **The red eye:** *(Aaron: "I could figure out to shoot the red eye.")* shut till a charge goes off, then open. Did you know to shoot it without being told?
+- [x] **The dark and the fog:** *(Aaron: "it all looked amazing. The fog and everything was perfect.")* right for a boss fight, or too hard to see the dead around you? Does it lift at a good pace after?
 - [ ] **The army charge:** easy to spot in the dark?
 - [ ] **The torch on it, and off:** wet but not shiny? Still easy to see with the torch off?
 - [ ] **On the tablet:** is it smooth, close in and in the middle of a blast?
 - [ ] **The mega night's Pile** (Part Two): the same body, its red heart opening as you strip it.
 - [ ] **The men in black in your torch** (the Car Armory, Part Two): no more white glare off their faces and shirts?
+
+## Round 142: the Pile's missing people, and the greys in the torch (Dec 22)
+
+- [ ] **The Pile on a first load:** *(Aaron: "he was just a meatball. He was missing all the bodies")* its files came late or got dropped, and the game never looked again. It asks again now, and the people go on whenever they come. Clear the browser's cache and try it once?
+- [ ] **The greys in your torch** (the crashed plane, the ship): they blazed white, as the men in black did. Better?
+- [ ] **On the tablet:** is the Pile's fight smooth, close in and in the middle of a blast?
