@@ -23,12 +23,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Knuckle x, y, z; the three bones' lengths; the finger's radius at the
 // knuckle; how far it splays. Metres, an adult's: index, middle, ring, little.
 const FINGERS = [
-  { at: [-0.029, 0.003, -0.09], bones: [0.044, 0.027, 0.021], r: 0.0112, splay: -0.07 },
-  { at: [-0.0095, 0.006, -0.095], bones: [0.048, 0.031, 0.022], r: 0.0114, splay: -0.015 },
-  { at: [0.0098, 0.004, -0.09], bones: [0.045, 0.029, 0.022], r: 0.0108, splay: 0.04 },
-  { at: [0.0275, -0.001, -0.081], bones: [0.036, 0.022, 0.02], r: 0.0096, splay: 0.11 },
+  { at: [-0.029, 0.003, -0.088], bones: [0.043, 0.026, 0.0195], r: 0.0116, splay: -0.045 },
+  { at: [-0.0095, 0.006, -0.093], bones: [0.047, 0.03, 0.0205], r: 0.0118, splay: -0.01 },
+  { at: [0.0098, 0.004, -0.088], bones: [0.044, 0.028, 0.0205], r: 0.0114, splay: 0.02 },
+  { at: [0.0275, -0.001, -0.079], bones: [0.035, 0.021, 0.0185], r: 0.0102, splay: 0.06 },
 ];
-const THUMB = { at: [-0.021, -0.012, -0.016], bones: [0.046, 0.035, 0.028], r: 0.0135 };
+// Dec 22 (Aaron: "a little out of proportion here and there"): the thumb was a fifth too long and as thin at its pad as a
+// finger; the fingers splayed apart and tapered away from each other; the wrist ran on past the joint, so a bent one had a stump.
+const THUMB = { at: [-0.021, -0.012, -0.016], bones: [0.043, 0.03, 0.02], radii: [0.0135, 0.0126, 0.0121, 0.0104] };
+const THUMB_LIMIT = 1.15; // radians a thumb's joint will close past the way it's posed
 const CURL_LIMIT = [1.5, 1.8, 1.15];
 const PALM_AT = [0, -0.0155, -0.064]; // the middle of the palm's skin: a hold's `at` goes here
 
@@ -79,12 +82,14 @@ export function heldDistance(held, x, y, z) {
   return d;
 }
 
+const WRIST_END = 0.006; // how far the hand runs on past the wrist joint, into the sleeve's bare wrist
+
 // The palm's bones, in hand space: the wrist (two side by side: it's an
 // oval), a bone to each knuckle, the heel and the ball of the thumb.
 function palmBones(thumb) {
   const list = [
-    [-0.008, 0, 0.022, -0.012, 0, -0.006, 0.0175, 0.0185],
-    [0.008, 0, 0.022, 0.011, -0.001, -0.006, 0.0175, 0.0175],
+    [-0.005, 0, WRIST_END, -0.012, 0, -0.014, 0.0125, 0.018],
+    [0.005, 0, WRIST_END, 0.011, -0.001, -0.014, 0.0125, 0.017],
     [0.017, -0.006, -0.012, 0.026, -0.006, -0.058, 0.0155, 0.0125], // the heel, down the little finger's side
     [-0.013, -0.006, -0.012, -0.022, -0.007, -0.052, 0.0145, 0.0115],
   ];
@@ -120,7 +125,7 @@ function fingerPoints(f, curl) {
   return out;
 }
 
-const boneRadius = (r, j) => r * [1, 0.92, 0.84, 0.74][j];
+const boneRadius = (r, j) => r * [1, 0.94, 0.88, 0.78][j];
 
 // Curl one finger round what's held (pure; `free(x, y, z)` is the room left at
 // a hand-space point): each joint in turn, from open, until its bone touches.
@@ -142,6 +147,43 @@ export function wrapFinger(f, free, start = -0.3) {
     curl[j] -= step;
   }
   return curl;
+}
+
+// The thumb, from the way it's posed (dirs: its three bones, unit, hand space): the first bone stays (it's the ball of
+// the thumb), the others close on whatever's nearest, or back off it if they're posed inside it (pure).
+export function wrapThumb(points0, dirs, free, limit = THUMB_LIMIT) {
+  const points = [points0, dirs[0].clone().multiplyScalar(THUMB.bones[0]).add(points0)];
+  const ahead = dirs.map((d) => d.clone());
+  const p = new THREE.Vector3();
+  const e = 0.002;
+  for (let j = 1; j < 3; j++) {
+    const from = points[j];
+    const room = (d) => {
+      let least = Infinity;
+      for (const t of j === 1 ? [0.4, 0.7, 1] : [0.5, 1]) {
+        p.copy(d).multiplyScalar(THUMB.bones[j] * t).add(from);
+        least = Math.min(least, free(p.x, p.y, p.z) - (THUMB.radii[j] + (THUMB.radii[j + 1] - THUMB.radii[j]) * t));
+      }
+      return least;
+    };
+    // The way to it: down the slope of the room left, square to the bone.
+    p.copy(ahead[j]).multiplyScalar(THUMB.bones[j]).add(from);
+    const { x, y, z } = p;
+    const to = new THREE.Vector3(free(x - e, y, z) - free(x + e, y, z), free(x, y - e, z) - free(x, y + e, z), free(x, y, z - e) - free(x, y, z + e));
+    const axis = new THREE.Vector3().crossVectors(ahead[j], to);
+    if (axis.lengthSq() > 1e-12) {
+      axis.normalize();
+      const start = room(ahead[j]);
+      const step = start > 0 ? 0.04 : -0.04;
+      const d = new THREE.Vector3();
+      let a = 0;
+      while (Math.abs(a + step) < limit && room(d.copy(ahead[j]).applyAxisAngle(axis, a + step)) > 0 === start > 0) a += step;
+      if (start <= 0) a += step; // the first that's clear
+      for (let k = j; k < 3; k++) ahead[k].applyAxisAngle(axis, a);
+    }
+    points.push(ahead[j].clone().multiplyScalar(THUMB.bones[j]).add(from));
+  }
+  return points;
 }
 
 // One capsule per bone, a little thinner between the joints than at them.
@@ -203,10 +245,9 @@ export function buildHand(hold, look) {
     return heldDistance(hold.held, w.x, w.y, w.z) / s;
   };
 
-  // The thumb is posed (it's the one you see), the fingers wrap themselves.
-  const thumb = [V(THUMB.at)];
-  hold.thumb.forEach((d, j) => thumb.push(toHand(V(d).normalize()).multiplyScalar(THUMB.bones[j]).add(thumb[j])));
-  const palm = palmBones(thumb);
+  // The fingers wrap themselves; the thumb's posed, then closes on what's held or the fingers under it.
+  const dirs = hold.thumb.map((d) => toHand(V(d).normalize()));
+  const palm = palmBones([V(THUMB.at), dirs[0].clone().multiplyScalar(THUMB.bones[0]).add(V(THUMB.at))]);
   const chains = FINGERS.map((f, i) => {
     const room = (x, y, z) => Math.min(free(x, y, z), z < -0.074 ? 1 : palmDistance(palm, x, y, z) + 0.002);
     const curl = hold.curl?.[i] ?? wrapFinger(f, room);
@@ -215,7 +256,12 @@ export function buildHand(hold, look) {
     const side = new THREE.Vector3(Math.cos(f.splay), 0, Math.sin(f.splay));
     return { points, radii, side, bones: boneCapsules(points, radii) };
   });
-  const tr = [THUMB.r, 0.0118, 0.0112, 0.0088];
+  const tr = THUMB.radii;
+  const thumb = wrapThumb(V(THUMB.at), dirs, (x, y, z) => {
+    let d = free(x, y, z);
+    for (const c of chains) for (const b of c.bones) d = Math.min(d, capsule(b, x, y, z));
+    return d;
+  }, hold.thumbLimit);
   const nailUp = toHand(V(hold.nail ?? [0, 1, 0]));
   chains.push({ points: thumb, radii: tr, side: null, up: nailUp, bones: boneCapsules(thumb, tr).slice(2), thumb: true });
 
@@ -296,8 +342,8 @@ export function buildHand(hold, look) {
   {
     const cols = 22;
     const rows = [];
-    for (const a of [-1.565, -0.9, -0.45]) rows.push([0.022, a, 0.05]);
-    for (const z of [0.022, 0.011, 0.0, -0.013, -0.026, -0.038, -0.05, -0.061, -0.07]) rows.push([z, 0, 0.05]);
+    for (const a of [-1.565, -0.9, -0.45]) rows.push([WRIST_END, a, 0.05]);
+    for (const z of [WRIST_END, 0.0, -0.007, -0.015, -0.026, -0.038, -0.05, -0.061, -0.07]) rows.push([z, 0, 0.05]);
     for (const a of [0.45, 0.9, 1.565]) rows.push([-0.07, a, 0.034]);
     const points = [];
     for (const [z, tilt, far] of rows) {
@@ -403,10 +449,11 @@ export function buildSleeve(look, side) {
   const skin = new THREE.Color(look.skin);
   const w = L.bare; // the bare wrist's radius
   const rows = [
-    [0.002, w * 0.4, skin, 0],
-    [0.007, w * 0.78, skin, 0],
-    [0.016, w * 0.9, skin, 0],
-    [0.027, w * 0.98, skin, 0.05],
+    [-0.019, w * 0.3, skin, 0], // a ball inside the hand's wrist: bent, the two stay joined
+    [-0.014, w * 0.72, skin, 0],
+    [-0.004, w * 0.96, skin, 0],
+    [0.012, w * 0.98, skin, 0],
+    [0.027, w, skin, 0.05],
     [L.cuffAt - 0.004, w * 1.06, skin, 0.35],
     [L.cuffAt + 0.004, w * 1.07, dark, 0.7],
     [L.cuffAt + 0.002, L.wrist * 0.92, dark, 0.45],

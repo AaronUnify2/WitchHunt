@@ -2,6 +2,17 @@
 
 Oct 9, 2026 · @Aaron · **Brought up to date with the build on Nov 7, 2026** (after Session 19 and the experimental vehicles) · **Mid-game and end-game story folded in Nov 8, 2026** (Aaron's workshop: [Witch Hunt — Mid-game story notes](https://claude.ai/artifact/JEPw823tjQJEn6Z3Vy7pHL)) · **Optional encounters folded in Nov 8** ([Milo's barn and more](https://claude.ai/artifact/VtxTRYZ716JQcK63NEmtJq)) · **Real audio (Suno), the title screen, the cold open's portal and the objective pop-up folded in Nov 23, 2026** (see **Audio direction**)
 
+## Two standing rules (Aaron, Dec 22, 2026)
+
+They go together, and hold for everything from here on:
+
+1. **Every piece of on-screen text must fight for its existence.**
+2. **If a mechanic cannot be explained through an affordance, consider revising the mechanic before adding explanatory text.**
+
+(An affordance: the thing itself shows what it's for. A light left on, a lid ajar, a glow, a sound, a hand reaching for it.)
+Before adding a prompt, a toast, a banner or a line that explains something: can the world show it? If not, can the mechanic change so
+that it can? Part One is being audited against them.
+
 ## How to use this doc
 
 This is the single source of truth for building **Witch Hunt**. It is written for a coding agent (Claude Code) and for Aaron, the designer.

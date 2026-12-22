@@ -144,7 +144,7 @@ export class Arms {
       if (!hold) continue;
       arm.hand.geometry = hold.geometry;
       const e = c.elbows[id]?.[side] ?? c.elbow[side];
-      const ea = c.elbowAim[side];
+      const ea = c.elbowsAim[id]?.[side] ?? c.elbowAim[side];
       arm.elbow.set(e[0] + (ea[0] - e[0]) * pose.zoom, e[1] + (ea[1] - e[1]) * pose.zoom - pose.drop, e[2] + (ea[2] - e[2]) * pose.zoom);
       const at = arm.local.copy(hold.wrist);
       if (hold.shaft) {

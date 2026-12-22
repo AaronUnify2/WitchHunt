@@ -1146,6 +1146,13 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
 - [ ] **Skip** at either scene: nothing missed, nobody out of place.
 
+## Round 133 (Dec 22: Tom's hands)
+
+- [ ] **Every gun, the shovel, the maul and the saw:** do his hands look the right size and sit right? Say which weapon if not, and which hand.
+- [ ] **Aiming the rifle and the pistol:** nothing in the way of the sights?
+- [ ] **The bolt:** his hand comes off the grip, takes the knob, draws it and goes back. Does it read at speed?
+- [ ] **A swing and a run:** the shovel swung, the rifle carried across him: any wrist that looks broken?
+
 ## Round 132 (Dec 22: more from your big play-test: the news, the bushes, the crates)
 
 - [ ] **The news can't slip past now.** Dawn 1: Junie calls, and the objective is to watch it, marked on the comms room. The TV shows the station's logo while a report's on. **D-pad down** in the comms room, as before.

@@ -1856,11 +1856,12 @@ export const config = {
       crease: 0.28, // how dark the creases and the gun's contact go
       cords: 0.24, // and between the cords on the back of the hand
       light: { base: 0.7, top: 0.34, side: -0.13, back: 0.06 }, // baked, like the guns': from above, a little from the left and behind
-      sleeve: { color: 0x4b513b, cuff: 0x434936, inside: 0x1a1c16, button: 0x77705a, bare: 0.0255, cuffAt: 0.038, wrist: 0.0345, elbow: 0.06, length: 0.36, fold: 0.0065 }, // metres: the bare wrist, where the cuff starts, the sleeve's radius at the cuff and the elbow, its folds' depth
+      sleeve: { color: 0x4b513b, cuff: 0x434936, inside: 0x1a1c16, button: 0x77705a, bare: 0.0228, cuffAt: 0.027, wrist: 0.0285, elbow: 0.048, length: 0.36, fold: 0.0052 }, // metres: the bare wrist, where the cuff starts, the sleeve's radius at the cuff and the elbow, its folds' depth
       // Where his elbows are (camera space, metres), at the hip and aiming: off the bottom of the screen.
-      elbow: { right: [0.4, -0.56, -0.08], left: [-0.3, -0.56, -0.2] },
-      elbowAim: { right: [0.3, -0.44, 0.02], left: [-0.24, -0.46, -0.16] },
-      elbows: { pistol: { right: [0.36, -0.5, 0.02], left: [-0.12, -0.5, -0.02] }, chainsaw: { right: [0.45, -0.5, 0.05], left: [-0.33, -0.52, -0.28] } }, // a weapon's own, where the usual ones look wrong
+      elbow: { right: [0.42, -0.47, 0.1], left: [-0.3, -0.56, -0.2] },
+      elbowAim: { right: [0.2, -0.45, 0.1], left: [-0.24, -0.46, -0.16] },
+      elbowsAim: { pistol: { right: [0.14, -0.46, 0.12], left: [-0.16, -0.48, 0.12] }, chainsaw: { right: [0.46, -0.32, 0.25], left: [-0.26, -0.54, -0.04] } }, // the saw isn't aimed: the same as at the hip
+      elbows: { pistol: { right: [0.26, -0.48, 0.14], left: [-0.05, -0.48, 0.1] }, chainsaw: { right: [0.46, -0.32, 0.25], left: [-0.26, -0.54, -0.04] } }, // a weapon's own, where the usual ones look wrong
       shaftTurn: 1.5, // radians a fist may turn round a shaft to follow his arm (holds with shaft: true)
       follow: 18, // how quickly the left hand moves about in a reload
       loading: { magazine: { size: [0.022, 0.075, 0.034], color: 0x2a2d30 }, shell: { color: 0x7e2219, brass: 0x9a7a38 } }, // what it brings up (metres)
@@ -1878,15 +1879,16 @@ export const config = {
       holds: {
         rifle: {
           right: {
-            at: [0.0215, -0.066, 0.062], palm: [-1, 0.1, 0], fingers: [0, -0.3, -1],
-            thumb: [[-0.3, 0.58, -0.75], [-0.84, 0.3, -0.45], [-0.84, -0.42, -0.4]], nail: [-0.4, 1, 0],
+            at: [0.0215, -0.059, 0.062], palm: [-1, 0.1, 0], fingers: [0, 0, -1],
+            thumb: [[-0.16, 0.72, -0.66], [-0.8, 0.14, -0.58], [-0.9, -0.35, -0.3]], nail: [-0.3, 1, 0],
             curl: { 0: [0.12, 0.45, 0.3] },
             held: [{ box: [0, -0.045, 0.05, 0.02, 0.03, 0.09] }, { box: [0, -0.085, 0.043, 0.02, 0.028, 0.016] }],
           },
           bolt: {
             // The right hand on the bolt's knob: palm down over it, the fingers closed round it.
-            at: [0.076, -0.002, 0.012], palm: [-0.8, -0.35, -0.3], fingers: [-0.35, -0.1, -1],
-            thumb: [[-0.75, -0.1, -0.6], [-0.8, -0.35, -0.5], [-0.5, -0.35, -0.8]], nail: [-0.4, 0.8, 0.2],
+            at: [0.08, -0.006, 0.014], palm: [-0.85, -0.3, -0.3], fingers: [-0.35, 0, -1],
+            thumb: [[-0.6, 0, -0.75], [-0.8, -0.2, -0.55], [-0.5, -0.35, -0.8]], nail: [-0.4, 0.8, 0.2],
+            curl: { 0: [0.7, 1.15, 0.6], 1: [0.9, 1.3, 0.65], 2: [1.1, 1.45, 0.7], 3: [1.2, 1.45, 0.7] },
             held: [{ rod: [0.055, -0.008, -0.02, 0.03, 0.004, -0.02, 0.0075] }],
           },
           left: {
@@ -1898,7 +1900,7 @@ export const config = {
         sniper: { right: ['rifle', [0.001, -0.003, 0.008]], left: ['rifle', [0.001, -0.004, 0]], bolt: ['rifle', [0.005, -0.003, 0.01]] },
         thermal: { right: ['rifle', [0.001, -0.002, 0]], left: ['rifle', [0.001, -0.004, 0]] },
         shotgun: {
-          right: ['rifle', [0.002, -0.002, 0.02]],
+          right: ['rifle', [0.003, 0, 0.02]],
           left: {
             at: [0.002, -0.035, -0.3], palm: [0.12, 1, 0], fingers: [0.8, 0, -0.6],
             thumb: [[0.05, 0.5, -0.8], [0.3, 0.45, -0.85], [0.12, 0.2, -1]], nail: [-0.8, 0.6, 0],
@@ -1907,14 +1909,14 @@ export const config = {
         },
         pistol: {
           right: {
-            at: [0.0165, -0.062, -0.002], palm: [-0.9, 0, -0.4], fingers: [0.4, -0.1, -0.9],
+            at: [0.0165, -0.062, -0.002], palm: [-0.93, 0, -0.3], fingers: [0.3, 0.02, -0.93],
             thumb: [[-0.6, 0.3, -0.72], [-0.08, 0.16, -1], [0.05, -0.05, -1]], nail: [-0.7, 0.7, 0],
             curl: { 0: [0.25, 0.55, 0.4] },
             held: [{ box: [0, -0.065, -0.024, 0.017, 0.055, 0.027] }],
           },
           left: {
-            at: [-0.03, -0.085, -0.012], palm: [0.82, 0.5, -0.1], fingers: [0.15, -0.05, -1],
-            thumb: [[0.05, 0.42, -0.9], [0.12, 0.2, -1], [0.2, -0.05, -1]], nail: [-0.7, 0.7, 0],
+            at: [-0.03, -0.085, -0.012], palm: [0.82, 0.5, -0.1], fingers: [0.15, 0.0, -1],
+            thumb: [[0.05, 0.42, -0.9], [0.12, 0.16, -1], [0.2, -0.05, -1]], thumbLimit: 0, nail: [-0.7, 0.7, 0], // laid along the gun, under the right one
             held: [{ box: [0.002, -0.07, -0.032, 0.029, 0.045, 0.045] }],
           },
         },
@@ -1937,14 +1939,14 @@ export const config = {
         shovel: {
           right: {
             shaft: true,
-            at: [0.0145, -0.0055, -0.26], palm: [-0.9, 0.35, 0], fingers: [-0.35, -0.9, 0],
-            thumb: [[-0.35, -0.1, -0.93], [-0.85, -0.25, -0.45], [-0.6, -0.75, -0.25]], nail: [-0.3, 1, 0],
+            at: [0.0145, -0.0055, -0.26], palm: [-0.9, 0.35, 0], fingers: [-0.35, -0.9, -0.5],
+            thumb: [[-0.35, -0.45, -0.8], [-0.85, -0.45, -0.25], [-0.3, -0.95, 0.1]], nail: [-0.3, 1, 0],
             held: [{ rod: [0, 0, 0.2, 0, 0, -0.7, 0.016] }],
           },
           left: {
             shaft: true,
-            at: [-0.0145, -0.0055, 0.0], palm: [0.9, 0.35, 0], fingers: [0.35, -0.9, 0],
-            thumb: [[0.35, -0.1, -0.93], [0.85, -0.25, -0.45], [0.6, -0.75, -0.25]], nail: [0.3, 1, 0],
+            at: [-0.0145, -0.0055, 0.0], palm: [0.9, 0.35, 0], fingers: [0.35, -0.9, -0.3],
+            thumb: [[0.35, -0.45, -0.8], [0.85, -0.45, -0.25], [0.3, -0.95, 0.1]], nail: [0.3, 1, 0],
             held: [{ rod: [0, 0, 0.3, 0, 0, -0.5, 0.016] }],
           },
         },
@@ -1964,10 +1966,14 @@ export const config = {
           },
         },
         chainsaw: {
-          right: ['shovel', [0, 0.02, 0.46]],
+          right: {
+            at: [0.0165, 0.012, 0.2], palm: [-0.95, 0.1, 0], fingers: [-0.1, -0.42, -0.9],
+            thumb: [[-0.2, 0.3, -0.9], [-0.8, -0.1, -0.6], [-0.6, -0.7, -0.4]], nail: [-0.3, 1, 0],
+            held: [{ rod: [0, 0.02, 0.4, 0, 0.02, -0.1, 0.016] }],
+          },
           left: {
-            at: [-0.005, 0.15, -0.05], palm: [0, -1, -0.15], fingers: [0.1, 0, -1],
-            thumb: [[0.45, -0.55, -0.7], [0.3, -0.6, -0.75], [0.1, -0.2, -1]], nail: [0.5, 0.5, 0.6],
+            at: [-0.026, 0.135, -0.036], palm: [0.05, -0.55, -0.85], fingers: [0.5, 0.7, -0.5],
+            thumb: [[0.6, 0.3, -0.6], [0.6, -0.4, -0.65], [0.3, -0.85, -0.4]], nail: [0.3, 0.6, 0.8],
             held: [{ rod: [-0.08, 0.14, -0.05, 0.08, 0.14, -0.05, 0.009] }],
           },
         },

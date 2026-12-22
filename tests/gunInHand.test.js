@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { config } from '../src/config.js';
-import { buildHand, buildSleeve, heldDistance, wrapFinger, handFrame } from '../src/player/hands.js';
+import { buildHand, buildSleeve, heldDistance, wrapFinger, wrapThumb, handFrame } from '../src/player/hands.js';
 import { Arms, reloadReach, shaftTurn } from '../src/player/Arms.js';
 import { stepLower, gunCanDrop, GunLag, boltPose, pumpBack } from '../src/player/gunMotion.js';
 import { SpentCases, stepCase } from '../src/player/SpentCases.js';
@@ -42,6 +42,46 @@ describe('hands', () => {
     const round = wrapFinger(f, (x, y, z) => heldDistance(rod, x, y, z));
     expect(sum(round)).toBeGreaterThan(1.5);
     expect(sum(round)).toBeLessThan(sum(wrapFinger(f, () => 1)));
+  });
+
+  it('closes the thumb on what it holds, backs it out of it, and can be told to leave it be', () => {
+    const at = new THREE.Vector3(-0.03, 0, -0.03);
+    const dirs = [new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -1)];
+    const rod = (y) => [{ rod: [-1, y, -0.12, 1, y, -0.12, 0.016] }];
+    const free = (y) => (px, py, pz) => heldDistance(rod(y), px, py, pz);
+    const tip = (y, limit) => wrapThumb(at, dirs, free(y), limit)[3];
+    const straight = tip(-0.045, 0);
+    expect(straight.y).toBeCloseTo(0);
+    const closed = tip(-0.045);
+    expect(closed.y).toBeLessThan(-0.008); // down toward the rod below it
+    expect(heldDistance(rod(-0.045), closed.x, closed.y, closed.z)).toBeLessThan(0.02); // and on it, near enough
+    const inside = heldDistance(rod(-0.012), straight.x, straight.y, straight.z);
+    const out = tip(-0.012);
+    expect(heldDistance(rod(-0.012), out.x, out.y, out.z)).toBeGreaterThan(inside);
+  });
+
+  // A wrist bent far over is what looked out of proportion (Dec 22): held or aimed, no hold asks it of him.
+  it('never bends a wrist further than a wrist goes', () => {
+    const { arms: a } = arms();
+    const fore = new THREE.Vector3();
+    for (const id of Object.keys(look.holds)) {
+      for (const zoom of [0, 1]) {
+        const at = (zoom ? vm.offsets[id]?.aim ?? vm.aim : vm.offsets[id]?.hip) ?? vm.hip;
+        const group = new THREE.Group();
+        if (at) group.position.set(at.x, at.y, at.z);
+        a.update(0.016, id, group, { ...still, zoom });
+        for (const side of ['right', 'left']) {
+          let hold = look.holds[id][side];
+          if (Array.isArray(hold)) hold = look.holds[hold[0]][side];
+          const arm = a.arms[side];
+          if (!hold || !arm.hand.visible) continue;
+          const { ez } = handFrame({ ...hold, side });
+          fore.subVectors(arm.elbow, arm.hand.position);
+          expect(ez.applyQuaternion(arm.hand.quaternion).angleTo(fore) * THREE.MathUtils.RAD2DEG, `${id} ${side} ${zoom}`).toBeLessThan(60);
+        }
+      }
+    }
+    a.dispose();
   });
 
   it("a left hand's axes mirror a right's", () => {

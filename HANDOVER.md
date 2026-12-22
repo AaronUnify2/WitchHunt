@@ -1,5 +1,8 @@
 # Handover
 
+**Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
+explained through an affordance, consider revising the mechanic before adding explanatory text.
+
 ## Newest: more notes from Aaron's big play-test (Dec 22)
 
 PLAYTEST round 132, OPEN_QUESTIONS #1014-1022. **The news** (`story/NewsReports.js`): a report called is the objective (`step()`, read by
@@ -8,7 +11,10 @@ PLAYTEST round 132, OPEN_QUESTIONS #1014-1022. **The news** (`story/NewsReports.
 Report 2 now runs from `tunnelCleared`; the farm call waits for it (`NewsReports.holding`, `PruittFarm.updateCall`). `Cutscenes.play` takes
 `lines: { id: id }` (say this one instead). **The forest floor** is loaded ahead of its reach, nearest first (`GroundCover`). **The army's crates**
 at the tunnel open for ammunition (`world/RoadNorth.js`, saved). **The night music** is off in 'news' cutscenes and under the end card.
-**Next numbers: OPEN_QUESTIONS #1023, PLAYTEST round 133.** Also open: Tom's hands on the guns and shovel (looked at, a plan offered, not built).
+**Tom's hands** (round 133, #1023-1025; `player/hands.js`, `Arms.js`, `config.viewModel.hands`): new proportions, the thumb closes on what's
+held (`wrapThumb`), every hold re-posed so no wrist bends past 60 degrees held or aimed (`gunInHand.test.js` keeps it so); a weapon can have its
+own elbows (`elbows`, `elbowsAim`).
+**Next numbers: OPEN_QUESTIONS #1026, PLAYTEST round 134.** Main is still at the build before these notes: Aaron asked to wait before pushing.
 
 ## Before that: the first notes from Aaron's big play-test (Dec 22)
 
