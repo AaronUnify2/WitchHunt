@@ -51,6 +51,7 @@ export class Ambience {
       if (this.gustIn <= 0) {
         this.gustIn = this.pick(this.cfg.gusts.every);
         this.call(this.cfg.gusts.name, this.cfg.gusts, state.listener);
+        this.onGust?.(); // Dec 22: the trees and the grass bend with it (Game)
       }
     }
 

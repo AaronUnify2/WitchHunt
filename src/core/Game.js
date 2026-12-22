@@ -17,6 +17,7 @@ import { DynamicResolution } from '../render/DynamicResolution.js';
 import { Sky } from '../render/Sky.js';
 import { Atmosphere } from '../render/Atmosphere.js';
 import { installAtmosphereShader } from '../render/atmosphereShader.js';
+import { GroundStains } from '../render/GroundStains.js';
 import { World } from '../world/World.js';
 import { SpatialGrid } from '../world/SpatialGrid.js';
 import { Player } from '../player/Player.js';
@@ -187,6 +188,7 @@ export class Game {
     this.music.preload(cfg.music.title); // decoded while the game loads, so it starts on the first press
     for (const sting of ['stingMutant', 'stingWitch']) this.music.preload(sting);
     this.ambience = new Ambience(cfg.ambience, this.combat.sfx, this.music); // Nov 2026: the world's background sound
+    this.ambience.onGust = () => this.world.forest.gust(0.65 + Math.random() * 0.35); // Dec 22 (cosmetic: not gameplay)
     this.initUi(root);
     // Session 21 (M10.2): interiors (the storm shelter's room first): loaded on the way in, the world simulating on outside.
     this.interiorHud = new InteriorHud(cfg.clock);
@@ -310,6 +312,8 @@ export class Game {
     this.atmosphere.init(this.scene, ground, this.world.map);
     this.flashlight = new Flashlight(cfg.flashlight, this.rng.fork('flashlight'), this.bus);
     this.flashlight.init(this.scene, this.colliders, ground);
+    this.stains = new GroundStains(cfg.groundStains, cfg.quality.presets, this.bus); // Dec 22: blood on the ground
+    this.stains.init(this.scene, { ground, covered: this.world.cover.covered, player: this.player });
     this.combat = new Combat(cfg, this.rng.fork('combat'), this.bus);
     this.combat.init(root, this.scene, this.player, this.colliders, { sky: this.sky, flashlight: this.flashlight }, this.world);
   }
@@ -1563,6 +1567,7 @@ export class Game {
     this.world.terrain.setTwoSizes(q.groundTwoSizes ?? true);
     this.world.forest.nearTrunks.setDistance(q.treeTrunks ?? 0);
     this.world.cover.setQuality(q.groundCover ?? 0, q.groundCoverReach ?? 0);
+    this.stains.setQuality(q.groundStains ?? 0);
     this.flashlight.setShadow(q.flashlightShadow, q.shadowMapSize);
     this.setFrameCap(q.frameCap);
   }
@@ -2341,6 +2346,7 @@ export class Game {
     const far = Math.max(this.drawDistance + this.cfg.render.farMargin, indoors?.far?.() ?? 0);
     if (this.player.camera.far !== far) this.player.setFar(far);
     this.world.update(dt, camera.position);
+    this.stains.update(playing ? dt : 0);
     this.hut.update(dt, camera.position, this.drawDistance);
     this.crashSite.update(camera.position, this.drawDistance);
     this.churchSite.update(camera.position, this.drawDistance);
@@ -2594,6 +2600,7 @@ export class Game {
     this.combat.dispose();
     this.flashlight.dispose();
     this.world.dispose();
+    this.stains.dispose();
     this.atmosphere.dispose();
     this.sky.dispose();
     this.dynamicResolution.dispose();

@@ -14,7 +14,7 @@ export class CoveredGround {
   // cfg: config.groundCover.covered.
   constructor(cfg) {
     this.cfg = cfg;
-    this.cells = new Set();
+    this.cells = new Map(); // square -> the floor's height over the ground there (metres), or -1: covered, but no floor
   }
 
   key(i, j) {
@@ -24,6 +24,13 @@ export class CoveredGround {
   has(x, z) {
     const c = this.cfg.cell;
     return this.cells.has(this.key(Math.floor(x / c), Math.floor(z / c)));
+  }
+
+  // The floor's height over the ground at (x, z): 0 on open ground, null where it's covered but no floor's known.
+  floorAt(x, z) {
+    const c = this.cfg.cell;
+    const f = this.cells.get(this.key(Math.floor(x / c), Math.floor(z / c)));
+    return f === undefined ? 0 : f < 0 ? null : f;
   }
 
   // positions: xyz per vertex, already in the world. index: or null.
@@ -52,12 +59,13 @@ export class CoveredGround {
       const mz = az + (uz + vz) / 3;
       const up = ay + (uy + vy) / 3 - heightAt(mx, mz);
       if (up < c.above[0] || up > c.above[1]) continue;
-      this.fill(ax, az, ax + ux, az + uz, ax + vx, az + vz);
+      const floor = up >= -0.05 && up <= c.floorTop && Math.abs(ny) > c.floorArea * 2 ? Math.max(0, up) : -1;
+      this.fill(ax, az, ax + ux, az + uz, ax + vx, az + vz, floor);
     }
   }
 
   // The squares whose centres are inside the triangle (seen from above).
-  fill(ax, az, bx, bz, cx, cz) {
+  fill(ax, az, bx, bz, cx, cz, floor = -1) {
     const s = this.cfg.cell;
     const i0 = Math.floor(Math.min(ax, bx, cx) / s);
     const i1 = Math.floor(Math.max(ax, bx, cx) / s);
@@ -71,7 +79,9 @@ export class CoveredGround {
         const e0 = (bx - ax) * (z - az) - (bz - az) * (x - ax);
         const e1 = (cx - bx) * (z - bz) - (cz - bz) * (x - bx);
         const e2 = (ax - cx) * (z - cz) - (az - cz) * (x - cx);
-        if ((e0 >= 0 && e1 >= 0 && e2 >= 0) || (e0 <= 0 && e1 <= 0 && e2 <= 0)) this.cells.add(this.key(i, j));
+        if (!((e0 >= 0 && e1 >= 0 && e2 >= 0) || (e0 <= 0 && e1 <= 0 && e2 <= 0))) continue;
+        const key = this.key(i, j);
+        this.cells.set(key, Math.max(this.cells.get(key) ?? -1, floor));
       }
     }
   }

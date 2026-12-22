@@ -3,6 +3,7 @@ import { config } from '../src/config.js';
 import { cellHash, coverAt, coverHere, PIECES } from '../src/world/groundCover.js';
 import { CoveredGround } from '../src/world/coveredGround.js';
 import { gustLevel } from '../src/render/Forest.js';
+import { GroundStains } from '../src/render/GroundStains.js';
 
 const c = config.groundCover;
 const forest = { open: 0, dirt: 0, moss: 1, clearing: null };
@@ -70,5 +71,38 @@ describe('a gust', () => {
     expect(gustLevel(1.5, 5, 0.3)).toBeCloseTo(1);
     expect(gustLevel(0.5, 5, 0.3)).toBeLessThan(gustLevel(1, 5, 0.3));
     expect(gustLevel(4, 5, 0.3)).toBeLessThan(gustLevel(2, 5, 0.3));
+  });
+});
+
+describe('blood on the ground', () => {
+  const make = () => {
+    const s = new GroundStains(config.groundStains, config.quality.presets, null);
+    const laid = [];
+    Object.assign(s, { count: 48, spots: 26, nextSpot: 0, nextPool: 0, player: { position: { x: 0, z: 0 } }, lay: (...a) => laid.push(a) });
+    return { s, laid };
+  };
+  it('a stain under the dead that bleed, never the others', () => {
+    const { s, laid } = make();
+    s.killed({ kind: 'zombie', x: 3, z: 4 });
+    s.killed({ kind: 'witch', x: 3, z: 4 });
+    s.killed({ kind: 'beetle', x: 3, z: 4 });
+    expect(laid.length).toBe(1);
+    expect(laid[0][0]).toBeGreaterThanOrEqual(26); // the stains' part of the pool
+    expect(laid[0].slice(2, 4)).toEqual([3, 4]);
+  });
+  it('spots land past the one hit, not off a helmet, nor every tick of a saw', () => {
+    const { s, laid } = make();
+    const zombie = { kind: 'zombie', x: 0, z: 6 };
+    s.hit({ part: 'helmet', zombie });
+    expect(laid.length).toBe(0);
+    s.hit({ part: 'body', zombie });
+    s.hit({ part: 'body', zombie });
+    expect(laid.length).toBe(1);
+    expect(laid[0][3]).toBeGreaterThan(6.4);
+    s.time += 1;
+    s.hit({ part: 'head', zombie });
+    expect(laid.length).toBe(2);
+    for (let i = 0; i < 40; i++) s.hit({ part: 'body', zombie: { kind: 'zombie', x: i, z: 5 } });
+    expect(Math.max(...laid.map((l) => l[0]))).toBeLessThan(26);
   });
 });

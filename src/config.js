@@ -101,6 +101,7 @@ export const config = {
         treeTrunks: 0, // metres: trees this near you get a solid 3D trunk (0 = off)
         groundCover: 0, // Dec 22: grass, ferns and leaves on the forest floor: squares across a 4 m tile (0 = off)...
         groundCoverReach: 0, // ...and how far out, metres
+        groundStains: 16, // Dec 22: bloodstains lying at once
         fireflies: 0, // Session 10: fireflies round you at night
         beamDust: 0, // motes of dust that show in the torch beam
         lightShafts: 0, // strength of the moonlight shafts in clearings (0 = off)
@@ -121,6 +122,7 @@ export const config = {
         treeTrunks: 30,
         groundCover: 6,
         groundCoverReach: 23,
+        groundStains: 48,
         fireflies: 70,
         beamDust: 300,
         lightShafts: 0.8,
@@ -141,6 +143,7 @@ export const config = {
         treeTrunks: 40,
         groundCover: 7,
         groundCoverReach: 27,
+        groundStains: 72,
         fireflies: 120,
         beamDust: 500,
         lightShafts: 1,
@@ -1041,7 +1044,7 @@ export const config = {
     windSpeed: 0.9,
     windSpatialScale: 0.15, // how much neighbouring trees sway out of step
     // Dec 22: a gust (ambience.gusts' sound) blows through the trees and the grass with it.
-    gust: { seconds: 5.5, rise: 0.3, sway: 2.2, lean: 0.045 }, // rise: the share of it spent building; sway: this many times more sway at its height; lean: how far the tops are pushed over (as windStrength)
+    gust: { seconds: 6.5, rise: 0.3, sway: 2.2, lean: 0.045 }, // rise: the share of it spent building; sway: this many times more sway at its height; lean: how far the tops are pushed over (as windStrength)
     glareRadiusRatio: 0.3, // how near the canopy counts as "close" for torch glare, as a fraction of sprite width
   },
 
@@ -1095,7 +1098,8 @@ export const config = {
     // Where a floor, a roof or a wreck is over the ground (world/coveredGround.js): read off the drawn sets at load.
     // cell: metres; above: metres over the ground a level surface counts between; minArea: m2, smaller pieces don't;
     // level: how flat (1 = level); maxCells: bigger than this isn't a building.
-    covered: { cell: 0.5, above: [-0.3, 5.5], minArea: 0.12, level: 0.5, maxCells: 12000 },
+    // floorTop / floorArea: a level piece this low and this big is a floor (the blood lies on it: groundStains).
+    covered: { cell: 0.5, above: [-0.3, 5.5], minArea: 0.12, level: 0.5, maxCells: 12000, floorTop: 0.6, floorArea: 0.3 },
     // The painting (render/groundCoverSprites.js). Dark, like the ground textures: the torch lights it from close by.
     look: {
       cell: 256, // pixels per piece
@@ -1120,6 +1124,23 @@ export const config = {
       twig: 0x4a3a2c,
       twigDark: 0x1a130d,
     },
+  },
+
+  // Dec 22: blood on the ground (render/GroundStains.js): a stain spreading
+  // under each of the dead as it falls, spots thrown behind a hit. How many
+  // lie at once: the Quality preset's groundStains (the oldest goes first).
+  groundStains: {
+    kinds: { zombie: 1, mutant: 1.5 }, // who bleeds red, and how much bigger the stain (the witch, beetles, moths and greys don't)
+    pool: { size: [1.3, 1.9], delay: 0.45, spread: 2.4, seconds: 60 }, // metres across; seconds after it falls, to spread, and lying there
+    spots: { size: [0.7, 1.25], behind: [0.5, 1.7], aside: 0.35, seconds: 35, every: 0.3, range: 35 }, // behind: metres past it, away from Tom; every: seconds between them off one body; range: none further from Tom
+    spotShare: 0.55, // of the lot
+    fade: 8, // seconds going, at the end
+    lift: 0.022, // metres off the ground
+    // Dark: it dries brown, and the torch is on it from close by.
+    core: 0x240404,
+    edge: 0x380907,
+    opacity: 0.9,
+    cell: 128, // pixels per shape
   },
 
   // Player: first-person movement (feel signed off in the M0 play-test at 4.5 m/s)
