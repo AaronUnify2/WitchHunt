@@ -720,6 +720,13 @@ export class Mothership {
     if (!at || !this.ready || this.inside) return;
     if (!this.enter()) return;
     this.resume = at;
+    // The guard he took the band off is where he left it: dead.
+    const g = this.guard.g;
+    if (g) {
+      Object.assign(g, { alive: false, state: 'dead' });
+      Object.assign(g.look, { state: 'dying', timer: 60 });
+      g.target.targetable = false;
+    }
     const to = at === 'core' ? SHIP_PLACES.core : { ...deckSpot(-0.1 * Math.PI, 0, this.sc.guard.radius), y: LEVELS[1] };
     const w = this.toWorld(to.x, to.z);
     this.player.position.set(w.x, this.floorY + to.y + 0.1, w.z);

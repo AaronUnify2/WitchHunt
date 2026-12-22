@@ -63,12 +63,14 @@ export class Comms {
   }
 
   refresh() {
-    const next = commsState({ smashed: this.has('radioSmashed'), mended: this.has('radioMended'), south: this.south, blessed: this.has(this.cc.until), deep: Boolean(this.deep?.()), above: Boolean(this.above?.()) });
+    const above = Boolean(this.above?.());
+    const next = commsState({ smashed: this.has('radioSmashed'), mended: this.has('radioMended'), south: this.south, blessed: this.has(this.cc.until), deep: Boolean(this.deep?.()), above });
     if (next !== this.state) {
       const was = this.state;
       this.state = next;
-      this.bus?.emit('comms:changed', { state: next, was });
+      this.bus?.emit('comms:changed', { state: next, was, ship: above || Boolean(this.wasAbove) }); // (ship: it's the beam that did it, up or down)
     }
+    this.wasAbove = above;
   }
 
   // Can the family's voices get through to Tom now?

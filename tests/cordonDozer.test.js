@@ -65,7 +65,7 @@ describe('the camp', () => {
 });
 
 // The encounter with fakes round it.
-function rig(flags = ['cellAsked']) {
+function rig(flags = ['megaNightDone']) {
   const set = new Set(flags);
   const lines = [];
   const said = [];
@@ -94,7 +94,7 @@ describe('the beat, start to end', () => {
     expect(r.dozer.locked).toBe(true);
   });
 
-  it('the plan is told indoors, once, after Ellen has asked for the cell', () => {
+  it('the plan is told indoors, once, after the mega night', () => {
     const before = rig([]);
     before.tick(5);
     expect(before.lines).toEqual([]);
@@ -215,7 +215,7 @@ describe('its data', () => {
 
   it('Continue story has a point for every main story beat, each building on the one before', () => {
     const ids = STORY_POINTS.map((s) => s.id);
-    expect(ids.slice(0, 10)).toEqual(['plane', 'greyDown', 'planeDone', 'church', 'stairs', 'junieFound', 'junieHome', 'plan', 'dozerCamp', 'dozerHome']);
+    expect(ids.slice(0, 14)).toEqual(['plane', 'greyDown', 'planeDone', 'church', 'stairs', 'junieFound', 'junieHome', 'ufo', 'shipTop', 'shipHome', 'megaNight', 'plan', 'dozerCamp', 'dozerHome']);
     const known = new Set(progress.flags.map((f) => f.id));
     for (let i = 0; i < ids.length; i++) {
       const f = laterFlags(ids[i]);

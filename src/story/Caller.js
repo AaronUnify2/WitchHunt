@@ -146,8 +146,8 @@ export class Caller {
 
   // ---- crossing the line ----------------------------------------------------------------------
 
-  onComms({ state, was }) {
-    if (this.demo?.active) return;
+  onComms({ state, was, ship }) {
+    if (this.demo?.active || ship) return; // (up to the mothership and down again: nobody's greeting for it)
     if (state === 'south' && was === 'ok') {
       this.timer = this.firstGap();
       this.sfx?.play('radioStatic');
