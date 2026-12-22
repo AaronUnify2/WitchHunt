@@ -1146,3 +1146,25 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
 - [ ] **Skip** at either scene: nothing missed, nobody out of place.
 
+## Round 128 (Dec 22: the Part One pass, all of it; New Run)
+
+Eighty-four small things (docs/PART_ONE_AUDIT.md). You needn't check them one by one: play Part One and say what's wrong. These are the ones only you can judge.
+
+**By ear** (nobody has heard any of these; each one's level is a number in `config.sfx.recipeGain`)
+- [ ] **His boots** on dirt, grass, boards and road: too much after ten minutes?
+- [ ] **The guns:** the hunting rifle and the pistol have a sound of their own now. Right for each?
+- [ ] **A swing, a mutant's wind-up, the Pile gathering itself:** heard in time to move? Too many in a crowd?
+- [ ] **His heart** under 30 health: loud for a few seconds, then lower. Helpful or a nag?
+- [ ] **The night's low drone** (it goes when you make a `night.mp3`).
+- [ ] **Talk** with music under it: is the dip right?
+- [ ] **The menus' ticks.**
+
+**In the hands**
+- [ ] **The rumble:** firing, being hit, a landing, the quad. Too strong anywhere?
+- [ ] **The quad on the triggers:** RT gas, LT brake then reverse. The lean and the wider view: enough, or queasy?
+- [ ] **The one-handed options** (Settings): aim on a press, "Hold X" carrying on by itself, sprint by itself, fire while held, walking turns the view. Which do you leave on? Is the turning speed right?
+
+**By eye, on the tablet**
+- [ ] **The frame rate** in a wood at noon, and at the fence on Night 2, against the 57 it was.
+- [ ] **Settings, Controls, the map's opening places, the time under the minimap:** easy to read from where you sit?
+

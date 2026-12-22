@@ -1,5 +1,14 @@
 # Audio cue sheet
 
+## Made in code, no file needed (Dec 22, the Part One pass)
+
+These play now, synthesised (`audio/partOneRecipes.js`; levels in `config.sfx.recipeGain`). A file of the same name in
+`public/audio/sfx` takes over from any of them, so none of them needs a Suno download unless one sounds wrong:
+`stepDirt`, `stepGrass`, `stepWood`, `stepRoad`, `land`, `winded`, `heartbeat`, `zombieSwing`, `mutantWindup`,
+`pileWindup`, `shovelClank`, `denied`, `uiMove`, `uiPick`, `uiBack`, and the shots of the hunting rifle, pistol, SMG,
+thermal rifle and auto shotgun. The night has a low drone of its own until there's a `music/night.mp3` (`audio/nightBed.js`):
+**if one download is spent on this list, `night.mp3` is the one worth it.**
+
 ## Test 1: the title screen (done)
 
 The game opens on "Tap to start"; that tap starts the title music, which loops
