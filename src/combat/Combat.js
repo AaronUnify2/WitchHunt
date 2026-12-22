@@ -115,7 +115,7 @@ export class Combat {
       const gain = p.crouched ? st.crouch : p.sprinting ? st.sprint : st.walk;
       this.sfx.play(st.recipes[surfaceAt(p, this.footing)], null, { gain });
     };
-    this.player.onLand = (p, fall) => this.sfx.play('land', null, { gain: Math.min(1, fall / st.landFull) });
+    this.player.onLand = (p, fall) => this.sfx.play('land', null, { gain: st.land[0] + (st.land[1] - st.land[0]) * Math.min(1, fall / st.landFull) });
   }
 
   updateBreath(dt) {
@@ -126,6 +126,26 @@ export class Combat {
       this.breathQuiet = this.cfg.sfx.steps.breathGap;
     }
     this.wasEmpty = empty;
+    this.updateHeart(dt);
+  }
+
+  // Dec 22: his heart in his ears while he's badly hurt: quicker the nearer he is to dying, and dying down to
+  // something he can hear past once nothing new has hit him for a while.
+  updateHeart(dt) {
+    const h = this.cfg.sfx.heart;
+    const low = this.cfg.hud.lowHealth;
+    const v = this.health.value;
+    if (v < (this.heartWas ?? v)) this.heartCalm = 0;
+    this.heartWas = v;
+    if (v > low || v <= 0) {
+      this.heartNext = 0;
+      return;
+    }
+    this.heartCalm = (this.heartCalm ?? 0) + dt;
+    this.heartNext = (this.heartNext ?? 0) - dt;
+    if (this.heartNext > 0) return;
+    this.heartNext = h.fast + (h.slow - h.fast) * (v / low);
+    this.sfx.play('heartbeat', null, { gain: h.quiet + (h.loud - h.quiet) * Math.max(0, 1 - this.heartCalm / h.settle) });
   }
 
   wireEvents() {
@@ -137,7 +157,7 @@ export class Combat {
       bus.on('mutant:move', ({ zombie, kind }) => {
         if (kind === 'leap') this.sfx.play('mutantGroan', zombie);
         else if (kind === 'spin') this.sfx.play('mutantWhirl', zombie);
-        else this.sfx.play('mutantWindup', zombie); // Dec 22: its slam and its backhand
+        else this.sfx.play('mutantWindup', zombie, { seconds: zombie.move?.windup }); // Dec 22: its slam and its backhand
       }),
       bus.on('mutant:landed', ({ zombie }) => {
         this.sfx.play('mutantSlam', zombie);
@@ -171,9 +191,9 @@ export class Combat {
         } else if (melee) this.sfx.play('shovelHit');
       }),
       // Dec 22: the shovel into a trunk, a wall or the ground.
-      bus.on('weapon:clank', ({ x, y, z }) => {
+      bus.on('weapon:clank', ({ x, y, z, surface }) => {
         this.fx.dust(x, y, z);
-        this.sfx.play('shovelClank');
+        this.sfx.play('shovelClank', { x, z }, { surface });
       }),
       // Dec 22: the swipe can be heard coming: close by, and never more than one at a time.
       bus.on('enemy:swing', ({ zombie }) => {

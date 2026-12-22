@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { WeaponState } from '../combat/WeaponState.js';
 import { slotOf } from './loadout.js';
 import { aimSlowdown } from '../combat/aimAssist.js';
-import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, meleeTarget, meleeTargets, partMultiplier, meleeFromBehind, helmetPart, inSwingHeight } from '../combat/hitscan.js';
+import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, meleeTarget, meleeTargets, partMultiplier, meleeFromBehind, helmetPart, inSwingHeight, surfaceAlong } from '../combat/hitscan.js';
 
 // Which part counts when several pellets of one shot land: the best one.
 const PART_RANK = { body: 0, helmet: 0.5, head: 1, weak: 2 }; // Session 17: 'helmet', a headshot an army helmet stopped
@@ -459,7 +459,8 @@ export class Weapons {
     if (t >= w.reach) return;
     const { eye, forward: f } = this;
     this.player.shake(0.1);
-    this.bus.emit('weapon:clank', { id: this.id, x: eye.x + f.x * t, y: eye.y + f.y * t, z: eye.z + f.z * t });
+    const surface = this.player.space ? 'stone' : surfaceAlong(eye, f, this.blockers, t + 0.1);
+    this.bus.emit('weapon:clank', { id: this.id, x: eye.x + f.x * t, y: eye.y + f.y * t, z: eye.z + f.z * t, surface });
   }
 
   // Controller look slows over a zombie's body or head (stronger aimed).

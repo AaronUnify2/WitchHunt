@@ -8,6 +8,7 @@ import { StartScreen } from '../src/ui/StartScreen.js';
 import { clusterBounds } from '../src/ui/MapScreen.js';
 import { signText } from '../src/render/Landmarks.js';
 import { HurtLines } from '../src/story/HurtLines.js';
+import { Combat } from '../src/combat/Combat.js';
 import { Quad } from '../src/world/Quad.js';
 import dialogue from '../src/data/dialogue.json';
 
@@ -161,5 +162,23 @@ describe('the quad on the triggers', () => {
     expect(player.fovMultiplier).toBeGreaterThan(1.08);
     expect(q.lean).toBeLessThan(-0.02);
     expect(fx.length).toBeGreaterThan(5);
+  });
+});
+
+describe('his heart when he is badly hurt (A3)', () => {
+  const beats = (value, seconds) => {
+    const got = [];
+    const c = Object.create(Combat.prototype);
+    Object.assign(c, { cfg: config, health: { value }, sfx: { play: (n, pos, o) => got.push(o.gain) } });
+    for (let t = 0; t < seconds; t += 1 / 30) c.updateHeart(1 / 30);
+    return got;
+  };
+
+  it('beats only when his health is low, quicker near the end, and settles', () => {
+    expect(beats(config.hud.lowHealth + 1, 10)).toEqual([]);
+    const low = beats(config.hud.lowHealth, 12);
+    expect(beats(3, 12).length).toBeGreaterThan(low.length);
+    expect(low[0]).toBeCloseTo(config.sfx.heart.loud, 1);
+    expect(low.at(-1)).toBeCloseTo(config.sfx.heart.quiet, 5);
   });
 });

@@ -235,8 +235,8 @@ export class Pile {
     fx.emit(x, y, z, count, this.cfg.fx[color], speed);
   }
 
-  sound(name, x = this.x, z = this.z) {
-    this.combat?.sfx?.play?.(name, { x, z });
+  sound(name, x = this.x, z = this.z, opts) {
+    this.combat?.sfx?.play?.(name, { x, z, range: opts?.range }, opts);
   }
 
   say(key) {
@@ -434,7 +434,7 @@ export class Pile {
       if (kind === 'lash') this.attack.left = 1 + Math.floor(this.rng() * (c.lash.flurry ?? 1)) % (c.lash.flurry ?? 1);
       if (kind === 'leap') this.sound('mutantRoar');
       this.bus?.emit('pile:attack', { kind });
-      if (kind !== 'leap' && kind !== 'shriek') this.sound('pileWindup'); // Dec 22: heard coming, as the leap and the shriek are
+      if (kind !== 'leap' && kind !== 'shriek') this.sound('pileWindup', this.x, this.z, { seconds: c[kind].windup, range: 60 }); // Dec 22: heard coming, as the leap and the shriek are
       if (kind === 'shriek') this.combat?.sfx?.play?.('screamer', { x: this.x, z: this.z });
       return;
     }

@@ -100,7 +100,7 @@ export class Quad {
   // Solid while parked: a fresh collider where it stands (the grid can't move one).
   park() {
     if (this.collider) this.collider.off = true;
-    this.collider = { x: this.x, z: this.z, r: this.qc.parkedRadius, top: this.y + 1.2 };
+    this.collider = { x: this.x, z: this.z, r: this.qc.parkedRadius, top: this.y + 1.2, metal: true };
     this.colliders.insert(this.collider);
   }
 

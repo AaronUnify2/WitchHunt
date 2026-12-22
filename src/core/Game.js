@@ -413,6 +413,7 @@ export class Game {
   // The ranger station (M5): fence, doors, turret, ledger, siege.
   initStation(root) {
     this.station = new Station(this.cfg, this.rng.fork('station'), this.bus);
+    this.station.ledger.words = (text) => buttonWords(text, this.input.activeDevice); // Dec 22
     this.station.init(this.scene, {
       root,
       world: this.world,

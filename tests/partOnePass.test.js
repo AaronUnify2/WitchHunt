@@ -190,7 +190,7 @@ describe('the gun and the shovel', () => {
     const { w, events, frame } = armed('shovel', { colliders: [{ x: 0, z: -1.2, r: 0.3, base: 0, top: 6 }] });
     w.requireRelease = false;
     for (let i = 0; i < 20; i++) frame(1 / 60, i === 0 ? ['attack'] : []);
-    expect(events.map(([n]) => n)).toContain('weapon:clank');
+    expect(events.find(([n]) => n === 'weapon:clank')[1].surface).toBe('wood');
   });
 
   it('is put by with its zoom and its slowed look', () => {

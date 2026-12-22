@@ -104,6 +104,25 @@ export function rayBlockers(origin, dir, blockers, maxDistance, ground = FLAT_GR
   return Math.min(best, ground.rayDistance(origin, dir, best, GROUND_STEP));
 }
 
+// Dec 22: what the first thing along dir is made of ('wood', 'stone', 'metal'; null: the ground, or nothing), for the
+// sound of a shovel on it. A trunk is wood, as are the buildings' walls; rock and car bodies say so in `what`.
+const STONE = new Set(['rock', 'railwayCutting']);
+const METAL = new Set(['gateCar', 'garage', 'crashedPlane', 'crashedUfo', 'barrier']);
+export function surfaceAlong(origin, dir, blockers, reach) {
+  let best = reach;
+  let hit = null;
+  for (const b of blockers) {
+    if (b.off || b.glareOnly || (b.seg && !b.blocksShots)) continue;
+    const t = b.seg ? raySegment(origin, dir, b) : rayCylinder(origin, dir, b.x, b.z, b.r, b.base ?? -Infinity, b.top ?? Infinity);
+    if (t < best) {
+      best = t;
+      hit = b;
+    }
+  }
+  if (!hit) return null;
+  return STONE.has(hit.what) ? 'stone' : METAL.has(hit.what) || hit.vehicle || hit.metal ? 'metal' : 'wood';
+}
+
 // Which enemy a ray hits first, and where. enemies: [{ x, y, z, hitRadius,
 // height, headBottom, headRadius, weakSpot? }] (y = the ground they stand
 // on, 0 if missing). Returns { enemy, distance, part } ('head', 'body' or

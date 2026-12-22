@@ -17,7 +17,7 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 - [x] **B2. Night 2 can be lost after it's been won** [seen]. S. The moment it ends, a leftover zombie in the comms room counts as an overrun again: THE STATION FELL. The guard
   stays up till the scene after it's finished, and what's left inside the wire goes back into the ground.
 - [x] **B3. Stretched zombies** [seen]. S. Kill a Screamer mid-strike and the next zombie to use its place is up to 30% too tall, its head above where shots land.
-- [ ] **B4. Five guns make no sound when fired** [seen]. S. The hunting rifle and the pistol in Part One; the SMG, thermal rifle and auto shotgun
+- [x] **B4. Five guns make no sound when fired** [seen]. S. The hunting rifle and the pistol in Part One; the SMG, thermal rifle and auto shotgun
   after it. `Sfx` has recipes only for `rifle` and `shotgun`. A recipe each, and a test that every gun has one.
 - [x] **B5. The quad keeps Tom's last look speed and zoom.** S. Mount with a zombie near the crosshair and the look stays at under half speed for the
   whole ride; mount while aiming and the view stays zoomed. `Weapons.holster()` as he gets on.
@@ -38,9 +38,9 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 
 ## 2. Movement
 
-- [ ] **M1. The camera bobs twice as fast as the gun** [seen]. S. 4 a second walking, 6.5 sprinting; the gun steps at 1.8 and 2.3 (the pace
+- [x] **M1. The camera bobs twice as fast as the gun** [seen]. S. 4 a second walking, 6.5 sprinting; the gun steps at 1.8 and 2.3 (the pace
   Aaron asked for on the gun). One shared step.
-- [ ] **M2. Footsteps, and a landing.** M. Neither exists. Soft steps on that same beat, different on grass, dirt, boards and road, near silent crouched;
+- [x] **M2. Footsteps, and a landing.** M. Neither exists. Soft steps on that same beat, different on grass, dirt, boards and road, near silent crouched;
   a thud and a small dip on landing. (The dead hear Tom's steps already; the player can't.)
 - [x] **M3. Early presses count.** S. A jump just before landing, a trigger pull just before the gun's ready, a reload during a swap: all dropped now.
 - [ ] **M4. Sprint feels like sprint.** S. The view eases about 6% wider; the gun lowers and tilts across, and snaps back to fire.
@@ -138,11 +138,11 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 
 ## 11. Sound (synthesised here; nothing for him to record)
 
-- [ ] **A1. Far sounds sound far.** S. Only quieter now: they lose their top end with distance, behind him, and through walls.
-- [ ] **A2. Voices first.** S. Music and the forest dip while a line's on screen; a limiter so a big fight can't crackle.
-- [ ] **A3. A heartbeat** when Tom's badly hurt. S.
-- [ ] **A4. Menus, map and ledger** make small sounds. S.
-- [ ] **A5. A low night bed** until his own night music exists. S. `night.mp3` is wired up but missing, so nights have no music at all.
+- [x] **A1. Far sounds sound far.** S. Only quieter now: they lose their top end with distance, behind him, and through walls.
+- [x] **A2. Voices first.** S. Music and the forest dip while a line's on screen; a limiter so a big fight can't crackle.
+- [x] **A3. A heartbeat** when Tom's badly hurt. S.
+- [x] **A4. Menus, map and ledger** make small sounds. S.
+- [x] **A5. A low night bed** until his own night music exists. S. `night.mp3` is wired up but missing, so nights have no music at all.
 
 ## For Aaron (not in the confirm-and-go list)
 

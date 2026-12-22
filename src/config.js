@@ -2957,7 +2957,10 @@ export const config = {
     hearingDistance: 35, // metres; positional sounds fade to nothing here
     // Dec 22: Tom's own feet (player/footing.js says what's under them). gain by how he's moving; landFull: m/s down
     // for the loudest landing; breathGap: seconds between being heard out of breath.
-    steps: { recipes: { dirt: 'stepDirt', grass: 'stepGrass', wood: 'stepWood', road: 'stepRoad' }, crouch: 0.3, walk: 0.65, sprint: 1, landFull: 7, breathGap: 8 },
+    steps: { recipes: { dirt: 'stepDirt', grass: 'stepGrass', wood: 'stepWood', road: 'stepRoad' }, crouch: 0.4, walk: 1, sprint: 1.4, land: [0.4, 1.2], landFull: 7, breathGap: 8 },
+    // Dec 22: his heart, at or below hud.lowHealth: seconds between beats there, and at death's door; how loud just
+    // after it's dropped or he's been hit, and once `settle` seconds have gone by without either.
+    heart: { slow: 1.15, fast: 0.75, loud: 1, quiet: 0.35, settle: 8 },
     windup: { range: 8, gap: 0.8 }, // Dec 22: a zombie's swipe is heard coming within this many metres, one in `gap` seconds
     // Nov 2026: files that loop (played whole, not trimmed, so they join up).
     // Each made seamless: Suno's fade in and out cut off, its end blended into its start over loopFade
