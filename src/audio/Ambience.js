@@ -55,7 +55,7 @@ export class Ambience {
       if (this.gustIn <= 0) {
         this.gustIn = this.pick(this.cfg.gusts.every);
         const gust = this.call(this.cfg.gusts.name, this.cfg.gusts, state.listener);
-        if (gust) this.bus?.emit('ambience:gust', gust);
+        if (gust) this.bus?.emit('ambience:gust', gust); // the trees and the grass bend with it (Game)
       }
     }
 

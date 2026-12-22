@@ -17,6 +17,7 @@ import { DynamicResolution } from '../render/DynamicResolution.js';
 import { Sky } from '../render/Sky.js';
 import { Atmosphere } from '../render/Atmosphere.js';
 import { installAtmosphereShader } from '../render/atmosphereShader.js';
+import { GroundStains } from '../render/GroundStains.js';
 import { World } from '../world/World.js';
 import { SpatialGrid } from '../world/SpatialGrid.js';
 import { Player } from '../player/Player.js';
@@ -199,6 +200,8 @@ export class Game {
       if (this.station?.layout && zoneOf(this.station.layout, x, z) >= 2) return 'cabin';
       return this.gasStation?.frame && this.gasStation.inside(this.gasStation.local({ x, z })) ? 'shop' : null;
     };
+    // Dec 22: a gust that's heard bends the trees and the grass; harder for a louder one.
+    this.bus.on('ambience:gust', ({ volume }) => this.world.forest.gust(Math.min(1, 0.6 + volume)));
     this.initUi(root);
     // Session 21 (M10.2): interiors (the storm shelter's room first): loaded on the way in, the world simulating on outside.
     this.interiorHud = new InteriorHud(cfg.clock);
@@ -291,6 +294,7 @@ export class Game {
     this.showMenu();
     this.addOverlayStats();
     this.addDebugMenuItems();
+    this.world.cover.survey(this.scene, [this.world.terrain.group, this.sky.group]); // Dec 22: no grass through the floors
     this.applyQuality(this.startQuality());
     this.initSettings(root); // Dec 22
     this.director.setDrawDistance(this.drawDistance);
@@ -329,6 +333,8 @@ export class Game {
     this.atmosphere.init(this.scene, ground, this.world.map);
     this.flashlight = new Flashlight(cfg.flashlight, this.rng.fork('flashlight'), this.bus);
     this.flashlight.init(this.scene, this.colliders, ground);
+    this.stains = new GroundStains(cfg.groundStains, cfg.quality.presets, this.bus); // Dec 22: blood on the ground
+    this.stains.init(this.scene, { ground, covered: this.world.cover.covered, player: this.player });
     this.combat = new Combat(cfg, this.rng.fork('combat'), this.bus);
     this.combat.init(root, this.scene, this.player, this.colliders, { sky: this.sky, flashlight: this.flashlight }, this.world);
   }
@@ -1668,6 +1674,8 @@ export class Game {
     this.atmosphere.setQuality(q);
     this.world.terrain.setTwoSizes(q.groundTwoSizes ?? true);
     this.world.forest.nearTrunks.setDistance(q.treeTrunks ?? 0);
+    this.world.cover.setQuality(q.groundCover ?? 0, q.groundCoverReach ?? 0);
+    this.stains.setQuality(q.groundStains ?? 0);
     this.flashlight.setShadow(q.flashlightShadow, q.shadowMapSize);
     this.setFrameCap(q.frameCap);
   }
@@ -2474,6 +2482,7 @@ export class Game {
     const indoors = this.interiors.inside && !viewer.active && (!cs.ownCamera || cs.current?.data.indoors) ? this.interiors.inside : null;
     this.sky.interior = indoors?.light ?? null;
     this.atmosphere.inside = Boolean(indoors);
+    this.world.cover.hidden = Boolean(indoors);
     this.atmosphere.preUpdate(this.clock, this.sky);
     this.sky.update(dt, hour, camera);
     this.updateThermal();
@@ -2490,6 +2499,7 @@ export class Game {
     const far = Math.max(this.drawDistance + this.cfg.render.farMargin, indoors?.far?.() ?? 0);
     if (this.player.camera.far !== far) this.player.setFar(far);
     this.world.update(dt, camera.position);
+    this.stains.update(playing ? dt : 0);
     this.hut.update(dt, camera.position, this.drawDistance);
     this.crashSite.update(camera.position, this.drawDistance);
     this.churchSite.update(camera.position, this.drawDistance);
@@ -2745,6 +2755,7 @@ export class Game {
     this.combat.dispose();
     this.flashlight.dispose();
     this.world.dispose();
+    this.stains.dispose();
     this.atmosphere.dispose();
     this.sky.dispose();
     this.dynamicResolution.dispose();
