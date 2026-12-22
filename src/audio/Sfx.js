@@ -1683,14 +1683,14 @@ const RECIPES = {
     const o = s.out(pos?.x, pos?.z, 0.6);
     s.noiseBurst(o, { seconds: 0.7, type: 'bandpass', freq: 2000, endFreq: 300, q: 1, gain: 0.3 });
   },
-  // Dec 22: the alien shield and flit (combat/AlienShield.js): the grey's own, close to.
-  shieldUp(s) {
-    const o = s.out(undefined, undefined, 0.5);
+  // Dec 22: the alien shield and flit (combat/AlienShield.js): the grey's own, close to. (pos: the elite's, over there.)
+  shieldUp(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.5);
     s.tone(o, { seconds: 0.45, wave: 'sine', freq: 140, endFreq: 420, gain: 0.3, attack: 0.03, vibrato: 14 });
     s.noiseBurst(o, { seconds: 0.35, type: 'bandpass', freq: 900, endFreq: 3200, q: 2, gain: 0.16, attack: 0.04 });
   },
-  shieldDown(s) {
-    const o = s.out(undefined, undefined, 0.4);
+  shieldDown(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.4);
     s.tone(o, { seconds: 0.4, wave: 'sine', freq: 400, endFreq: 110, gain: 0.26, vibrato: 10 });
   },
   shieldHit(s) {
@@ -1699,17 +1699,32 @@ const RECIPES = {
     s.noiseBurst(o, { seconds: 0.18, type: 'highpass', freq: 2600, gain: 0.22 });
     s.tone(o, { seconds: 0.12, wave: 'sine', freq: 90, endFreq: 45, gain: 0.5 });
   },
-  shieldBurst(s) {
-    const o = s.out(undefined, undefined, 0.9);
+  shieldBurst(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.9);
     s.noiseBurst(o, { seconds: 0.55, type: 'highpass', freq: 5200, endFreq: 1500, gain: 0.45 });
     s.tone(o, { seconds: 0.6, wave: 'sawtooth', freq: 900, endFreq: 60, gain: 0.2 });
     s.tone(o, { seconds: 0.3, wave: 'sine', freq: 80, endFreq: 30, gain: 0.7 });
   },
-  flit(s) {
-    const o = s.out(undefined, undefined, 0.9);
+  flit(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.9);
     s.noiseBurst(o, { seconds: 0.42, type: 'bandpass', freq: 500, endFreq: 3600, q: 1.1, gain: 0.55, attack: 0.02 });
     s.tone(o, { seconds: 0.36, wave: 'sawtooth', freq: 130, endFreq: 760, gain: 0.16, attack: 0.02 });
     s.tone(o, { seconds: 0.22, wave: 'sine', freq: 70, endFreq: 32, gain: 0.7 });
+  },
+  // The mothership's elite (encounters/shipElite.js). It lands: a great weight on a steel deck, and the deck ringing.
+  eliteLand(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1.2);
+    s.tone(o, { seconds: 0.55, freq: 62, endFreq: 26, gain: 1.1 });
+    s.noiseBurst(o, { seconds: 0.3, type: 'lowpass', freq: 1400, endFreq: 160, gain: 0.8, attack: 0.003 });
+    s.tone(o, { seconds: 1.3, wave: 'triangle', freq: 173, endFreq: 168, gain: 0.22 });
+    s.tone(o, { seconds: 0.9, wave: 'triangle', freq: 411, endFreq: 402, gain: 0.1 });
+  },
+  // It winds up to run him down: climbing the whole way, and cut off as it goes. opts.seconds: how long that is.
+  eliteWind(s, pos, { seconds = 0.7 } = {}) {
+    const o = s.out(pos?.x, pos?.z, 1.1);
+    s.tone(o, { seconds, wave: 'sawtooth', freq: 85, endFreq: 980, gain: 0.3, attack: seconds * 0.9, vibrato: 10 });
+    s.tone(o, { seconds, wave: 'sine', freq: 170, endFreq: 1960, gain: 0.22, attack: seconds * 0.9 });
+    s.noiseBurst(o, { seconds, type: 'bandpass', freq: 400, endFreq: 5200, q: 1.6, gain: 0.35, attack: seconds * 0.9 });
   },
   boostReady(s) {
     const o = s.out(undefined, undefined, 0.3);
