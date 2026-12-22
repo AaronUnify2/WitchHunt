@@ -43,6 +43,7 @@ export class StationRenderer {
     this.disposables = [];
     this.drawDistance = Infinity;
     this.wirePulse = 0;
+    this.wireHush = 0; // the bug-zapper night: how far the wire's glow has died (wireHushed: her arms going up)
     this.time = 0;
     this.m4 = new THREE.Matrix4();
     this.q = new THREE.Quaternion();
@@ -920,9 +921,12 @@ export class StationRenderer {
     this.chairSeat.rotation.y = (this.chairSitter?.() ?? Math.PI) - Math.PI;
     // The wires glow while charged, flickering, and flare when a battery goes in.
     this.wirePulse = Math.max(0, this.wirePulse - dt * 0.8);
+    this.wireHush += ((this.wireHushed ? 0.97 : 0) - this.wireHush) * Math.min(1, dt * 5);
     if (this.state.powered) {
       const flicker = 0.75 + 0.25 * Math.sin(this.time * 31) * Math.sin(this.time * 7.3);
-      this.wireMaterial.color.set(this.look.wireCharged).multiplyScalar((0.35 + 0.65 * night) * flicker + this.wirePulse);
+      // How much is in it shows: a dull thread when it's low, burning when it's full (what the bug-zapper night waits for).
+      const held = 0.45 + 0.85 * Math.min(1, this.state.charge / this.state.capacity);
+      this.wireMaterial.color.set(this.look.wireCharged).multiplyScalar((0.35 + 0.65 * night) * flicker * held * (1 - this.wireHush) + this.wirePulse);
     } else {
       this.wireMaterial.color.set(this.look.wireDead);
     }

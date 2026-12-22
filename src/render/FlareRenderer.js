@@ -75,12 +75,22 @@ export class FlareRenderer {
       }
       f.flick = flick * life;
     }
-    if (newest && newest.state !== 'out') {
-      this.light.position.set(newest.x, newest.y + 0.6, newest.z);
-      this.light.intensity = c.light.intensity * (newest.flick ?? 1);
-    } else {
-      this.light.intensity = 0;
-    }
+    // The bug-zapper night: the light's lent to the lure flares (lend), unless Tom's thrown one of his own.
+    const own = newest && newest.state !== 'out';
+    const l = own ? c.light : (this.lent ?? c.light);
+    if (own) this.light.position.set(newest.x, newest.y + 0.6, newest.z);
+    else if (this.lent) this.light.position.copy(this.lentAt);
+    this.light.distance = l.distance;
+    this.light.decay = l.decay;
+    this.light.color.setHex(l.color ?? c.color);
+    this.light.intensity = own ? l.intensity * (newest.flick ?? 1) : this.lent ? l.intensity * this.lentK : 0;
+  }
+
+  // The one light, lent: at { x, y, z }, as light { intensity, distance, decay, color (or its own) }, k strong. Null: given back.
+  lend(at, light = null, k = 1) {
+    this.lent = at ? light : null;
+    this.lentK = k;
+    if (at) (this.lentAt ??= new THREE.Vector3()).copy(at);
   }
 
   dispose() {

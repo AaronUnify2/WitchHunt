@@ -1,7 +1,7 @@
 // Build queue item 1: the family's plan and the army's dozer (encounters/CordonDozer.js), scaffolding.
 import { describe, it, expect } from 'vitest';
 import { config } from '../src/config.js';
-import { CordonDozer, dozerNeeds, lockedPrompt, dozerIsHome, DOZER_FLAGS } from '../src/encounters/CordonDozer.js';
+import { CordonDozer, dozerNeeds, lockedPrompt, dozerIsHome, towStep, DOZER_FLAGS } from '../src/encounters/CordonDozer.js';
 import { dozerCampPlacement, dozerHeading } from '../src/world/DozerCampSite.js';
 import { buildDozerCamp, DOZER_CAMP } from '../src/render/dozerCampModel.js';
 import { STORY_POINTS, laterFlags } from '../src/debug/storyStart.js';
@@ -225,5 +225,109 @@ describe('its data', () => {
     }
     expect(laterFlags('plan')).not.toContain('familyPlan'); // the start of the beat, not its end
     expect(laterFlags('dozerCamp')).not.toContain('dozerSeen');
+  });
+});
+
+describe('the alien quad comes home behind it', () => {
+  const T = E.tow;
+  // The rig's dozer, ready to drive, with a quad left somewhere.
+  function towed(quadAt, flags = ['cellAsked', 'familyPlan', 'earlMaps', 'dozerSeen', 'dozerKey', 'dozerBattery']) {
+    const r = rig(flags);
+    const q = { stored: false, riding: false, carried: false, x: 0, z: 0, heading: 1, spin: 0, collider: { off: false }, qc: config.alienQuad, mesh: { rotateX() {}, position: { y: 0 } }, pose() {}, glow() {}, place(x, z, heading) { Object.assign(this, { x, z, heading, carried: false, stored: false, placed: (this.placed ?? 0) + 1 }); } };
+    Object.assign(q, quadAt);
+    r.e.alienQuad = q;
+    r.e.station.layout.gate = { mid: { x: 0, z: 30 } };
+    r.dozer.toWorld = function (lx, lz, out = {}) {
+      out.x = this.x + Math.cos(this.heading) * lx + Math.sin(this.heading) * lz;
+      out.z = this.z - Math.sin(this.heading) * lx + Math.cos(this.heading) * lz;
+      return out;
+    };
+    r.dozer.locked = false;
+    const mount = () => {
+      r.dozer.riding = true;
+      r.player.riding = r.dozer;
+      r.bus.emit('dozer:mounted');
+    };
+    const drive = (x, z) => {
+      const n = 200;
+      const x0 = r.dozer.x;
+      const z0 = r.dozer.z;
+      r.dozer.heading = Math.atan2(-(x - x0), -(z - z0));
+      for (let i = 1; i <= n; i++) {
+        r.dozer.x = x0 + ((x - x0) * i) / n;
+        r.dozer.z = z0 + ((z - z0) * i) / n;
+        r.tick(0.05);
+      }
+    };
+    return { ...r, q, mount, drive };
+  }
+
+  it('left at the camp: he climbs up and it is behind him, all the way, and stood by the gate', () => {
+    const r = towed({ x: 488, z: 490 });
+    r.mount();
+    expect(r.q.carried).toBe(true);
+    expect(r.q.collider.off).toBe(true);
+    r.drive(300, 300);
+    expect(Math.hypot(r.q.x - r.dozer.x, r.q.z - r.dozer.z)).toBeCloseTo(T.hitch + T.reach, 1);
+    r.drive(0, 60);
+    r.drive(0, 38); // up to the gate
+    expect(r.set.has('dozerHome')).toBe(true);
+    expect(r.q.carried).toBe(false);
+    expect(Math.hypot(r.q.x - 0, r.q.z - 30)).toBeLessThan(T.gate + 1);
+    const { x, z } = r.q;
+    r.drive(0, 10); // and it stays there
+    expect(r.q).toMatchObject({ x, z, carried: false });
+    r.mount();
+    expect(r.q.carried).toBe(false);
+  });
+
+  it('home some other way than the gate: it stays on till he gets to the gate, or gets off', () => {
+    const r = towed({ x: 488, z: 490 });
+    r.mount();
+    r.drive(200, 0);
+    r.drive(35, 0);
+    expect(r.set.has('dozerHome')).toBe(true);
+    expect(r.q.carried).toBe(true);
+    r.drive(3, 36);
+    expect(r.q.carried).toBe(false);
+    expect(Math.hypot(r.q.x, r.q.z - 30)).toBeLessThan(T.gate);
+  });
+
+  it('left somewhere else, or never had, it is left alone', () => {
+    const r = towed({ x: 100, z: 100 });
+    r.mount();
+    r.drive(300, 300);
+    expect(r.q).toMatchObject({ x: 100, z: 100, carried: false });
+    const none = towed({ stored: true, x: 500, z: 500 });
+    none.mount();
+    expect(none.q.carried).toBe(false);
+    const bare = rig(['earlMaps', 'dozerKey', 'dozerBattery']);
+    expect(() => bare.bus.emit('dozer:mounted')).not.toThrow();
+  });
+
+  it('off the machine on the way, it is stood behind it; back on, it comes along again', () => {
+    const r = towed({ x: 488, z: 490 });
+    r.mount();
+    r.drive(300, 300);
+    r.dozer.riding = false;
+    r.player.riding = null;
+    r.tick(0.05);
+    expect(r.q.carried).toBe(false);
+    expect(r.q.placed).toBe(1);
+    expect(Math.hypot(r.q.x - r.dozer.x, r.q.z - r.dozer.z)).toBeLessThan(5);
+    r.mount();
+    expect(r.q.carried).toBe(true);
+  });
+
+  it('follows by its nose, and never swings round into the machine backing up', () => {
+    const at = { x: 0.4, z: 3, heading: 0 };
+    let hitch = { x: 0, z: 0 };
+    for (let i = 0; i < 100; i++) {
+      hitch = { x: 0, z: i * 0.05 }; // straight back at it
+      towStep(at, hitch, 0, T.reach, T.swing);
+      expect(Math.hypot(at.x - hitch.x, at.z - hitch.z)).toBeCloseTo(T.reach);
+      expect(Math.abs(at.heading)).toBeLessThanOrEqual(T.swing + 1e-9);
+      expect(at.z).toBeGreaterThan(hitch.z);
+    }
   });
 });

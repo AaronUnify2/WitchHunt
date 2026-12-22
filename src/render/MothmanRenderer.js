@@ -7,14 +7,15 @@
 // { active, x, y, z, facing, state, timer, flap (radians, the wingbeat's
 // phase: his own if left out), pitch, roll (radians, on top of the pose's:
 // climbing, diving, banking), look (radians: his head turned toward
-// something, from straight ahead), flash, seed }.
+// something, from straight ahead), eyes (x their glow: a wind-up), flash, seed }.
 //
 // Standing states take x, y, z as his feet; flying ones (FLYING) as the
 // middle of his body, which he pitches and banks about.
 //
 // States, posed procedurally and blended:
 //  - stand: wings closed behind him like a cloak, breathing, watching;
-//  - mantle: wings thrown wide (the eye-spots), claws out, the screech;
+//  - mantle: wings thrown wide (the eye-spots), claws out, the screech (beat: -1 to 1, beating them where he stands);
+//  - rear, rake: up tall with both hands over his head; both brought down in front of him (the cave);
 //  - perch: landed in a crouch, wings half open, knuckles down;
 //  - cling: flat to a wall or trunk, limbs splayed, the head turned right
 //    round to look back over his shoulder;
@@ -136,7 +137,7 @@ export class MothmanRenderer {
       let glow = 1 + c.eyePulse * Math.sin(this.time * c.eyePulseHz * Math.PI * 2);
       if (m.state === 'corpse') glow = 0;
       else if (m.state === 'dying') glow *= Math.max(0, 1 - (m.timer ?? 0) / c.deathSeconds);
-      one.uniforms.uGlow.value = glow;
+      one.uniforms.uGlow.value = glow * (m.eyes ?? 1);
       one.mesh.visible = true;
     }
     for (let i = n; i < this.pool.length; i++) this.pool[i].mesh.visible = false;
@@ -182,7 +183,8 @@ export class MothmanRenderer {
       case 'mantle': {
         // Wings thrown wide and cupped forward, shivering; claws out; the head thrust at you.
         const shiver = Math.sin(t * 31) * 0.035;
-        wings(0, -0.28 + shiver, -0.12, -0.18 + shiver, -0.2 - shiver, 0.1);
+        const beat = (m.beat ?? 0) * 0.75;
+        wings(0, -0.28 + shiver + beat, -0.12, -0.18 + shiver + beat * 0.5, -0.2 - shiver + beat, 0.1);
         set('spine', 0.22);
         set('chest', 0.12);
         set('neck', 0.3 + Math.sin(t * 23) * 0.03, look);
@@ -196,6 +198,41 @@ export class MothmanRenderer {
         }
         antennae(-0.5, 0.12);
         p[ROOT_Y] = -0.06;
+        break;
+      }
+      case 'rear': {
+        // Drawn up as tall as he goes, both hands back over his head, the wings half up behind them.
+        const shiver = Math.sin(t * 29) * 0.03;
+        wings(0, 0.25 + shiver, -0.35, 0.1, 0.35 - shiver, 0);
+        set('spine', -0.22);
+        set('chest', -0.12);
+        set('neck', 0.35, look);
+        for (const [n, s] of SIDES) {
+          arm(n, s, 2.75, 0.35, 0.7);
+          set(`wrist${n}`, 0.5, 0, 0);
+          set(`hip${n}`, -0.05, 0, s * 0.16);
+          set(`knee${n}`, 0.1);
+        }
+        antennae(-0.4, 0.1);
+        p[ROOT_Y] = 0.04;
+        break;
+      }
+      case 'rake': {
+        // Both brought down in front of him, his whole weight behind them; the wings thrown up and back.
+        wings(0, 0.7, -0.1, 0.35, 0.85, 0.2);
+        set('hips', 0.35);
+        set('spine', 0.6);
+        set('chest', 0.3);
+        set('neck', -0.75, look);
+        for (const [n, s] of SIDES) {
+          arm(n, s, 0.75, 0.1, 0.12);
+          set(`wrist${n}`, -0.5, 0, 0);
+          set(`hip${n}`, n === 'R' ? -1.0 : 0.25, 0, s * 0.14);
+          set(`knee${n}`, n === 'R' ? 1.2 : 0.5);
+          set(`ankle${n}`, -0.3);
+        }
+        antennae(0.4);
+        p[ROOT_Y] = -0.22;
         break;
       }
       case 'perch': {

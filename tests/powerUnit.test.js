@@ -44,3 +44,48 @@ describe('one power unit (Session 20)', () => {
     expect(config.alienQuad.power.capacity).toBe(1000); // 10 batteries
   });
 });
+
+describe("the ship's core refills the fence", () => {
+  const R = config.station.power.cells.shipCore.refill;
+
+  it('nothing comes back without it', () => {
+    const s = station();
+    s.drain(1e6);
+    expect(s.refill(600)).toBe(0);
+    s.fitPowerCell('planeCell');
+    s.drain(1e6);
+    s.refill(600);
+    expect(s.charge).toBe(0);
+  });
+
+  it('flat to full in about a day, and no further', () => {
+    const s = station();
+    s.fitPowerCell('shipCore');
+    expect(s.capacity).toBe(3000);
+    s.drain(1e6);
+    const day = config.clock.phases.filter((p) => p.name !== 'night').reduce((n, p) => n + p.seconds, 0);
+    for (let t = 0; t < day / 2; t++) s.refill(1);
+    expect(s.charge / s.capacity).toBeCloseTo(0.5, 1);
+    for (let t = 0; t < day / 2 + 1; t++) s.refill(1);
+    expect(s.charge).toBeCloseTo(s.capacity);
+    s.refill(600);
+    expect(s.charge).toBe(s.capacity);
+  });
+
+  it("flattened by the mega night, it's up to the Mothman again well before the next dark, no batteries", () => {
+    const s = station();
+    s.fitPowerCell('shipCore');
+    s.drain(1e6);
+    const daylight = config.clock.phases.find((p) => p.name === 'day').seconds;
+    for (let t = 0; t < daylight * 0.75; t++) s.refill(1);
+    expect(s.charge).toBeGreaterThan(s.capacity * config.bugZapper.needCharge);
+  });
+
+  it('the night gives none of it back', () => {
+    const s = station();
+    s.fitPowerCell('shipCore');
+    s.drain(2000);
+    s.refill(360, R.night);
+    expect(s.charge).toBe(1000);
+  });
+});

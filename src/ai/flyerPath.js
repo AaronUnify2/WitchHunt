@@ -47,3 +47,27 @@ export function climbEnd(p, v, ty, distance, height) {
 export function nextMove(script, index) {
   return index < script.length ? script[index] : 'leave';
 }
+
+// The bug-zapper night's dive: a straight line from p to `up` metres over mark, and on past it a little. Fills out
+// with the way ({ x, y, z }, a unit vector) and how far (left).
+export function lineDive(p, mark, up, out) {
+  const dx = mark.x - p.x;
+  const dy = mark.y + up - p.y;
+  const dz = mark.z - p.z;
+  const d = Math.hypot(dx, dy, dz) || 1;
+  out.x = dx / d;
+  out.y = dy / d;
+  out.z = dz / d;
+  out.left = d + 0.4;
+  return out;
+}
+
+// Did something going from a to b (this frame) come within r of (x, y, z)?
+export function passedWithin(a, b, x, y, z, r) {
+  const ex = b.x - a.x;
+  const ey = b.y - a.y;
+  const ez = b.z - a.z;
+  const len2 = ex * ex + ey * ey + ez * ez;
+  const t = len2 > 1e-9 ? Math.max(0, Math.min(1, ((x - a.x) * ex + (y - a.y) * ey + (z - a.z) * ez) / len2)) : 0;
+  return Math.hypot(x - a.x - ex * t, y - a.y - ey * t, z - a.z - ez * t) < r;
+}

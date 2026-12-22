@@ -323,7 +323,7 @@ export class Player {
     const flat = Math.hypot(this.velocity.x, this.velocity.z);
     const wide = this.dashing ? this.dashFov ?? 1 : this.sprinting && !this.riding && flat > c.walkSpeed ? c.sprintFov ?? 1 : 1;
     this.sprintFov += (wide - this.sprintFov) * Math.min(1, (this.dashing ? 16 : 5) * dt);
-    const fov = this.renderCfg.fov * this.fovMultiplier * this.sprintFov;
+    const fov = this.fovHeld ?? this.renderCfg.fov * this.fovMultiplier * this.sprintFov; // fovHeld: a cutscene's, the world running on under it
     if (Math.abs(this.camera.fov - fov) > 1e-3) {
       this.camera.fov = fov;
       this.camera.updateProjectionMatrix();

@@ -3,12 +3,14 @@ import { describe, it, expect } from 'vitest';
 import { config } from '../src/config.js';
 import { CAVE, CAVE_SECTIONS, halfAt, confine, caveBlocks, sectionAt } from '../src/world/bigfootCaveShape.js';
 import { buildBigfootCave } from '../src/render/bigfootCaveModel.js';
-import { freedPose, crawlStep, burySpotIn, CAVE_FLAGS } from '../src/encounters/BigfootCave.js';
+import { BigfootCave, freedPose, burySpotIn, CAVE_FLAGS } from '../src/encounters/BigfootCave.js';
 import { zoneOf } from '../src/base/stationLayout.js';
 import { StationState } from '../src/base/StationState.js';
 import { laterFlags, STORY_POINTS } from '../src/debug/storyStart.js';
 import dialogue from '../src/data/dialogue.json';
 import progress from '../src/data/progress.json';
+import cutscenes from '../src/data/cutscenes.json';
+import { EventBus } from '../src/core/EventBus.js';
 
 const C = config.bigfootCave;
 
@@ -50,20 +52,7 @@ describe("the cave's shape", () => {
   });
 });
 
-describe('the fight and the freeing', () => {
-  it('the wounded Mothman drags itself at Tom and stops short of him, inside the last chamber', () => {
-    const M = C.mothman;
-    let m = { x: 1.5, z: 55 };
-    const tom = { x: 0, z: 46 };
-    for (let i = 0; i < 400; i++) m = crawlStep(m, tom, 0.05, M.crawl, M.reach);
-    expect(m.close).toBe(true);
-    expect(Math.hypot(m.x - tom.x, m.z - tom.z)).toBeCloseTo(M.reach, 0);
-    // Tom back in the throat: it doesn't follow out of the lair
-    let n = { x: 0, z: 47 };
-    for (let i = 0; i < 400; i++) n = crawlStep(n, { x: 0, z: 30 }, 0.05, M.crawl, M.reach);
-    expect(n.z).toBeGreaterThanOrEqual(45.5);
-  });
-
+describe('the freeing', () => {
   it('Bigfoot slumps, kneels, stands, then holds the Blessing out', () => {
     const f = C.freed;
     expect(freedPose(0.1, f)).toBe('slump');
@@ -82,6 +71,155 @@ describe('the fight and the freeing', () => {
     expect(config.station.security.blessing).toBe(20);
     expect(before === null || typeof before === 'number').toBe(true);
     expect(list === null || Array.isArray(list) || typeof list === 'object').toBe(true);
+  });
+});
+
+describe('the last chamber', () => {
+  // The encounter without its drawing: Tom, the interior, and what it asks of the rest.
+  function rig({ flags = ['mothmanZapped'], scene = null } = {}) {
+    const bus = new EventBus();
+    const set = new Set(flags);
+    const seen = { scenes: [], checkpoints: [], hurt: [], hatched: 0, pours: 0 };
+    bus.on('checkpoint:here', (c) => seen.checkpoints.push(c));
+    const cave = new BigfootCave(config, bus);
+    const player = { position: { x: 100, y: 0, z: 200 }, pushes: [], push: (...v) => player.pushes.push(v) };
+    let def = null;
+    const interiors = { id: null, define: (d) => (def = d), enter: (id) => ((interiors.id = id), def.onEnter(), true), leave: () => (interiors.id = null) };
+    const shield = { has: true, up: false, charge: 40, cfg: config.alienShield };
+    cave.init({
+      world: { ground: { heightAt: () => 7 } },
+      roadNorth: { layout: { mouth: { x: 100, z: 200 } }, brushCleared: true },
+      interiors,
+      player,
+      combat: { weapons: { extraTargets: [] }, alienShield: shield, hurtPlayer: (d) => seen.hurt.push(d) },
+      beetles: { update() {}, spawn: () => seen.hatched++, clear() {} },
+      cutscenes: { liveTargets: new Map(), play: (id, o) => (seen.scenes.push({ id, ...o }), scene ? scene(o) : o.onDone(), true) },
+      progress: { has: (f) => set.has(f), setFlag: (f, v = true) => (v ? set.add(f) : set.delete(f)) },
+      rng: () => 0.5,
+    });
+    // What load() would have built.
+    const none = { off() {}, eyes() {}, spot() {}, glow() {}, burn() {}, snuff() {}, update() {}, k: 0, pour: () => seen.pours++ };
+    cave.floorY = -80;
+    cave.model = { eggs: [{ x: 5, z: 25 }, { x: 6.5, z: 47 }, { x: -7, z: 58 }] };
+    cave.moth = { active: true, x: 0, y: -80, z: 0, state: 'corpse', flash: 0, timer: 0 };
+    cave.big = { state: 'bound' };
+    cave.gaze = cave.green = cave.feed = cave.fire = none;
+    cave.deep = cave.shineK = 0;
+    cave.shine = {};
+    cave.draw = () => {};
+    const to = (x, z) => Object.assign(player.position, { x: 100 + x, z: 200 + z });
+    const run = (s) => {
+      for (let i = 0; i < s * 30; i++) cave.update(1 / 30, null, true, false);
+    };
+    return { cave, bus, player, seen, shield, set, to, run };
+  }
+
+  it('a checkpoint at the mouth on the way in, till he is dead', () => {
+    const r = rig();
+    r.cave.enter();
+    expect(r.seen.checkpoints).toEqual([{ label: 'the cave', x: 100, z: 200, yaw: 0 }]);
+    r.cave.leave();
+    r.set.add('mothmanDead');
+    r.cave.enter();
+    expect(r.seen.checkpoints.length).toBe(1);
+  });
+
+  it("she's over him as Tom comes in, once; then he's up and at him", () => {
+    let done = null;
+    const r = rig({ scene: (o) => (done = o.onDone) });
+    r.cave.enter();
+    r.cave.resetFight();
+    r.to(0, 43);
+    r.run(0.5);
+    expect(r.cave.stage).toBe('lying');
+    expect(r.cave.target.targetable).toBe(false);
+    r.to(0, 45.4);
+    r.run(0.1);
+    expect(r.seen.scenes.map((s) => s.id)).toEqual(['cave.lair']);
+    const { caveMoth, caveHer } = r.seen.scenes[0].anchors;
+    expect(caveMoth.dy).toBe(-87); // on the cave's floor, not the hill's over it
+    expect(caveHer.z - caveMoth.z).toBeCloseTo(C.raise.herBack);
+    r.run(2); // nothing's at him while it plays
+    expect(r.seen.hurt).toEqual([]);
+    expect(r.cave.target.targetable).toBe(false);
+    done();
+    expect(r.cave.stage).toBe('fight');
+    expect(r.cave.target.targetable).toBe(true);
+    // Out and back in: he's on his feet already.
+    r.cave.resetFight();
+    r.run(0.1);
+    expect(r.seen.scenes.length).toBe(1);
+    expect(r.cave.stage).toBe('fight');
+  });
+
+  it("the chamber's own eggs wait for his shriek; the others hatch as Tom passes", () => {
+    const r = rig();
+    r.cave.enter();
+    r.cave.resetFight();
+    r.to(4, 25);
+    r.run(0.1);
+    expect(r.seen.hatched).toBe(C.hatch);
+    r.to(5, 47);
+    r.run(0.1);
+    expect(r.seen.hatched).toBe(C.hatch);
+    r.cave.brood();
+    expect(r.seen.hatched).toBe(C.hatch * 2);
+  });
+
+  it('a beetle killed in there puts a little back in the shield, and never past full', () => {
+    const r = rig();
+    const beetle = { x: 101, z: 230 };
+    r.bus.emit('beetle:killed', { beetle });
+    expect(r.shield.charge).toBe(40); // (the mine's)
+    r.cave.enter();
+    r.bus.emit('beetle:killed', { beetle });
+    expect(r.shield.charge).toBe(40 + C.beetleCharge);
+    expect(r.seen.pours).toBe(1);
+    r.shield.charge = 98;
+    r.bus.emit('beetle:killed', { beetle });
+    expect(r.shield.charge).toBe(100);
+  });
+
+  it('shot down to nothing, he is dead for good', () => {
+    const r = rig();
+    r.cave.enter();
+    r.cave.resetFight();
+    r.to(0, 46);
+    r.run(0.1);
+    r.cave.fight.broods = C.mothman.broodAt.length;
+    r.cave.fight.go('leap', 'windup', 1);
+    expect(r.cave.target.takeHit(1e6, 'body')).toBe(true);
+    expect(r.set.has('mothmanDead')).toBe(true);
+    expect(r.cave.target.targetable).toBe(false);
+    r.run(3);
+    expect(r.seen.hurt).toEqual([]);
+  });
+
+  it('nothing in there says what to do but its prompts, a few words each', () => {
+    const r = rig();
+    r.cave.enter();
+    r.cave.resetFight();
+    const prompts = [];
+    r.to(0, 1);
+    prompts.push(r.cave.pick('X').prompt);
+    r.to(CAVE.cocoon.x, CAVE.cocoon.z - 2);
+    expect(r.cave.pick('X')).toBe(null); // not while he's alive
+    r.set.add('mothmanDead');
+    prompts.push(r.cave.pick('X').prompt);
+    for (const p of prompts) expect(p.split(' ').length).toBeLessThanOrEqual(6);
+  });
+
+  it('the scene is hers from the night of the flares: the same arms, the same look, no words', () => {
+    const list = cutscenes.cutscenes;
+    for (const id of ['zapper.flares', 'cave.lair']) {
+      const c = list.find((x) => x.id === id);
+      expect(c.duration).toBeLessThan(10);
+      expect(c.tracks.some((t) => t.do === 'line')).toBe(false);
+      const poses = c.tracks.filter((t) => t.do === 'pose' && t.actor === 'her').map((t) => t.pose);
+      expect(poses).toEqual(['summon', 'stand']);
+      expect(c.tracks.filter((t) => t.do === 'sfx' && t.sfx.startsWith('witch')).map((t) => t.sfx)).toEqual(['witchSummon', 'witchRush']);
+      expect(c.tracks.some((t) => t.do === 'hide' && t.actor === 'her')).toBe(true);
+    }
   });
 });
 
