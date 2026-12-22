@@ -11,12 +11,20 @@
 // gun, so real lighting would blow it out. Instead the colours are tinted
 // each frame by the sky's ambient and sun/moon light (dark at night, full
 // colour by day), a warm fill from the torch and the muzzle flash.
+//
+// Dec 22: Tom's hands and sleeves are on it (Arms.js, hands.js), it lowers at
+// a sprint and trails the view (gunMotion.js), and spent cases come out of it
+// (SpentCases.js).
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { weaponBob } from './stride.js';
+import { Arms, reloadSeat } from './Arms.js';
+import { SpentCases } from './SpentCases.js';
+import { GunLag, stepLower, gunCanDrop, boltPose, pumpBack } from './gunMotion.js';
 
 const DEG_TO_RAD = Math.PI / 180;
+const FORWARD_AXIS = new THREE.Vector3(0, 0, 1); // the bolt turns about it
 
 // Session 10b: the shovel's slash trail (Aaron: "a Fruit Ninja style
 // slice"). A ribbon across the view, revealed head-first as the blade
@@ -258,6 +266,17 @@ export class ViewModel {
     this.woodMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, map: this.grain, fog: false });
     this.root = new THREE.Group();
     camera.add(this.root);
+    this.arms = new Arms(this.cfg.hands, this.root, this.material);
+    this.cases = new SpentCases(this.cfg.cases, camera.parent ?? camera, this.material.color);
+    this.casePending = -1; // seconds after the shot at which its case leaves the gun (-1: none)
+    this.caseAt = new THREE.Vector3();
+    this.axes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    this.lag = new GunLag(this.cfg.lag);
+    this.lower = 0; // 0 up, 1 lowered at a sprint
+    this.tilt = 0; // 1: held up to be reloaded
+    this.boltNow = { hand: 0, lift: 0, back: 0 };
+    this.pose = { zoom: 0, drop: 0, pump: 0, bolt: null, knob: new THREE.Vector3(), reload: null };
+    this.reloadNow = { p: 0, style: '' };
     this.models = {
       rifle: this.buildRifle(),
       shotgun: this.buildShotgun(),
@@ -348,9 +367,6 @@ export class ViewModel {
       [box(0.004, 0.022, 0.006, DARK_STEEL), 0, 0.024, f(0.9)], // front sight post
       [box(0.016, 0.006, 0.014, DARK_STEEL), 0, 0.016, f(0.9)], // its ramp
       [box(0.022, 0.012, 0.012, DARK_STEEL), 0, 0.028, f(0.42)], // rear sight
-      [rod(0.006, 0.03, STEEL), 0.022, 0.012, f(0.27)], // bolt body (handle root)
-      [shade(new THREE.CylinderGeometry(0.004, 0.004, 0.04, 6).rotateZ(-1.1), STEEL), 0.038, 0.002, f(0.27)], // bolt handle
-      [ball(0.0075, STEEL), 0.055, -0.008, f(0.27)], // bolt knob
       [box(0.03, 0.006, 0.09, DARK_STEEL), 0, -0.062, f(0.33)], // floorplate
       [box(0.004, 0.026, 0.004, DARK_STEEL), 0, -0.05, f(0.255)], // trigger
       [box(0.012, 0.004, 0.06, DARK_STEEL), 0, -0.07, f(0.255)], // trigger guard (bottom)
@@ -359,7 +375,24 @@ export class ViewModel {
       [box(0.006, 0.012, 0.012, DARK_STEEL), 0, -0.1, f(0.07)], // sling swivel (butt)
       [box(0.006, 0.012, 0.012, DARK_STEEL), 0, -0.064, f(0.55)], // sling swivel (fore-end)
     ], group);
-    return { group, muzzle: new THREE.Vector3(0, 0.006, f(0.93)) };
+    const bolt = this.boltMesh(group, f, 0.27, new THREE.Vector3(0.055, -0.014, 0), [
+      [shade(new THREE.CylinderGeometry(0.004, 0.004, 0.04, 6).rotateZ(1.025), STEEL), 0.038, -0.004, f(0.27)], // bolt handle
+      [ball(0.0075, STEEL), 0.055, -0.014, f(0.27)], // bolt knob
+    ]);
+    return { group, muzzle: new THREE.Vector3(0, 0.006, f(0.93)), bolt };
+  }
+
+  // Dec 22: the bolt, its own mesh, turning and sliding on the receiver's axis (0.006 up): its body runs
+  // inside the receiver, so it shows as it's drawn back. parts: the handle and knob, about that axis.
+  boltMesh(group, f, at, knob, parts) {
+    const bolt = this.mesh([
+      [rod(0.0105, 0.11, STEEL, 10), 0, 0, f(at + 0.02)],
+      [rod(0.006, 0.03, STEEL), 0.022, 0.006, f(at)], // the handle's root
+      ...parts,
+    ], group);
+    bolt.position.y = 0.006;
+    bolt.knob = knob; // from the axis
+    return bolt;
   }
 
   // The pump shotgun. Butt at z = 0.24, muzzle at z = -0.63.
@@ -418,9 +451,6 @@ export class ViewModel {
       [shade(new THREE.CylinderGeometry(0.008, 0.008, 0.016, 10).rotateZ(Math.PI / 2), DARK_STEEL), 0.018, scopeY, f(0.36)], // windage turret
       [box(0.03, 0.04, 0.014, BLUED), 0, 0.033, f(0.3)], // rear ring and base
       [box(0.03, 0.04, 0.014, BLUED), 0, 0.033, f(0.42)], // front ring and base
-      [rod(0.006, 0.03, STEEL), 0.022, 0.012, f(0.28)], // bolt body
-      [shade(new THREE.CylinderGeometry(0.004, 0.004, 0.045, 6).rotateZ(-1.2), STEEL), 0.04, 0.0, f(0.28)], // bolt handle (bent down under the scope)
-      [ball(0.008, STEEL), 0.06, -0.011, f(0.28)], // bolt knob
       [box(0.03, 0.006, 0.08, DARK_STEEL), 0, -0.065, f(0.36)], // floorplate
       [box(0.004, 0.026, 0.004, DARK_STEEL), 0, -0.052, f(0.27)], // trigger
       [box(0.012, 0.004, 0.06, DARK_STEEL), 0, -0.072, f(0.27)], // trigger guard
@@ -429,7 +459,11 @@ export class ViewModel {
       [box(0.006, 0.012, 0.012, DARK_STEEL), 0, -0.1, f(0.07)], // sling swivels
       [box(0.006, 0.012, 0.012, DARK_STEEL), 0, -0.066, f(0.58)],
     ], group);
-    return { group, muzzle: new THREE.Vector3(0, 0.006, f(1.02)) };
+    const bolt = this.boltMesh(group, f, 0.28, new THREE.Vector3(0.06, -0.017, 0), [
+      [shade(new THREE.CylinderGeometry(0.004, 0.004, 0.045, 6).rotateZ(1.03), STEEL), 0.04, -0.006, f(0.28)], // bolt handle (bent down under the scope)
+      [ball(0.008, STEEL), 0.06, -0.017, f(0.28)], // bolt knob
+    ]);
+    return { group, muzzle: new THREE.Vector3(0, 0.006, f(1.02)), bolt };
   }
 
   // ---- Session 10b: the pistol, SMG, semi-auto rifle and auto shotgun ----
@@ -678,7 +712,7 @@ export class ViewModel {
     spark.visible = false;
     stick.add(spark);
     this.sparkMaterial = sparkMat;
-    return { group, stick, fuse, spark };
+    return { group, stick, fuse, spark, hold: stick };
   }
 
   // M7: the remote detonator: a grey box, a stubby aerial and a red button.
@@ -720,6 +754,9 @@ export class ViewModel {
     // Session 15b (Aaron): digging up a sigil: the shovel, driven in and levered, whatever's in hand.
     if (this.digging) {
       this.updateDig(dt);
+      Object.assign(this.pose, { zoom: 0, drop: 0, pump: 0, bolt: null, reload: null });
+      this.arms.update(dt, 'shovel', this.models.shovel.group, this.pose);
+      this.cases.update(dt);
       return;
     }
     if (this.dugLast) {
@@ -732,6 +769,7 @@ export class ViewModel {
       if (this.current) this.models[this.current].group.visible = false;
       this.models[id].group.visible = true;
       this.current = id;
+      this.casePending = -1;
     }
     const model = this.models[id];
     const g = model.group;
@@ -762,19 +800,18 @@ export class ViewModel {
     this.kick -= this.kick * Math.min(1, c.kickRecover * dt);
 
     const drop = (1 - weapons.switchProgress) * c.switchDrop;
-    const s = weapons.state;
-    const dip = s.reloading ? Math.sin(Math.min(1, s.reloadProgress) * Math.PI) * c.reloadDip : 0;
-    const dipHold = s.reloading && s.cfg.reloadStyle === 'magazine' ? c.reloadDip * 0.6 : dip;
-
     g.position.set(base.x + swayX, base.y + swayY - drop, base.z + this.kick * c.kickBack);
-    g.rotation.set(this.kick * c.kickRotate - dipHold, 0, 0);
+    g.rotation.set(this.kick * c.kickRotate, 0, 0);
 
     if (id === 'dynamite') this.updateDynamite(model, g);
     if (id === 'chainsaw') this.updateSaw(model, g);
     if (melee && weapons.weapon.swing === 'smash') this.updateSmash(g, weapons);
     else if (melee) this.updateSwing(g, weapons);
     else this.slash.visible = false;
-    if (model.pump) model.pump.position.z = -0.3 + Math.max(0, Math.sin(Math.min(1, weapons.shotTime / weapons.weapon.fireInterval) * Math.PI)) * 0.08;
+    const pumped = model.pump ? pumpBack(weapons.shotTime, c.pump) * c.pump.travel : 0;
+    if (model.pump) model.pump.position.z = -0.3 + pumped;
+    this.updateMotion(dt, weapons, player, g, id, melee);
+    this.updateWork(dt, weapons, player, model, id, pumped, drop);
 
     // Muzzle flash: a quick additive card at the barrel's end.
     const flashOn = !melee && Boolean(model.muzzle) && weapons.shotTime < c.muzzleFlashSeconds; // Session 27: not off a stick of dynamite
@@ -787,6 +824,100 @@ export class ViewModel {
       const scale = 0.8 + Math.random() * 0.6; // cosmetic only
       this.flash.scale.setScalar(scale);
     }
+  }
+
+  // Dec 22 (audit M4, W10): lowered across him at a sprint, held up to be reloaded, and trailing the view as he turns.
+  updateMotion(dt, weapons, player, g, id, melee) {
+    const sp = this.cfg.sprintPose;
+    const l = this.cfg.lag;
+    if (!this.root.visible) {
+      // A cutscene, a ride: nothing to trail, and it's up when we're back.
+      this.lag.reset();
+      this.lower = 0;
+      this.tilt = 0;
+      return;
+    }
+    this.lower = stepLower(this.lower, gunCanDrop(player, weapons, sp), dt, sp);
+    if (this.lower > 0) {
+      const k = smooth(this.lower);
+      const p = melee ? sp.melee : sp.shortIds.includes(id) ? sp.short : sp.long;
+      g.position.x += p.x * k;
+      g.position.y += p.y * k;
+      g.position.z += p.z * k;
+      g.rotation.x += p.pitch * k;
+      g.rotation.y += p.yaw * k;
+      g.rotation.z += p.roll * k;
+    }
+    const rl = this.cfg.reloadPose;
+    const s = weapons.state;
+    this.tilt = s.reloading ? Math.min(1, this.tilt + dt / rl.seconds) : Math.max(0, this.tilt - dt / rl.seconds);
+    if (this.tilt > 0) {
+      const k = smooth(this.tilt);
+      const p = sp.shortIds.includes(id) ? rl.short : rl.long;
+      const push = s.reloading ? rl.push * Math.max(0, 1 - Math.abs(s.reloadProgress - reloadSeat(s.cfg.reloadStyle)) / 0.08) : 0;
+      g.position.x += p.x * k;
+      g.position.y += p.y * k;
+      g.position.z += p.z * k;
+      g.rotation.x += p.pitch * k + push;
+      g.rotation.y += p.yaw * k;
+      g.rotation.z += p.roll * k;
+    }
+    this.lag.step(player.yaw, player.pitch, dt);
+    const share = 1 + (l.aim - 1) * weapons.zoom;
+    const yaw = this.lag.yaw * share;
+    const pitch = this.lag.pitch * share;
+    g.rotation.y += yaw;
+    g.rotation.x += pitch;
+    g.rotation.z -= yaw * l.roll;
+    g.position.x -= yaw * l.shift;
+    g.position.y += pitch * l.shift;
+  }
+
+  // Dec 22 (audit G2, W11): the bolt, his hands, and the spent case.
+  updateWork(dt, weapons, player, model, id, pumped, drop) {
+    const c = this.cfg;
+    const w = weapons.weapon;
+    const s = weapons.state;
+    const p = this.pose;
+    p.zoom = weapons.zoom;
+    p.drop = drop;
+    p.pump = pumped;
+    p.bolt = null;
+    if (model.bolt) {
+      p.bolt = boltPose(s.reloading ? Infinity : weapons.shotTime, w.fireInterval, c.bolt, this.boltNow);
+      model.bolt.rotation.z = p.bolt.lift * c.bolt.turn;
+      model.bolt.position.z = p.bolt.back * c.bolt.travel;
+      model.group.position.y += c.bolt.aim.y * p.bolt.hand * p.zoom;
+      model.group.position.z += c.bolt.aim.z * p.bolt.hand * p.zoom;
+      const k = model.bolt.knob;
+      p.knob.copy(k).applyAxisAngle(FORWARD_AXIS, model.bolt.rotation.z).sub(k);
+      p.knob.z += model.bolt.position.z;
+    }
+    p.reload = null;
+    if (s.reloading) {
+      p.reload = this.reloadNow;
+      p.reload.p = s.reloadProgress;
+      p.reload.style = s.cfg.reloadStyle;
+    }
+    this.arms.update(dt, id, model.hold ?? model.group, p);
+    // The case: as the bolt's drawn back, the pump's back, or with the shot.
+    const port = c.cases.ports[id];
+    if (weapons.shotTime === 0 && port) this.casePending = port.on === 'bolt' ? c.bolt.open * w.fireInterval : port.on === 'pump' ? c.pump.back : 0;
+    if (port && this.casePending >= 0 && weapons.shotTime >= this.casePending) {
+      this.casePending = -1;
+      if (model.group.visible && this.root.visible) this.throwCase(port, model.group, player);
+    }
+    this.cases.update(dt);
+  }
+
+  throwCase(port, group, player) {
+    const cam = this.root.parent;
+    const at = this.caseAt.fromArray(port.at);
+    group.updateMatrix();
+    at.applyMatrix4(group.matrix).applyMatrix4(cam.matrixWorld);
+    cam.matrixWorld.extractBasis(...this.axes);
+    const floor = !player.platform && player.ground ? player.ground.heightAt(at.x, at.z) : player.position.y;
+    this.cases.eject(port.kind, at, ...this.axes, player.velocity.x, player.velocity.z, floor);
   }
 
   // Session 15b: the dig. Blade down in front; each stroke drives it in
@@ -950,6 +1081,8 @@ export class ViewModel {
   }
 
   dispose() {
+    this.cases.dispose();
+    this.arms.dispose();
     this.root.traverse((o) => o.geometry?.dispose());
     this.root.removeFromParent();
     this.material.dispose();
