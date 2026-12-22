@@ -75,7 +75,7 @@
 | 1040 | **What the four parts are called.** | Just PART TWO, PART THREE, PART FOUR, for four seconds as each begins. | `config.release.partCard` |
 | 1041 | **When you're put back if you die aboard.** | On the first deck with the band on; or at the core before you pull it (so the elite comes again). | `Mothership.checkpoint` |
 | 1042 | **What the band starts with.** | Half full. The guard's the only one who hands you anything. | `config.mothership.guard.charge` |
-| 1043 | **What a kill's worth, and the prices.** | One of the dead 1, a bigger thing more; the first upgrade is 100, then 250, then 400. The elite always brings it up to the next one, so you come home able to buy. | `config.alienShield.drink`, `prices` |
+| 1043 | **What a kill's worth, and the prices.** | One of the dead 2, a Hollow 15, a mutant 12; the first upgrade is 100, then 250, then 400. The elite always brings it up to the next one, so you come home able to buy. | `config.alienShield.drink`, `prices` |
 | 1044 | **One of each upgrade.** The hook, the better shield (as it bursts, everything near is thrown back), the better flit (straight through a mutant). | All three can be had by the end. Any others you want? | `config.alienShield.upgrades` |
 | 1045 | **The elite's name on its bar.** | THE MARSHAL, after their own Western. Too close to a joke? | `config.mothership.elite.name` |
 | 1046 | **The elite's look.** | A head taller than the rest, an old leather gun belt over the plate. No hat, no star. | `src/render/eliteModel.js` |
