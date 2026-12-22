@@ -113,7 +113,7 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 - [x] **G6. The gusts move the trees.** S. The gust sound plays and nothing stirs; the wind in the trees' shader rises with it.
 - [x] **G7. Clouds.** S. The sky's a plain gradient: thin moving cloud by day, across the moon by night.
 - [x] **G8. Breath in the cold** at night and dawn: Tom's, faintly. S.
-- [ ] **G9. Pale things under the torch** (the bleaching just fixed on the family): a check of the other people and props up close. S.
+- [x] **G9. Pale things under the torch** (the bleaching just fixed on the family): a check of the other people and props up close. S.
 
 ## 9. Story and text (no new lines; those are below, for him)
 

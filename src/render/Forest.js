@@ -256,15 +256,17 @@ export class Forest {
   }
 
   // Dec 22: a gust of wind through the trees and the grass (it blew only in the sound). strength 0..1.
-  gust(strength = 1, seconds = this.cfg.gust.seconds) {
-    Object.assign(this.wind, { t: 0, seconds, strength });
+  // peak: seconds in when it's at its height (the sound's own loudest moment), if that's known.
+  gust(strength = 1, seconds = this.cfg.gust.seconds, peak = null) {
+    const rise = peak === null ? this.cfg.gust.rise : Math.min(0.85, Math.max(0.1, peak / seconds));
+    Object.assign(this.wind, { t: 0, seconds, strength, rise });
   }
 
   updateWind(dt) {
     const w = this.wind;
     if (w.seconds > 0) {
       w.t += dt;
-      w.level = w.strength * gustLevel(w.t, w.seconds, this.cfg.gust.rise);
+      w.level = w.strength * gustLevel(w.t, w.seconds, w.rise);
       if (w.t >= w.seconds) w.seconds = 0;
     }
     this.uniforms.uGust.value = w.level;
