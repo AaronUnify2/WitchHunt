@@ -147,7 +147,7 @@ body {
   top: var(--safe);
   left: 50%;
   transform: translateX(-50%);
-  width: min(44vw, 40rem);
+  width: min(40vw, 40rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1386,8 +1386,9 @@ body.in-viewer .final-battle {
   z-index: 5;
 }
 
-/* Dec 22: with the HUD up they stand above the health and the pack, not over them. */
-.hud-up .subtitles {
+/* Dec 22: with the HUD up they stand above the health and the pack, not over them (a cutscene has neither: there
+   they stay under the picture). */
+body.hud-up:not(.in-cutscene) .subtitles {
   width: min(50vw, 760px);
   bottom: calc(var(--safe) + clamp(4.6rem, 15vmin, 8rem));
 }
