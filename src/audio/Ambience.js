@@ -10,14 +10,18 @@
 // All of it goes quiet in the CCTV-style cutscenes (Aaron: they're footage
 // from somewhere else) and while the game isn't running (the menu).
 // No file: that bed or call is silence (there were none before).
+//
+// Dec 22: a gust that's heard is told to the bus, for the trees: 'ambience:gust' { volume, seconds, swell, x, z }
+// (swell: how long till it's at its strongest; x, z: where it comes from).
 
 import { nightness } from './audioFiles.js';
 
 export class Ambience {
-  constructor(ambienceConfig, sfx, music) {
+  constructor(ambienceConfig, sfx, music, bus = null) {
     this.cfg = ambienceConfig;
     this.sfx = sfx;
     this.music = music;
+    this.bus = bus;
     this.beds = new Map(); // key -> { name, gain, src }
     this.callIn = this.pick(this.cfg.calls.every);
     this.gustIn = this.pick(this.cfg.gusts.every);
@@ -50,7 +54,8 @@ export class Ambience {
       }
       if (this.gustIn <= 0) {
         this.gustIn = this.pick(this.cfg.gusts.every);
-        this.call(this.cfg.gusts.name, this.cfg.gusts, state.listener);
+        const gust = this.call(this.cfg.gusts.name, this.cfg.gusts, state.listener);
+        if (gust) this.bus?.emit('ambience:gust', gust);
       }
     }
 
@@ -64,13 +69,16 @@ export class Ambience {
   }
 
   // A one-off from a random direction, some way off (only if there's a file for it: no stand-in).
+  // Returns what was played: { volume, seconds, swell, x, z }, or null.
   call(name, c, listener) {
-    if (!this.sfx.files.sfx[name] || !listener) return;
+    if (!this.sfx.files.sfx[name] || !listener) return null;
     const a = Math.random() * Math.PI * 2; // cosmetic: not gameplay
     const d = this.pick(c.distance ?? [20, 40]);
     const range = d * 3; // the fade with distance stays gentle (about half): it's meant to be heard
     const pos = { x: listener.x + Math.cos(a) * d, z: listener.z + Math.sin(a) * d, range };
-    this.sfx.playAt?.(name, pos, this.pick(c.volume));
+    const volume = this.pick(c.volume);
+    const played = this.sfx.playAt?.(name, pos, volume, this.sfx.ambienceBus);
+    return played ? { volume, seconds: played.seconds, swell: played.swell, x: pos.x, z: pos.z } : null;
   }
 
   // A bed toward a level (started when there's a file and a reason to hear it).
@@ -79,7 +87,7 @@ export class Ambience {
     let bed = this.beds.get(key);
     if (!bed) {
       if (level <= 0) return;
-      const held = this.sfx.loop(name, null, { onlyFile: true });
+      const held = this.sfx.loop(name, this.sfx.ambienceBus ?? null, { onlyFile: true });
       if (!held) return; // no file (yet, or still loading)
       bed = { name, held, level: 0 };
       this.beds.set(key, bed);

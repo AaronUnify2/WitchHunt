@@ -192,7 +192,12 @@ export class Game {
     this.music = new Music(cfg.music, this.combat.sfx); // Nov 2026: the title music (the first Suno test)
     this.music.preload(cfg.music.title); // decoded while the game loads, so it starts on the first press
     for (const sting of ['stingMutant', 'stingWitch']) this.music.preload(sting);
-    this.ambience = new Ambience(cfg.ambience, this.combat.sfx, this.music); // Nov 2026: the world's background sound
+    this.ambience = new Ambience(cfg.ambience, this.combat.sfx, this.music, this.bus); // Nov 2026: the world's background sound
+    // Dec 22 (A1): which building a spot's in: a wall between Tom and a sound takes the top off it.
+    this.combat.sfx.roomOf = (x, z) => {
+      if (this.station?.layout && zoneOf(this.station.layout, x, z) >= 2) return 'cabin';
+      return this.gasStation?.frame && this.gasStation.inside(this.gasStation.local({ x, z })) ? 'shop' : null;
+    };
     this.initUi(root);
     // Session 21 (M10.2): interiors (the storm shelter's room first): loaded on the way in, the world simulating on outside.
     this.interiorHud = new InteriorHud(cfg.clock);
@@ -2519,6 +2524,7 @@ export class Game {
     const inShopBuilding = gs?.frame ? gs.inside() : false;
     const shopWoken = (gs?.mutantState !== 'waiting' && gs?.mutantState !== 'dormant') || this.cutscenes.current?.id === 'gas.mutant';
     const quietShop = inShopBuilding && !shopWoken;
+    this.combat.sfx.setDuck(this.subtitles.busy && !this.cutscenes.active); // Dec 22 (A2): the background dips under talk
     this.ambience.update(dt, ambienceState({
       running: this.state === 'running',
       clock: this.clock,

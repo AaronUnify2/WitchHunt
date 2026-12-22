@@ -1,0 +1,224 @@
+// Dec 22 (the Part One audit): the synthesised sounds that were missing: the guns with no shot, Tom's steps, the
+// enemies' wind-ups, the shovel on things, the menus. The same rules as Sfx.js's own: a file in public/audio/sfx
+// with a recipe's name takes its place. (s, pos, opts): opts is play()'s.
+//
+// These were matched by measurement against their neighbours (loudness, peak, brightness), not by ear: their
+// levels are config.sfx.recipeGain's to tune.
+//
+// Everything here books its later parts on the sound's own clock (delay), not with timers.
+
+const jitter = (amount) => 1 + (Math.random() * 2 - 1) * amount; // cosmetic: not gameplay
+
+// Feet: left and right sound a shade apart, and no two the same. Returns this step's pitch.
+function foot(s) {
+  s.footSide = -(s.footSide ?? 1);
+  return (1 + s.footSide * 0.035) * jitter(0.07);
+}
+
+export const PART_ONE_RECIPES = {
+  // ---- guns (B4). In the rifle's and the shotgun's manner: a body of falling noise, a crack, a thump. ----
+  // The hunting rifle: a harder crack, its report rolling back off the hills, then the bolt worked.
+  sniper(s) {
+    const o = s.out();
+    s.noiseBurst(o, { seconds: 0.4, freq: 4800, endFreq: 260, gain: 0.95 });
+    s.noiseBurst(o, { seconds: 0.05, type: 'highpass', freq: 2700, gain: 0.75 });
+    s.tone(o, { seconds: 0.32, freq: 80, endFreq: 34, gain: 0.9 });
+    s.noiseBurst(o, { seconds: 1.3, freq: 1000, endFreq: 130, gain: 0.2, attack: 0.05, delay: 0.06 });
+    for (const [delay, gain, freq] of [[0.23, 0.17, 1100], [0.47, 0.1, 800], [0.78, 0.055, 600]]) {
+      s.noiseBurst(o, { seconds: 0.5, freq, endFreq: 160, gain, attack: 0.04, delay });
+    }
+    s.noiseBurst(o, { seconds: 0.045, type: 'bandpass', freq: 2100, q: 3, gain: 0.95, delay: 0.6 }); // the handle up
+    s.noiseBurst(o, { seconds: 0.08, type: 'bandpass', freq: 1450, q: 2.5, gain: 0.8, delay: 0.69 }); // and back
+    s.noiseBurst(o, { seconds: 0.07, type: 'bandpass', freq: 1300, q: 2.5, gain: 0.75, delay: 0.93 }); // home
+    s.noiseBurst(o, { seconds: 0.04, type: 'bandpass', freq: 2300, q: 3, gain: 0.95, delay: 1.03 }); // and down
+  },
+  // The sheriff's pistol: a flat, short bark.
+  pistol(s) {
+    const o = s.out();
+    s.noiseBurst(o, { seconds: 0.22, freq: 3400, endFreq: 380, gain: 0.9 });
+    s.noiseBurst(o, { seconds: 0.035, type: 'highpass', freq: 2900, gain: 0.55 });
+    s.tone(o, { seconds: 0.14, freq: 130, endFreq: 58, gain: 0.6 });
+  },
+  // The SMG: twelve a second, so each is short and lighter, and none quite the same.
+  smg(s) {
+    const o = s.out(undefined, undefined, jitter(0.08));
+    const k = jitter(0.06);
+    s.noiseBurst(o, { seconds: 0.11, freq: 3100 * k, endFreq: 480, gain: 0.82 });
+    s.noiseBurst(o, { seconds: 0.022, type: 'highpass', freq: 2800, gain: 0.55 });
+    s.tone(o, { seconds: 0.075, freq: 145 * k, endFreq: 80, gain: 0.6 });
+  },
+  // The rifle with the heat scope: the service rifle's shot, tighter, and its action cycling itself.
+  thermal(s) {
+    const o = s.out();
+    s.noiseBurst(o, { seconds: 0.28, freq: 3700, endFreq: 320, gain: 0.85 });
+    s.noiseBurst(o, { seconds: 0.04, type: 'highpass', freq: 2500, gain: 0.55 });
+    s.tone(o, { seconds: 0.2, freq: 100, endFreq: 44, gain: 0.7 });
+    s.noiseBurst(o, { seconds: 0.035, type: 'bandpass', freq: 1900, q: 3, gain: 0.4, delay: 0.09 });
+  },
+  // The auto shotgun: the pump gun's blast, shorter, the bolt clacking after it.
+  autoShotgun(s) {
+    const o = s.out();
+    s.noiseBurst(o, { seconds: 0.42, freq: 2400, endFreq: 160, gain: 0.95 });
+    s.tone(o, { seconds: 0.3, freq: 72, endFreq: 31, gain: 0.95 });
+    s.noiseBurst(o, { seconds: 0.05, type: 'bandpass', freq: 1500, q: 3, gain: 0.6, delay: 0.13 });
+  },
+
+  // ---- Tom (M2, M5, A3). Under everything: they play twice a second for hours. ----
+  // Packed dirt and dead leaves: a soft heel, the sole rolling over a little grit.
+  stepDirt(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.7);
+    const k = foot(s);
+    s.noiseBurst(o, { seconds: 0.1, freq: 480 * k, endFreq: 150, gain: 0.6, attack: 0.006 });
+    s.tone(o, { seconds: 0.08, freq: 105 * k, endFreq: 62, gain: 0.14 });
+    s.noiseBurst(o, { seconds: 0.14, type: 'bandpass', freq: 1150 * k, endFreq: 640, q: 0.8, gain: 0.34 * jitter(0.3), attack: 0.025, delay: 0.025 });
+    s.noiseBurst(o, { seconds: 0.15, type: 'bandpass', freq: 2500 * k, q: 0.6, gain: 0.95 * jitter(0.45), attack: 0.02, delay: 0.035, grit: true });
+  },
+  // Undergrowth: hardly any footfall, a brush of leaves and stems going down and springing back.
+  stepGrass(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.58);
+    const k = foot(s);
+    s.noiseBurst(o, { seconds: 0.1, freq: 400 * k, endFreq: 130, gain: 0.36, attack: 0.01 });
+    s.noiseBurst(o, { seconds: 0.2 * jitter(0.2), type: 'bandpass', freq: 2700 * k, endFreq: 1700, q: 0.6, gain: 0.2, attack: 0.05 });
+    s.noiseBurst(o, { seconds: 0.18, type: 'bandpass', freq: 3200 * k, endFreq: 2300, q: 0.6, gain: 0.8 * jitter(0.4), attack: 0.03, grit: true });
+    s.noiseBurst(o, { seconds: 0.16, type: 'bandpass', freq: 2300 * k, endFreq: 3100, q: 0.7, gain: 0.11 * jitter(0.4), attack: 0.06, delay: 0.15 });
+  },
+  // Boards: the hollow under them, now and then one that gives.
+  stepWood(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.6);
+    const k = foot(s);
+    s.tone(o, { seconds: 0.12, wave: 'triangle', freq: 190 * k, endFreq: 125, gain: 0.26 });
+    s.noiseBurst(o, { seconds: 0.11, type: 'bandpass', freq: 430 * k, q: 2, gain: 1.1, attack: 0.003 });
+    s.noiseBurst(o, { seconds: 0.045, type: 'bandpass', freq: 1250 * k, q: 1, gain: 0.7 });
+    s.noiseBurst(o, { seconds: 0.08, type: 'bandpass', freq: 950 * k, endFreq: 640, q: 1, gain: 0.26, attack: 0.02, delay: 0.09 }); // the toe
+    if (Math.random() < 0.07) s.tone(o, { seconds: 0.26, wave: 'sawtooth', freq: 150 * k, endFreq: 118, gain: 0.06, attack: 0.08, vibrato: 14, delay: 0.05 });
+  },
+  // The road: a boot on old asphalt, harder and drier, a scuff of grit.
+  stepRoad(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.78);
+    const k = foot(s);
+    s.noiseBurst(o, { seconds: 0.075, freq: 850 * k, endFreq: 240, gain: 0.6, attack: 0.003 });
+    s.noiseBurst(o, { seconds: 0.045, type: 'bandpass', freq: 1750 * k, endFreq: 1250, q: 0.9, gain: 0.62 });
+    s.tone(o, { seconds: 0.06, freq: 130 * k, endFreq: 80, gain: 0.12 });
+    s.noiseBurst(o, { seconds: 0.12, type: 'bandpass', freq: 3500 * k, q: 0.7, gain: 0.95 * jitter(0.45), attack: 0.015, delay: 0.035, grit: true });
+  },
+  // Down off something: both boots, his weight, and the kit on him shifting a moment after.
+  land(s) {
+    const o = s.out(undefined, undefined, 0.8);
+    s.noiseBurst(o, { seconds: 0.2, freq: 560, endFreq: 120, gain: 0.85, attack: 0.004 });
+    s.tone(o, { seconds: 0.18, freq: 105, endFreq: 50, gain: 0.4 });
+    s.noiseBurst(o, { seconds: 0.18, type: 'bandpass', freq: 2100, q: 0.7, gain: 0.7, attack: 0.02, delay: 0.02, grit: true });
+    s.noiseBurst(o, { seconds: 0.17, type: 'bandpass', freq: 900, endFreq: 560, q: 1, gain: 0.32, attack: 0.03, delay: 0.05 }); // canvas
+    for (let i = 0; i < 4; i++) {
+      s.noiseBurst(o, { seconds: 0.04, type: 'bandpass', freq: 2300 + Math.random() * 1500, q: 5, gain: 0.55 - i * 0.1, delay: 0.05 + i * 0.045 + Math.random() * 0.02 });
+    }
+  },
+  // His wind gone: one hard breath out, a snatched one in, a softer one out. (tomBreath is the long shaky one.)
+  winded(s) {
+    const o = s.out(undefined, undefined, 0.5);
+    const k = jitter(0.05);
+    s.noiseBurst(o, { seconds: 0.45, type: 'bandpass', freq: 1050 * k, endFreq: 480, q: 1.2, gain: 0.55, attack: 0.035 });
+    s.noiseBurst(o, { seconds: 0.3, type: 'bandpass', freq: 2300 * k, endFreq: 1500, q: 1.8, gain: 0.13, attack: 0.03 });
+    s.noiseBurst(o, { seconds: 0.32, type: 'bandpass', freq: 1300 * k, endFreq: 2000, q: 1.6, gain: 0.2, attack: 0.17, delay: 0.5 });
+    s.noiseBurst(o, { seconds: 0.55, type: 'bandpass', freq: 880 * k, endFreq: 420, q: 1.2, gain: 0.34, attack: 0.07, delay: 0.86 });
+  },
+  // One beat, lub-dub. A tablet's speakers have nothing under 150 Hz or so: the knock over it is what they play.
+  heartbeat(s) {
+    const o = s.out(undefined, undefined, 0.7);
+    for (const [delay, k, g] of [[0, 1, 1], [0.25, 1.18, 0.62]]) {
+      s.tone(o, { seconds: 0.17, freq: 64 * k, endFreq: 42, gain: 0.5 * g, attack: 0.012, delay });
+      s.tone(o, { seconds: 0.13, wave: 'triangle', freq: 185 * k, endFreq: 105, gain: 0.4 * g, attack: 0.01, delay });
+      s.noiseBurst(o, { seconds: 0.11, freq: 420 * k, endFreq: 160, gain: 0.7 * g, attack: 0.01, delay });
+    }
+  },
+
+  // ---- enemies (E1, E7). Made out of the dead's own recorded voices where they're loaded. ----
+  // One of the dead drawing back to swipe: a catch of breath and a short growl. Quieter than a groan.
+  zombieSwing(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.4);
+    s.noiseBurst(o, { seconds: 0.42, type: 'bandpass', freq: 650, endFreq: 1500, q: 1.5, gain: 0.2, attack: 0.24 });
+    if (s.playSlice('groan', pos, { seconds: 0.45, rate: 1.16 * jitter(0.09), gain: 0.34, fadeIn: 0.06, fade: 0.16 })) return;
+    const base = 105 * jitter(0.15);
+    s.tone(o, { seconds: 0.45, wave: 'sawtooth', freq: base, endFreq: base * 1.35, gain: 0.6, attack: 0.12, vibrato: 14 });
+  },
+  // A mutant hauling its arm back: a deeper heave. opts.seconds: its wind-up.
+  mutantWindup(s, pos, opts) {
+    const seconds = Math.min(0.9, Math.max(0.4, opts?.seconds ?? 0.5));
+    const o = s.out(pos?.x, pos?.z, 0.7);
+    s.noiseBurst(o, { seconds, type: 'bandpass', freq: 260, endFreq: 620, q: 1.2, gain: 0.42, attack: seconds * 0.6 });
+    if (s.playSlice('mutantGroan', pos, { seconds, rate: 0.78 * jitter(0.06), gain: 0.42, fadeIn: 0.09, fade: 0.18 })) return;
+    const base = 58 * jitter(0.1);
+    s.tone(o, { seconds, wave: 'sawtooth', freq: base, endFreq: base * 1.4, gain: 0.45, attack: seconds * 0.4, vibrato: 5 });
+  },
+  // The Pile gathering itself: a great wet weight shifting, wood and bone creaking in it, a groan from underneath.
+  // opts.seconds: its wind-up.
+  pileWindup(s, pos, opts) {
+    const seconds = Math.min(1.2, Math.max(0.4, opts?.seconds ?? 0.8));
+    const o = s.out(pos?.x, pos?.z, 0.8);
+    s.noiseBurst(o, { seconds, freq: 300, endFreq: 520, q: 0.8, gain: 0.4, attack: seconds * 0.55 });
+    const creak = 82 * jitter(0.12);
+    s.tone(o, { seconds: seconds * 0.8, wave: 'sawtooth', freq: creak, endFreq: creak * 1.6, gain: 0.13, attack: seconds * 0.3, vibrato: 26 });
+    s.noiseBurst(o, { seconds: seconds * 0.7, type: 'bandpass', freq: 620, endFreq: 940, q: 7, gain: 0.32, attack: seconds * 0.3, delay: seconds * 0.12 });
+    const wet = Math.round(3 + seconds * 4);
+    for (let i = 0; i < wet; i++) {
+      const f = 420 + Math.random() * 600;
+      s.noiseBurst(o, { seconds: 0.06 + Math.random() * 0.05, type: 'bandpass', freq: f, endFreq: f * 1.7, q: 4, gain: 0.5, attack: 0.012, delay: ((i + Math.random() * 0.7) / wet) * seconds * 0.85 });
+    }
+    if (s.playSlice('mutantGroan', pos, { seconds: seconds * 0.95, rate: 0.56 * jitter(0.05), gain: 0.38, fadeIn: seconds * 0.3, fade: seconds * 0.3 })) return;
+    s.tone(o, { seconds, wave: 'sawtooth', freq: 46, endFreq: 38, gain: 0.4, attack: seconds * 0.35, vibrato: 3 });
+  },
+
+  // ---- the shovel on things (W8). opts.surface: 'wood', 'stone', 'metal', or none (a bit of each). ----
+  shovelClank(s, pos, opts) {
+    const o = s.out(pos?.x, pos?.z, 1);
+    const k = jitter(0.05);
+    const on = opts?.surface;
+    const ring = { wood: 0.3, stone: 0.8, metal: 1.15 }[on] ?? 0.7;
+    // The blade: a pressed steel plate rings a little, sourly, and not for long.
+    s.noiseBurst(o, { seconds: 0.03, type: 'highpass', freq: 2400, gain: 0.45 * ring });
+    for (const [f, g, t] of [[1130, 0.2, 0.3], [2690, 0.1, 0.2], [4210, 0.05, 0.13]]) {
+      s.tone(o, { seconds: t * (0.55 + 0.45 * ring), wave: 'triangle', freq: f * k, endFreq: f * k * 0.985, gain: g * ring, attack: 0.001 });
+    }
+    s.tone(o, { seconds: 0.09, freq: 190, endFreq: 95, gain: 0.5 }); // the blow, up the handle
+    if (on === 'wood') {
+      s.noiseBurst(o, { seconds: 0.09, type: 'bandpass', freq: 560 * k, q: 1.6, gain: 1.0 });
+      s.tone(o, { seconds: 0.12, wave: 'triangle', freq: 270 * k, endFreq: 190, gain: 0.4 });
+    } else if (on === 'metal') {
+      s.noiseBurst(o, { seconds: 0.16, type: 'bandpass', freq: 900 * k, endFreq: 700, q: 3, gain: 0.7 });
+      s.tone(o, { seconds: 0.35, wave: 'triangle', freq: 330 * k, endFreq: 305, gain: 0.2 }); // the panel
+    } else {
+      s.noiseBurst(o, { seconds: 0.07, type: 'bandpass', freq: 1500 * k, q: 1, gain: 0.6 });
+      s.noiseBurst(o, { seconds: 0.22, type: 'bandpass', freq: 2600, endFreq: 1700, q: 0.7, gain: 0.45, attack: 0.01, delay: 0.015, grit: true }); // chips
+    }
+  },
+
+  // ---- the menus (A4, W9): paper, a pencil, the click of a set. Nothing that beeps. ----
+  // No: two dull taps, a finger on a wooden desk. (Was a buzz.)
+  denied(s) {
+    const o = s.out(undefined, undefined, 0.6);
+    for (const [delay, k, g] of [[0, 1, 1], [0.095, 0.84, 0.7]]) {
+      s.noiseBurst(o, { seconds: 0.065, freq: 900 * k, endFreq: 300, gain: 0.8 * g, delay });
+      s.tone(o, { seconds: 0.08, wave: 'triangle', freq: 300 * k, endFreq: 205, gain: 0.4 * g, delay });
+    }
+  },
+  // Down a list: a pencil's tick against the paper.
+  uiMove(s) {
+    const o = s.out(undefined, undefined, 0.7);
+    const k = jitter(0.06);
+    s.noiseBurst(o, { seconds: 0.045, type: 'bandpass', freq: 2300 * k, q: 1.2, gain: 0.7, attack: 0.001 });
+    s.noiseBurst(o, { seconds: 0.04, freq: 900 * k, endFreq: 400, gain: 0.3 });
+  },
+  // Picked: the set's push-button, in and out.
+  uiPick(s) {
+    const o = s.out(undefined, undefined, 0.5);
+    s.noiseBurst(o, { seconds: 0.05, type: 'bandpass', freq: 1500, q: 1.8, gain: 1.2, attack: 0.001 });
+    s.tone(o, { seconds: 0.05, wave: 'triangle', freq: 380, endFreq: 250, gain: 0.22 });
+    s.noiseBurst(o, { seconds: 0.035, type: 'bandpass', freq: 2500, q: 1.8, gain: 0.75, attack: 0.001, delay: 0.07 });
+  },
+  // Back, or closed: a page laid over.
+  uiBack(s) {
+    const o = s.out(undefined, undefined, 0.5);
+    s.noiseBurst(o, { seconds: 0.13, type: 'bandpass', freq: 2700, endFreq: 1300, q: 0.8, gain: 0.24, attack: 0.03 });
+    s.noiseBurst(o, { seconds: 0.1, type: 'bandpass', freq: 3000, q: 0.8, gain: 0.4, attack: 0.02, grit: true });
+    s.noiseBurst(o, { seconds: 0.06, freq: 700, endFreq: 260, gain: 0.45, attack: 0.004, delay: 0.095 });
+  },
+};

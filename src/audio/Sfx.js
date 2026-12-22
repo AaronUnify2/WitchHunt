@@ -9,6 +9,9 @@
 import { staticCallPlan } from './staticCall.js';
 import audioFileList from 'virtual:audio-files';
 import { groupFiles, audibleBounds, splitBySilence, slicesToTakes, steadyBounds, bakeLoop } from './audioFiles.js';
+import { Mixer } from './Mixer.js';
+import { distanceCutoff, loudestStart } from './mixMath.js';
+import { PART_ONE_RECIPES } from './partOneRecipes.js';
 
 const NOISE_SECONDS = 1;
 
@@ -31,6 +34,15 @@ export class Sfx {
     this.files = groupFiles(audioFileList);
     this.buffers = new Map(); // path -> AudioBuffer (or a promise of one, loading)
     this.useFiles = true; // the debug menu flips it, to compare old and new
+    // Dec 22 (the Part One audit): the settings screen's volumes (1: as they are); put to sleep (setSuspended);
+    // which building a spot's in (set by Game: walls between Tom and a sound take its top end off).
+    this.volumes = { effects: 1, music: 1, ambience: 1 };
+    this.suspended = false;
+    this.roomOf = null;
+    this.lastAt = new Map(); // name -> when it last played (config.sfx.minGap)
+    this.gainTo = 1; // this play()'s opts.gain, opts.rate, and its pos (out, noiseBurst, tone read them)
+    this.rateTo = 1;
+    this.posTo = null;
   }
 
   // A file in public/audio, fetched and decoded once. trim: cut Suno's silence off either end.
@@ -136,13 +148,16 @@ export class Sfx {
   // timing (Nov 2026, a cutscene's sounds, timed to its picture): { offset (seconds into the
   // file to start from), fadeIn, stopAfter (silent this many seconds from now), fade (the fade to it) }.
   // A timed sound plays at its own speed (no random pitch, which would shift its moments).
+  // timing.rate (Dec 22): its speed, and so its pitch.
   playSample(buffer, pos, gain = 1, timing = null) {
     const ctx = this.ctx;
+    const dest = this.out(pos?.x, pos?.z, gain, pos?.range);
+    if (dest === this.nowhere) return null; // too far off to hear
     const src = ctx.createBufferSource();
     src.buffer = buffer;
-    if (!timing) src.playbackRate.value = 0.96 + Math.random() * 0.08; // cosmetic: a little variety
+    src.playbackRate.value = (timing ? timing.rate ?? 1 : 0.96 + Math.random() * 0.08) * this.rateTo; // cosmetic: a little variety
     const env = ctx.createGain();
-    src.connect(env).connect(this.out(pos?.x, pos?.z, gain, pos?.range));
+    src.connect(env).connect(dest);
     const t = ctx.currentTime;
     const fadeIn = timing?.fadeIn ?? 0;
     if (fadeIn > 0) {
@@ -180,6 +195,26 @@ export class Sfx {
     };
   }
 
+  // Dec 22: part of a sound's file, for a sound made out of another's (a zombie's swing, from its groan): its
+  // loudest `seconds`, at `rate`, faded in and out. False if there's no such file (the recipe makes its own).
+  playSlice(name, pos, { seconds, rate = 1, gain = 1, fadeIn = 0.05, fade = 0.12, lead = 0 }) {
+    const buffer = this.sampleFor(name);
+    if (!buffer) return false;
+    const at = Math.max(0, this.loudestIn(buffer, seconds * rate) - lead);
+    this.playSample(buffer, pos, gain, { offset: at, fadeIn, stopAfter: seconds, fade, rate });
+    return true;
+  }
+
+  // Where a buffer's loudest `seconds` start (worked out once each).
+  loudestIn(buffer, seconds) {
+    this.loudest ??= new WeakMap();
+    let known = this.loudest.get(buffer);
+    if (!known) this.loudest.set(buffer, (known = new Map()));
+    const key = Math.round(seconds * 10);
+    if (!known.has(key)) known.set(key, loudestStart(buffer.getChannelData(0), buffer.sampleRate, seconds));
+    return known.get(key);
+  }
+
   // A controller press doesn't let a page start audio; the next tap or key does.
   watchForGesture() {
     if (this.watching || typeof window === 'undefined') return;
@@ -199,17 +234,59 @@ export class Sfx {
     if (!this.ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      this.ctx = new Ctx();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = this.cfg.volume;
-      this.master.connect(this.ctx.destination);
-      const length = Math.floor(this.ctx.sampleRate * NOISE_SECONDS);
-      this.noise = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
-      const data = this.noise.getChannelData(0);
-      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1; // cosmetic: not gameplay
+      this.build(new Ctx());
       this.preloadSfx();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state === 'suspended' && !this.suspended) this.ctx.resume();
+  }
+
+  // Everything that hangs off the context (apart from unlock() so a test can render the sounds on an offline one).
+  build(ctx) {
+    this.ctx = ctx;
+    this.mixer = new Mixer(ctx, this.cfg, this.volumes);
+    this.master = this.mixer.effects;
+    this.ambienceBus = { node: this.mixer.ambience }; // for loop() and playAt(): the background's own volume, ducked under talk
+    this.nowhere = ctx.createGain(); // connected to nothing: where a sound out of earshot goes
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * NOISE_SECONDS);
+    this.noise = ctx.createBuffer(1, length, rate);
+    const data = this.noise.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1; // cosmetic: not gameplay
+    // Dec 22: grit: a couple of hundred tiny clicks of all sizes, for leaves, gravel and paper (noiseBurst's grit).
+    this.grit = ctx.createBuffer(1, length, rate);
+    const g = this.grit.getChannelData(0);
+    for (let n = 0; n < 260 * NOISE_SECONDS; n++) {
+      const at = Math.floor(Math.random() * (length - 40));
+      const size = Math.random() ** 2.5 * (Math.random() < 0.5 ? -1 : 1);
+      for (let i = 0; i < 40; i++) g[at + i] += size * (Math.random() * 0.6 + 0.4) * Math.exp(-i / 7);
+    }
+  }
+
+  // Dec 22, the settings screen: { effects, music, ambience }, each 0..1 (1: the levels as they are; one left out
+  // stays as it was). Safe before there's any sound: kept until there is.
+  setVolumes(volumes) {
+    for (const k of Object.keys(this.volumes)) {
+      if (Number.isFinite(volumes?.[k])) this.volumes[k] = Math.min(1, Math.max(0, volumes[k]));
+    }
+    this.mixer?.setVolumes(this.volumes);
+  }
+
+  // Dec 22: everything stops where it is (the app put away, the controller gone), and picks up from there after.
+  setSuspended(on) {
+    if (Boolean(on) === this.suspended) return;
+    this.suspended = Boolean(on);
+    if (!this.ctx) return;
+    if (this.suspended) this.ctx.suspend?.();
+    else {
+      this.ctx.resume?.();
+      // The browser may want a tap first.
+      setTimeout(() => this.ctx && !this.suspended && !this.ready && this.watchForGesture(), 300);
+    }
+  }
+
+  // Dec 22: a line of dialogue's showing: the music and the background dip under it. Called every frame.
+  setDuck(on) {
+    this.mixer?.setDuck(Boolean(on));
   }
 
   setListener(x, z, yaw) {
@@ -219,17 +296,18 @@ export class Sfx {
   }
 
   get ready() {
-    return this.ctx !== null && this.ctx.state === 'running';
+    return this.ctx !== null && !this.suspended && this.ctx.state === 'running';
   }
 
   // Output node for a sound at world position (x, z), or the centre if no
-  // position. range: metres it carries (default hearingDistance).
-  out(x, z, gain = 1, range = this.cfg.hearingDistance) {
+  // position. range: metres it carries (default: play()'s pos.range, else hearingDistance).
+  out(x, z, gain = 1, range = this.posTo?.range ?? this.cfg.hearingDistance) {
     const ctx = this.ctx;
-    const g = ctx.createGain();
-    g.gain.value = gain;
+    gain *= this.gainTo;
     const dest = this.outTo ?? this.master; // Nov 2026: a cutscene's own bus, while it plays one
     if (x === undefined) {
+      const g = ctx.createGain();
+      g.gain.value = gain;
       g.connect(dest);
       return g;
     }
@@ -237,28 +315,53 @@ export class Sfx {
     const dz = z - this.listener.z;
     const dist = Math.hypot(dx, dz);
     const fade = Math.max(0, 1 - dist / range);
+    if (fade <= 0) return this.nowhere; // Dec 22: out of earshot: nothing's made for it
+    const g = ctx.createGain();
     // Session 21: inside an interior, what's out in the world comes through muffled.
     g.gain.value = gain * fade * fade * (this.muffled ?? 1);
     const pan = ctx.createStereoPanner();
-    // Listener's right = (cos yaw, -sin yaw) on the ground plane.
-    const right = dist > 0.01 ? (dx * Math.cos(this.listener.yaw) - dz * Math.sin(this.listener.yaw)) / dist : 0;
+    // Listener's right = (cos yaw, -sin yaw) on the ground plane; ahead = (-sin yaw, -cos yaw).
+    const cos = Math.cos(this.listener.yaw);
+    const sin = Math.sin(this.listener.yaw);
+    const right = dist > 0.01 ? (dx * cos - dz * sin) / dist : 0;
+    const front = dist > 0.01 ? -(dx * sin + dz * cos) / dist : 1;
     pan.pan.value = right * 0.8;
-    g.connect(pan).connect(dest);
+    // Dec 22 (A1): far sounds sound far: their top end goes with distance, behind him, and through walls.
+    const D = this.cfg.distance;
+    const hz = D ? distanceCutoff(dist / range, front, this.through(x, z, dist), D) : Infinity;
+    if (hz < D?.skipAbove) {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.Q.value = -3; // dB: flat up to the cutoff
+      lp.frequency.value = hz;
+      g.connect(lp).connect(pan);
+    } else g.connect(pan); // close and in front: as it always was, and a node saved
+    pan.connect(dest);
     return g;
   }
 
-  noiseBurst(dest, { seconds, type = 'lowpass', freq = 1000, endFreq = freq, q = 0.7, gain = 1, attack = 0.002 }) {
+  // What's between Tom and a sound at (x, z): 'indoors' (he's in an interior and it's up in the world), 'walls'
+  // (one of them's in a building and the other isn't), or null.
+  through(x, z, dist) {
+    if ((this.muffled ?? 1) < 1 && dist > this.cfg.distance.sameRoom && !this.posTo?.space) return 'indoors';
+    if (this.roomOf && this.roomOf(x, z) !== this.roomOf(this.listener.x, this.listener.z)) return 'walls';
+    return null;
+  }
+
+  // delay (Dec 22): seconds from now, on the sound's own clock. grit: tiny clicks in place of the steady hiss.
+  noiseBurst(dest, { seconds, type = 'lowpass', freq = 1000, endFreq = freq, q = 0.7, gain = 1, attack = 0.002, delay = 0, grit = false }) {
+    if (dest === this.nowhere) return;
     const ctx = this.ctx;
-    const t = ctx.currentTime;
+    const t = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
-    src.buffer = this.noise;
+    src.buffer = grit ? this.grit : this.noise;
     src.loop = true; // bursts longer than the buffer just wrap round
     src.playbackRate.value = 0.8 + Math.random() * 0.4;
     const filter = ctx.createBiquadFilter();
     filter.type = type;
     filter.Q.value = q;
-    filter.frequency.setValueAtTime(freq, t);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + seconds);
+    filter.frequency.setValueAtTime(freq * this.rateTo, t);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq * this.rateTo), t + seconds);
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, t);
     env.gain.exponentialRampToValueAtTime(gain, t + attack);
@@ -276,13 +379,14 @@ export class Sfx {
     }
   }
 
-  tone(dest, { seconds, wave = 'sine', freq, endFreq = freq, gain = 1, attack = 0.005, vibrato = 0 }) {
+  tone(dest, { seconds, wave = 'sine', freq, endFreq = freq, gain = 1, attack = 0.005, vibrato = 0, delay = 0 }) {
+    if (dest === this.nowhere) return;
     const ctx = this.ctx;
-    const t = ctx.currentTime;
+    const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     osc.type = wave;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + seconds);
+    osc.frequency.setValueAtTime(freq * this.rateTo, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq * this.rateTo), t + seconds);
     if (vibrato > 0) {
       const lfo = ctx.createOscillator();
       const depth = ctx.createGain();
@@ -301,20 +405,40 @@ export class Sfx {
     osc.stop(t + seconds + 0.02);
   }
 
-  // name: one of the recipes below (or a file of that name). pos: { x, z } for a positional sound.
+  // name: one of the recipes below (or a file of that name). pos: { x, z } for a positional sound (and range:
+  // metres it carries); none: at Tom, unpanned.
   // opts.bus: a bus from bus() to play it through (a cutscene's). opts.timing: see playSample (files only).
+  // Dec 22: opts.gain: its volume (1: as made), a file's or a recipe's. opts.rate: its pitch (1: as made).
+  // Anything else in opts is the recipe's own (shovelClank's surface).
   play(name, pos, opts = {}) {
-    if (!this.ready) return;
+    if (!this.ready || this.tooSoon(name)) return;
     this.outTo = opts.bus?.node ?? null;
+    this.posTo = pos ?? null;
+    this.gainTo = opts.gain ?? 1;
+    this.rateTo = opts.rate ?? 1;
     try {
       // No file of its own: a stand-in's file (mutantRoar: the mutant's growls), else a recipe.
       const sample = this.sampleFor(name) ?? (STAND_IN[name] ? this.sampleFor(STAND_IN[name]) : null);
       if (sample) return this.playSample(sample, pos, SAMPLE_GAIN[name] ?? 1, opts.timing ?? null);
       const recipe = RECIPES[name] ?? RECIPES[STAND_IN[name]];
-      if (recipe) recipe(this, pos, opts.bus);
+      this.gainTo *= this.cfg.recipeGain?.[name] ?? 1;
+      if (recipe) recipe(this, pos, opts);
     } finally {
       this.outTo = null;
+      this.posTo = null;
+      this.gainTo = 1;
+      this.rateTo = 1;
     }
+  }
+
+  // Dec 22: a sound a crowd makes (config.sfx.minGap: seconds between them), so ten at once are a few.
+  tooSoon(name) {
+    const gap = this.cfg.minGap?.[name];
+    if (!gap) return false;
+    const now = this.ctx.currentTime;
+    if (now - (this.lastAt.get(name) ?? -Infinity) < gap) return true;
+    this.lastAt.set(name, now);
+    return false;
   }
 
   // Nov 2026: a bus (a cutscene's): everything played through it can be faded out together.
@@ -335,10 +459,18 @@ export class Sfx {
   }
 
   // Nov 2026: a file at a place, at a level (the ambience's calls). No file: nothing.
-  playAt(name, pos, gain = 1) {
-    if (!this.ready) return;
+  // Dec 22: bus: as play()'s. Returns { seconds, swell } (how long it lasts, and when it's at its loudest) or null.
+  playAt(name, pos, gain = 1, bus = null) {
+    if (!this.ready) return null;
     const sample = this.sampleFor(name);
-    if (sample) this.playSample(sample, pos, gain * (SAMPLE_GAIN[name] ?? 1));
+    if (!sample) return null;
+    this.outTo = bus?.node ?? null;
+    try {
+      this.playSample(sample, pos, gain * (SAMPLE_GAIN[name] ?? 1));
+    } finally {
+      this.outTo = null;
+    }
+    return { seconds: sample.duration, swell: this.loudestIn(sample, 1) + 0.5 };
   }
 
   // Nov 2026: a held sound, looping until stopped: its file looped, or a held recipe (not with
@@ -534,7 +666,8 @@ const ENGINE_FILES = {
 };
 
 // Nov 2026: new sounds with no recipe of their own: an older one stands in until the file's there.
-const STAND_IN = { mutantRoar: 'mutantGroan', bodyThud: 'maulThud', witchDash: 'witchRush' }; // Nov 24: her dashes on the camcorder borrow the rush till their file
+// Dec 22: two that were played but never made: the Pile's shriek (screamer), a charge set down (chargePlant).
+const STAND_IN = { mutantRoar: 'mutantGroan', bodyThud: 'maulThud', witchDash: 'witchRush', screamer: 'screamerCall', chargePlant: 'batteryFit' }; // Nov 24: her dashes on the camcorder borrow the rush till their file
 
 // Nov 2026: held sounds (Sfx.loop) when there's no file: (s, dest) -> stop(atTime).
 const HELD = {
@@ -664,6 +797,7 @@ const HELD = {
 };
 
 const RECIPES = {
+  ...PART_ONE_RECIPES, // Dec 22: the guns that had none, Tom's steps, the swings, the menus (audio/partOneRecipes.js)
   // Nov 2026 (Aaron): the portal tearing open: a rising roar of noise, a falling sub boom, crackles.
   // Placeholder for sfx/portalSurge.mp3.
   portalSurge(s) {
@@ -691,8 +825,10 @@ const RECIPES = {
   // Junie calling "Da-ad?" down a path in the place beyond. Session 33 (Aaron): radio static in the shape of
   // the call, not notes (audio/staticCall.js). Not muffled inside (it's in there with him).
   junieCall(s, pos) {
+    const muffled = s.muffled;
+    s.muffled = 1;
     const o = s.out(pos?.x, pos?.z, 0.6, 60);
-    o.gain.value /= s.muffled || 1;
+    s.muffled = muffled;
     s.staticCall(o, 1.6, false);
   },
   // A big flyer's wingbeat: a low, soft thump of air.
@@ -1016,9 +1152,6 @@ const RECIPES = {
   },
   page(s) {
     s.noiseBurst(s.out(undefined, undefined, 0.4), { seconds: 0.18, type: 'bandpass', freq: 3000, endFreq: 1500, q: 1, gain: 0.35, attack: 0.03 });
-  },
-  denied(s) {
-    s.tone(s.out(undefined, undefined, 0.4), { seconds: 0.18, wave: 'square', freq: 180, gain: 0.2 });
   },
   climb(s) {
     const o = s.out(undefined, undefined, 0.5);
