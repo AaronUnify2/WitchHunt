@@ -893,7 +893,7 @@ export class Game {
         };
       },
     });
-    this.familyPlot = new FamilyPlot(this.cfg, this.bus); // Nov 24 (Aaron): the headstones, the dead oak, the Hanged
+    this.familyPlot = new FamilyPlot(this.cfg, this.bus); // Nov 24 (Aaron): the headstones, the dead tree, the Hanged
     this.familyPlot.init(this.scene, { world: this.world, player: this.player, combat: this.combat, director: this.director, colliders: this.colliders, rng: this.rng.fork('familyPlot'), cutscenes: this.cutscenes, demo: this.demo, notify, drawDistance: () => this.drawDistance });
     this.vehicles.busy?.push(this.farm.hud);
     // Round 2, step 5: the family at their stations (Ellen's string board, Junie at the monitors).

@@ -148,7 +148,7 @@ export const PART_ONE_RECIPES = {
     s.noiseBurst(o, { seconds: 0.55, type: 'bandpass', freq: 880 * k, endFreq: 420, q: 1.2, gain: 0.34, attack: 0.07, delay: 0.86 });
   },
   // One beat, lub-dub. A tablet's speakers have nothing under 150 Hz or so: the knock over it is what they play.
-  // pos: a heart that isn't his (the Hanged's, open in the willow).
+  // pos: a heart that isn't his (as the Hanged's were, till Dec 22).
   heartbeat(s, pos) {
     const o = s.out(pos?.x, pos?.z, 0.7);
     for (const [delay, k, g] of [[0, 1, 1], [0.25, 1.18, 0.62]]) {

@@ -117,6 +117,11 @@ shown only while the shot has the tunnel intact.
 
 ## Report 2 (scripted Dec 21; built the same day to Aaron's take)
 
+**The family's lines changed Dec 22** (Aaron: "they're acting like maybe this was foul play when we've just seen very clearly that it was"; his pick). After
+the sign-off, in the room: **Wyatt** "The army blew that tunnel, Mom. Dad was standing there." **Junie** "Then why did she say rockslide?" **Ellen** "Because
+they're not keeping us safe, sweetheart. They're keeping us in." Then a look to Tom. Over the radio, once he's outside: **Ellen** "Those families on Route 9.
+That thing you fought at the tunnel. That was them, wasn't it." The exchange about Dale is gone.
+
 **Aaron's picks** (draft, critique, revise, then multiple choice): the first dawn after the tunnel (`tunnelCleared`: the
 player has seen it brought down on purpose, and the Pile was the people buried with it, so the news's "rockslide" is a
 lie they catch); a **new anchor, Linda Price** (the morning desk, mid-40s, polished, a red blazer, reading what she's
@@ -136,7 +141,7 @@ report 3's.
 | 5 | The ticker repeating itself. | "Lights reported over the county have been identified as a weather balloon." |
 | 6 | The studio. | "The National Guard asks residents to stay in their homes. Help is on the way." |
 | 7 | The sign-off, curt. | "This is Tri-State 6. Stay inside." |
-| After | The room. | **Junie:** "Where's the other man? Dale?" **Ellen** (to the kids): "He's probably just tired, sweetheart. Everyone's tired." **Wyatt:** "It wasn't a rockslide, Mom. Someone brought it down." **Ellen** (a look to Tom, steady for the kids): "Then we stay put. Like they said. Help's on the way." |
+| After (Dec 22: replaced, below) | The room. | **Junie:** "Where's the other man? Dale?" **Ellen** (to the kids): "He's probably just tired, sweetheart. Everyone's tired." **Wyatt:** "It wasn't a rockslide, Mom. Someone brought it down." **Ellen** (a look to Tom, steady for the kids): "Then we stay put. Like they said. Help's on the way." |
 | Later | Tom steps out of the cabin: the radio. | **Ellen:** "Tom. It's me. The kids can't hear. ...Those families on Route 9. That was them, wasn't it? At the tunnel. ...Nobody's coming, are they." |
 
 Open when building: its window's end (the next morning's objective); the tunnel's long-lens shot (the real caved-in

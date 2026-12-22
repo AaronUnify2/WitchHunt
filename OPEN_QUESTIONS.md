@@ -1,5 +1,7 @@
 # Open questions
 
+**Your Part One notes (Dec 22):** all of them built. My calls are #1065-1076 below. Try it from PLAYTEST round 139.
+
 **Part Two, all of it to play (Dec 22):** built to your order and your five ideas. My calls are #1040 on, below. Try it from PLAYTEST round 137.
 
 **The text audit, built (Dec 22):** all five of your picks, and three times the shield. My calls are #1027-1034 below. Try it from PLAYTEST round 134.
@@ -97,6 +99,18 @@
 | 1062 | **Her face has some lines in it.** | Lightly: beside the mouth, under the eyes, across the brow. The art reads about forty. | `age` in `tools/people/ellen.py` |
 | 1063 | **People in night scenes show in their own colours.** They were flat grey cut-outs (the homecoming, the ending). | A lamp by the camera, mostly their own colours with a little grey. The heat scope still shows them as one glow. | `config.family.lamp` |
 | 1064 | **The game waits for the people before it starts.** | Up to 8 s; after that, or if they can't be fetched, the old figures stand in. | `src/main.js` |
+| 1065 | **Sneaking is 90% of a walk**, not of a sprint. | "Regular running" read as his everyday pace. | `config.player` |
+| 1066 | **Camera six's clip is out** (the witch burying something). | It's kept, waiting for you to say where. | `clip.night1` in `src/data/cutscenes.json` |
+| 1067 | **The Day 2 Screamer can't be killed.** | At the end of its health it runs into the trees, screaming. | `config.campsite` |
+| 1068 | **Earl's scanner still needs a car battery** though the power's on. | Wyatt: "It's dead, Dad. Earl ran it off a car battery." | `gas.scanner.dead` in `src/data/dialogue.json` |
+| 1069 | **The lights at the places share four real lamps**, lent to whichever are nearest. | More would cost frames on the tablet. | `config.placeLights` |
+| 1070 | **The bunks moved into the comms room**, a couch where they were, the district map on the other wall. | Tom sees the kids from his chair. | `src/base/stationLayout.js` |
+| 1071 | **Ellen wears dark wool tights.** | Bare legs under a coat in a dark room read as undressed. Your art has them bare. | `legs_colour` in `tools/people/ellen.py` |
+| 1072 | **A Hanged on its rope can't be hurt**, but shooting the body wears the rope a little. | Nobody gets stuck: about 200 damage to the body brings it down; 30 to the rope does. | `config.familyPlot.hanged.rope` |
+| 1073 | **It stays as hurt as it was when it climbs back.** | So a second drop is quicker. It used to heal. | `src/ai/Hanged.js` |
+| 1074 | **Two come at you at a time.** | Four at once couldn't be followed. | `config.familyPlot.hanged.atOnce` |
+| 1075 | **The exchange about Dale is gone from report 2.** | Your new lines took its place. Report 3 can say what happened to him. | `news2.*` in `src/data/dialogue.json` |
+| 1076 | **The radio plays its spots between songs once you've made them.** | One Suno take for all four; the script's a draft. | docs/RADIO_SPOTS.md |
 
 ## The mothership as a tower climb (Nov 26)
 

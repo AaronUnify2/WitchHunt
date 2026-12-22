@@ -64,7 +64,7 @@ Ellen's call before it stays ("The Pruitts' plot. She buried another").
 
 | | Picture |
 |---|---|
-| 1 | The willow. Four bodies hang in it. Only the branches move |
+| 1 | The tree (Dec 22: the tall dead one; it was the willow). Four bodies hang in it. Only the branches move |
 | 2 | *Click.* There are five |
 | 3 | *Click.* The fifth has turned its head to look at us |
 | 4 | *Click.* Four again. Under them, green comes up through the grass by the headstones |

@@ -173,7 +173,7 @@ describe('clip.plot: camera seven at the family plot (Dec 22)', () => {
     expect(does('hide', 'her')).toBe(does('hide', 'eyes'));
     expect(does('show', 'sigil')).toBeGreaterThan(does('hide', 'her'));
   });
-  it('draws the willow and its dead for the camera looking, wherever Tom is', () => {
+  it('draws the tree and its dead for the camera looking, wherever Tom is', () => {
     const body = { mesh: { visible: false } };
     const fp = Object.assign(Object.create(FamilyPlot.prototype), { ready: true, player: { position: { x: 0, z: 0 } }, plot: { x: 1000, z: 0, radius: 18 }, drawDistance: () => 150, pc: config.familyPlot, model: { group: { visible: false }, update() {} }, hanged: { list: [{ body, state: 'hang' }], update() {} }, placeRopes() {}, placeHearts() {}, placeDebris() {} });
     fp.update(0.1, false);

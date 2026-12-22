@@ -1301,3 +1301,23 @@ Eighty-four small things (docs/PART_ONE_AUDIT.md). You needn't check them one by
 - [ ] **In the scenes:** waking (she's at the radio, then turns to you), the first news report, Junie coming home (she kneels).
 - [ ] **The family in the night scenes** aren't grey shapes any more: bright enough?
 - [ ] **On the tablet:** does the game take longer to start?
+
+## Round 139: your Part One notes (Dec 22)
+
+Take a **New Run**: most of these are in the first two days.
+
+- [ ] **The opening:** the kids asleep in the bunks (they're in the comms room now, with a couch where they stood). Wyatt up on his elbow and Junie bolt upright at the squeal. Ellen sat at the radio: does her dress sit right?
+- [ ] **The campground:** taking the battery sets the car's alarm off, and that brings the horde. The battery's red and black terminals.
+- [ ] **Night 1:** the dead, then in for the news, then six more, then the talk about the Pruitts and the gas station. Does it lead you there now?
+- [ ] **The Screamer on Day 2:** it stands in the way out toward Earl's, raises the dead and screams you back more. Half the health, and at the end it runs off screaming. Enough of a fight?
+- [ ] **Sneaking** at 90% of a walk: can you get up behind them now?
+- [ ] **The radio:** LB on, LB off; the station's name top left; about half as loud when you're off the bike.
+- [ ] **Earl's store** with the power on, inside and out; **the farmhouse**, and turning the generator back on (a small red lamp on its switch while it's off).
+- [ ] **Night 2:** quicker to the Screamer, and the witch raises it in front of you.
+- [ ] **The news on the third morning:** the family know what the army did.
+- [ ] **The Hanged:** the tall dead tree. Shoot a rope: does it make sense that the body can't be hurt till it's down? Is it a better fight?
+
+## Round 140: Wyatt, Junie and the men in black (Dec 22)
+
+- [ ] **Wyatt and Junie:** is it them? Junie's rabbit, held where it shows.
+- [ ] **They blink,** and sleep with their eyes shut. Anything odd about it up close?
