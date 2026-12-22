@@ -1130,7 +1130,7 @@ export class Game {
     this.nightTwo.init({ director: this.director, lore: this.lore, station: this.station, enemies: this.combat.enemies, world: this.world, player: this.player, clock: this.clock, combat: this.combat, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, screamers: this.screamers, sniper: this.sniper, trailCams: this.trailCams, nightWatch: this.nightWatch, demo: this.demo, sfx: this.combat.sfx, notify, skipToPhase: (name) => this.skipToPhase(name) });
     // Part Two's end: the mega night (encounters/MegaNight.js).
     this.megaNight = new MegaNight(this.cfg, this.bus);
-    this.megaNight.init({ cutscenes: this.cutscenes, screamers: this.screamers, siegeDead: this.siegeDead, siegePile: this.siegePile, player: this.player, station: this.station, enemies: this.combat.enemies, world: this.world, combat: this.combat, clock: this.clock, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify, skipToNight: () => { this.skipToPhase('night'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); }, skipToDawn: () => { this.skipToPhase('dawn'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); } });
+    this.megaNight.init({ sky: this.sky, cutscenes: this.cutscenes, screamers: this.screamers, siegeDead: this.siegeDead, siegePile: this.siegePile, player: this.player, station: this.station, enemies: this.combat.enemies, world: this.world, combat: this.combat, clock: this.clock, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify, skipToNight: () => { this.skipToPhase('night'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); }, skipToDawn: () => { this.skipToPhase('dawn'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); } });
     // Build queue item 5: the crashed UFO and the mothership (encounters/Mothership.js).
     this.mothership = new Mothership(this.cfg, this.bus);
     this.mothership.init({ scene: this.scene, world: this.world, site: this.ufoSite, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, quad: this.quad, clock: this.clock, cutscenes: this.cutscenes, skipToPhase: (name) => this.skipToPhase(name), hint: (pad, key, done) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds, done), alienQuad: this.alienQuad, flashlight: this.flashlight, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, card: this.card, vhud: this.vehicleHud, notify });
@@ -1908,14 +1908,6 @@ export class Game {
   startPartTwo() {
     this.start('skip');
     startFromLater(this, 'planeDone', { quiet: true });
-    // The set-up hands him everything the first third did ("Picked up: ...", the grey's drops' card): none of
-    // it's news. The cards are put away as Back would (in turn: each can queue the next), and just the wake shows.
-    const card = this.card;
-    for (let i = 0; i < 20 && (card.isOpen || card.queue.length); i++) {
-      if (card.isOpen) card.choose('keep');
-      else card.showNow(card.queue.shift());
-    }
-    this.paper.isOpen && this.paper.close();
     this.toast.clear();
   }
 
@@ -2526,6 +2518,7 @@ export class Game {
     this.atmosphere.inside = Boolean(indoors);
     this.world.cover.hidden = Boolean(indoors);
     this.atmosphere.preUpdate(this.clock, this.sky);
+    this.megaNight?.light(dt);
     this.sky.update(dt, hour, camera);
     this.updateThermal();
     this.atmosphere.setViewport(this.renderer.canvas.height, camera.fov);

@@ -363,6 +363,17 @@ export class Sky {
       this.moon.visible = false;
     }
 
+    // Part Two: the fence at home with the ship's core in it lights the valley (encounters/MegaNight.js sets `valley`,
+    // 0 to 1, and its colours: config.megaNight.valley). The air and the ground take it; it isn't a light of its own.
+    if (this.valley?.k > 0 && !this.interior) {
+      const v = this.valley;
+      this.valleyC ??= new THREE.Color();
+      this.ambient.color.lerp(this.valleyC.set(v.color), Math.min(1, v.k * v.tint));
+      this.ambient.intensity += v.k * v.ambient;
+      this.fog.color.lerp(this.valleyC.set(v.air), v.k * v.haze);
+      this.domeUniforms.uHorizon.value.lerp(this.valleyC, v.k * v.haze);
+    }
+
     this.updateClouds(stars);
 
     this.group.position.copy(camera.position);

@@ -90,6 +90,7 @@
     {"id": "shipEntered", "about": "Build queue item 5: Tom has been up the crashed UFO's beam into the mothership (encounters/Mothership.js)."},
     {"id": "shieldTaken", "about": "Part Two: the alien wristband (the shield and the flit) taken off the guard on the mothership's first deck (encounters/shipGuard.js). The way up opens."},
     {"id": "shipCoreTaken", "about": "Build queue item 5: Tom carries the mothership's big core (fit it at the fence box at home)."},
+    {"id": "shipElite", "about": "Part Two: the elite at the top of the mothership is beaten (encounters/shipElite.js); until then it's back whenever Tom's aboard with the core."},
     {"id": "shipCoreFitted", "about": "Build queue item 5: the ship's core is fitted to the fence box (capacity 3000)."},
     {"id": "shipLootWell1", "about": "Nov 26 (the tower climb): the first service well's side room has been emptied (a med kit, alien shells)."},
     {"id": "shipLootWell2", "about": "Nov 26 (the tower climb): the second service well's side room has been emptied (an alien shield, a med kit, shells)."},

@@ -166,9 +166,11 @@ export class ShipGuard {
     return false;
   }
 
+  // Away from him while he's near; once it's a way round the deck, back toward him: in reach of its run at him.
   sides(a, tom) {
-    const s = wrap(Math.atan2(tom.x, tom.z) - a) > 0 ? -1 : 1;
+    const off = wrap(Math.atan2(tom.x, tom.z) - a);
     const by = this.cfg.flit.round;
+    const s = (off > 0 ? -1 : 1) * (Math.abs(off) > by * 1.4 ? -1 : 1);
     return [s * by, -s * by, s * by * 0.6, -s * by * 0.6];
   }
 

@@ -5408,7 +5408,7 @@ export const config = {
     // to. charge: how full the band is as Tom takes it. flit: first: seconds in; wait: between; every: how many round
     // the deck before one at him; lean: the tell; lock: he can step off the line for this long at the end of it; past: metres on
     // past where he was; hit: how near is hit; skid: seconds after one at him before it aims again.
-    guard: { color: 0x5fd8ff, shield: 90, health: 110, delay: 5, refill: 3, orb: 1.0, radius: 12.6, take: 1.3, charge: 0.5, flit: { first: 1.4, wait: [1.8, 3.2], every: 2, round: 0.55, reach: 12, lean: 0.75, lock: 0.3, past: 3, speed: 34, hit: 1.1, damage: 16, push: 7, skid: 1.6 } },
+    guard: { color: 0x5fd8ff, shield: 90, health: 110, delay: 5, refill: 3, orb: 1.0, radius: 12.6, take: 1.3, charge: 0.5, flit: { first: 1.4, wait: [1.6, 2.8], every: 1, round: 0.5, reach: 13, lean: 0.75, lock: 0.3, past: 3, speed: 34, hit: 1.1, damage: 16, push: 7, skid: 1.6 } },
     interactRange: 1.6,
     light: { ambientDay: 2.7, ambientNight: 2.7, ambientColor: 0x90a8b6, fogColor: 0x070d10, fogNear: 22, fogFar: 100 }, // Nov 26: steel-teal, after the new core-hall picture (was violet)
     // Dec 1 (Aaron: the runway's hall didn't fully draw, its far walls were open night sky): in the hangar and the
@@ -5476,6 +5476,9 @@ export const config = {
     duskHold: 600, // seconds dusk waits for him to get home from the ship and fit the core
     pickUpAfter: 3, // a run picked up in the night: seconds before it starts again
     her: { off: 0.62, out: 19 }, // where the witch stands as it lights up: radians round from the gate, metres outside the fence
+    // The wire's light on the valley: scene and night are how much of it there is (0 to 1; the night's goes down with the
+    // fence's charge), fade per second after a flare; tint, ambient, haze: how far it takes the ground's light and the air.
+    valley: { color: 0xa6ecff, air: 0x2c6474, tint: 0.9, ambient: 9, haze: 0.62, scene: 0.42, night: 0.05, fade: 0.75, within: 130 },
     first: 3, // seconds into the night: the first wave
     // dead: ordinary ones, from all round. riotAt, throwersAt, hollowAt, screamerAt: 'gate', 'far' (the side of the
     // station Tom isn't), 'left', 'right' of him, or 'screamer' (the riot dead round it). breath: seconds to himself

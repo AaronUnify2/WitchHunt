@@ -33,7 +33,7 @@ export const OUTPOST_CLEARED_FLAGS = [
 // Round 2 (Nov 13): what the rebuilt first third sets on the way there too (Wyatt's lever gun from the safe,
 // Night 2's defence, the back way by the Pruitts' farm), so the later beats don't trip over them. (Their own
 // list: these flags come later in data/progress.json than the outpost's.)
-export const ROUND2_FLAGS = ['wyattRifle', 'wyattArmed', 'night2Prep', 'night2Started', 'night2Done', 'plotCamSeen', 'farmCall', 'farmVisited', 'farmMothsDone', 'mothmanGlimpsed', 'marcyJournal', 'farmShotgun', 'plotMoths'];
+export const ROUND2_FLAGS = ['wyattRifle', 'wyattArmed', 'night2Prep', 'night2Started', 'night2Done', 'plotCamSeen', 'farmCall', 'farmVisited', 'farmMothsDone', 'mothmanGlimpsed', 'marcyJournal', 'farmShotgun', 'plotMoths', 'tunnelCall', 'tunnelSeen', 'pileSeen', 'tunnelCleared'];
 
 // The papers and tapes picked up and handed in by then (data/lore.json ids).
 export const OUTPOST_LORE = ['camcorder', 'earlNote', 'pruittDiary', 'pruittTapes', 'marcyJournal'];
@@ -142,6 +142,7 @@ export function startFromOutpostCleared(game, { explored = false, quiet = false 
   // Round 2: Night 2 is fought, the farm's been through (its moths gone, the generator left running, the
   // plot's sigil dug), and Earl's shotgun's come down off its pegs.
   g.nightTwo?.reset();
+  g.tunnel?.reset();
   g.lore?.pass?.('leverRifle'); // (Wyatt has it)
   const plot = g.farm?.plotSigil?.();
   if (plot) g.director.remove(plot);
@@ -288,7 +289,7 @@ const AT_ARMORY = new Set(['armory', 'ute', 'sheriffHome']);
 // quiet (Nov 17): no debug toast. The main menu's Part Two is 'planeDone', quietly (Game.startPartTwo).
 export function startFromLater(game, point, { quiet = false } = {}) {
   const g = game;
-  startFromOutpostCleared(g, { explored: true, quiet });
+  startFromOutpostCleared(g, { explored: true, quiet: true });
   const flags = laterFlags(point);
   // The grey's drops, as the search gives them (before the flags say it's been searched).
   if (flags.includes('planeLooted') && !g.progress.has('planeLooted')) {
@@ -433,5 +434,14 @@ export function startFromLater(game, point, { quiet = false } = {}) {
   g.dialogue.pending.length = 0;
   g.dialogue.later.length = 0;
   g.mapUi.fog.reveal(g.player.position.x, g.player.position.z, 60);
+  // The set-up hands him everything that came before ("Picked up: ...", the grey's drops' card): none of it's news.
+  // The cards are put away as Back would (in turn: each can queue the next).
+  const card = g.card;
+  for (let i = 0; i < 20 && card && (card.isOpen || card.queue.length); i++) {
+    if (card.isOpen) card.choose('keep');
+    else card.showNow(card.queue.shift());
+  }
+  g.paper.isOpen && g.paper.close();
+  g.toast.clear();
   if (!quiet) g.toast.show(`Debug: ${STORY_POINTS.find((s) => s.id === point)?.label ?? point}`);
 }

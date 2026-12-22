@@ -66,13 +66,16 @@ export class MegaNight {
   }
 
   // ctx: { player, station, enemies, world, combat, clock, cutscenes, dialogue, subtitles, progress, demo, sfx,
-  // screamers, siegeDead, siegePile, skipToNight(), skipToDawn(), rng() }.
+  // sky, screamers, siegeDead, siegePile, skipToNight(), skipToDawn(), rng() }.
   init(ctx) {
     Object.assign(this, ctx);
     this.rng ??= Math.random;
     this.bus.on('station:shipCore', () => this.coreFitted());
     this.bus.on('mega:nightfall', () => this.nightfall());
-    this.bus.on('mega:pulse', () => this.station?.renderer?.pulseWire?.());
+    this.bus.on('mega:pulse', () => {
+      this.station?.renderer?.pulseWire?.();
+      this.glow = 1;
+    });
     // (Wyatt sees the fence go, wherever it is.)
     this.bus.on('siege:panel', () => this.state === 'night' && !this.told && this.dialogue?.play((this.told = 'mega.hollow.wyatt')));
     this.bus.on('player:respawned', () => this.reset());
@@ -109,6 +112,21 @@ export class MegaNight {
   // Nothing saves in the middle of it: the retry is dusk, with the core in his hands.
   get holdsSaves() {
     return this.state === 'night' || this.state === 'lit';
+  }
+
+  // The wire's light over the valley (render/Sky.js `valley`): it flares as the core goes in, and all that night there's
+  // as much of it as there's charge left. Each frame, cutscenes included.
+  light(dt) {
+    if (!this.sky) return;
+    const v = this.mc.valley;
+    const st = this.station?.state;
+    const L = this.station?.layout;
+    const p = this.player.position;
+    const near = L && Math.hypot(p.x - L.centre.x, p.z - L.centre.z) < v.within;
+    const rest = this.state === 'lit' ? v.scene : this.state === 'night' && near ? (v.night * (st?.charge ?? 0)) / (st?.capacity || 1) : 0;
+    const now = this.glow ?? 0;
+    this.glow = now > rest ? Math.max(rest, now - dt * v.fade) : Math.min(rest, now + dt * v.fade);
+    this.sky.valley = this.glow > 0.004 ? Object.assign((this.valley ??= { ...v }), { k: this.glow }) : null;
   }
 
   // ---- each frame ---------------------------------------------------------------------------
@@ -154,7 +172,7 @@ export class MegaNight {
     const L = this.station.layout;
     const a = this.gateBearing() + this.mc.her.off;
     const r = L.radius + this.mc.her.out;
-    return { x: L.centre.x + Math.sin(a) * r, z: L.centre.z + Math.cos(a) * r, yaw: a + Math.PI };
+    return { x: L.centre.x + Math.sin(a) * r, z: L.centre.z + Math.cos(a) * r, yaw: a };
   }
 
   gateBearing() {
@@ -276,7 +294,8 @@ export class MegaNight {
     const L = this.station.layout;
     const a = bearingOf('far', ctx);
     const r = L.radius + this.mc.pile.out;
-    this.siegePile?.start?.(L.centre.x + Math.sin(a) * r, L.centre.z + Math.cos(a) * r, a + Math.PI, { from: 'trees' });
+    const s = this.siegePile?.treeline?.(a) ?? { x: L.centre.x + Math.sin(a) * r, z: L.centre.z + Math.cos(a) * r, facing: a + Math.PI };
+    this.siegePile?.start?.(s.x, s.z, s.facing, { from: 'trees' });
   }
 
   spawnRing(n, cx, cz, min, max) {
