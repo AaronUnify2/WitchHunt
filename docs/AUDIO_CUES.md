@@ -215,6 +215,12 @@ stumble). Advanced: Vocal Gender male, Background music off, Variety up a step.
 
 ---
 
+## The radio between the songs (Dec 22; not made yet)
+
+Four spots in one Suno take: the script, the settings and where the file goes are in docs/RADIO_SPOTS.md.
+
+---
+
 ## The mega night's dead (Dec 22; placeholders, synthesized)
 
 - `shieldKnock`: a round stopped by a riot shield: a dull, dead knock on thick plastic (not a ring: that's `helmetPing`).
