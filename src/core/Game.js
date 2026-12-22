@@ -413,7 +413,6 @@ export class Game {
   // The ranger station (M5): fence, doors, turret, ledger, siege.
   initStation(root) {
     this.station = new Station(this.cfg, this.rng.fork('station'), this.bus);
-    this.station.ledger.words = (text) => buttonWords(text, this.input.activeDevice); // Dec 22
     this.station.init(this.scene, {
       root,
       world: this.world,
@@ -423,6 +422,7 @@ export class Game {
       mapUi: this.mapUi,
       notify: (text) => this.toast.show(text),
     });
+    this.station.ledger.words = (text) => buttonWords(text, this.input.activeDevice); // Dec 22
     // Dec 22: what's under his feet (player/footing.js): the station's floors, and the two roads' asphalt.
     const road = this.world.map.road;
     const half = this.cfg.map.road.width / 2;
