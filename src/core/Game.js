@@ -201,7 +201,7 @@ export class Game {
       return this.gasStation?.frame && this.gasStation.inside(this.gasStation.local({ x, z })) ? 'shop' : null;
     };
     // Dec 22: a gust that's heard bends the trees and the grass; harder for a louder one.
-    this.bus.on('ambience:gust', ({ volume }) => this.world.forest.gust(Math.min(1, 0.6 + volume)));
+    this.bus.on('ambience:gust', ({ volume, seconds }) => this.world.forest.gust(Math.min(1, 0.6 + volume), seconds));
     this.initUi(root);
     // Session 21 (M10.2): interiors (the storm shelter's room first): loaded on the way in, the world simulating on outside.
     this.interiorHud = new InteriorHud(cfg.clock);
