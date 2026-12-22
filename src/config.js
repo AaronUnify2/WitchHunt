@@ -5517,9 +5517,9 @@ export const config = {
     her: { off: 0.62, out: 19 }, // where the witch stands as it lights up: radians round from the gate, metres outside the fence
     // The wire's light on the valley: scene and night are how much of it there is (0 to 1; the night's goes down with the
     // fence's charge), fade per second after a flare; tint, ambient, haze: how far it takes the ground's light and the air.
-    valley: { color: 0xa6ecff, air: 0x2c6474, tint: 0.9, ambient: 9, haze: 0.62, scene: 0.42, night: 0.05, fade: 0.75, within: 130 },
+    valley: { color: 0xa6ecff, air: 0x2c6474, tint: 0.9, ambient: 9, haze: 0.62, scene: 0.42, night: 0.42, fade: 0.75, within: 130 },
     first: 3, // seconds into the night: the first wave
-    zapCost: 4, // each one the wire burns takes this many times its usual charge: the light goes down with it, and out about when they start to mix
+    zapCost: 7, // each one the wire burns takes this many times its usual charge: the light goes down with it, and out about when they start to mix
     // dead: ordinary ones, from all round. riotAt, throwersAt, hollowAt, screamerAt: 'gate', 'far' (the side of the
     // station Tom isn't), 'left', 'right' of him, or 'screamer' (the riot dead round it). breath: seconds to himself
     // once it's down. Aaron: "way more difficult than it has been": about 250 in all, before what the Screamers call.

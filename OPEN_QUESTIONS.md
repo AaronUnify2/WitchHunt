@@ -83,6 +83,12 @@
 | 1048 | **It can't be shot from outside its rooms.** | From the crown its shield comes straight back. | `config.mothership.elite` |
 | 1049 | **You come home at dusk, whatever time you went up.** | And dusk waits for you to get home and fit the core. | `Mothership.takeQuad`, `config.megaNight.duskHold` |
 | 1050 | **You can't get ready for long.** | The night starts as the core goes in, about ten seconds after. Before that you've as long as you like (stand the terminal up, buy, barricade). | `src/encounters/MegaNight.js` |
+| 1051 | **How hard the night is.** | Tried with a pretend Tom who only shoots: a poor shot loses to the Pile in the last wave; an average one wins in about 7 minutes with four panels down; a good one in about 5 and a half. Standing still, the station falls in wave 6. | `config.megaNight.waves`, `zapCost` |
+| 1052 | **The valley's light goes down with the fence's charge.** | Each one the wire burns costs seven times what it usually does. An average night ends with about a fifth left. | `config.megaNight.zapCost`, `valley.night` |
+| 1053 | **The riot dead.** | Shots from the front never get through; the shins do, and the side does (you can walk round one). One flit kills one. A blast only knocks the shield aside for a moment. | `config.siegeDead.riot` |
+| 1054 | **The throwers.** | Never more than one throw every 6 seconds, however many there are; the fire takes 2 seconds to land, so stopping or turning gets clear. They throw at the tower too: Wyatt ducks for 5 seconds. | `config.siegeDead.thrower` |
+| 1055 | **The Hollow.** | About 45 seconds of rifle, or 13 of the alien quad's guns. It takes 2 seconds to pull a panel out, and any barricade with it. | `config.siegeDead.hollow` |
+| 1056 | **The Pile's numbers.** | About 85 rifle hits, and it falls with about seven bodies left. Ignore the ones it throws and it takes about four minutes. The last of the bodies get up once it's down. | `config.megaNight.pile`, `src/encounters/siegePile.js` |
 
 ## The mothership as a tower climb (Nov 26)
 

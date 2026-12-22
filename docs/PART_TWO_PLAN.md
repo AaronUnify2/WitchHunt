@@ -172,7 +172,7 @@ Things the plan didn't say that had to be something. The full list is OPEN_QUEST
 - **Dying aboard** puts him back on the first deck with the band on, or at the core before he pulls it (so the elite comes again).
 - **The elite** can't be worn down from outside its rooms, takes about 75 seconds, and is THE MARSHAL on its bar, after the aliens' own Western.
 - **Dusk waits** for him to get home and fit the core. The night starts about ten seconds after it's in.
-- **The wire burns charge four times as fast** that night, so the valley's light goes down with the fence.
+- **The wire burns charge seven times as fast** that night, so the valley's light goes down with the fence.
 - **The parts' cards** are only their names: PART TWO, PART THREE, PART FOUR.
 
 ## The order to build it in
