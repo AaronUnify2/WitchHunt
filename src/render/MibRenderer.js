@@ -1,6 +1,7 @@
 // The Men in Black, armed (Session 13; DESIGN.md "Men in Black"): the
-// model (render/mibModel.js: the cutscenes' Man in Black and his weapon),
-// one skinned mesh and one draw call each, one body per weapon, shared.
+// cutscenes' men (Dec 22: made ahead of time, render/people.js agent1..3;
+// each in turn, so no two beside each other are the same), and a weapon in
+// the right hand (render/mibModel.js): two draw calls each.
 // Ready for their AI (M11: the Car Armory, the government base, Ground
 // Zero), which hands update() its agents: { active, x, y, z, facing,
 // state, timer, walked, flash, weapon ('pistol' | 'smg' | 'sniper'),
@@ -23,9 +24,11 @@
 
 import * as THREE from 'three';
 import { buildFigure, buildBones } from './figureKit.js';
-import { mibAgentSpec, WEAPONS, WEAPON_IDS } from './mibModel.js';
+import { familySpec } from './familyLooks.js';
+import { holdOf, WEAPONS, WEAPON_IDS, weaponGeometry } from './mibModel.js';
+import { buildPerson } from './people.js';
 
-const BUILT = new Map(); // weapon id -> { geometry, joints }
+let plain = null; // the old figure, without their files (the tests)
 
 const v1 = new THREE.Vector3();
 const v2 = new THREE.Vector3();
@@ -36,49 +39,76 @@ const quat = new THREE.Quaternion();
 const ONE = new THREE.Vector3(1, 1, 1);
 
 export class MibRenderer {
-  // cfg: config.mibAgents; person: config.people.mib.
-  constructor(cfg, person) {
+  // cfg: config.mibAgents; people: config.people (cfg.men: which of them).
+  constructor(cfg, people) {
     this.cfg = cfg;
-    this.person = person;
+    this.people = people;
   }
 
   init(scene, poolSize = this.cfg.poolSize) {
-    const { joints } = this.bodyOf('pistol');
-    this.joints = joints;
-    this.names = Object.entries(joints)
+    this.wear(this.bodyOf(0));
+    this.names = Object.entries(this.joints)
       .sort((a, b) => a[1].i - b[1].i)
       .map(([name]) => name);
     this.B = Object.fromEntries(this.names.map((n, i) => [n, i]));
     this.ROOT_Y = this.names.length * 3;
     this.POSE_SIZE = this.ROOT_Y + 1;
-    this.k = this.person.height / 1.7; // built space -> his size
+    this.holds = Object.fromEntries(WEAPON_IDS.map((id) => [id, holdOf(id)]));
+    this.steel = new THREE.MeshLambertMaterial({ vertexColors: true }); // the weapons'
+    this.steel.color.setScalar(this.cfg.albedo);
     this.time = 0;
     this.base = new THREE.Color().setScalar(this.cfg.albedo);
     this.flashColour = new THREE.Color(...this.cfg.hitFlash);
-    this.pool = Array.from({ length: poolSize }, () => this.makeOne(scene));
+    this.pool = Array.from({ length: poolSize }, (_, i) => this.makeOne(scene, i));
     this.meshes = this.pool.map((o) => o.mesh);
     this.tmp = new Float32Array(this.POSE_SIZE);
   }
 
-  bodyOf(weapon) {
-    const id = WEAPONS[weapon] ? weapon : WEAPON_IDS[0];
-    if (!BUILT.has(id)) BUILT.set(id, buildFigure(mibAgentSpec(this.person, id, this.cfg.colours)));
-    return BUILT.get(id);
+  // The i-th man's body: { geometry, joints, inverses, map, k (built space -> his size) }.
+  bodyOf(i) {
+    const id = this.cfg.men[i % this.cfg.men.length];
+    const person = this.people[id];
+    const body = buildPerson(id, person) ?? (plain ??= buildFigure(familySpec(id, person)));
+    return { ...body, k: person.height / 1.7 };
   }
 
-  makeOne(scene) {
-    const { root, bones, list } = buildBones(this.joints);
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // The poses are worked out on this one's bones.
+  wear({ joints, k }) {
+    this.joints = joints;
+    this.k = k;
+  }
+
+  makeOne(scene, i) {
+    const body = this.bodyOf(i);
+    const { root, bones, list } = buildBones(body.joints);
+    const material = body.map ? new THREE.MeshLambertMaterial({ map: body.map }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.copy(this.base);
-    const mesh = new THREE.SkinnedMesh(this.bodyOf('pistol').geometry, material);
+    const mesh = new THREE.SkinnedMesh(body.geometry, material);
     mesh.add(root);
-    mesh.bind(new THREE.Skeleton(list));
+    if (body.inverses) mesh.bind(new THREE.Skeleton(list, body.inverses.map((m) => m.clone())), new THREE.Matrix4());
+    else mesh.bind(new THREE.Skeleton(list));
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.frustumCulled = false; // posed every frame; a squad at most
     mesh.visible = false;
     scene.add(mesh);
-    return { mesh, material, bones, list, root, weapon: 'pistol' };
+    const gun = new THREE.Mesh(undefined, this.steel);
+    gun.castShadow = true;
+    gun.frustumCulled = false;
+    bones.wristR.add(gun);
+    const one = { mesh, material, bones, list, root, body, gun };
+    this.arm(one, 'pistol');
+    return one;
+  }
+
+  // The weapon into his right hand, as the hand holds it.
+  arm(one, weapon) {
+    const { k } = one.body;
+    one.weapon = weapon;
+    one.gun.geometry = weaponGeometry(weapon, this.cfg.colours);
+    m2.copy(this.holds[weapon].R).invert().decompose(one.gun.position, one.gun.quaternion, one.gun.scale);
+    one.gun.position.multiplyScalar(k);
+    one.gun.scale.setScalar(k);
   }
 
   update(agents, dt = 0) {
@@ -88,10 +118,8 @@ export class MibRenderer {
       if (!a.active || n >= this.pool.length) continue;
       const one = this.pool[n++];
       const weapon = WEAPONS[a.weapon] ? a.weapon : 'pistol';
-      if (one.weapon !== weapon) {
-        one.mesh.geometry = this.bodyOf(weapon).geometry;
-        one.weapon = weapon;
-      }
+      if (one.weapon !== weapon) this.arm(one, weapon);
+      this.wear(one.body);
       const t = this.tmp;
       t.fill(0);
       this.targetPose(a, weapon, t);
@@ -115,8 +143,7 @@ export class MibRenderer {
   muzzleOf(n, out = new THREE.Vector3()) {
     const one = this.pool[n];
     one.mesh.updateMatrixWorld(true);
-    const [mx, my, mz] = WEAPONS[one.weapon].muzzle; // from the wrist, in its frame (built space)
-    return out.set(mx * this.k, my * this.k, mz * this.k).applyMatrix4(one.bones.wristR.matrixWorld);
+    return out.set(...WEAPONS[one.weapon].muzzle).applyMatrix4(one.gun.matrixWorld);
   }
 
   // ---- poses (radians; + x swings a hanging limb back, a torso forward) -------------------
@@ -136,7 +163,7 @@ export class MibRenderer {
       case 'patrol': {
         this.legsWalk(set, p, (a.walked ?? 0) * c.walkRate, 0.4, 0.6);
         set('head', 0, Math.sin(t * 0.5) * 0.25, 0); // looking about
-        this.hold(a, weapon, p, set, 'low', WEAPONS[weapon].rifle ? 0.6 : 0.9);
+        this.hold(a, weapon, p, set, 'low', WEAPONS[weapon].rifle ? 0.6 : 1.1);
         break;
       }
       case 'walk':
@@ -156,10 +183,6 @@ export class MibRenderer {
       case 'fire': {
         this.legsStance(set, t);
         const kick = a.state === 'fire' ? Math.exp(-(a.timer ?? 0) * c.recoilDecay) * c.recoil[weapon] : 0;
-        if (weapon === 'sniper') {
-          set('neck', 0.1);
-          set('head', 0.12, 0, 0.05); // his cheek down on the stock
-        }
         set('chest', -kick * 0.3);
         this.hold(a, weapon, p, set, 'aim', pitch - kick, kick);
         break;
@@ -195,7 +218,7 @@ export class MibRenderer {
       default: // idle: unaware, standing his post
         this.breathe(set, t);
         set('head', 0, Math.sin(t * 0.3) * 0.3, 0);
-        this.hold(a, weapon, p, set, 'low', WEAPONS[weapon].rifle ? 0.6 : 1.0);
+        this.hold(a, weapon, p, set, 'low', WEAPONS[weapon].rifle ? 0.6 : 1.25);
         break;
     }
   }
@@ -253,7 +276,7 @@ export class MibRenderer {
     set('elbowL', -0.4 * a);
     set('shoulderR', -0.6 * a * (1 - b), 0, -1.1 * b);
     set('elbowR', -0.5 * (1 - b));
-    set('wristR', 0.9 * (1 - b) - 1.4 * b); // the weapon ends up flat beside him
+    set('wristR', 0.5 * (1 - b)); // the weapon ends up flat beside him
     p[this.ROOT_Y] = (-0.38 * a * (1 - b) + 0.1 * b) * this.k;
   }
 
@@ -266,40 +289,50 @@ export class MibRenderer {
     const wpn = WEAPONS[weapon];
     const k = this.k;
     const J = this.joints;
+    // A long gun: his left shoulder turned in to it, his head still square to the aim.
+    if (wpn.rifle && mode !== 'low') {
+      p[this.B.chest * 3 + 1] -= 0.32;
+      p[this.B.neck * 3 + 1] += 0.32;
+    }
     // The chest's frame in model space, from the pose so far.
     const chest = this.chainMatrix(p, ['root', 'hips', 'spine', 'chest'], m3);
     // The aim: ahead, pitched (+ down), in model space; and the gun's up.
     const aim = v1.set(0, -Math.sin(pitch), Math.cos(pitch));
     const up = v2.set(0, Math.cos(pitch), Math.sin(pitch));
     // The eye, carried by the chest (the neck's small turns aside).
-    const eye = new THREE.Vector3(wpn.rifle ? -0.033 * k : 0, 0.08 * k, 0.085 * k).add(J.head.p).sub(J.chest.p).applyMatrix4(chest);
-    let wrist;
+    const eye = new THREE.Vector3(wpn.rifle ? -0.082 * k : 0, (wpn.rifle ? 0.052 : 0.08) * k, 0.085 * k).add(J.head.p).sub(J.chest.p).applyMatrix4(chest);
+    let at; // the weapon's origin
     if (mode === 'low') {
       // Hanging at his side (a pistol) or slung low across him (a long gun).
       const s = J.shoulderR.p.clone().sub(J.chest.p).applyMatrix4(chest);
-      wrist = wpn.rifle ? s.add(new THREE.Vector3(0.1 * k, -0.4 * k, 0.2 * k)) : s.add(new THREE.Vector3(-0.02 * k, -0.47 * k, 0.1 * k));
+      at = wpn.rifle ? s.add(new THREE.Vector3(0.1 * k, -0.4 * k, 0.2 * k)) : s.add(new THREE.Vector3(-0.01 * k, -0.565 * k, 0.1 * k));
     } else {
       // On the eye line ('aim'), or lowered from it ('ready': the same hold, pitched down).
       const reach = wpn.reach * k - kick * 0.04 * k;
-      wrist = eye.clone().addScaledVector(aim, reach).addScaledVector(up, -wpn.sight * k);
-      if (mode === 'ready') wrist.addScaledVector(up, -0.06 * k);
+      at = eye.clone().addScaledVector(aim, reach).addScaledVector(up, -wpn.sight * k);
+      if (mode === 'ready') at.addScaledVector(up, -0.06 * k);
     }
-    // The gun's frame (the wrist's): x to his left, y up, z along the barrel.
-    const gun = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up, aim), up.clone(), aim.clone());
-    this.reach(p, chest, 'R', wrist, gun, [-0.7, -1, -0.25]);
+    // The gun's frame: x to his left, y up, z along the barrel; and each wrist's, the hand on it.
+    const gun = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up, aim), up.clone(), aim.clone()).scale(v1.setScalar(k)).setPosition(at);
+    const take = (side, pole) => {
+      const hand = gun.clone().multiply(this.holds[weapon][side]);
+      this.reach(p, chest, side, new THREE.Vector3().setFromMatrixPosition(hand), new THREE.Matrix4().extractRotation(hand), pole);
+    };
+    take('R', [-0.7, -1, -0.25]);
     // The left hand: on the weapon (two-handed), or swinging free with a low pistol.
     if (mode === 'low' && !wpn.rifle) {
       set('shoulderL', 0.03, 0, 0.06);
       set('elbowL', -0.15);
     } else {
-      const [sx, sy, sz] = wpn.support;
-      const left = new THREE.Vector3(sx * k, sy * k, sz * k).applyMatrix4(gun).add(wrist);
-      this.reach(p, chest, 'L', left, gun, [0.7, -1, -0.25]);
+      take('L', [0.7, -1, -0.25]);
     }
-    // His head follows the aim.
+    // His head follows the aim; a long gun's, his cheek down on the stock.
     if (mode === 'aim') {
-      const i = this.B.head * 3;
-      p[i] += pitch * 0.6;
+      if (wpn.rifle) {
+        set('neck', 0.1, 0.32, 0.16);
+        set('head', 0.08, 0.05, 0.2);
+      }
+      p[this.B.head * 3] += pitch * 0.6;
     }
   }
 
@@ -358,10 +391,14 @@ export class MibRenderer {
     const g = f.clone().applyMatrix4(Rs.clone().transpose());
     const th = Math.atan2(g.z, -g.y) - Math.atan2(f0.z, -f0.y);
     const Re = new THREE.Matrix4().makeRotationX(-th);
-    this.setFrom(p, `elbow${side}`, Re);
-    // The wrist: the weapon's frame, in the forearm's.
+    // The wrist: the hand's frame, in the forearm's. What of it is a turn about the forearm (the palm up), the forearm
+    // takes most of, as one does.
     const Rw = Rs.clone().multiply(Re).transpose().multiply(invRot.clone().multiply(frame));
-    this.setFrom(p, `wrist${side}`, Rw);
+    const q = new THREE.Quaternion().setFromRotationMatrix(Rw);
+    const turn = 2 * Math.atan2(q.x * f0.x + q.y * f0.y + q.z * f0.z, q.w);
+    const twist = new THREE.Matrix4().makeRotationAxis(f0, (turn > Math.PI ? turn - 2 * Math.PI : turn < -Math.PI ? turn + 2 * Math.PI : turn) * 0.7);
+    this.setFrom(p, `elbow${side}`, Re.clone().multiply(twist));
+    this.setFrom(p, `wrist${side}`, twist.transpose().multiply(Rw));
   }
 
   setFrom(p, bone, m) {
@@ -383,6 +420,7 @@ export class MibRenderer {
       o.mesh.skeleton.dispose();
       o.material.dispose();
     }
+    this.steel.dispose();
   }
 }
 

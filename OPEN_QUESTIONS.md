@@ -1,5 +1,7 @@
 # Open questions
 
+**The men in black (Dec 22):** made the same way as the family. My calls are #1077-1080 below. Try it from PLAYTEST round 140.
+
 **Your Part One notes (Dec 22):** all of them built. My calls are #1065-1076 below. Try it from PLAYTEST round 139.
 
 **Part Two, all of it to play (Dec 22):** built to your order and your five ideas. My calls are #1040 on, below. Try it from PLAYTEST round 137.
@@ -111,6 +113,10 @@
 | 1074 | **Two come at you at a time.** | Four at once couldn't be followed. | `config.familyPlot.hanged.atOnce` |
 | 1075 | **The exchange about Dale is gone from report 2.** | Your new lines took its place. Report 3 can say what happened to him. | `news2.*` in `src/data/dialogue.json` |
 | 1076 | **The radio plays its spots between songs once you've made them.** | One Suno take for all four; the script's a draft. | docs/RADIO_SPOTS.md |
+| 1077 | **Three men in black, not one:** square-jawed; long and gaunt; older, heavy, going grey. No two side by side the same. | You left them to me (2A). More faces are quick to make. | `tools/people/agents.py` |
+| 1078 | **Their guns are new too** (pistol, SMG, scoped rifle), squared off and held properly, both hands on them. | The old ones were rounded lumps on a mitten. | `render/mibModel.js` |
+| 1079 | **The dead agents and the zombie agents are as they were:** sprites, and the low bodies at the sawmill and the holler. | You wanted zombies kept as sprites. | |
+| 1080 | **Dale and Linda are still the old figures.** | You didn't ask for them, but they look cartoonish beside the new people. | Yours to pick |
 
 ## The mothership as a tower climb (Nov 26)
 

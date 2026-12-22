@@ -11,7 +11,7 @@ from parts import *
 from clothes import *
 import ellen, wyatt
 
-PALE = srgb(0xbf9d8c); SUIT = srgb(0x232329); SHIRT = srgb(0xb9b9b3); TIE = srgb(0x121216); LEATHER = srgb(0x141315)
+PALE = srgb(0xbf9d8c); SUIT = srgb(0x202126); SHIRT = srgb(0xb9b9b3); TIE = srgb(0x121216); LEATHER = srgb(0x141315)
 
 sk = Skeleton({'neck': (0, 1.455, 0), 'head': (0, 1.532, 0.01), 'shoulderL': (0.188, 1.415, -0.004), 'elbowL': (0.218, 1.135, -0.006), 'wristL': (0.232, 0.878, 0.016), 'hipL': (0.095, 0.92, 0), 'kneeL': (0.097, 0.5, 0.008), 'ankleL': (0.1, 0.085, -0.02)})
 

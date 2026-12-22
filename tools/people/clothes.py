@@ -199,7 +199,7 @@ class Suit:
     def front_sdf(self, P):
         y, z = P[:, 1], P[:, 2]; m = self.mid(y); a = np.maximum(self.half(y) - 0.011, 0.02)
         d = loft(P, lambda t: self.half(t) - 0.011, lambda t: self.front(t) - 0.0085, lambda t: self.back(t) - 0.011, 1.07, 1.475, self.mid, edge=0.004)
-        d = smax(d, np.maximum(np.abs(P[:, 0]) - 0.078, 0.0 - z), 0.003)
+        d = smax(d, np.maximum(np.abs(P[:, 0]) - np.interp(y, [1.35, 1.405], [0.078, 0.059]), 0.0 - z), 0.003)
         knot, blade, point = self.tied(P)
         band = tube_band(P, [0, 1.474, -0.021], 0.0605, 0.0635, 0.0185, tilt=-0.4, thick=0.003); band = smax(band, 0.008 - np.abs(P[:, 0]) - (0.03 - z) * 0 - np.where(z > 0, 0, 1), 0.002)
         d = d - (z > 0) * (0.0045 * step(0.001, -0.003, point)); d = np.minimum(d, band)

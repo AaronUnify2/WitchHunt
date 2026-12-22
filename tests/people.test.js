@@ -10,9 +10,10 @@ const file = (id) => {
   const b = readFileSync(new URL(`../public/people/${id}.bin`, import.meta.url));
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 };
+const people = { ...config.family.people, ...config.people };
 const figure = (id) => {
   const parent = new THREE.Group();
-  const r = new FamilyRenderer(config.family, [id]);
+  const r = new FamilyRenderer({ ...config.family, people }, [id]);
   r.init(parent, [{ x: 0, z: 0 }], 0, 0);
   return r;
 };
@@ -55,7 +56,7 @@ describe('people made ahead of time', () => {
     const now = figure(id);
     expect(now.people[0].material.map).toBeTruthy();
     const box = now.meshes[0].geometry.boundingBox;
-    expect(Math.abs(box.max.y - config.family.people[id].height)).toBeLessThan(0.08);
+    expect(Math.abs(box.max.y - people[id].height)).toBeLessThan(0.08);
     expect(Math.abs(box.min.y)).toBeLessThan(0.03);
     for (const pose of ['stand', 'walk', 'chair', 'kneel', 'down']) {
       for (const r of [now, old[id]]) {

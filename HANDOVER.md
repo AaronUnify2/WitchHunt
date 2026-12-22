@@ -6,12 +6,21 @@ explained through an affordance, consider revising the mechanic before adding ex
 ## Now: the people, made to look real (Dec 22)
 
 His picks: **1A** faces from his concept art; **2A** the agents to my design (two or three pale, stern faces, real suits, sunglasses that sit on the face); **3A** Ellen first, then his notes, then
-Wyatt, Junie and the agents the same way. **Ellen is in the game. Waiting on his notes on her: don't start the others before.** How they're made: `tools/people/README.md`.
+Wyatt, Junie and the agents the same way. **All of them are in the game** (Ellen approved and on main; the rest on the branch till he says). How they're made: `tools/people/README.md`.
 
 - `render/people.js` loads them before `game.init` (`main.js`); `FamilyRenderer.bodyOf` uses one if it's there, else the old figure (the tests, a failed fetch).
 - They're sculpted arms out, so `buildPerson` gives its own `inverses`: bind with those, not with the bones as they stand.
 - `FamilyRenderer.lampLit`: a scene's camera lamp (the material's emissive) in their own colours; `people[i].own.value` 0 makes it flat (the heat scope).
-- **Still old:** Wyatt, Junie, the agents (`familyLooks.js`; with weapons, `mibModel.js` + `MibRenderer.js`), Linda Price.
+- **Eyelids:** faces from pictures have their eyes open, so `lampLit` draws lids over them (`.bin` header `lids`, from `tools/people/lids.py`); `people[i].shut.value` 0..1; they blink (`config.family.blink`) and sleep.
+- **The agents** (`agent1..3`, `config.mibAgents.men`): `MibRenderer` gives each his own body, and the weapon a mesh of its own on `wristR` (`mibModel.js`: `WEAPONS`' grip and rake, `holdOf` the wrists' frames in the weapon's); `hold()` aims the weapon, then reaches both hands to it.
+- **Still old:** Dale and Linda (`familyLooks.js`); ask him. Dead agents (sawmill, holler) are low bodies in the sets; zombies stay sprites.
+
+## His Part One notes, built (Dec 22)
+
+PLAYTEST round 139, OPEN_QUESTIONS #1065-1076. **Waiting on him:** a new spot for camera six's clip (the witch burying; out of Night 1 for now), the radio spots' take
+(docs/RADIO_SPOTS.md, `public/audio/music/spots_full.mp3`, to cut into spot1-4), the opening's take (`opening1.mp3`).
+- The bunks are in the comms room (`stationInterior.js` `BUNKS`); the opening's kids lie in them (`FamilyRenderer` 'bunk', 'propped').
+- The Hanged: `ai/Hanged.js`, the tree in `familyCemeteryModel.js`; shoot the rope to drop one.
 
 ## Part Two, built so all of it can be played (Dec 22)
 

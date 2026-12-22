@@ -138,9 +138,9 @@ describe('news.report1 (Dec 21)', () => {
     const toTom = news.tracks.find((e) => e.do === 'face' && e.actor === 'ellen' && e.toward === 'player');
     expect(toTom.at).toBeGreaterThan(at('news1.ellen.1'));
     expect(news.tracks.some((e) => e.do === 'gaze' && e.actor === 'ellen' && e.target === 'camera')).toBe(true);
-    const agent = news.actors.find((a) => a.look === 'mib');
+    const agent = news.actors.find((a) => a.look === 'agent2');
     expect(agent.anchor).toBe('newsStudio');
-    expect(config.people.mib).toBeTruthy();
+    expect(config.people.agent2).toBeTruthy();
     const glance = news.tracks.find((e) => e.do === 'gaze' && e.actor === 'dale' && e.pos);
     expect(glance.pos[0]).toBeCloseTo(agent.pos[0], 5);
     expect(glance.at - T0).toBeGreaterThan(31);

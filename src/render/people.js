@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 
-export const PEOPLE = ['ellen', 'wyatt', 'junie'];
+export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3'];
 
 const HEIGHT = 1.7; // metres, as sculpted
 const loaded = new Map(); // id -> { header, arrays, map }

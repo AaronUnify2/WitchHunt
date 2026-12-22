@@ -359,7 +359,7 @@
         {
           "id": "m1",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent1",
           "anchor": "clearing:groundZero",
           "pos": [
             1.35,
@@ -370,7 +370,7 @@
         {
           "id": "m2",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent3",
           "anchor": "clearing:groundZero",
           "pos": [
             -4.0,
@@ -381,7 +381,7 @@
         {
           "id": "m3",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent2",
           "anchor": "clearing:groundZero",
           "pos": [
             4.4,
@@ -392,7 +392,7 @@
         {
           "id": "m4",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent1",
           "anchor": "clearing:groundZero",
           "pos": [
             -1.6,
@@ -403,7 +403,7 @@
         {
           "id": "gen",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent3",
           "anchor": "clearing:groundZero",
           "pos": [
             13.74,
@@ -1694,7 +1694,7 @@
         {
           "id": "agent",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent2",
           "anchor": "newsStudio",
           "pos": [
             -2.0,
@@ -6495,7 +6495,7 @@
         {
           "id": "mib1",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent1",
           "anchor": "clearing:groundZero",
           "pos": [
             -2.5,
@@ -6506,7 +6506,7 @@
         {
           "id": "mib2",
           "kind": "figure",
-          "look": "mib",
+          "look": "agent2",
           "anchor": "clearing:groundZero",
           "pos": [
             2,

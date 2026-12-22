@@ -758,7 +758,7 @@ const LOOKS = {
 
 // The figure-kit spec for one of them. person: config.family.people[id].
 export function familySpec(id, person) {
-  const look = LOOKS[id](person);
+  const look = LOOKS[person.like ?? id](person); // (like: whose looks they have without their own body, render/people.js)
   const paint = (key, q, out, c) => {
     look.paint?.(key, q, out, c);
     crease(key, q, out);

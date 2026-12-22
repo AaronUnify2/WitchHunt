@@ -2,6 +2,9 @@
 // designer might want to change. Every value is a placeholder until
 // play-testing (M14).
 
+// The Men in Black's colours (config.people: mib, agent1..3).
+const MIB = { skin: 0xc8a08a, top: 0x141418, sleeve: 0x141418, forearm: 0x141418, shirt: 0x8a8a86, tie: 0x0a0a0c, trousers: 0x141418, shoes: 0x0a0a0c, hair: 0x1a1612, eyes: 0x1a1410, brows: 0x1a1612, shades: 0x060608 };
+
 export const config = {
   // Main loop
   loop: {
@@ -6719,15 +6722,22 @@ export const config = {
       height: 1.86,
       head: 1.04,
       idle: 'clasped',
-      colours: { skin: 0xc8a08a, top: 0x141418, sleeve: 0x141418, forearm: 0x141418, shirt: 0x8a8a86, tie: 0x0a0a0c, trousers: 0x141418, shoes: 0x0a0a0c, hair: 0x1a1612, eyes: 0x1a1410, brows: 0x1a1612, shades: 0x060608 },
+      colours: MIB,
     },
+    // Dec 22 (Aaron: "As have the men in black. I'd like them to look a little bit more realistic"): three of them, made
+    // ahead of time (render/people.js, tools/people/agents.py): square-jawed; long and gaunt; older, heavy, going grey.
+    // Without their files they're the one above (a build without them, the tests).
+    agent1: { height: 1.86, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    agent2: { height: 1.91, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    agent3: { height: 1.83, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
   },
 
   // The Men in Black, armed (Session 13; DESIGN.md "Men in Black";
-  // render/MibRenderer.js): config.people.mib with a weapon, for their AI
+  // render/MibRenderer.js): config.people's agents (men) with a weapon, for their AI
   // (M11). Most carry a pistol, some an SMG, some a sniper rifle (Aaron):
   // weaponMix, the shares a squad is drawn from.
   mibAgents: {
+    men: ['agent1', 'agent2', 'agent3'], // who they are, in turn
     poolSize: 12, // at most this many shown at once
     albedo: 0.62, // as the family's
     poseRate: 10, // how fast he blends into a new pose (per second)

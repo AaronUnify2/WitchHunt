@@ -262,21 +262,21 @@ export const VIEWER_MODELS = [
   {
     id: 'mib',
     name: 'Man in Black',
-    note: 'The figure kit (Session 13): in the cutscenes for now; their in-game look is to decide.',
+    note: 'Dec 22: made ahead of time (tools/people/agents.py), three of them (Y). In the cutscenes, and armed at the Car Armory.',
     height: (cfg) => cfg.people.mib.height,
-    variants: null,
+    variants: () => ['Square-jawed', 'Gaunt', 'Older, going grey'],
     poses: [
       { id: 'stand', name: 'Stand (hands clasped; looks at you)' },
       { id: 'walk', name: 'Walk' },
       { id: 'kneel', name: 'Kneel' },
       { id: 'down', name: 'Down' },
     ],
-    create: (ctx) => personModel(ctx, 'mib'),
+    create: (ctx) => personModel(ctx, ctx.cfg.mibAgents.men),
   },
   {
     id: 'agent',
     name: 'Man in Black, armed',
-    note: 'Session 13: the same man, with his weapon (Y). One draw call; the arms reach for the weapon wherever it is held. AI: M11.',
+    note: 'Session 13: the first of them, with his weapon (Y). Two draw calls; the arms reach for the weapon wherever it is held. AI: M11.',
     height: (cfg) => cfg.people.mib.height,
     variants: () => ['Pistol', 'SMG', 'Sniper rifle'],
     poses: [
@@ -981,18 +981,22 @@ function mothmanModel(ctx) {
 
 // ---- one person the figure kit builds (a Man in Black) ---------------------------------------
 
-function personModel(ctx, id) {
+// ids: one of them, or several to pick from (Y).
+function personModel(ctx, ids) {
   const group = new THREE.Group();
   ctx.scene.add(group);
-  const renderer = new FamilyRenderer({ ...ctx.cfg.family, people: { ...ctx.cfg.family.people, ...ctx.cfg.people } }, [id]);
+  const renderer = new FamilyRenderer({ ...ctx.cfg.family, people: { ...ctx.cfg.family.people, ...ctx.cfg.people } }, [ids].flat());
   renderer.init(group, [{ x: 0, z: 0 }], 0, 0);
   return {
     objects: [group],
     update(dt, s) {
       group.position.set(s.x, s.y, s.z);
       group.rotation.y = s.facing;
-      renderer.setPose(0, s.pose);
-      renderer.people[0].facing = s.facing;
+      renderer.people.forEach((p, i) => {
+        p.mesh.visible = renderer.people.length < 2 || i === (s.variant ?? 0);
+        p.facing = s.facing;
+        renderer.setPose(i, s.pose);
+      });
       renderer.update(dt, s.camera.position);
     },
     setThermal: (on, t) => renderer.setThermal(on, t),
@@ -1010,7 +1014,7 @@ const AGENT_WEAPONS = ['pistol', 'smg', 'sniper'];
 function agentModel(ctx) {
   const ac = ctx.cfg.mibAgents;
   const vc = ctx.cfg.modelViewer;
-  const renderer = new MibRenderer(ac, ctx.cfg.people.mib);
+  const renderer = new MibRenderer(ac, ctx.cfg.people);
   renderer.init(ctx.scene, 1);
   const a = { active: true, x: 0, y: 0, z: 0, facing: 0, state: 'idle', timer: 0, walked: 0, flash: 0, weapon: 'pistol', aimPitch: 0 };
   return {

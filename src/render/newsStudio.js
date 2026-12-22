@@ -129,7 +129,12 @@ export function paintBackdrop(c = canvas(1024, 512)) {
   for (let y = 0; y < H; y += 6) g.fillRect(W * 0.7, y, W * 0.3, 2);
   g.fillStyle = '#c8d4e8';
   g.fillRect(W * 0.7 - 6, 0, 12, H);
-  drawLogo(g, W * 0.85, H * 0.4, H * 0.2);
+  // (The wall's seen from inside its curve, which turns the picture round: the mark's drawn backwards, to read right.)
+  g.save();
+  g.translate(W * 0.85, 0);
+  g.scale(-1, 1);
+  drawLogo(g, 0, H * 0.4, H * 0.2);
+  g.restore();
   return c;
 }
 

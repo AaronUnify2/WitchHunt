@@ -1321,3 +1321,6 @@ Take a **New Run**: most of these are in the first two days.
 
 - [ ] **Wyatt and Junie:** is it them? Junie's rabbit, held where it shows.
 - [ ] **They blink,** and sleep with their eyes shut. Anything odd about it up close?
+- [ ] **The men in black:** three of them (square-jawed; long and gaunt; older, going grey). The opening at Site GZ, the one beside Dale on the news, the old programme.
+- [ ] **Armed, at the Car Armory** (Part Two): do they hold their guns like they mean it? Is each one easy to see and hit?
+- [ ] **Dale and Linda** are still the old figures. Do they look wrong now, beside the others?

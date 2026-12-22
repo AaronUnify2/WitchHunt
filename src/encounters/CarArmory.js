@@ -73,7 +73,7 @@ export class CarArmory {
       return a;
     });
     if (this.ready && this.scene) {
-      this.mibs = new MibRenderer(this.cfg.mibAgents, this.cfg.people.mib);
+      this.mibs = new MibRenderer(this.cfg.mibAgents, this.cfg.people);
       this.mibs.init(this.scene, this.agents.length);
       this.aliens = new AlienRenderer(this.cfg.aliens.grey);
       this.aliens.init(this.scene, 1);
