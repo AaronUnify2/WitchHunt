@@ -584,7 +584,7 @@ export class Sfx {
     });
     if (n.lfo) n.lfo.frequency.setTargetAtTime(f * 0.5, t, 0.1);
     n.filter.frequency.setTargetAtTime(V.filter + speed * V.open + throttle * 200 + boost * (V.boostOpen ?? 1800), t, 0.15);
-    n.gain.gain.setTargetAtTime((V.level + throttle * 0.05 + speed * 0.04 + boost * 0.06) * 0.8, t, 0.1); // Session 16 (Aaron): 20% quieter
+    n.gain.gain.setTargetAtTime((V.level + throttle * 0.05 + speed * 0.04 + boost * 0.06) * 0.8 * this.engineOff(channel), t, 0.1); // Session 16 (Aaron): 20% quieter
   }
 
   // Nov 2026: an engine from two recorded loops, both always running: idle and high revs,
@@ -623,7 +623,12 @@ export class Sfx {
       n.idle.g.gain.setTargetAtTime(F.idleLevel * (0.85 + rpm * 0.3), t, 0.12);
       n.idle.src.playbackRate.setTargetAtTime(lo + rpm * (hi - lo), t, 0.15);
     }
-    n.gain.gain.setTargetAtTime(F.level * (1 + throttle * F.gas), t, 0.1);
+    n.gain.gain.setTargetAtTime(F.level * (1 + throttle * F.gas) * this.engineOff(channel), t, 0.1);
+  }
+
+  // Dec 22: how far off the vehicle's engine is, as a share of its level: 1 under him (Quad, rolling on without him).
+  engineOff(channel) {
+    return channel === 'engineNodes' ? this.engineFar ?? 1 : 1;
   }
 
   // Session 28: the chainsaw's engine, a held note of its own (so a vehicle's engine and the saw

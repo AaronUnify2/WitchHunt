@@ -107,7 +107,11 @@ export class ZombieDirector {
       bus.on('player:hurt', () => this.digging.interrupt()),
       bus.on('player:respawned', () => this.digging.init()),
       bus.on('weapon:fired', ({ id }) => this.onNoise(this.cfg.weapons[id]?.noise ?? 0)),
-      bus.on('weapon:swing', ({ id } = {}) => this.onNoise(this.cfg.weapons[id]?.noise ?? this.cfg.weapons.shovel.noise ?? 0)),
+      // Dec 22 (stealth): a swing only turns the heads of those right by him (the body falling does, if it's a quiet kill).
+      bus.on('weapon:swing', ({ id, quiet } = {}) => {
+        const p = this.player.position;
+        if (!quiet) this.enemies.startle(p.x, p.z, this.cfg.weapons[id]?.noise ?? this.cfg.weapons.shovel.noise ?? 0);
+      }),
     ];
   }
 

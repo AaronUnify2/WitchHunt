@@ -267,31 +267,14 @@
     "z": -7.5,
     "yaw": -90
   },
+  "_pack": "The dead on the forecourt. yaw (Dec 22, stealth): it stands there, facing that way (180: the store; 0: the road); without one it strolls about.",
   "pack": [
-    {
-      "x": -3.5,
-      "z": 1.8
-    },
-    {
-      "x": 6.5,
-      "z": 6.2
-    },
-    {
-      "x": 1.0,
-      "z": 3.5
-    },
-    {
-      "x": -8,
-      "z": 7
-    },
-    {
-      "x": -1.5,
-      "z": 6.8
-    },
-    {
-      "x": 9.5,
-      "z": 1.5
-    }
+    {"x": -3.5, "z": 1.8, "yaw": 180},
+    {"x": 6.5, "z": 6.2},
+    {"x": 1.0, "z": 3.5, "yaw": 150},
+    {"x": -8, "z": 7, "yaw": 215},
+    {"x": -1.5, "z": 6.8},
+    {"x": 9.5, "z": 1.5}
   ],
   "witch": {"x": 0.8, "z": 21, "runTo": {"x": 12, "z": 32}, "_spots": "Nov 24 (Aaron: she must be visible): spots along the treeline across the road, then at the treeline either side of the forecourt (for Tom behind a pump island); GasStation.witchSpot takes the first in clear sight from Tom (gasWitchSpot.js). runBy: where she runs to, from her spot.", "spots": [{"x": 0.8, "z": 21}, {"x": -3.2, "z": 21}, {"x": 4.6, "z": 21}, {"x": -7, "z": 21.5}, {"x": 8.4, "z": 21.5}, {"x": -10.5, "z": 22}, {"x": -19, "z": 3}, {"x": 19.5, "z": 4}, {"x": -18, "z": 10}, {"x": 18.5, "z": 12}, {"x": 20, "z": -3}, {"x": -20, "z": -3}], "runBy": {"x": 11.2, "z": 11}},
   "searches": [

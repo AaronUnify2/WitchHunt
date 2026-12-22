@@ -14,6 +14,7 @@ import { Health } from '../player/Health.js';
 import { Armour } from '../player/Armour.js';
 import { Inventory } from '../player/Inventory.js';
 import { Weapons } from '../player/Weapons.js';
+import { eyeState } from './stealth.js';
 import { Flares } from './Flares.js';
 import { ViewModel } from '../player/ViewModel.js';
 import { ScopeOverlay } from '../ui/ScopeOverlay.js';
@@ -62,6 +63,7 @@ export class Combat {
 
     this.weapons = new Weapons(c.weapons, c.aiming, c.aimAssist, c.player, this.rng.fork('weapons'), this.bus);
     this.weapons.init(player, this.enemies, colliders, ground);
+    this.weapons.stealth = c.stealth;
     scene.add(player.camera); // the view model hangs off the camera
     this.viewModel = new ViewModel(c.viewModel, c.weapons);
     this.viewModel.init(player.camera, lights?.sky, lights?.flashlight);
@@ -201,6 +203,10 @@ export class Combat {
         if (this.swingQuiet > 0 || Math.hypot(zombie.x - this.player.position.x, zombie.z - this.player.position.z) > w.range) return;
         this.swingQuiet = w.gap;
         this.sfx.play(zombie.kind === 'mutant' ? 'mutantWindup' : 'zombieSwing', zombie);
+      }),
+      // Dec 22 (stealth): one's stopped to look: a low, asking growl (config.sfx.minGap: never a chorus).
+      bus.on('enemy:suspicious', ({ zombie }) => {
+        if (Math.hypot(zombie.x - this.player.position.x, zombie.z - this.player.position.z) < this.cfg.sfx.hearingDistance) this.sfx.play('zombieWonder', zombie);
       }),
       bus.on('weapon:thud', ({ x, z }) => {
         this.fx.dust(x, this.ground?.heightAt?.(x, z) ?? this.player.position.y, z);
@@ -476,12 +482,22 @@ export class Combat {
       inventory: this.inventory,
       device: input.activeDevice,
       dig: this.alive && !locked ? this.activePrompt() : null,
-      hidden: this.alive && this.enemies.senses.hidden,
+      eye: this.alive ? this.updateEye(playing ? dt : 0) : null,
       chargesPlaced: this.chargesPlaced ?? 0, // M7: set by Explosives
       saw: this.chainsaw?.gauges ?? null, // Session 28: set by Game (combat/Chainsaw.js)
       stamina: player.stamina,
       view: { x: player.position.x, z: player.position.z, yaw: player.yaw, fov: player.camera.fov, onFoot: !player.riding },
     });
+  }
+
+  // Dec 22 (stealth): what the HUD's eye shows (combat/stealth.js eyeState).
+  updateEye(dt) {
+    const w = this.enemies.watching;
+    const chasing = w.chasing > 0;
+    if (chasing && !this.wasChased) this.eyeOpen = this.cfg.stealth.eyeHold;
+    this.wasChased = chasing;
+    this.eyeOpen = Math.max(0, (this.eyeOpen ?? 0) - dt);
+    return eyeState({ hidden: this.enemies.senses.hidden, crouched: this.player.crouched, chasing, wary: w.wary > 0, justSeen: this.eyeOpen > 0 });
   }
 
   // Dec 22: and it says so when it can't.

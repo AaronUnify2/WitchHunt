@@ -56,6 +56,7 @@ export class Zombie {
     this.x = 0;
     this.y = 0; // ground height under it (set by EnemyManager)
     this.z = 0;
+    this.wonderTurn = 0.6; // Dec 22: how briskly it turns to look, as a share of turnRate (EnemyManager: detection.suspicion.turn)
     this.moveScale = 1; // set each frame by EnemyManager (undergrowth slows it)
     // Reused circle for the torch's glare check (no allocation per frame).
     this.glareCircle = { x: 0, z: 0, r: zombieConfig.hitRadius, vr: zombieConfig.hitRadius, base: 0, top: zombieConfig.height };
@@ -120,6 +121,7 @@ export class Zombie {
     this.clearVia();
     this.attackBarrier = null; // the defence it's clawing (M5), or null for the player
     this.screamT = 0;
+    this.silenced = false; // Dec 22: put down without a sound (Weapons)
     initMoves(this);
   }
 
@@ -193,7 +195,8 @@ export class Zombie {
           else this.walkToPlayer(dt, player);
         } else {
           this.chargeLeft = 0; // bursts are only ever at the player
-          if (this.via) this.walkVia(dt);
+          if (this.mode === 'suspicious') this.turnToward(this.lastX - this.x, this.lastZ - this.z, dt * this.wonderTurn); // Dec 22: it stops and looks
+          else if (this.via) this.walkVia(dt);
           else if (this.hasGoal) this.walkToGoal(dt);
         }
         break;

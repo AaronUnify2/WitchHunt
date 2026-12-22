@@ -141,6 +141,13 @@ export const PART_ONE_RECIPES = {
     const base = 105 * jitter(0.15);
     s.tone(o, { seconds: 0.45, wave: 'sawtooth', freq: base, endFreq: base * 1.35, gain: 0.6, attack: 0.12, vibrato: 14 });
   },
+  // Dec 22 (stealth): one of the dead has stopped to look: a low growl that turns up at the end, like a question.
+  zombieWonder(s, pos) {
+    if (s.playSlice('groan', pos, { seconds: 0.7, rate: 0.82 * jitter(0.06), gain: 0.5, fadeIn: 0.12, fade: 0.25 })) return;
+    const o = s.out(pos?.x, pos?.z, 0.45);
+    const base = 82 * jitter(0.1);
+    s.tone(o, { seconds: 0.7, wave: 'sawtooth', freq: base, endFreq: base * 1.5, gain: 0.5, attack: 0.18, vibrato: 9 });
+  },
   // A mutant hauling its arm back: a deeper heave. opts.seconds: its wind-up.
   mutantWindup(s, pos, opts) {
     const seconds = Math.min(0.9, Math.max(0.4, opts?.seconds ?? 0.5));

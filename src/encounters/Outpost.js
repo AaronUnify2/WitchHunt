@@ -539,12 +539,12 @@ export class Outpost {
     const pit = this.data.staging.gunPit;
     const ring = frameToWorld(this.frame, pit.x, pit.z);
     for (let i = 0; i < count && this.enemies && pts.length; i++) {
-      const [x, z] = pts[i % pts.length];
+      const [x, z, yaw] = pts[i % pts.length];
       const k = Math.floor(i / pts.length);
       const w = frameToWorld(this.frame, x + k * 1.2, z + k * 0.8);
       const opts =
         shape === 'post'
-          ? { variant: 'army', mode: 'linger', linger: { ...ring, r: a.postRing }, facing: frameYaw(this.frame, 180), authored: 'outpost', rise: true }
+          ? this.postOpts(w, ring, yaw)
           : { variant: 'army', mode: 'chase', authored: 'outpost', facing: Math.atan2(p.x - w.x, p.z - w.z), rise: true }; // Dec 22: up out of the ground (they blinked in)
       const zb = this.enemies.spawnZombie(w.x, w.z, opts);
       if (!zb) continue;
@@ -557,6 +557,14 @@ export class Outpost {
     this.wavePost = shape === 'post';
     this.bus.emit('outpost:wave', { index });
     if (!out.length) this.waveDown();
+  }
+
+  // One of the post: strolling round the pit, or (Dec 22, stealth: a yaw in outpost.json) standing guard, looking that way.
+  postOpts(w, ring, yaw) {
+    const facing = frameYaw(this.frame, yaw ?? 180);
+    const unaware = this.cfg.stealth.unaware;
+    const linger = yaw === undefined ? { ...ring, r: this.oc.approach.postRing, unaware } : { ...w, r: 0.5, facing, unaware };
+    return { variant: 'army', mode: 'linger', linger, facing, authored: 'outpost', rise: true };
   }
 
   updateWaves(dt, d) {

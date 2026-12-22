@@ -1261,17 +1261,60 @@ body.in-viewer .final-battle {
   color: #ffe8b0;
 }
 
-/* M6: the stealth eye (placeholder): over the health bar while hidden */
-.hud-hidden {
+/* M6: the stealth eye, over the health bar. Dec 22 (stealth): closed while he's hidden, half open as one of them stops
+   to look (amber), wide open once it's seen him (red). A shape for each, not only a colour. */
+.hud-eye {
+  position: absolute; /* its right-hand end: the radio's state (.radio-status) is over the left */
+  right: 0;
+  bottom: 100%;
   display: none;
-  margin-bottom: 0.3rem;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.45rem;
   font-size: 0.8em;
   letter-spacing: 0.15em;
   color: #9ad0a0;
 }
 
-.hud-hidden.on {
+.hud-eye svg {
+  display: none;
+  width: 3.2em;
+  height: 1.8em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+.hud-eye circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.hud-eye[data-eye='hidden'],
+.hud-eye[data-eye='wary'],
+.hud-eye[data-eye='seen'] {
+  display: flex;
+}
+
+.hud-eye[data-eye='wary'] {
+  color: #e8b04a;
+}
+
+.hud-eye[data-eye='seen'] {
+  color: #e0563c;
+}
+
+.hud-eye[data-eye='hidden'] .hud-eye-hidden,
+.hud-eye[data-eye='wary'] .hud-eye-wary,
+.hud-eye[data-eye='seen'] .hud-eye-seen {
   display: block;
+}
+
+.hud-eye:not([data-eye='hidden']) span {
+  display: none;
 }
 
 /* Session 9 (#130): the point-of-no-return pop-up (a placeholder; the look is Session 19's). */

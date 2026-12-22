@@ -449,13 +449,19 @@ export class GasStation {
     for (const s of spots) {
       const w = frameToWorld(this.frame, s.x, s.z);
       const out = [];
-      this.enemies.spawnPlanned({ type: 'single', count: 1 }, w.x, w.z, { ringMin: 0, ringMax: 1, mix: this.world.variantMixAt(w.x, w.z), mode: 'linger', linger: { x: centre.x, z: centre.z, r: this.gc.pack.lingerRadius }, rise: false, out });
+      this.enemies.spawnPlanned({ type: 'single', count: 1 }, w.x, w.z, { ringMin: 0, ringMax: 1, mix: this.world.variantMixAt(w.x, w.z), mode: 'linger', linger: this.packPost(s, w, centre), rise: false, facing: s.yaw === undefined ? undefined : frameYaw(this.frame, s.yaw), out });
       // Plan #12: unaware until Tom chooses how to open (they saw him through the store and trickled to him).
       for (const z of out) if (this.gc.pack.sight < 1) z.sightScale = this.gc.pack.sight;
       this.pack.push(...out);
     }
     this.packUnaware = this.gc.pack.sight < 1;
     this.sendCop();
+  }
+
+  // Dec 22 (stealth): one with a yaw (gasStation.json) stands at its place, facing that way; the rest stroll the forecourt.
+  packPost(s, w, centre) {
+    if (s.yaw === undefined) return { x: centre.x, z: centre.z, r: this.gc.pack.lingerRadius };
+    return { x: w.x, z: w.z, r: 0.5, facing: frameYaw(this.frame, s.yaw) };
   }
 
   // Nov 24 (Aaron: lure Tom to the police car): a police zombie standing by the road's cruiser.
@@ -488,11 +494,12 @@ export class GasStation {
     return { ...spot, facing: Math.atan2(frame.x - spot.x, frame.z - spot.z), car };
   }
 
-  // Plan #12: one of them hurt or after him, or a pump lit: they all wake up to him.
+  // Plan #12: one of them hurt or after him, or a pump lit: they all wake up to him. (Dec 22: not one put down quietly.)
   updatePack(l) {
     if (!this.packUnaware) return;
+    const loud = this.pack.some((z) => !z.alive && !z.silenced);
     this.pack = this.pack.filter((z) => z.alive);
-    const woke = this.pumpLitAny || this.pack.length < this.gc.pack.count || this.pack.some((z) => z.mode === 'chase' || z.health < z.maxHealth);
+    const woke = this.pumpLitAny || loud || this.pack.some((z) => z.mode === 'chase' || z.health < z.maxHealth);
     if (woke) {
       this.packUnaware = false;
       for (const z of this.pack) z.sightScale = 1;

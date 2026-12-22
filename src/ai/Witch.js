@@ -245,6 +245,11 @@ export class Witch {
     return this.health / this.maxHealth;
   }
 
+  // Dec 22 (stealth): lost in her ritual: a swing now catches her cold (combat/stealth.js).
+  get entranced() {
+    return this.state === 'planting' && this.targetable && !this.final;
+  }
+
   // 0 to 1 through the ritual.
   get plantProgress() {
     return this.state === 'planting' ? 1 - Math.max(0, this.plantTimer) / this.wc.plantSeconds : 0;
@@ -432,6 +437,7 @@ export class Witch {
     if (trance) {
       s.sight *= this.wc.ritualNotice;
       s.hearing *= this.wc.ritualNotice;
+      if (s.sneaking) s.touch *= this.wc.ritualNotice; // Dec 22 (stealth): crouched, he can get within a swing of her
     }
     const engaged = this.state === 'attacking' || this.state === 'fleeing';
     if (!notices({ x: this.x, y: this.y, z: this.z, facing: this.facing }, s, this.cfg.detection, engaged, this.ground)) return;

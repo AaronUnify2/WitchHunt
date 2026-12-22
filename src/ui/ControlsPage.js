@@ -27,6 +27,7 @@ const RIDING = [
   ['Quad: brake, reverse', 'LT, or stick back', 'S'],
   ['Quad: steer', 'Left stick', 'A D'],
   ['Quad: headlight', 'D-pad right', 'H'],
+  ['Radio, driving', 'LB or RB', 'T'],
   ['Quad: get off', 'Hold X, slow', 'Hold E, slow'],
 ];
 

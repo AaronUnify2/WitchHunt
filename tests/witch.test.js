@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { GraphRoutes, routeLength, advanceAlong } from '../src/ai/witchRoutes.js';
+import { canTakeDown } from '../src/combat/stealth.js';
 import { Witch, plantingsTonight, fightScore } from '../src/ai/Witch.js';
 import { sigilDanger } from '../src/base/danger.js';
 import { EventBus } from '../src/core/EventBus.js';
@@ -265,6 +266,28 @@ describe('the witch out for a night', () => {
     env.syncSenses();
   }
   const hit = (w, amount, part = 'body') => w.takeHit(amount, part, {}, { x: w.x, y: w.y + 1, z: w.z }, { x: w.x + 10, z: w.z });
+
+  it('Dec 22 (stealth): crouched, he can creep right up on her ritual; one blow of the shovel is a quarter of her, and ends it', () => {
+    const env = atRitual(3);
+    const w = env.witch;
+    const S = config.stealth;
+    let broken = 0;
+    env.bus.on('witch:interrupted', () => broken++);
+    Object.assign(env.combat.senses, { torchOn: false, crouched: true });
+    const a = w.facing;
+    env.player.position.x = w.x - Math.sin(a) * 1.6;
+    env.player.position.z = w.z - Math.cos(a) * 1.6;
+    env.syncSenses();
+    for (let i = 0; i < 10; i++) w.update(0.1, true, null);
+    expect(w.state).toBe('planting');
+    expect(w.entranced).toBe(true);
+    expect(canTakeDown(env.player.position, w, S)).toBe(true);
+    hit(w, w.maxHealth * S.witchShare, 'weak');
+    expect(w.health).toBeCloseTo(w.maxHealth * 0.75, 3);
+    expect(broken).toBe(1);
+    expect(w.entranced).toBe(false);
+    expect(canTakeDown(env.player.position, w, S)).toBe(false); // only the once
+  });
 
   it('a hit mid-ritual breaks it: no sigil, and at full health she turns on you', () => {
     const env = atRitual(11);

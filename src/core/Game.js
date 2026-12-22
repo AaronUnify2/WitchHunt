@@ -131,6 +131,7 @@ import { CrashSite } from '../world/CrashSite.js';
 import { SaveStore } from './SaveStore.js';
 import { checkpointLabel, checkpointFor, retrySave, retryAmmo } from './checkpoints.js';
 import { Music } from '../audio/Music.js';
+import { VehicleRadio } from '../world/VehicleRadio.js';
 import { Ambience, ambienceState } from '../audio/Ambience.js';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner.js';
 import { Rumble } from './Rumble.js';
@@ -802,6 +803,10 @@ export class Game {
       this.explosives.busy?.push?.(v.hud);
       this.station.blockers.push(v.hud);
     }
+    // Dec 22 (Aaron): a radio on every one of them, and the quad; left playing, it draws the dead (world/VehicleRadio.js).
+    this.radio = new VehicleRadio(this.cfg, this.bus);
+    this.radio.init({ player: this.player, sfx: this.combat.sfx, enemies: this.combat.enemies, vehicles: [this.quad, ...this.experimental] });
+    this.quad.radioOn = () => this.radio.on && this.radio.at === this.quad;
   }
 
   // Session 22 (M10.3): the spikes, debug only (the Spikes category).
@@ -1329,6 +1334,7 @@ export class Game {
     this.overlay.addStat('vehicles', () => this.vehicles.overlayLine());
     this.overlay.addStat('progress', () => `${this.progress.overlayLine()}  ${this.gates.overlayLine()}  ${this.interiors.overlayLine()}`);
     this.overlay.addStat('firstDay', () => `${this.firstDay.overlayLine()}  ${this.campsite.overlayLine()}  ${this.gasStation.overlayLine()}  ${this.shelter.overlayLine()}  ${this.quad.overlayLine()}`);
+    this.overlay.addStat('radio', () => this.radio.overlayLine());
     this.overlay.addStat('experimental', () => `${this.experimental.map((v) => v.overlayLine()).join('  ')}  ${this.roadNorth.overlayLine()}`);
     this.overlay.addStat('outpost', () => `${this.outpost.overlayLine()}  ${this.witchEscape.overlayLine()}  ${this.homeStop.overlayLine()}`);
     this.overlay.addStat('demo', () => `${this.demo.overlayLine()}  ${this.placeBeyond.overlayLine()}  ${this.flyer.overlayLine()}  ${this.moths.overlayLine()}  ${this.plane.overlayLine()}  ${this.junieTaken.overlayLine()}  ${this.comms.overlayLine()}  ${this.caller.overlayLine()}  ${this.church.overlayLine()}  ${this.stairs.overlayLine()}  ${this.milo.overlayLine()}  ${this.cutting.overlayLine()}  ${this.sawmill.overlayLine()}  ${this.holler.overlayLine()}`);
@@ -2577,6 +2583,7 @@ export class Game {
       cutscene: this.cutscenes.current,
       quietStyles: this.cfg.ambience.quietStyles,
       listener: this.combat.sfx.listener,
+      radio: this.radio.on && this.radio.level > 0.02, // Dec 22: the night music steps aside for it
     }));
     this.overlay.update(dt);
   }
@@ -2631,6 +2638,7 @@ export class Game {
       v.update(dt, controls, playing && first, rideFree && !offered, daylight);
       offered ||= Boolean(v.hud.prompt) && !v.riding;
     }
+    if (first) this.radio.update(dt, controls, { playing: playing && this.combat.alive, outside: !this.interiors.inside, quiet: this.cutscenes.active, talk: this.subtitles.busy });
     this.campsite.update(dt, controls, playing && first, !locked && !busy);
     this.gasStation.update(dt, controls, playing && first, !locked && !busy);
     this.shelter.update(dt, controls, playing && first, !locked && !busy && !this.player.riding);
@@ -2701,6 +2709,7 @@ export class Game {
     this.outpost.dispose();
     this.quad.dispose();
     for (const v of this.experimental) v.dispose();
+    this.radio.dispose();
     this.clearing.dispose();
     this.vehicleHud.dispose();
     this.gates.dispose();

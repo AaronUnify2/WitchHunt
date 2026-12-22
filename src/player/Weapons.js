@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { WeaponState } from '../combat/WeaponState.js';
 import { slotOf } from './loadout.js';
 import { aimSlowdown } from '../combat/aimAssist.js';
+import { canTakeDown } from '../combat/stealth.js';
 import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, meleeTarget, meleeTargets, partMultiplier, meleeFromBehind, helmetPart, inSwingHeight, surfaceAlong } from '../combat/hitscan.js';
 
 // Which part counts when several pellets of one shot land: the best one.
@@ -45,6 +46,8 @@ export class Weapons {
     this.playerCfg = playerConfig;
     this.rng = rng;
     this.bus = bus;
+    this.takeDowns = new Set(); // Dec 22 (stealth): who the swing on its way will put down quietly
+    this.stealth = null; // config.stealth (set by Combat)
   }
 
   // ground: the GroundField (shots stop where they hit the terrain).
@@ -314,7 +317,7 @@ export class Weapons {
     if (w.kind === 'melee') {
       this.meleeTimer = w.hitDelay;
       this.swingTime = 0;
-      this.bus.emit('weapon:swing', { id: this.id });
+      this.bus.emit('weapon:swing', { id: this.id, quiet: this.markTakeDowns(w) });
     } else {
       this.shotTime = 0;
       this.fireHitscan(w);
@@ -379,6 +382,31 @@ export class Weapons {
     }
   }
 
+  // Dec 22 (stealth): as a swing starts, who it'd put down without a sound (they hadn't noticed him, and he's behind
+  // them). True if the one it's going for is: then the swing itself is too quiet to turn round to.
+  markTakeDowns(w) {
+    const S = this.stealth;
+    this.takeDowns.clear();
+    if (!S) return false;
+    for (const e of this.swingTargets(w.reach + 0.6)) if (canTakeDown(this.eye, e, S)) this.takeDowns.add(e);
+    if (!this.takeDowns.size) return false;
+    const flat = Math.hypot(this.forward.x, this.forward.z) || 1;
+    const first = meleeTarget(this.eye, this.forward.x / flat, this.forward.z / flat, this.meleeList, w.reach + 0.6, w.arcDegrees * DEG_TO_RAD);
+    return Boolean(first && this.takeDowns.has(first));
+  }
+
+  // The blow lands on one of them: it's down (the witch: a share of her health).
+  takeDown(target, w, at) {
+    const S = this.stealth;
+    const witch = Boolean(target.takeHit);
+    const amount = witch ? target.maxHealth * S.witchShare : target.health;
+    target.silenced = true;
+    const killed = this.applyHit(target, amount, 'weak', w, at, this.eye);
+    if (!witch) this.enemies.startle?.(target.x, target.z, S.startle, target);
+    this.bus.emit('stealth:takedown', { target, witch });
+    return killed;
+  }
+
   updateMelee(dt) {
     if (this.meleeTimer < 0) return;
     this.meleeTimer -= dt;
@@ -404,11 +432,13 @@ export class Weapons {
     for (const target of hits) {
       const at = { x: target.x, y: this.eye.y - 0.4, z: target.z };
       // A swing from behind a mutant lands on its weak spot.
-      const part = meleeFromBehind(this.eye, target) ? 'weak' : 'body';
-      const killed = this.applyHit(target, w.damage * scale * partMultiplier(target, part, 1), part, w, at, this.eye);
+      const quiet = this.takeDowns.has(target) && canTakeDown(this.eye, target, { ...this.stealth, behindDegrees: 110 }); // (it may have shifted since the swing began)
+      const part = quiet || meleeFromBehind(this.eye, target) ? 'weak' : 'body';
+      const killed = quiet ? this.takeDown(target, w, at) : this.applyHit(target, w.damage * scale * partMultiplier(target, part, 1), part, w, at, this.eye);
       this.bus.emit('weapon:hit', { killed, part, melee: true, id: this.id, x: target.x, z: target.z, first: scale === 1 });
       scale *= w.cleaveKeep ?? 1;
     }
+    this.takeDowns.clear();
     this.player.shake(w.shake ?? 0.15);
   }
 

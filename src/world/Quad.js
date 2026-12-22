@@ -79,6 +79,7 @@ export class Quad {
   reset() {
     if (this.wheelSnare) this.freeWheel(false);
     this.riding = false;
+    this.ghost = null; // Dec 22: { speed } while it rolls on by itself, Tom having jumped off (bail)
     this.setLamp(false);
     if (this.player?.riding === this) this.player.riding = null;
     this.speed = 0;
@@ -89,6 +90,7 @@ export class Quad {
 
   // Leave it at (x, z) facing heading, solid.
   place(x, z, heading) {
+    if (this.ghost) this.endGhost();
     this.x = x;
     this.z = z;
     this.heading = heading;
@@ -350,7 +352,7 @@ export class Quad {
     const roll = Math.atan2(right - left, 1.16);
     this.mesh.position.set(this.x, this.y, this.z);
     // Engine shudder while it's running.
-    const shudder = this.riding ? Math.sin(performance.now() * 0.06) * 0.004 * (1 + Math.abs(this.speed) * 0.1) : 0;
+    const shudder = this.riding || this.ghost ? Math.sin(performance.now() * 0.06) * 0.004 * (1 + Math.abs(this.speed) * 0.1) : 0;
     this.mesh.rotation.set(pitch + shudder, this.heading, roll, 'YXZ');
   }
 
@@ -362,6 +364,7 @@ export class Quad {
   setGone(gone) {
     this.gone = Boolean(gone);
     if (this.gone && this.riding) this.eject();
+    if (this.gone && this.ghost) this.endGhost();
     this.mesh.visible = !this.gone;
     if (this.collider) this.collider.off = this.gone;
     if (this.gone) this.hud.prompt = '';
@@ -381,6 +384,8 @@ export class Quad {
       this.combat.sfx?.engine?.(false); // Dec 22: riding too: it droned on behind the pause menu (updateNoise starts it again)
       return;
     }
+    if (this.riding && input.wasPressed('jump')) this.bail(input);
+    if (this.ghost) this.roll(dt);
     const X = input.activeDevice === 'gamepad' ? 'X' : 'E';
     let offer = null;
     let freeing = false;
@@ -389,7 +394,7 @@ export class Quad {
       if (this.lampOn) this.updateLampGlare(dt);
       const off = this.wheelSnare ? `Snare around the front wheel! Hold ${X}: get off` : `Hold ${X}: get off the quad`;
       if (Math.abs(this.speed) < this.qc.dismountSpeed) offer = { key: 'quad-off', prompt: off, seconds: this.qc.dismountSeconds, act: () => this.dismount() };
-    } else if (canInteract && !this.player.platform) {
+    } else if (canInteract && !this.player.platform && !this.ghost) {
       const p = this.player.position;
       const d = Math.hypot(p.x - this.x, p.z - this.z);
       if (this.wheelSnare) freeing = d < this.qc.snare.range;
@@ -505,6 +510,7 @@ export class Quad {
     if (this.riding) return;
     this.riding = true;
     this.speed = 0;
+    if (this.combat.sfx) this.combat.sfx.engineFar = 1;
     if (this.collider) this.collider.off = true;
     const p = this.player;
     p.riding = this;
@@ -561,6 +567,98 @@ export class Quad {
     if (this.shovelMesh) this.shovelMesh.visible = Boolean(on);
   }
 
+  // Beside it, on the first of the sides (-1 left, 1 right) that's clear: { x, z, side }.
+  besideSpot(sides) {
+    const rx = Math.cos(this.heading);
+    const rz = -Math.sin(this.heading);
+    let spot = null;
+    for (const side of sides) {
+      const c = { x: this.x + rx * side * this.qc.stepOff, z: this.z + rz * side * this.qc.stepOff, side };
+      const before = { ...c };
+      resolveCircles(c, this.cfg.player.radius, this.colliders.query(c.x, c.z, this.cfg.player.radius, this.nearby), true);
+      if (Math.hypot(c.x - before.x, c.z - before.z) < 0.05) return c;
+      spot ??= c;
+    }
+    return spot;
+  }
+
+  // Dec 22 (Aaron: "jump off moving quad... ghost the quad into the clearing with the radio on, and duck into the
+  // bushes"): A at speed. He's off to the side, low, still carrying some of its speed; it goes on without him.
+  bail(input) {
+    const b = this.qc.bail;
+    if (!this.riding || this.wheelSnare || this.halting || this.speed < this.qc.dismountSpeed) return;
+    const speed = this.speed;
+    const steer = input.getMove?.().x ?? 0;
+    const spot = this.besideSpot(steer > 0.25 ? [1, -1] : [-1, 1]);
+    const p = this.player;
+    this.riding = false;
+    this.speed = 0;
+    p.riding = null;
+    p.teleport(spot.x, spot.z, p.yaw);
+    p.fovMultiplier = 1;
+    this.lean = 0;
+    p.crouched = true;
+    const rx = Math.cos(this.heading) * spot.side;
+    const rz = -Math.sin(this.heading) * spot.side;
+    p.push(-Math.sin(this.heading) * speed * b.carry + rx * b.out, -Math.cos(this.heading) * speed * b.carry + rz * b.out, b.hop);
+    p.shake(b.shake);
+    this.combat.weapons?.holdFire?.();
+    this.hold.interrupt?.();
+    this.ghost = { speed };
+    this.bus.emit('quad:dismounted', { rolling: true });
+  }
+
+  // Rolling on with nobody on it: straight ahead, slowing, off whatever it hits, through any of the dead in its way.
+  roll(dt) {
+    const q = this.qc;
+    const g = this.ghost;
+    const brush = this.ground.undergrowthAt(this.x, this.z);
+    this.speed = Math.max(0, g.speed - (q.bail.coast + q.bail.brush * brush) * dt);
+    const ax = -Math.sin(this.heading);
+    const az = -Math.cos(this.heading);
+    const want = { x: this.x + ax * this.speed * dt, z: this.z + az * this.speed * dt };
+    const pos = { ...want };
+    resolveCircles(pos, q.radius, this.colliders.query(pos.x, pos.z, q.radius, this.nearby), true);
+    this.ground.clamp(pos);
+    if (Math.hypot(pos.x - want.x, pos.z - want.z) > this.speed * dt * 0.5 && this.speed > q.bumpSpeed) {
+      this.combat.sfx?.play('impact', pos);
+      this.speed *= q.bumpKeep;
+    }
+    this.x = pos.x;
+    this.z = pos.z;
+    this.ram(dt, null);
+    this.pose(dt);
+    this.dust(dt, Math.min(1, this.speed / q.maxSpeed));
+    if (this.lampOn) this.updateLampGlare(dt);
+    g.speed = this.speed;
+    if (this.speed <= q.bail.stop) {
+      this.endGhost();
+      this.park();
+      return;
+    }
+    const sfx = this.combat.sfx;
+    if (!sfx?.engine) return;
+    const far = Math.max(0, 1 - Math.hypot(this.x - this.player.position.x, this.z - this.player.position.z) / q.noise.full);
+    sfx.engineFar = far * far;
+    sfx.engine(true, Math.min(1, this.speed / q.maxSpeed) * 0.6, 0);
+  }
+
+  // It's stopped (or it's been moved): the engine dies. The headlamp stays on while its radio plays.
+  endGhost() {
+    this.ghost = null;
+    this.speed = 0;
+    if (!this.radioOn?.()) this.setLamp(false);
+    const sfx = this.combat?.sfx;
+    if (!sfx) return;
+    sfx.engine?.(false);
+    sfx.engineFar = 1;
+  }
+
+  // VehicleRadio: it's off, or its battery's gone.
+  onRadioOff() {
+    if (!this.riding && !this.ghost) this.setLamp(false);
+  }
+
   dismount() {
     if (!this.riding) return;
     this.riding = false;
@@ -568,19 +666,7 @@ export class Quad {
     const p = this.player;
     p.riding = null;
     // Step off to the left, or the right if that's blocked.
-    const rx = Math.cos(this.heading);
-    const rz = -Math.sin(this.heading);
-    let spot = null;
-    for (const side of [-1, 1]) {
-      const c = { x: this.x + rx * side * this.qc.stepOff, z: this.z + rz * side * this.qc.stepOff };
-      const before = { ...c };
-      resolveCircles(c, this.cfg.player.radius, this.colliders.query(c.x, c.z, this.cfg.player.radius, this.nearby), true);
-      if (Math.hypot(c.x - before.x, c.z - before.z) < 0.05) {
-        spot = c;
-        break;
-      }
-      spot ??= c;
-    }
+    const spot = this.besideSpot([-1, 1]);
     p.teleport(spot.x, spot.z, p.yaw);
     p.fovMultiplier = 1;
     this.lean = 0;
@@ -671,6 +757,11 @@ export class Quad {
     const ease = 1 - Math.exp(-f.ease * dt);
     player.fovMultiplier += (1 + (f.fov - 1) * k * k - player.fovMultiplier) * ease;
     this.lean = (this.lean ?? 0) + (-steer * f.lean * k - (this.lean ?? 0)) * ease;
+    this.dust(dt, k);
+  }
+
+  dust(dt, k) {
+    const f = this.qc.feel;
     if (Math.abs(this.speed) < f.dustFrom) return;
     this.dustT = (this.dustT ?? 0) - dt;
     if (this.dustT > 0) return;
@@ -781,7 +872,7 @@ export class Quad {
       z.rammedUntil = performance.now() + 600;
       this.enemies.damage(z, q.ram.damage * k * (z.kind === 'mutant' ? q.ram.mutantScale : 1), 'body', { stagger: q.ram.stagger, knockback: q.ram.knockback * k }, { x: z.x, y: z.y + 1, z: z.z }, { x: this.x, z: this.z });
       this.speed *= z.kind === 'mutant' ? q.ram.mutantKeep : q.ram.keep;
-      player.shake(q.ram.shake);
+      player?.shake(q.ram.shake);
       this.combat.sfx?.play('fenceHit', z);
     }
   }
@@ -829,7 +920,7 @@ export class Quad {
   }
 
   overlayLine() {
-    return `quad ${this.riding ? `riding ${this.speed.toFixed(1)} m/s` : 'parked'}${this.lampOn ? ' lamp' : ''}${this.wheelSnare ? ' SNARED' : ''}`;
+    return `quad ${this.riding ? `riding ${this.speed.toFixed(1)} m/s` : this.ghost ? `rolling ${this.speed.toFixed(1)} m/s` : 'parked'}${this.lampOn ? ' lamp' : ''}${this.wheelSnare ? ' SNARED' : ''}`;
   }
 
   dispose() {

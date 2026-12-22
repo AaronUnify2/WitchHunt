@@ -1,5 +1,11 @@
 # Audio cue sheet
 
+## The vehicles' radio (Dec 22)
+
+Any song, whole: `public/audio/music/radio1.mp3`, then `radio2.mp3`, `radio3.mp3` (LB / RB goes through them). They're streamed, so
+length doesn't matter, and the game makes them sound like a small speaker: upload the clean version. The site is public, so only
+songs you've the right to share. Until there's one the radio plays static. Also made in code: `zombieWonder` (one stopping to look).
+
 ## Made in code, no file needed (Dec 22, the Part One pass)
 
 These play now, synthesised (`audio/partOneRecipes.js`; levels in `config.sfx.recipeGain`). A file of the same name in

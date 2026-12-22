@@ -3212,7 +3212,16 @@ export const config = {
     hidden: { sight: 6, minUndergrowth: 0.3 },
     rearSight: 0.55, // behind a zombie (outside its front half)
     pursuit: 1.7, // once it's chasing you, it keeps you in sight this much further
-    touch: 2.5, // always noticed this close
+    touch: 2.5, // always noticed this close...
+    // Dec 22 (Aaron: stealth): ...unless he's crouched, within `degrees` of straight behind it and not shining a torch
+    // about at night: then it neither sees nor feels him till he's all but touching it. (Not one that's after him.)
+    behind: { degrees: 75, touch: 1.1, rapt: 0.4 }, // rapt: how far one staring at a radio left on sees, as a share
+    // Dec 22: "What was that?" An ordinary zombie that notices him from further than `near` metres stops and turns to look
+    // first: `seconds` [near, at `far` metres or more] of seeing him before it comes. Out of its sight for `doubt`
+    // seconds, it walks over to where it saw him (at `pace`), looks about for `pause`, and gives up after `look`.
+    // Nearer than that, hurt, or hearing a shot, it comes at once. low: with him crouched, how near that is, and how many
+    // times longer it takes to be sure: time to back off.
+    suspicion: { low: { near: 3.5, slower: 1.8 }, near: 8, far: 30, seconds: [0.6, 2.2], doubt: 1, look: 12, pause: 2.5, pace: 0.6, turn: 0.6 },
     hearing: { walk: 6, sprint: 18, crouch: 0, minSpeed: 0.5 }, // footsteps: no line of sight needed
     eyeHeight: 1.6, // a zombie's eyes
     losStep: 2, // metres per step when checking sight over the hills
@@ -3220,6 +3229,13 @@ export const config = {
     searchSeconds: 10, // then searches where it last saw you
     gunfireMemory: 8, // a shot it heard brings it to you for this long
   },
+
+  // Dec 22 (Aaron: stealth; combat/stealth.js). A swing from within behindDegrees of straight behind an ordinary zombie
+  // that hasn't noticed him kills it outright, quietly; those within `startle` metres of it turn round. tough: never.
+  // witchShare: of her health, the same swing at the witch lost in her ritual. eyeHold: seconds the HUD's eye stays open
+  // after one's noticed him; eyeRange: metres it counts them in. unaware: how far the crowds at the storm shelter and the
+  // outpost see, as a share, each till it first goes for him (the gas station's: gasStation.pack.sight).
+  stealth: { unaware: 0.35, behindDegrees: 70, startle: 4, tough: ['screamer', 'earl'], witchShare: 0.25, eyeHold: 2.5, eyeRange: 60 },
 
   // Pickups dropped by zombies (items and tables: data/loot.json). Walk
   // over one to take it; a full armour bar or kit bag leaves it lying.
@@ -3341,11 +3357,11 @@ export const config = {
     // name can go in here; a file's level is fileGain's).
     recipeGain: {
       stepDirt: 1, stepGrass: 1, stepWood: 1, stepRoad: 1, land: 1, winded: 1, heartbeat: 1,
-      zombieSwing: 1, mutantWindup: 1, pileWindup: 1, shovelClank: 1,
+      zombieWonder: 1, zombieSwing: 1, mutantWindup: 1, pileWindup: 1, shovelClank: 1,
       uiMove: 1, uiPick: 1, uiBack: 1, denied: 1,
     },
     // Dec 22: sounds a crowd would run together: at least this many seconds between them.
-    minGap: { zombieSwing: 0.3, mutantWindup: 0.2, uiMove: 0.05 },
+    minGap: { zombieWonder: 1.6, zombieSwing: 0.3, mutantWindup: 0.2, uiMove: 0.05 },
     // Dec 22 (A1): far sounds sound far. How high a sound's top end reaches (Hz): near by, at the end of its range,
     // through a building's walls, and down into an interior; behind: how much less from right behind him (0..1).
     distance: {
@@ -4086,6 +4102,11 @@ export const config = {
     // off a back wheel every dustEvery seconds (oftener the faster) from dustFrom m/s.
     feel: { fov: 1.12, lean: 0.045, ease: 4, dustFrom: 4.5, dustEvery: 0.09 },
     stepOff: 1.3, // metres to the side he steps off
+    // Dec 22 (Aaron: "jump off moving quad... ghost the quad into the clearing"): A, going faster than dismountSpeed.
+    // He goes off to the side he's steering (else whichever's clear), keeping `carry` of its speed and `out` m/s
+    // sideways, `hop` m/s up, and lands crouched. It rolls on straight ahead, slowing by `coast` m/s each second (`brush`
+    // in the undergrowth), till it's down to `stop` m/s.
+    bail: { carry: 0.75, out: 5, hop: 2.4, shake: 0.7, coast: 1.7, brush: 4, stop: 0.4 },
     wheel: { radius: 0.32, width: 0.26 },
     // Into the dead at speed (scaled by speed: full at maxSpeed). A citizen
     // has 60 health at level 1: a full-speed hit drops one.
@@ -4116,6 +4137,20 @@ export const config = {
     // shocks' springs, the district's stripe, the gauge's face, the tail lamp (and its glow), the plate, and
     // what's strapped on (rope, a jerry can, a tool box, a bedroll). Dark, as everything the torch meets.
     look: { ramSteel: 0x4a4640, ramRust: 0x5a3420, tyre: 0x101010, hub: 0x2a2a28, frame: 0x1a1a1a, body: 0x2a3018, bodyDark: 0x1c2112, seat: 0x161412, rack: 0x141414, metal: 0x26272a, grip: 0x0c0c0c, lamp: 0x3a3a30, engine: 0x2e2e2c, pipe: 0x3a2e24, spring: 0x4a3a12, stripe: 0x5a4a14, gauge: 0x3c3a2c, tail: 0x4a100c, tailGlow: 0x7a0c08, plate: 0x46463c, rope: 0x4a3c24, can: 0x4a1410, box: 0x2a2014, roll: 0x2c3438 },
+  },
+
+  // Dec 22 (Aaron): the radio on every vehicle Tom drives, and the decoy it makes when he leaves it on
+  // (world/VehicleRadio.js). LB or RB aboard. Songs: public/audio/music/radio1.mp3, radio2.mp3 ... (none: dead air).
+  vehicleRadio: {
+    left: 120, // seconds it plays with nobody aboard before its battery goes (getting back on starts that again)
+    // The dead within `radius` metres of it that can't see him come and stand round it, about `ring` metres off.
+    // rolling: metres, for the quad rolling on by itself with the radio off (just its engine).
+    lure: { radius: 45, rolling: 30, ring: 2.6 },
+    hush: { range: 9, carries: 0.5 }, // small noises this near it carry only this share as far (config.stealth.startle)
+    // Its sound: how loud aboard, and at its own side when it's left; metres it carries; a small speaker's band (Hz),
+    // `far` its top at the edge of hearing; the hiss under a song, and with no song; the dip under talk; the last
+    // seconds of its battery, sinking.
+    speaker: { aboard: 0.62, left: 0.9, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.012, deadAir: 0.11, underTalk: 0.45, sinks: 6 },
   },
 
   // ---- Experimental vehicles (debug menu only: "Experimental vehicles") ----
@@ -6978,6 +7013,7 @@ export const config = {
       flare: ['Y'], // swapped with LB (Aaron, M5)
       map: ['DpadUp'],
       flashlight: ['DpadLeft'],
+      radio: ['LB', 'RB'], // Dec 22 (Aaron): the radio of whatever he's driving (the guns' buttons: they're slung then)
       headlamp: ['DpadRight'], // Session 16: the quad's headlamp (riding; first aid's off in the saddle)
       watch: ['DpadDown'], // Session 16 (Aaron): play a tape or a feed that's waiting (it was 'radio', unused)
       inventory: ['View'],
@@ -7014,6 +7050,7 @@ export const config = {
       flare: ['KeyF'],
       map: ['KeyM'],
       flashlight: ['KeyL'],
+      radio: ['KeyT'], // Dec 22: the vehicle's radio (driving)
       headlamp: ['KeyH'], // Session 16: the quad's headlamp (riding; first aid's off in the saddle)
       watch: ['KeyV'], // Session 16: play a tape or a feed that's waiting (Session 25: else the weapon cross)
       weaponCross: ['KeyG'], // Session 25: the weapon cross

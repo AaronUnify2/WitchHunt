@@ -181,12 +181,13 @@ The player is **Ranger Tom Hale**, a park ranger and a silent protagonist. First
 | Right stick | Mouse | Look |
 | L3 | Shift | Sprint (uses stamina; click L3 once to sprint until you stop) |
 | R3 | C | Toggle crouch |
-| A | Space | Jump; skips a cutscene; picks in menus and the ledger |
+| A | Space | Jump (at speed on the quad: jump off it); skips a cutscene; picks in menus and the ledger |
 | RT | Left click | Attack / fire |
 | LT | Right click | Aim down sights (the hunting rifle: the scope) |
 | X (hold) | E (hold) | Interact: dig, search, take, build, repair, fit a battery, plant a charge, get on or off a vehicle, talk to the family |
 | B | R | Reload (designed, Nov 8: tap to reload, hold to choose the ammo type, e.g. normal or alien shells) |
 | RB / LB | 1–8 / scroll | Next / previous weapon (decided with Aaron in M2; LB instead of Y from M5; keys 5–8 for the Session 10b guns) |
+| LB or RB, driving | T | The vehicle's radio: on, the next song, off (Dec 22) |
 | Y | F | Fire flare (Y from M5; was LB) |
 | D-pad up | M | Full map |
 | D-pad left | L | Toggle flashlight |
@@ -211,6 +212,12 @@ The player is **Ranger Tom Hale**, a park ranger and a silent protagonist. First
 - **One detection model for every enemy:** distance, line of sight, light level, flashlight on/off, crouching, and noise (sprinting, gunfire).
 - **Crouched with the light off, the player is much harder to see:** zombies notice from much closer, Men in Black can be slipped past or quietly taken down, and the player can watch the witch plant without spooking her.
 - **Hiding** (Aaron, M6): crouched, torch off and in the brush (just off the path counts), the player is seen from no further than about 6 m, day or night, at any zombie level. A zombie already chasing keeps its longer pursuit range. A stealth eye on the HUD shows it.
+- **Silent kills** (Aaron, Dec 22: "I wanted to make stealth an element of the game"; `combat/stealth.js`, `config.stealth`): one blow of the shovel (or the maul) from behind drops any ordinary zombie that hasn't noticed him, police and army too. Not mutants, the Screamer or Earl. Any of the dead within about 4 m of the body turn round to look. A swing no longer brings them running by itself, only turns those beside him.
+- **Creeping up:** crouched (no torch in the dark), he can get right up behind one: it knows nothing till he's all but touching it. A walking or side-on approach is noticed at 2.5 m as before.
+- **"What was that?"** An ordinary zombie that notices him from a distance (over 8 m; over 3.5 m with him crouched) stops, turns and growls before it comes: half a second to four seconds to get out of its sight. Then it walks over to look, and gives up. Close up, hurt, or on a gunshot, it comes at once. Mutants, the Screamer and Earl never stop to wonder.
+- **The eye** has three states, each its own shape: closed (hidden), half open and amber (one's wondering), wide open and red (it's just seen him, for 2.5 s; and for as long as he's crouched and hunted). An open fight shows none.
+- **Places with a way through:** some of the dead stand with their backs to him: 3 of the gas station's 5 on the forecourt, 7 of the storm shelter's 12 (crowded round the hatch), 3 of the outpost's first 4 at the gun pit. The shelter's and the outpost's see about a third as far till they first go for him. A quiet kill doesn't wake the gas station's pack.
+- **The witch, lost in her ritual,** can be crept up on: one blow with the shovel is a quarter of her health, and ends the sigil (Aaron's pick).
 - **Trade-off:** dark and low is slow and hard to see by. Good for sneaking and ambushes, bad for running from a horde.
 
 ### Weapons
@@ -326,7 +333,14 @@ The original design, kept for reference: the player starts each run with the **s
 - **No shooting from the saddle** (the gun's slung). Its engine draws the dead every 1.5 s, and **the witch is 1.6x faster while Tom rides**.
 - A headlamp (D-pad right), on by itself in the dark, dimmed up close like the torch. A witch's snare ridden over wraps round the front wheel: get off and tap X by it to free it.
 - Shown on both maps (an orange icon) where it was left; saved. Tom is never saved riding.
+- **Jumping off it moving** (Aaron, Dec 22: "ghost the quad into the clearing with the radio on, and duck into the bushes for a stealth take down"): A, at anything over a crawl. He lands crouched beside it, on the side he's steering, unhurt; it rolls on straight ahead for up to about 45 m from full speed (much less in the brush), into whatever's there. It draws the dead within 30 m as it goes. No prompt and no tutorial (his call).
 - **The spiked ram** (Nov 25; Aaron: homemade, for fighting only): a bear trap at the moonshiners' holler that's gone off (or that Tom springs) gives up its jaws (hold X, flag `ramPart`); hold X by the quad (3 s) to bolt them across the front rack (`quadRam`). The ram hits twice as hard (140, 0.8 of that on mutants, a little more reach: `config.quad.ram.spiked`); no fuel, no noise, it rides the same. Against the Pile it knocks 4 bodies off, not 2.
+
+**The radio** (Aaron, Dec 22; `world/VehicleRadio.js`, `config.vehicleRadio`): on the quad, the ute, the alien quad and the dozer. LB or RB while driving. It plays his songs, `public/audio/music/radio1.mp3`, `radio2.mp3`..., through a small speaker with a little hiss, on the music volume and down under talk; with no song there it's dead air (static). The night music stops under it.
+
+- **A decoy** (his pick): left on when he gets off, it plays for two minutes, then its battery goes (riding again charges it). The dead within 45 m that can't see him come and stand round it, facing it, and see much less while they do. One that does see him still comes for him.
+- **It covers small noises:** within 9 m of it, a body falling turns heads only half as far off.
+- The quad's headlamp stays on while its radio plays, when he's jumped off it.
 
 **Where they come from in the story** *(Aaron, Nov 8; designed, not built)*:
 

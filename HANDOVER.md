@@ -1,10 +1,22 @@
 # Handover
 
-## Newest: the Part One pass, all 84 items (Dec 22)
+## Newest: stealth, the radio, the jump off the quad (Dec 22)
+
+Built to Aaron's picks after he asked for stealth and a vehicle radio: DESIGN "Movement, flashlight and stealth" and "Vehicles Tom
+drives", PLAYTEST round 129, OPEN_QUESTIONS #990-999. **Next numbers: OPEN_QUESTIONS #1000, PLAYTEST round 130.** **Waiting on:** his play,
+and his song (`public/audio/music/radio1.mp3`; one he has the right to put in a public game). Next big thing he's asked about: an alien
+shield and flit ability in Part Two (talked over, not designed). He may also swap `night.mp3` (it's only 14 s long).
+
+- **Where it lives:** who a silent kill works on and the eye, `combat/stealth.js`; the kill itself, `Weapons.markTakeDowns` / `takeDown`; "What was
+  that?" and staring at a radio, `ZombieBrain` (`wonders`, `startle`, `stare`); standing with their backs turned, `linger: { facing, unaware }`
+  in `spawnZombie`; the radio, `world/VehicleRadio.js`; the jump and the roll, `Quad.bail` / `roll`.
+- **`enemies.startle` is not `enemies.alert`:** startle turns heads (a small noise), alert brings them running.
+
+## Before that: the Part One pass, all 84 items (Dec 22)
 
 Aaron asked for a big evaluation of Part One, approved the whole list and said to push each batch to main. All of it is built:
 `docs/PART_ONE_AUDIT.md` (ticked, with the why of each), DESIGN "The Part One pass" (what's true now), PLAYTEST round 128,
-OPEN_QUESTIONS #972-989. **Next numbers: OPEN_QUESTIONS #990, PLAYTEST round 129.** **Waiting on:** his play. The things only he can judge are in round 128: the new sounds (nobody's heard them),
+OPEN_QUESTIONS #972-989. **Waiting on:** his play. The things only he can judge are in round 128: the new sounds (nobody's heard them),
 the rumble, the one-handed options' speeds, and **the frame rate on his tablet** (it was about 57).
 
 **What's new to know:**

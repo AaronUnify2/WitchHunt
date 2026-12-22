@@ -317,10 +317,12 @@ export class StormShelter {
     if (!this.enemies) return;
     const linger = { ...this.hatchAt, r: this.data.lingerRadius };
     if (!this.sigilDug) {
-      for (const [x, z] of this.data.horde.slice(0, this.sc.horde.count)) {
+      for (const [x, z, post] of this.data.horde.slice(0, this.sc.horde.count)) {
         const w = frameToWorld(this.frame, x, z);
         const out = [];
-        this.enemies.spawnPlanned({ type: 'single', count: 1 }, w.x, w.z, { ringMin: 0, ringMax: 0.8, mix: { citizen: 1 }, mode: 'linger', linger, rise: false, out });
+        // Dec 22 (stealth): a good half of them stand crowded round the hatch, facing it (data: 'post'), their backs to the wood.
+        const facing = post ? Math.atan2(this.hatchAt.x - w.x, this.hatchAt.z - w.z) : undefined;
+        this.enemies.spawnPlanned({ type: 'single', count: 1 }, w.x, w.z, { ringMin: 0, ringMax: 0.8, mix: { citizen: 1 }, mode: 'linger', linger: { ...(post ? { ...w, r: 0.5, facing } : linger), unaware: this.cfg.stealth.unaware }, rise: false, faceX: post ? this.hatchAt.x : undefined, faceZ: this.hatchAt.z, out });
         for (const z0 of out) z0.authored = 'stormShelter';
         this.horde.push(...out);
       }
@@ -387,11 +389,13 @@ export class StormShelter {
     this.riseTimer += dt;
     if (this.riseTimer < this.sc.horde.riseEvery) return;
     this.riseTimer = 0;
+    // Dec 22 (stealth): it only comes up after Tom if they're on to him already; else it joins the crowd.
+    const roused = this.horde.some((z) => z.mode === 'chase');
     const out = [];
     this.enemies.spawnPlanned({ type: 'single', count: 1 }, s.x, s.z, { ringMin: 0.6, ringMax: 2, mix: { citizen: 1 }, mode: 'linger', linger: { ...this.hatchAt, r: this.data.lingerRadius }, rise: true, out });
     for (const z of out) {
       z.authored = 'stormShelter';
-      this.enemies.brain.chase(z, p.x, p.z, this.sc.horde.memory);
+      if (roused) this.enemies.brain.chase(z, p.x, p.z, this.sc.horde.memory);
     }
     this.horde.push(...out);
     this.bus.emit('stormShelter:risen');

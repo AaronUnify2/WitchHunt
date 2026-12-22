@@ -45,7 +45,7 @@ import { tierFor, capActive, nearbyStepDue } from './simTiers.js';
 import { buildHeight } from '../render/zombieLook.js';
 import { resolveCircles } from '../world/collision.js';
 
-const MODES = ['chase', 'search', 'wander', 'siege', 'march', 'linger', 'held', 'lured'];
+const MODES = ['chase', 'search', 'wander', 'siege', 'march', 'linger', 'held', 'lured', 'suspicious'];
 
 const ANY_GROUND = { rayDistance: (from, dir, max) => max }; // (canReach: the ground never gets in a swipe's way)
 
@@ -56,6 +56,7 @@ export class EnemyManager {
     this.cfg = cfg.zombies;
     this.mutantCfg = cfg.mutant;
     this.detCfg = cfg.detection;
+    this.stealthCfg = cfg.stealth;
     this.rng = rng;
     this.bus = bus;
     this.world = world;
@@ -86,7 +87,7 @@ export class EnemyManager {
     this.stationSimulated = this.cfg.lod.stationKeepsSimulated; // M6: false while the player is away (NightWatch)
     this.routeOut = { active: false, x: 0, z: 0, barrier: null };
     this.senses = {};
-    this.counts = { citizen: 0, police: 0, army: 0, mutant: 0, horde: 0, chase: 0, search: 0, wander: 0, siege: 0, held: 0, march: 0, linger: 0, lured: 0, rise: 0, stragglers: 0 };
+    this.counts = { citizen: 0, police: 0, army: 0, mutant: 0, horde: 0, chase: 0, search: 0, wander: 0, siege: 0, held: 0, march: 0, linger: 0, lured: 0, suspicious: 0, rise: 0, stragglers: 0 };
     const map = this.world.map;
     this.routes = new PathRoutes(map);
     this.marches = new MarchRoutes(map, Math.max(0, map.clearings.findIndex((c) => c.kind === 'home')));
@@ -94,6 +95,11 @@ export class EnemyManager {
     // Nov 24 (Aaron: no zombies spawning inside the gas station's shop): places the dead aren't put or sent to
     // stroll (an encounter's interior). Each a test (x, z) => true inside. Chasing Tom in is still allowed.
     this.keepOuts = [];
+    // Dec 22 (stealth): who stops to wonder, and what's heard of it; and how many are watching for Tom (the HUD's eye).
+    this.brain.stealth = this.stealthCfg;
+    this.brain.onSuspicious = (zombie) => this.bus.emit('enemy:suspicious', { zombie });
+    this.watching = { wary: 0, chasing: 0 };
+    this.hush = null; // (x, z) => how much of a small noise there carries (a radio playing over it), 0..1
     this.brain.keepOut = (x, z) => this.inKeepOut(x, z);
     this.onStrike = (zombie, barrier, hit = null) => {
       if (barrier) this.bus.emit('enemy:strikeDefence', { zombie, barrier, damage: zombie.attackDamage * this.stats.defenceDamage });
@@ -225,6 +231,11 @@ export class EnemyManager {
     slot.lingerX = opts.linger?.x ?? pos.x;
     slot.lingerZ = opts.linger?.z ?? pos.z;
     slot.lingerRadius = opts.linger?.r ?? 0;
+    slot.postFacing = opts.linger?.facing ?? null; // Dec 22: it stands there, looking that way (ZombieBrain.stepLinger)
+    slot.unaware = opts.linger?.unaware ?? 1; // its eyes, till it first goes for him (detection.notices)
+    slot.shiftIn = 0;
+    slot.shift = 0;
+    slot.wonderTurn = this.detCfg.suspicion?.turn ?? 1;
     slot.stuckTime = 0;
     slot.detourTime = 0;
     slot.detourSide = 0;
@@ -395,6 +406,9 @@ export class EnemyManager {
 
     this.living.length = 0;
     this.activeList.length = 0;
+    this.watching.wary = 0;
+    this.watching.chasing = 0;
+    const eyeRange = this.stealthCfg?.eyeRange ?? 0;
     for (const z of this.pool) {
       if (!z.active) continue;
       z.lodDt += dt;
@@ -413,6 +427,10 @@ export class EnemyManager {
       if (z.alive) {
         this.living.push(z);
         if (z.tier === 'active') this.activeList.push(z);
+        if (z.lodDistance <= eyeRange) {
+          if (z.mode === 'chase') this.watching.chasing++;
+          else if (z.mode === 'suspicious') this.watching.wary++;
+        }
       }
     }
     this.separate(this.activeList);
@@ -690,6 +708,11 @@ export class EnemyManager {
     this.brain.lure = lure;
   }
 
+  // Dec 22: a vehicle's radio left on (world/VehicleRadio.js): the same shape, or null.
+  setDecoy(decoy) {
+    this.brain.decoy = decoy;
+  }
+
   // ---- noise and dawn ----------------------------------------------------------
 
   // A loud noise at (x, z), e.g. a gunshot: every living zombie within
@@ -706,6 +729,20 @@ export class EnemyManager {
     return n;
   }
 
+  // Dec 22 (stealth): a small noise at (x, z): a swing, a body falling. Those within `radius` metres turn round to see
+  // what it was (the big ones come). except: the one it was. A radio playing close by covers some of it (hush).
+  startle(x, z, radius, except = null) {
+    if (this.quiet) return 0;
+    const r = radius * (this.hush?.(x, z) ?? 1);
+    let n = 0;
+    for (const zb of this.living) {
+      if (zb === except || !zb.alive || zb.state === 'rise' || zb.state === 'dormant' || zb.state === 'wake' || zb.deaf || Math.hypot(zb.x - x, zb.z - z) > r) continue;
+      this.brain.startle(zb, x, z);
+      n++;
+    }
+    return n;
+  }
+
   // Session 25 (Aaron: the shelter's dead came for the quad through the
   // arrival sweep): as a cutscene starts, every zombie chasing Tom from
   // further than `beyond` metres forgets him and goes back to its errand.
@@ -713,7 +750,7 @@ export class EnemyManager {
   forgetPlayer(player, beyond) {
     let n = 0;
     for (const zb of this.living) {
-      if (zb.mode !== 'chase' || zb.authored) continue;
+      if ((zb.mode !== 'chase' && zb.mode !== 'suspicious') || zb.authored) continue;
       if (Math.hypot(zb.x - player.x, zb.z - player.z) <= beyond) continue;
       this.brain.giveUp(zb);
       n++;

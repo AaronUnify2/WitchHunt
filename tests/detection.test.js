@@ -81,7 +81,9 @@ describe('notices', () => {
 
   it('always notices at touching distance, and hears footsteps without looking', () => {
     const quiet = playerSenses(player({ crouched: true }), cfg, 1);
-    expect(notices({ x: 0, y: 0, z: 2, facing: 0 }, quiet, cfg)).toBe(true);
+    expect(notices({ x: 0, y: 0, z: 2, facing: Math.PI / 2 }, quiet, cfg)).toBe(true); // side on
+    const walking = playerSenses(player(), cfg, 1);
+    expect(notices({ x: 0, y: 0, z: 2, facing: 0 }, walking, cfg)).toBe(true); // stood right behind it
     const running = playerSenses(player({ sprinting: true, speed: 7 }), cfg, 1);
     expect(notices({ x: 0, y: 0, z: 16, facing: 0 }, running, cfg)).toBe(true); // behind it, but heard
   });
@@ -109,6 +111,26 @@ describe('notices', () => {
     const s = playerSenses(player(), cfg, 1);
     expect(notices(zombieAt(0, 11), s, cfg, false, ridge)).toBe(false);
     expect(lineOfSight(0, 1.6, 11, 0, 1.7, 0)).toBe(true); // flat ground
+  });
+});
+
+describe('creeping up behind one (Dec 22, Aaron: stealth)', () => {
+  const away = (d) => ({ x: 0, y: 0, z: d, facing: 0 }); // looking toward +z, him behind it at the origin
+  it('crouched, it knows nothing till he is all but touching it, by day or night', () => {
+    for (const daylight of [0, 1]) {
+      const s = playerSenses(player({ crouched: true, speed: 2, daylight }), cfg, 1.4);
+      expect(notices(away(cfg.behind.touch + 0.2), s, cfg)).toBe(false);
+      expect(notices(away(cfg.behind.touch - 0.2), s, cfg)).toBe(true);
+    }
+  });
+  it('and he can reach it with the shovel from there', () => {
+    expect(cfg.behind.touch).toBeLessThan(config.weapons.shovel.reach - 0.4);
+  });
+  it('not standing, nor with the torch on at night, nor one that is after him', () => {
+    const d = 2;
+    expect(notices(away(d), playerSenses(player(), cfg, 1), cfg)).toBe(true);
+    expect(notices(away(d), playerSenses(player({ crouched: true, torchOn: true }), cfg, 1), cfg)).toBe(true);
+    expect(notices(away(d), playerSenses(player({ crouched: true }), cfg, 1), cfg, true)).toBe(true);
   });
 });
 

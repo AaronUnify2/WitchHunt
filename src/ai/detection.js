@@ -6,11 +6,13 @@
 // torch, stance and the undergrowth they stand in, and is shorter behind
 // the enemy. It needs a clear line over the ground (trees don't block it;
 // the forest is too dense to be worth ray-testing every trunk).
+// Dec 22: crouched right behind one, it doesn't see him at all (cfg.behind).
 // Hearing: footsteps carry a short way whatever the light; crouched
 // footsteps are silent. Gunfire is a separate, louder event (alert()).
 // Everything multiplies by the zombie level's `notice`.
 
 import { FLAT_GROUND } from '../world/collision.js';
+import { isBehind } from '../combat/stealth.js';
 
 // 0 at night, 1 by day, ramping through dusk and dawn.
 export function daylightLevel(phase, progress) {
@@ -80,6 +82,8 @@ export function playerSenses(player, cfg, notice, out = {}) {
   out.hidden = isHidden(player, cfg);
   out.hearing = hearingDistance(player, cfg, notice);
   out.touch = cfg.touch;
+  // Dec 22 (stealth): crouched, and no torch giving him away in the dark: he can get right up behind one.
+  out.sneaking = Boolean(player.crouched && !(player.torchOn && player.daylight < 0.5));
   out.aloft = Boolean(player.aloft);
   // Session 19: while an "unseen" cutscene plays (an arrival sweep with the world running) nothing notices him.
   if (player.unseen) {
@@ -118,10 +122,15 @@ export function notices(e, senses, cfg, chasing = false, ground = FLAT_GROUND) {
   const dx = senses.x - e.x;
   const dz = senses.z - e.z;
   const dist = Math.hypot(dx, dz);
+  // Dec 22: crept up on from behind: it knows nothing till he's all but touching it.
+  const B = cfg.behind;
+  if (B && senses.sneaking && !chasing && isBehind(e, senses.x, senses.z, B.degrees)) return dist <= Math.min(B.touch, senses.touch);
   if (dist <= senses.touch) return true;
   if (dist <= senses.hearing && !e.deaf) return true; // Plan #14: deaf: an encounter's one who stays put (Earl at his hatch)
   // Plan #12: an encounter can dull one's eyes for a while (the gas station's forecourt pack, unaware).
-  let sight = senses.sight * (chasing ? cfg.pursuit : 1) * (e.sightScale ?? 1);
+  // Dec 22: and one stood staring at a radio (ZombieBrain.stare) has eyes for little else. unaware: a crowd at a
+  // story place who don't know he's about yet (config.stealth.unaware).
+  let sight = senses.sight * (chasing ? cfg.pursuit : 1) * (e.sightScale ?? 1) * (chasing ? 1 : e.unaware ?? 1) * (e.rapt ? cfg.behind?.rapt ?? 1 : 1);
   if (dist > sight) return false;
   // Behind it (outside its front half): seen from closer.
   const ahead = dist > 0 ? (dx * Math.sin(e.facing) + dz * Math.cos(e.facing)) / dist : 1;

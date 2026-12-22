@@ -62,7 +62,7 @@ export class Ambience {
     // Night music: outdoors after dark (its own long fades); off by day, in the footage, at the menu.
     const nm = this.cfg.nightMusic;
     if (this.music && nm) {
-      const want = live && state.night >= nm.from && !state.inShop;
+      const want = live && state.night >= nm.from && !state.inShop && !state.radio; // Dec 22: not under a radio he can hear
       if (want && this.music.playing === null) this.music.play(nm.track);
       else if (!want && this.music.playing === nm.track) this.music.stop(this.music.trackCfg(nm.track).fadeOut);
     }
@@ -105,12 +105,13 @@ export class Ambience {
 }
 
 // The state from the game, each frame (kept apart from the class for the tests).
-export function ambienceState({ running, clock, inShop, muffled, cutscene, quietStyles, listener }) {
+export function ambienceState({ running, clock, inShop, muffled, cutscene, quietStyles, listener, radio }) {
   return {
     running,
     night: clock ? nightness(clock.phase, clock.phaseProgress) : 0,
     inShop: Boolean(inShop),
     muffled: muffled ?? 1,
+    radio: Boolean(radio),
     quiet: Boolean(cutscene && quietStyles.includes(cutscene.data?.style)),
     listener,
   };

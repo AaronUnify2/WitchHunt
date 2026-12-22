@@ -1146,6 +1146,22 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
 - [ ] **Skip** at either scene: nothing missed, nobody out of place.
 
+## Round 129 (Dec 22: stealth, the radio, and jumping off the quad)
+
+Stealth:
+- [ ] **A silent kill:** crouch (torch off in the dark), come up behind one that hasn't seen you, one swing of the shovel. It drops. Any beside it turn round.
+- [ ] **The gas station's forecourt:** three of the five have their backs to the road. Can you put one or two down before the rest know?
+- [ ] **"What was that?":** let one see you from a distance. It stops, turns and growls. Duck away: it comes over to look, then gives up. Is there enough time?
+- [ ] **The eye** over the health bar: closed, half open (amber), wide open (red). Clear enough at a glance on the tablet?
+- [ ] **The witch at her sigil** at night: creep up while she's singing and hit her with the shovel. A quarter of her health goes and the sigil stops.
+- [ ] **The storm shelter and the outpost:** a way in without a fight? (The shelter's the hard one: try the radio.)
+
+The radio and the quad:
+- [ ] **LB or RB on the quad:** the radio. Static until `public/audio/music/radio1.mp3` is there. Then: does the song sound like a cheap radio, and is it loud enough over the engine?
+- [ ] **Leave it on and get off:** the dead come and stand round it. Two minutes, then it dies.
+- [ ] **A at speed:** jump off, and the quad rolls on without you. Aim it at a clearing with the radio on, wait in the bushes, then come up behind them.
+- [ ] Any trouble with A or LB/RB on the quad doing something you didn't want?
+
 ## Round 128 (Dec 22: the Part One pass, all of it; New Run)
 
 Eighty-four small things (docs/PART_ONE_AUDIT.md). You needn't check them one by one: play Part One and say what's wrong. These are the ones only you can judge.

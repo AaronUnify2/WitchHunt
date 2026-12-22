@@ -13,6 +13,9 @@
 // A chasing zombie that loses the player keeps after them for a few
 // seconds (memory), then 'search'es where it last saw them, then goes
 // back to its errand: a marcher marches on, the rest wander.
+// Dec 22 (Aaron: stealth): from a distance an ordinary zombie doesn't come at once: it stops, 'suspicious', and turns
+// to look. Seeing him a moment longer, it comes; losing him, it walks over ('search', doubting) and gives up. A noise
+// close by (a body falling: startle()) does the same. The numbers: config.detection.suspicion.
 // A pack (a horde, or a marching group) moves together: members follow
 // the leader, and when one notices the player the whole pack comes.
 // M9.1, flares: while `lure` ({ x, z, radius, mill, breakDistance }) is
@@ -21,14 +24,17 @@
 // right on top of it. When the lure goes, it carries on with its errand.
 
 import { notices } from './detection.js';
+import { ordinary } from '../combat/stealth.js';
 
 // Modes a zombie keeps between thinks until something better comes along.
 const ERRANDS = new Set(['wander', 'march', 'linger', 'held']);
+// Dec 22: what it can be doing when something far off makes it stop and look.
+const AT_EASE = new Set(['wander', 'march', 'linger', 'lured']);
 
 export class ZombieBrain {
   // Session 25: a chasing zombie drops it and goes back to its errand.
   giveUp(z) {
-    if (z.mode !== 'chase') return;
+    if (z.mode !== 'chase' && z.mode !== 'suspicious') return;
     z.memory = 0;
     this.setMode(z, z.errand ?? (z.marcher ? 'march' : 'wander'));
     if (z.horde) z.horde.alertTime = undefined;
@@ -44,7 +50,10 @@ export class ZombieBrain {
     this.ground = ground;
     this.rng = rng;
     this.time = 0;
-    this.lure = null;
+    this.lure = null; // a burning flare
+    this.decoy = null; // Dec 22: a vehicle's radio left playing (the same shape, and `stand`: they gather and stare at it)
+    this.stealth = null; // config.stealth (EnemyManager): who never stops to wonder
+    this.onSuspicious = null; // (zombie): it's stopped to look
   }
 
   // Once per frame, before update() for each zombie.
@@ -59,6 +68,10 @@ export class ZombieBrain {
     z.thinkTimer = this.rng.range(0, this.cfg.thinkSeconds);
     z.memory = 0;
     z.searchTimer = 0;
+    z.suspect = 0; // Dec 22: seconds it's had him in sight while it wonders...
+    z.unseen = 0; // ...and since it last did
+    z.doubting = false; // looking into it, not hunting him
+    z.rapt = false;
     z.lastX = z.x;
     z.lastZ = z.z;
     z.route = null;
@@ -78,8 +91,10 @@ export class ZombieBrain {
 
   setMode(z, mode) {
     z.mode = mode;
+    z.doubting = false;
+    z.rapt = false; // stood staring at a radio (detection.notices)
     z.pace = mode === 'wander' || mode === 'linger' || mode === 'held' ? this.wander.pace : 1;
-    if (mode === 'wander' || mode === 'linger' || mode === 'held') z.hasGoal = false; // pick a goal on the next step
+    if (mode === 'wander' || mode === 'linger' || mode === 'held' || mode === 'suspicious') z.hasGoal = false; // pick a goal on the next step
     if (mode === 'march') {
       z.marcher = true;
       z.marchLink = null; // re-plan from wherever it is
@@ -95,6 +110,7 @@ export class ZombieBrain {
       this.setMode(z, 'chase');
       z.noticed?.(); // the mutant charges
     }
+    z.unaware = 1; // it knows he's about now
     z.memory = Math.max(z.memory, memory);
     z.lastX = x;
     z.lastZ = zz;
@@ -116,13 +132,13 @@ export class ZombieBrain {
         break;
       case 'linger':
       case 'held':
-        this.stepLinger(z);
+        this.stepLinger(z, dt);
         break;
       case 'search':
-        if (Math.hypot(z.goalX - z.x, z.goalZ - z.z) < this.wander.waypointReach) z.searchTimer = 0;
+        if (Math.hypot(z.goalX - z.x, z.goalZ - z.z) < this.wander.waypointReach) z.searchTimer = z.doubting ? Math.min(z.searchTimer, this.cfg.suspicion.pause) : 0;
         break;
       case 'lured':
-        this.stepLured(z);
+        this.stepLured(z, dt);
         break;
       default:
         break;
@@ -136,11 +152,12 @@ export class ZombieBrain {
     const pack = z.horde;
     const sees = notices(z, senses, this.cfg, z.mode === 'chase', this.ground);
     // A burning flare draws it instead of you (unless you're right there).
-    const lure = this.lure;
-    if (lure && Math.hypot(lure.x - z.x, lure.z - z.z) <= lure.radius) {
+    const lure = this.lureFor(z);
+    if (lure) {
       const close = Math.hypot(senses.x - z.x, senses.z - z.z) <= lure.breakDistance;
-      if (!(sees && close)) {
+      if (!(sees && close) && !(z.mode === 'suspicious' && lure === this.decoy)) {
         if (z.mode !== 'lured') {
+          if (ERRANDS.has(z.mode)) z.errand = z.mode;
           this.setMode(z, 'lured');
           z.hasGoal = false;
         }
@@ -155,6 +172,7 @@ export class ZombieBrain {
       return;
     }
     if (sees) {
+      if (this.wonders(z, senses, dt)) return;
       this.chase(z, senses.x, senses.z, this.cfg.memorySeconds);
       if (pack) {
         pack.alertTime = this.time;
@@ -168,6 +186,11 @@ export class ZombieBrain {
       return;
     }
     switch (z.mode) {
+      case 'suspicious':
+        // It can't see him now: a moment more, then over to have a look.
+        z.unseen += dt;
+        if (z.unseen >= this.cfg.suspicion.doubt) this.lookInto(z);
+        return;
       case 'chase':
         z.memory -= dt;
         if (z.memory <= 0) {
@@ -180,7 +203,7 @@ export class ZombieBrain {
         return;
       case 'search':
         z.searchTimer -= dt;
-        if (z.searchTimer <= 0) this.setMode(z, z.marcher ? 'march' : 'wander');
+        if (z.searchTimer <= 0) this.setMode(z, z.doubting ? z.errand ?? 'wander' : z.marcher ? 'march' : 'wander');
         return;
       default:
         break;
@@ -190,6 +213,72 @@ export class ZombieBrain {
       return;
     }
     if (!ERRANDS.has(z.mode)) this.setMode(z, z.marcher ? 'march' : 'wander');
+  }
+
+  // Dec 22: "What was that?" It can see him: does it stop and look first (true), or come?
+  wonders(z, senses, dt) {
+    const S = this.cfg.suspicion;
+    if (!S || !ordinary(z, this.stealth)) return false;
+    const d = Math.hypot(senses.x - z.x, senses.z - z.z);
+    if (d <= (senses.sneaking ? S.low.near : S.near)) return false;
+    if (z.mode !== 'suspicious') {
+      if (!AT_EASE.has(z.mode)) return false; // already hunting him, or at the station's fence
+      this.wonder(z, senses.x, senses.z);
+      return true;
+    }
+    z.lastX = senses.x;
+    z.lastZ = senses.z;
+    z.unseen = 0;
+    z.suspect += dt;
+    const far = Math.min(1, (d - S.near) / Math.max(1, S.far - S.near));
+    return z.suspect < (S.seconds[0] + (S.seconds[1] - S.seconds[0]) * far) * (senses.sneaking ? S.low.slower : 1);
+  }
+
+  // It stops where it is and turns toward (x, zz).
+  wonder(z, x, zz) {
+    if (ERRANDS.has(z.mode)) z.errand = z.mode;
+    this.setMode(z, 'suspicious');
+    z.lastX = x;
+    z.lastZ = zz;
+    z.suspect = 0;
+    z.unseen = 0;
+    this.onSuspicious?.(z);
+  }
+
+  // Nothing there now: over to where it was, slowly, and about a bit.
+  lookInto(z) {
+    const S = this.cfg.suspicion;
+    this.setMode(z, 'search');
+    z.doubting = true;
+    z.pace = S.pace;
+    z.goalX = z.lastX;
+    z.goalZ = z.lastZ;
+    z.hasGoal = true;
+    z.searchTimer = S.look;
+  }
+
+  // Dec 22: a small noise at (x, zz), close by: an ordinary one turns round to see; the big ones come.
+  startle(z, x, zz) {
+    if (z.mode === 'chase' || z.mode === 'held') return;
+    if (!this.cfg.suspicion || !ordinary(z, this.stealth)) this.chase(z, x, zz, this.cfg.gunfireMemory);
+    else if (z.mode === 'suspicious') {
+      z.lastX = x;
+      z.lastZ = zz;
+      z.unseen = 0;
+    } else {
+      if (z.attackBarrier) {
+        // Clawing at the fence: it leaves off.
+        z.attackBarrier = null;
+        z.state = 'walk';
+      }
+      this.wonder(z, x, zz);
+    }
+  }
+
+  // What's drawing it: the flare first, then a radio left on; null if neither's near enough.
+  lureFor(z) {
+    for (const l of [this.lure, this.decoy]) if (l && Math.hypot(l.x - z.x, l.z - z.z) <= l.radius) return l;
+    return null;
   }
 
   // Lay siege: to the family, through whatever's in the way (EnemyManager.routeAtStation).
@@ -243,10 +332,14 @@ export class ZombieBrain {
 
   // M9.1: mill about the flare, from spot to spot close round it. With
   // the lure gone (burnt out, or a newer one out of reach) it carries on.
-  stepLured(z) {
-    const lure = this.lure;
+  stepLured(z, dt) {
+    const lure = this.lureFor(z);
     if (!lure) {
-      this.setMode(z, z.marcher ? 'march' : 'wander');
+      this.setMode(z, z.marcher ? 'march' : z.errand ?? 'wander');
+      return;
+    }
+    if (lure.stand) {
+      this.stare(z, lure, dt);
       return;
     }
     const dx = z.goalX - lure.x;
@@ -261,8 +354,48 @@ export class ZombieBrain {
     z.marchLink = null;
   }
 
+  // Dec 22: a radio playing by itself: they come up round it, each to its own place, and stand there facing it.
+  stare(z, lure, dt) {
+    const dx = lure.x - z.x;
+    const dz = lure.z - z.z;
+    const d = Math.hypot(dx, dz) || 1;
+    // (Its place in the ring: worked out from which way it came.)
+    const at = lure.mill * (1 + 0.35 * z.followX);
+    z.route = null;
+    z.marchLink = null;
+    z.hasGoal = d > at + 0.3;
+    z.rapt = !z.hasGoal;
+    if (z.hasGoal) {
+      z.goalX = lure.x - (dx / d) * at;
+      z.goalZ = lure.z - (dz / d) * at;
+    } else this.face(z, Math.atan2(dx, dz) + 0.25 * z.followZ, dt);
+  }
+
+  // Standing: turned toward an angle, unhurried.
+  face(z, want, dt) {
+    const diff = Math.atan2(Math.sin(want - z.facing), Math.cos(want - z.facing));
+    z.facing += diff * Math.min(1, 2 * dt);
+  }
+
   // M6: hang about a clearing, strolling from spot to spot inside it.
-  stepLinger(z) {
+  // Dec 22: one with a post (postFacing: spawnZombie's linger.facing) stands at it, looking that way, shifting about.
+  stepLinger(z, dt) {
+    if (z.postFacing != null) {
+      const off = Math.hypot(z.lingerX - z.x, z.lingerZ - z.z);
+      z.hasGoal = z.hasGoal ? off > 0.3 : off > 1.2;
+      if (z.hasGoal) {
+        z.goalX = z.lingerX;
+        z.goalZ = z.lingerZ;
+        return;
+      }
+      z.shiftIn = (z.shiftIn ?? 0) - dt;
+      if (z.shiftIn <= 0) {
+        z.shiftIn = this.rng.range(4, 9);
+        z.shift = this.rng.range(-0.35, 0.35);
+      }
+      this.face(z, z.postFacing + z.shift, dt);
+      return;
+    }
     if (z.hasGoal && Math.hypot(z.goalX - z.x, z.goalZ - z.z) > this.wander.waypointReach) return;
     // Nov 24: re-rolled if it falls in a kept-out interior (the gas station's shop; EnemyManager.keepOuts).
     for (let i = 0; i < 10; i++) {
