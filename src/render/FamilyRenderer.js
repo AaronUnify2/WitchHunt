@@ -15,15 +15,37 @@
 import * as THREE from 'three';
 import { buildFigure, buildBones } from './figureKit.js';
 import { familySpec } from './familyLooks.js';
+import { buildPerson } from './people.js';
 
 const tmp = new THREE.Vector3();
 
 // Each person's body is built once and shared (the station, the viewer,
 // cutscenes): { geometry, joints } by id. Kept for the page's life.
+// Dec 22: whoever's been made ahead of time (render/people.js) wears that body instead.
 const BUILT = new Map();
 function bodyOf(id, person) {
+  const made = buildPerson(id, person);
+  if (made) return made;
   if (!BUILT.has(id)) BUILT.set(id, buildFigure(familySpec(id, person)));
   return BUILT.get(id);
+}
+
+// Dec 22: a camera's lamp on them in a scene (the material's emissive) was one flat grey, and at night they were grey
+// cut-outs. It lights them as a lamp by the camera would: in their own colours (lamp.own), with a little grey on
+// everything (lamp.grey) so a dark coat still shows, and less where they turn away from it (lamp.edge).
+function lampLit(material, lamp) {
+  const own = { value: 1 };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uOwn = own;
+    shader.uniforms.uLamp = { value: new THREE.Vector3(lamp.grey, lamp.own, lamp.edge) };
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uOwn;\nuniform vec3 uLamp;\nvoid main() {').replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      vec3 lampOwn = (uLamp.x + uLamp.y * diffuseColor.rgb / max(diffuse, vec3(0.001))) * mix(uLamp.z, 1.0, clamp(normal.z, 0.0, 1.0));
+      totalEmissiveRadiance *= mix(vec3(1.0), lampOwn, uOwn);`,
+    );
+  };
+  return own;
 }
 
 export class FamilyRenderer {
@@ -50,19 +72,21 @@ export class FamilyRenderer {
 
   makeOne(id, i) {
     const person = this.cfg.people[id];
-    const { geometry, joints } = bodyOf(id, person);
+    const { geometry, joints, inverses, map } = bodyOf(id, person);
     const { root, bones, list } = buildBones(joints);
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const material = map ? new THREE.MeshLambertMaterial({ map }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.setScalar(this.cfg.albedo);
+    const own = lampLit(material, this.cfg.lamp);
     const mesh = new THREE.SkinnedMesh(geometry, material);
     mesh.name = id;
     mesh.add(root);
-    mesh.bind(new THREE.Skeleton(list));
+    if (inverses) mesh.bind(new THREE.Skeleton(list, inverses.map((m) => m.clone())), new THREE.Matrix4());
+    else mesh.bind(new THREE.Skeleton(list));
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.frustumCulled = false; // posed every frame; three of them
     const names = list.map((b) => b.name);
-    return { id, idle: person.idle, mesh, material, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: i * 2.3, headYaw: 0, headPitch: 0 };
+    return { id, idle: person.idle, mesh, material, own, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: i * 2.3, headYaw: 0, headPitch: 0 };
   }
 
   // A pose for one of them (cutscenes, the viewer): 'stand', 'walk',
@@ -778,7 +802,10 @@ export class FamilyRenderer {
 
   // Through the heat scope they glow (t: config.viewModel.thermal).
   setThermal(on, t) {
-    for (const p of this.people) p.material.emissive.setScalar(on ? t.glow * this.cfg.thermalGlow : 0);
+    for (const p of this.people) {
+      p.material.emissive.setScalar(on ? t.glow * this.cfg.thermalGlow : 0);
+      p.own.value = on ? 0 : 1; // (all of them alike: heat, not light)
+    }
   }
 
   dispose() {

@@ -1293,3 +1293,11 @@ Eighty-four small things (docs/PART_ONE_AUDIT.md). You needn't check them one by
 - [ ] **The frame rate** in a wood at noon, and at the fence on Night 2, against the 57 it was.
 - [ ] **Settings, Controls, the map's opening places, the time under the minimap:** easy to read from where you sit?
 
+## Round 138: the new Ellen (Dec 22)
+
+- [ ] **Her face:** is it her? Too young, too old, too stern?
+- [ ] **The clothes:** the coat's cut and green, the skirt, the boots.
+- [ ] **Up close with the torch on her,** and across the cabin in the lamplight.
+- [ ] **In the scenes:** waking (she's at the radio, then turns to you), the first news report, Junie coming home (she kneels).
+- [ ] **The family in the night scenes** aren't grey shapes any more: bright enough?
+- [ ] **On the tablet:** does the game take longer to start?

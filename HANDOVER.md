@@ -3,7 +3,17 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Now: Part Two, being built so all of it can be played (Dec 22)
+## Now: the people, made to look real (Dec 22)
+
+His picks: **1A** faces from his concept art; **2A** the agents to my design (two or three pale, stern faces, real suits, sunglasses that sit on the face); **3A** Ellen first, then his notes, then
+Wyatt, Junie and the agents the same way. **Ellen is in the game. Waiting on his notes on her: don't start the others before.** How they're made: `tools/people/README.md`.
+
+- `render/people.js` loads them before `game.init` (`main.js`); `FamilyRenderer.bodyOf` uses one if it's there, else the old figure (the tests, a failed fetch).
+- They're sculpted arms out, so `buildPerson` gives its own `inverses`: bind with those, not with the bones as they stand.
+- `FamilyRenderer.lampLit`: a scene's camera lamp (the material's emissive) in their own colours; `people[i].own.value` 0 makes it flat (the heat scope).
+- **Still old:** Wyatt, Junie, the agents (`familyLooks.js`; with weapons, `mibModel.js` + `MibRenderer.js`), Linda Price.
+
+## Part Two, built so all of it can be played (Dec 22)
 
 **docs/PART_TWO_PLAN.md** has all of it, his five ideas included. **It's tentative (Aaron):** good enough to build to the point where Part Two can be play-tested, which is where
 his next ideas will come from; he expects to change some of the structure after. Don't treat the order, the parts or the numbers as settled.

@@ -93,6 +93,10 @@
 | 1058 | **The Mothman in the cave.** | He leaps, rakes, blows out your torch, and drops off the roof. About a minute with most guns, half that with an automatic. If you back out to the passage he hides over its mouth and waits; his wings can push you out there too. | `config.bigfootCave.mothman` |
 | 1059 | **The fence fills itself once the big core's in.** | Empty to full over a day, nothing at night. The flares need it at half. | `config.station.power.cells.shipCore.refill` |
 | 1060 | **The torch is off in the dozer's cab.** | It glared back off the glass, and the dozer has its own lamps. | `Flashlight.stowed` |
+| 1061 | **Ellen is sculpted ahead of time, not built from balls and tubes** (Aaron's picks 1A, 3A). | Her face is painted from his concept art on a head shaped from it. Fewer triangles than before (19,700, was 28,800); about 480 KB to load. Wyatt, Junie and the agents follow after his notes on her. | `tools/people/`, `public/people/`, `src/render/people.js` |
+| 1062 | **Her face has some lines in it.** | Lightly: beside the mouth, under the eyes, across the brow. The art reads about forty. | `age` in `tools/people/ellen.py` |
+| 1063 | **People in night scenes show in their own colours.** They were flat grey cut-outs (the homecoming, the ending). | A lamp by the camera, mostly their own colours with a little grey. The heat scope still shows them as one glow. | `config.family.lamp` |
+| 1064 | **The game waits for the people before it starts.** | Up to 8 s; after that, or if they can't be fetched, the old figures stand in. | `src/main.js` |
 
 ## The mothership as a tower climb (Nov 26)
 

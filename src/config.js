@@ -4942,6 +4942,7 @@ export const config = {
   // albedo (the torch blows out anything light).
   family: {
     albedo: 0.62,
+    lamp: { grey: 0.14, own: 2.6, edge: 0.3 }, // Dec 22: a scene's camera lamp on them: this much grey on everything, this x their own colours, and this much of it where they turn from it
     poseRate: 8, // how fast they blend into a new pose (per second)
     walkRate: 7, // radians of stride per second (cutscenes)
     thermalGlow: 1, // x the heat scope's glow
