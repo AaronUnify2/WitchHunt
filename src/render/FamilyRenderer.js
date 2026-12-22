@@ -156,6 +156,43 @@ export class FamilyRenderer {
         set('hipL', -0.08);
         break;
       }
+      // Dec 22 (Earl's tape): a torch in the right hand: low, on the ground ahead, standing (torchLow) or walking
+      // (torchWalk); up and out at arm's length, at whatever's there (torch); running with it (torchRun).
+      case 'torch':
+      case 'torchLow': {
+        const breath = Math.sin(t * 1.6) * 0.012;
+        const up = p.pose === 'torch';
+        set('spine', (up ? -0.04 : 0.05) + breath, up ? -0.12 : 0);
+        set('chest', 0.02, up ? -0.1 : 0);
+        set('shoulderR', up ? -1.35 : -0.45, 0, up ? 0.12 : -0.06);
+        set('elbowR', up ? -0.2 : -0.75);
+        set('shoulderL', up ? 0.2 : 0.05, 0, up ? 0.22 : 0.08);
+        set('elbowL', up ? -0.5 : -0.2);
+        set('head', up ? 0.02 : 0.08);
+        set('hipL', -0.1);
+        set('kneeL', 0.14);
+        break;
+      }
+      case 'torchWalk':
+      case 'torchRun': {
+        const run = p.pose === 'torchRun';
+        const s = p.poseTime * this.cfg.walkRate * (run ? 1.9 : 1);
+        const sin = Math.sin(s);
+        const step = run ? 0.95 : 0.45;
+        set('hipL', -sin * step - (run ? 0.2 : 0));
+        set('hipR', sin * step - (run ? 0.2 : 0));
+        set('kneeL', (0.5 + 0.5 * Math.sin(s - 1.2)) * (run ? 1.6 : 0.7));
+        set('kneeR', (0.5 + 0.5 * Math.sin(s + Math.PI - 1.2)) * (run ? 1.6 : 0.7));
+        set('shoulderL', sin * (run ? 0.9 : 0.3), 0, 0.06);
+        set('elbowL', run ? -1.4 : -0.25);
+        set('shoulderR', run ? -sin * 0.7 - 0.3 : -0.45, 0, -0.06);
+        set('elbowR', run ? -1.1 : -0.75);
+        set('spine', run ? 0.32 : 0.05, sin * 0.06);
+        set('chest', run ? 0.1 : 0.02, -sin * 0.08);
+        set('neck', run ? -0.2 : 0.05);
+        pose[n] = -Math.abs(Math.cos(s)) * (run ? 0.05 : 0.025);
+        break;
+      }
       // Nov 24 (the camcorder's tape): the campers at their fire, and what becomes of them.
       case 'log': {
         // Sat on a log by the fire, leaning in, a stick held out over it (the marshmallows).

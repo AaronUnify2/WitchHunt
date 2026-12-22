@@ -1,5 +1,7 @@
 # The trail cam scenes: plan
 
+**Built (Dec 22), with Aaron's picks: 1A (Earl walks back in dead and stands on his hatch) and 2A (the family say almost nothing).** PLAYTEST round 136, OPEN_QUESTIONS #1036-1039. What changed from the plan: the camera's light became a real lamp (Tom's torch's, lent), and the fifth at the plot is a dark shape against the lit branches, not a lit one.
+
 Aaron, Dec 22: the trail cam cutscenes are "probably the weakest part of part one ... the rest of the game's come up in standard since they were made."
 **Nothing here is built.** Three play in Part One: Night 1's (camera six), Earl's tape (camera four), and the family plot's (camera seven).
 

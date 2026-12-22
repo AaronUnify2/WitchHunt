@@ -156,7 +156,7 @@ export class TrailCams {
     cam.leadUntil = this.time + this.tc.firstPlotReport.lead;
     if (!quiet) this.dialogue?.play('trailcam.plot');
     const anchors = { trailCam: { x: cam.x, z: cam.z, yaw: cam.facing } };
-    const play = () => this.cutscenes?.play('clip.sighting', { anchors, osd: { name: cam.name.toUpperCase() } });
+    const play = () => this.cutscenes?.play(cam.clip ?? 'clip.sighting', { anchors, osd: { name: cam.name.toUpperCase() } });
     this.watch?.offer({ id: `trailCam${cam.id}`, pad: `D-pad down: watch ${cam.name.toLowerCase()}`, key: `V: watch ${cam.name.toLowerCase()}`, play });
   }
 

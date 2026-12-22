@@ -676,6 +676,40 @@ const STAND_IN = { mutantRoar: 'mutantGroan', bodyThud: 'maulThud', witchDash: '
 
 // Nov 2026: held sounds (Sfx.loop) when there's no file: (s, dest) -> stop(atTime).
 const HELD = {
+  // Dec 22 (Earl's tape): a tape played back on a VCR: the deck's low mains hum and, over it, the tape's soft hiss.
+  tapeHum(s, dest) {
+    const ctx = s.ctx;
+    const t = ctx.currentTime;
+    const level = ctx.createGain();
+    level.gain.setValueAtTime(0, t);
+    level.gain.linearRampToValueAtTime(1, t + 0.2);
+    level.connect(dest);
+    const src = ctx.createBufferSource();
+    src.buffer = s.noise;
+    src.loop = true;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 1500;
+    const hiss = ctx.createGain();
+    hiss.gain.value = 0.022;
+    src.connect(low).connect(hiss).connect(level);
+    const hum = [[60, 0.045], [120, 0.028], [180, 0.008]].map(([freq, gain]) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = freq;
+      g.gain.value = gain;
+      o.connect(g).connect(level);
+      o.start(t);
+      return o;
+    });
+    src.start(t);
+    return (at) => {
+      const when = Math.max(at ?? ctx.currentTime, ctx.currentTime);
+      level.gain.setValueAtTime(level.gain.value, when);
+      level.gain.linearRampToValueAtTime(0, when + 0.15);
+      for (const n of [src, ...hum]) n.stop(when + 0.2);
+    };
+  },
   // Dec 1: a trail cam's feed patched through over the radio: a low, steady hiss (Night 1's camera six).
   feedHiss(s, dest) {
     const ctx = s.ctx;

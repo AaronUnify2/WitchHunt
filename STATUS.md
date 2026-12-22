@@ -1,6 +1,8 @@
 # Witch Hunt: Status
 
-Last updated: Dec 22, 2026 (last): **A faster, longer flit** (Aaron: "not very flitty"): 18 m in 0.2 s, was 9 m in 0.32 s; it eases into the end and slips round trunks. PLAYTEST round 135. Part Two's new order is planned, not built (docs/PART_TWO_PLAN.md).
+Last updated: Dec 22, 2026 (newest): **The three trail cam scenes rebuilt** (Aaron: "probably the weakest part of part one"; his picks): close, low, near-silent pictures with something changed at each click, lit by a real infrared lamp. Night 1 ends on a torch from out of the picture; Earl's tape shows it from the other side, and he walks back in dead; camera seven has its own scene at the family plot (it showed an empty field). 116 words of talk became 29. 1972 tests pass; watched frame by frame in the real game here. PLAYTEST round 136.
+
+Before that: Dec 22, 2026 (last): **A faster, longer flit** (Aaron: "not very flitty"): 18 m in 0.2 s, was 9 m in 0.32 s; it eases into the end and slips round trunks. PLAYTEST round 135. Part Two's new order is planned, not built (docs/PART_TWO_PLAN.md).
 
 Before that: Dec 22, 2026 (later still): **The text audit's picks, all built, and three times the shield and flit** (Aaron: "go with all your picks"). 34 pieces of text gone, objectives shortened to 9 words at most, and things shown instead: the quad out in the yard with its headlight on, an empty battery tray with its clamps hanging, what can be searched standing a little open, stakes where a barricade could go, a car's hood springing open on its alarm, crickets after a sigil. Changed: before the checkpoint the witch can't be hurt and comes at him; what he's found goes on the desk by itself; the snare takes the stick; RB skips empty guns. 1961 tests pass; checked in the real game headless. **On main.** Not checked: the tablet, how the crickets sound. PLAYTEST round 134, OPEN_QUESTIONS #1026-1034.
 

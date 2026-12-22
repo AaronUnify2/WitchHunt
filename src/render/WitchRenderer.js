@@ -53,6 +53,32 @@ const X_AXIS = new THREE.Vector3(1, 0, 0);
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const SHARDS = 72; // pieces she bursts into
 
+// Dec 22: her lit by a cutscene's lamps (setLamp). Flat to each facet (the normal from the surface's own slope), as the
+// people are; falling off with distance, held back right up close (the camera's exposure
+// shuts down); a cone's edge soft.
+const LAMP_PARS = /* glsl */ `
+uniform vec4 uLampAt[2];
+uniform vec4 uLampTo[2];
+uniform vec3 uLampCloth;
+uniform vec3 uLampBone;
+varying vec3 vLampP;
+`;
+const LAMP_FRAGMENT = /* glsl */ `
+if ( uLampAt[0].w + uLampAt[1].w > 0.0 ) {
+  vec3 lampN = normalize( cross( dFdx( vLampP ), dFdy( vLampP ) ) );
+  if ( dot( lampN, cameraPosition - vLampP ) < 0.0 ) lampN = -lampN;
+  float lit = 0.0;
+  for ( int i = 0; i < 2; i ++ ) {
+    vec3 L = uLampAt[i].xyz - vLampP;
+    float d = max( length( L ), 0.5 );
+    L /= d;
+    float cone = uLampTo[i].w <= -1.0 ? 1.0 : smoothstep( uLampTo[i].w, mix( uLampTo[i].w, 1.0, 0.5 ), dot( -L, uLampTo[i].xyz ) );
+    lit += uLampAt[i].w * cone * max( dot( lampN, L ), 0.0 ) * min( 1.0, 0.25 + d * 0.15 ) / ( 1.0 + d * d * 0.005 );
+  }
+  diffuseColor.rgb += mix( uLampCloth, uLampBone, vBone ) * lit;
+}
+`;
+
 export class WitchRenderer {
   constructor(lookConfig, rng) {
     this.cfg = lookConfig;
@@ -74,17 +100,26 @@ export class WitchRenderer {
     this.clothUniforms = { uTime: { value: 0 }, uCloth: { value: new THREE.Vector3() }, uBone: { value: new THREE.Color(c.bone ?? 0x24211b) } };
     // Dec 1 (Night 1's trail cam: a sigil's green lighting her from below): off (amount 0) everywhere else.
     this.underUniforms = { uUnder: { value: new THREE.Color(0x000000) }, uUnderAmt: { value: 0 }, uUnderGround: { value: 0 }, uUnderTop: { value: 1.6 } };
-    this.material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, this.clothUniforms, this.underUniforms);
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${CLOTH_PARS}\nvarying float vUnderY;`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${CLOTH_VERTEX}`)
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvUnderY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 uBone;\nvarying float vBone;\nuniform vec3 uUnder;\nuniform float uUnderAmt;\nuniform float uUnderGround;\nuniform float uUnderTop;\nvarying float vUnderY;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, max( uBone, diffuseColor.rgb ), vBone );\ndiffuseColor.rgb = mix( diffuseColor.rgb, uUnder, uUnderAmt * ( 1.0 - smoothstep( 0.0, uUnderTop, vUnderY - uUnderGround ) ) );');
+    // Dec 22 (the trail cams): lit all the same by up to two lamps (the camera's infrared; a torch out there), so she
+    // has a shape in the picture and not only an outline. Off (strength 0) everywhere else. Each: where it is and how
+    // strong (w); which way it points and the cosine of its cone (w; -1: all round).
+    this.lampUniforms = {
+      uLampAt: { value: [new THREE.Vector4(), new THREE.Vector4()] },
+      uLampTo: { value: [new THREE.Vector4(0, 0, 1, -1), new THREE.Vector4(0, 0, 1, -1)] },
+      uLampCloth: { value: new THREE.Color(c.lamp?.cloth ?? 0x3a3a36) },
+      uLampBone: { value: new THREE.Color(c.lamp?.bone ?? 0x8c887c) },
     };
-    this.material.customProgramCacheKey = () => 'witch-rags';
+    this.material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, this.clothUniforms, this.underUniforms, this.lampUniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\n${CLOTH_PARS}\nvarying float vUnderY;\nvarying vec3 vLampP;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${CLOTH_VERTEX}`)
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvLampP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\nvUnderY = vLampP.y;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uBone;\nvarying float vBone;\nuniform vec3 uUnder;\nuniform float uUnderAmt;\nuniform float uUnderGround;\nuniform float uUnderTop;\nvarying float vUnderY;\n' + LAMP_PARS)
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, max( uBone, diffuseColor.rgb ), vBone );\ndiffuseColor.rgb = mix( diffuseColor.rgb, uUnder, uUnderAmt * ( 1.0 - smoothstep( 0.0, uUnderTop, vUnderY - uUnderGround ) ) );\n' + LAMP_FRAGMENT);
+    };
+    this.material.customProgramCacheKey = () => 'witch-rags-lamps';
 
     this.geometries = [];
     const mesh = (geometry, parent) => {
@@ -805,6 +840,22 @@ export class WitchRenderer {
     u.uUnderAmt.value = Math.max(0, Math.min(1, amount));
     u.uUnderGround.value = groundY;
     u.uUnderTop.value = top;
+  }
+
+  // Dec 22: a lamp on her (i: 0 the camera's, 1 a torch), or null for none: { from, to, k, cos }.
+  setLamp(i, lamp) {
+    const at = this.lampUniforms.uLampAt.value[i];
+    if (!lamp) {
+      at.w = 0;
+      return;
+    }
+    const to = this.lampUniforms.uLampTo.value[i];
+    const dx = lamp.to.x - lamp.from.x;
+    const dy = lamp.to.y - lamp.from.y;
+    const dz = lamp.to.z - lamp.from.z;
+    const len = Math.hypot(dx, dy, dz) || 1;
+    at.set(lamp.from.x, lamp.from.y, lamp.from.z, lamp.k);
+    to.set(dx / len, dy / len, dz / len, lamp.cos ?? -1);
   }
 
   dispose() {

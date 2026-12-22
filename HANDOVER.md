@@ -3,17 +3,28 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Next: the trail cam scenes, then Part Two (Dec 22)
+## Next: Part Two, all of it playable (Dec 22)
 
-His order: (1) the trail cam scenes brought up to standard, **docs/TRAILCAM_PLAN.md** (planned, picks open, nothing built); (2) he play-tests Part One;
-(3) meanwhile Part Two is built so all of it can be played end to end, and he takes notes on the whole thing.
+His order: the trail cam scenes (done, on main), then he play-tests Part One; meanwhile Part Two is built so all of it can be played end to end, and he
+takes notes on the whole thing. **Waiting on:** his word on five ideas for the plan (not in it yet), and his Part One notes.
 
 ## Next: Part Two's new order, planned with Aaron (Dec 22; nothing built)
 
 **docs/PART_TWO_PLAN.md** has all of it: the fence, then the alien ship, then the mega night (far harder; three new dead and the Pile with no charges), then
 Bigfoot, then the Car Armory. His decisions and Claude's proposals are marked. He wanted it planned deeper first; since then: build it once the trail cams are done, so the whole of Part Two can be played. The Pile (his): no weak spot; the bodies on it are its armour.
 
-## Newest: a faster, longer flit (Dec 22)
+## Newest: the trail cam scenes rebuilt (Dec 22)
+
+Night 1, Earl's tape and the family plot (`clip.night1`, `clip.pruittTape`, `clip.plot`), docs/TRAILCAM_PLAN.md. PLAYTEST round 136, OPEN_QUESTIONS #1036-1039.
+
+- **An infrared look brings its own lamp:** `Cutscenes.lamps()` -> `Flashlight.lend(ir, torch)`, handed back the frame the clip's over. A clip's `ir: { k, back, her }`
+  tunes it. **A torch in any trail cam scene:** the `torch` event (from a point, or an actor in a hand; `toward` an actor; `on: false`).
+- **A camera's clock runs on from the hour an `osd` event gives it**, and an osd can have its own `date`. The two films of Night 1 must agree: a test checks.
+- **A place is drawn for the camera that's looking**, not for Tom (`FamilyPlot.update`'s `seenFrom`). Any other place filmed from afar needs the same.
+- **`shelterShut`** on a clip: the hatch as it was before Tom came. A camera's `clip` in openingCluster.json: its own scene, not `clip.sighting`.
+- Poses: `torch`, `torchLow`, `torchWalk`, `torchRun` (FamilyRenderer).
+
+## Before that: a faster, longer flit (Dec 22)
 
 18 m in 0.2 s (`config.alienShield.flit`: `metres`, `seconds`, `ease`, `round`, `fov`), and he goes round trunks (`Player.slipRound`). PLAYTEST round 135,
 OPEN_QUESTIONS #1035. Any other dash: `Player.startDash({ x, z, metres, seconds, ease, round })`.

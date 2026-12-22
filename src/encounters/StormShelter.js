@@ -112,6 +112,14 @@ export class StormShelter {
     this.hold.init();
     this.hud = { prompt: '', progress: 0 };
     this.cutscenes?.namedAnchors?.set('stormShelter', () => frameAnchor(this.frame));
+    // Dec 22: a clip of a night before Tom ever came (data "shelterShut": the trail cams') has the hatch as it was then,
+    // shut under its leaves, with no keys lying by it, though he watches Earl's tape after he's been down it.
+    this.bus.on('cutscene:started', ({ id }) => this.cutscenes?.byId?.get(id)?.shelterShut && this.props?.asItWas?.(true));
+    this.bus.on('cutscene:ended', ({ id }) => {
+      if (!this.cutscenes?.byId?.get(id)?.shelterShut) return;
+      this.props?.asItWas?.(false);
+      this.props?.setHatch(this.hatch, this.hatchOpen);
+    });
     this.defineInterior();
     this.reset();
     this.unsubscribers = [

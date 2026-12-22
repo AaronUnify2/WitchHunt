@@ -1163,6 +1163,17 @@ All five of your picks from docs/TEXT_AUDIT.md, and three times the shield and f
 - [ ] **RB** passes a gun with no ammunition; the weapon cross still has it.
 - [ ] **The shield and flit:** 90 seconds of shield, or 15 flits, from a full battery. Enough now? Too much?
 
+## Round 136: the trail cams (Dec 22)
+
+All three wait on D-pad down when they come up; then they're on the ledger's Monitors page. Or: debug menu, Cutscenes.
+
+- [ ] **Night 1, camera six** (after the last wave): the hatch; two eyes; closer; kneeling. Does the torch falling across her make you ask who's holding it?
+- [ ] **Earl's tape** (from the shelter, Day 2): does it click that the torch was his? Is him walking back in, with nobody saying a word, the right end?
+- [ ] **The family plot, camera seven** (after Night 2, or when she's first caught there): did you notice there was one more before it looked at you?
+- [ ] **The light:** can you make out faces, cloth and branches on the tablet, or is it too dark? (One number: `config.postFX.looks.trailcam.gain`.)
+- [ ] **How little they say:** is anything unclear now that you'd want a line back for?
+- [ ] **The shelter by day:** its arrival opens on camera six's own picture, the dead standing where she knelt.
+
 ## Round 135 (Dec 22: the flit)
 
 Turn the alien shield on from the debug menu (Player). LB while pushing forward.

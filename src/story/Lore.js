@@ -36,6 +36,7 @@ export class Lore {
       this.bus.on('news:missed', ({ cutscene }) => this.addClip({ cutscene })),
       // A trail cam sighting: its clip, at that camera.
       this.bus.on('witch:trailCam', ({ cam, sighting }) => {
+        if (cam.clip) return; // Dec 22: it has its own scene (camera seven's: on the monitors once it's played)
         const h = Math.floor(sighting.hour);
         const m = String(Math.floor((sighting.hour - h) * 60)).padStart(2, '0');
         this.addClip({
@@ -43,6 +44,7 @@ export class Lore {
           title: `${cam.name}: something moved past it (night ${sighting.night}, ${h}:${m})`,
           anchors: { trailCam: { x: cam.x, z: cam.z, yaw: cam.facing } },
           osd: { name: cam.name.toUpperCase() },
+          hour: sighting.hour,
         });
       }),
     ];
@@ -51,7 +53,7 @@ export class Lore {
   reset() {
     this.carrying = [];
     this.handedIn = [];
-    this.clips = []; // { cutscene, title, anchors, osd }
+    this.clips = []; // { cutscene, title, anchors, osd, hour }
   }
 
   // Picked up out in the world.
@@ -116,7 +118,7 @@ export class Lore {
 
   watch(clip) {
     this.ledger.close();
-    this.cutscenes.play(clip.cutscene, { anchors: clip.anchors, osd: clip.osd });
+    this.cutscenes.play(clip.cutscene, { anchors: clip.anchors, osd: clip.osd, hour: clip.hour });
     return '';
   }
 

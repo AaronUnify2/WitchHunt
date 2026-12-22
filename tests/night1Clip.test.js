@@ -5,6 +5,10 @@ import * as THREE from 'three';
 import cutscenes from '../src/data/cutscenes.json';
 import dialogue from '../src/data/dialogue.json';
 import shelter from '../src/data/stormShelter.json';
+import cluster from '../src/data/openingCluster.json';
+import { Flashlight } from '../src/player/Flashlight.js';
+import { FamilyPlot } from '../src/encounters/FamilyPlot.js';
+import { placeTrailCams } from '../src/story/trailCamPlacement.js';
 import { config } from '../src/config.js';
 import { validateCutscenes } from '../src/story/cutsceneTimeline.js';
 import { Cutscenes } from '../src/story/Cutscenes.js';
@@ -14,13 +18,15 @@ import { Rng } from '../src/core/Rng.js';
 
 const clip = cutscenes.cutscenes.find((c) => c.id === 'clip.night1');
 const tape = cutscenes.cutscenes.find((c) => c.id === 'clip.pruittTape');
+const plot = cutscenes.cutscenes.find((c) => c.id === 'clip.plot');
 const at = (pred) => clip.tracks.filter(pred);
 const lines = new Set(dialogue.lines.map((l) => l.id));
 
-describe('clip.night1 (Dec 1)', () => {
+const tapeAt = (pred) => tape.tracks.filter(pred);
+
+describe('clip.night1 (Dec 1; rebuilt Dec 22, docs/TRAILCAM_PLAN.md)', () => {
   it('validates, with the new events known', () => {
-    const problems = validateCutscenes([clip], { looks: config.postFX.looks, lineIds: lines });
-    expect(problems).toEqual([]);
+    expect(validateCutscenes([clip, tape, plot], { looks: config.postFX.looks, lineIds: lines })).toEqual([]);
   });
 
   it('is no longer a placeholder, and hides the world sigil while hers goes in', () => {
@@ -29,28 +35,65 @@ describe('clip.night1 (Dec 1)', () => {
   });
 
   it("plants where Earl's tape has her: the sigil's spot by the hatch", () => {
-    const sigil = clip.actors.find((a) => a.id === 'sigil');
-    expect(sigil.anchor).toBe('stormShelter');
-    expect([sigil.pos[0], sigil.pos[2]]).toEqual([shelter.sigil.x, shelter.sigil.z]);
-    const kneelAt = at((t) => t.do === 'move' && t.actor === 'her' && t.anchor === 'stormShelter')[0];
-    const tapeHer = tape.actors.find((a) => a.id === 'her');
-    expect([kneelAt.to[0], kneelAt.to[2]]).toEqual([tapeHer.pos[0], tapeHer.pos[2]]);
+    for (const c of [clip, tape]) {
+      const sigil = c.actors.find((a) => a.id === 'sigil');
+      expect(sigil.anchor).toBe('stormShelter');
+      expect([sigil.pos[0], sigil.pos[2]]).toEqual([shelter.sigil.x, shelter.sigil.z]);
+    }
+    const spots = [clip, tape].map((c) => {
+      const kneel = c.tracks.find((t) => t.do === 'pose' && t.actor === 'her' && t.pose === 'kneel');
+      return c.tracks.filter((t) => t.do === 'move' && t.actor === 'her' && t.at <= kneel.at).pop().to;
+    });
+    expect(spots[0]).toEqual(spots[1]);
   });
 
-  it("snaps round toward where Earl walks in on his tape, eyes gone as she turns, Wyatt's line after; Earl never in it", () => {
-    const earl = tape.actors.find((a) => a.id === 'earl');
-    const snap = at((t) => t.do === 'face' && t.actor === 'her' && t.anchor === 'stormShelter')[0];
-    expect([snap.to[0], snap.to[2]]).toEqual([earl.pos[0], earl.pos[2]]);
-    expect(at((t) => t.do === 'hide' && t.actor === 'eyes' && t.at === snap.at)).toHaveLength(1);
-    const wyatt = at((t) => t.do === 'line' && t.line === 'day1.18b')[0];
-    expect(wyatt.at).toBeGreaterThan(snap.at);
-    expect(dialogue.lines.find((l) => l.id === 'day1.18b').speaker).toBe('wyatt');
+  it("films the same second as Earl's tape: his torch on her, her head round to him, by both cameras' clocks", () => {
+    const hourAt = (c, at) => {
+      const osd = c.tracks.filter((t) => t.do === 'osd' && t.hour !== undefined && t.at <= at).pop();
+      return (osd ? osd.hour : c.hour) * 3600 + at - (osd?.at ?? 0);
+    };
+    const snapOf = (c) => c.tracks.find((t) => t.do === 'pose' && t.actor === 'her' && t.pose === 'stand').at;
+    const torchOf = (c) => c.tracks.find((t) => t.do === 'torch' && t.toward === 'her').at;
+    expect(hourAt(clip, snapOf(clip))).toBeCloseTo(hourAt(tape, snapOf(tape)), 1);
+    expect(hourAt(clip, torchOf(clip))).toBeCloseTo(hourAt(tape, torchOf(tape)), 1);
+    // she looks where he's stood, and that's where his torch shines from
+    const stop = tapeAt((t) => t.do === 'move' && t.actor === 'earl')[0].to;
+    const snap = at((t) => t.do === 'face' && t.actor === 'her' && t.at === snapOf(clip))[0];
+    expect([snap.to[0], snap.to[2]]).toEqual([stop[0], stop[2]]);
+    const torch = at((t) => t.do === 'torch' && t.pos)[0];
+    expect([torch.pos[0], torch.pos[2]]).toEqual([stop[0], stop[2]]);
+  });
+
+  it("never names Earl on Night 1: a torch from out of the picture, Wyatt's line after she's turned", () => {
     expect(clip.actors.some((a) => a.look === 'earlPruitt')).toBe(false);
+    const wyatt = at((t) => t.do === 'line' && t.line === 'day1.18b')[0];
+    expect(wyatt.at).toBeGreaterThan(at((t) => t.do === 'pose' && t.pose === 'stand')[0].at);
+    // where he stands is outside camera six's picture: its post in the shelter's frame (which is turned -0.4376 on the
+    // map, whatever the seed), looking where the clip looks
+    const cam = clip.camera[0];
+    expect(cam.anchor).toBe('trailCam:6');
+    const six = cluster.trailCams.find((c) => c.id === 6);
+    const yaw = -0.4376121302835981;
+    const right = [Math.cos(yaw), -Math.sin(yaw)];
+    const ahead = [-Math.sin(yaw), -Math.cos(yaw)];
+    const post = [six.dx * right[0] + six.dz * right[1], six.dx * ahead[0] + six.dz * ahead[1]];
+    const out = Math.hypot(...post); // it faces the clearing's middle
+    const f = [-post[0] / out, -post[1] / out];
+    const bearing = (dx, dz) => (Math.atan2(dx * f[1] - dz * f[0], dx * f[0] + dz * f[1]) * 180) / Math.PI; // + right
+    const looks = (Math.atan2(cam.look[0] - cam.pos[0], cam.look[2] - cam.pos[2]) * 180) / Math.PI;
+    const half = (Math.atan(Math.tan((cam.fov * Math.PI) / 360) * 1.6) * 180) / Math.PI; // the tablet's 16:10
+    const off = (p) => Math.abs(bearing(p[0] - post[0], p[2] - post[1]) - looks);
+    const stop = tapeAt((t) => t.do === 'move' && t.actor === 'earl')[0].to;
+    expect(off(stop)).toBeGreaterThan(half);
+    expect(off([shelter.sigil.x, 0, shelter.sigil.z])).toBeLessThan(half);
+    expect(off([shelter.hatch.x, 0, shelter.hatch.z])).toBeLessThan(half);
   });
 
-  it('stutters (skips), flits (smeared bursts), and the sigil lights her from below', () => {
-    expect(at((t) => t.do === 'skip').length).toBeGreaterThanOrEqual(4);
-    expect(at((t) => t.do === 'smear' && t.actor === 'her')).toHaveLength(1);
+  it('is pictures with something changed each time it clicks, and the sigil lights her from below', () => {
+    const skips = at((t) => t.do === 'skip');
+    const clicks = at((t) => t.do === 'sfx' && t.sfx === 'camTrigger');
+    expect(skips.length).toBeGreaterThanOrEqual(4);
+    for (const s of skips) expect(clicks.some((c) => Math.abs(c.at - (s.at + s.seconds)) < 0.1), `a click after ${s.at}`).toBe(true);
     expect(at((t) => t.do === 'underlight' && t.actor === 'her').length).toBeGreaterThanOrEqual(1);
   });
 
@@ -73,16 +116,111 @@ describe('clip.night1 (Dec 1)', () => {
   });
 });
 
-describe('the infrared trail cam look (Dec 1)', () => {
-  it('is grey, pale greens, a lamp hot spot, green kept, no moonlight shafts', () => {
+describe("Earl's tape (Dec 22, Aaron: he walks back in dead; the family say almost nothing)", () => {
+  const text = (id) => dialogue.lines.find((l) => l.id === id).text;
+  it('is one camera over months: June, August, September, October, then three hours on', () => {
+    expect(tape.camera).toHaveLength(1);
+    const cuts = tapeAt((t) => t.do === 'osd');
+    expect(cuts.map((t) => t.osd.date)).toEqual(['JUN 2003', 'AUG 2003', 'SEP 2003', 'OCT 2003', 'OCT 2003']);
+    expect(cuts[4].hour + 24 - cuts[3].hour).toBeGreaterThan(2.9);
+    expect(cuts[4].hour + 24 - cuts[3].hour).toBeLessThan(3.2);
+  });
+
+  it('looks back the way he came before he lifts his torch at her, and runs away from the farm', () => {
+    const lift = tapeAt((t) => t.do === 'pose' && t.actor === 'earl' && t.pose === 'torch')[0];
+    const back = tapeAt((t) => t.do === 'face' && t.actor === 'earl' && t.to && t.at < lift.at);
+    const from = tape.actors.find((a) => a.id === 'earl').pos;
+    expect(back[0].to).toEqual(from);
+    const [walk, run] = tapeAt((t) => t.do === 'move' && t.actor === 'earl');
+    // he came from the farm's side (+x, +z in the shelter's frame) and ran the other way
+    expect(from[0] - walk.to[0]).toBeGreaterThan(0);
+    expect(run.to[2]).toBeLessThan(walk.to[2] - 10);
+    expect(run.to[0]).toBeLessThan(walk.to[0]);
+  });
+
+  it('ends on him back at his hatch, his back to us, and nobody speaking', () => {
+    const last = tapeAt((t) => t.do === 'osd').pop();
+    const home = tapeAt((t) => t.do === 'move' && t.actor === 'earl').pop();
+    expect([home.to[0], home.to[2]]).toEqual([shelter.hatch.x, shelter.hatch.z]);
+    expect(tapeAt((t) => t.do === 'pose' && t.actor === 'earl').pop().pose).toBe('dead');
+    expect(tapeAt((t) => t.do === 'line' && t.at >= last.at)).toEqual([]);
+    expect(tape.shelterShut).toBe(true);
+  });
+
+  it('has a tape hum and nothing else; three short lines (81 words before)', () => {
+    expect(new Set(tapeAt((t) => t.do === 'sfx' && t.sfx).map((t) => t.sfx))).toEqual(new Set(['tapeHum']));
+    expect(hasPlaceholder('tapeHum')).toBe(true);
+    const said = tapeAt((t) => t.do === 'line').map((t) => t.line);
+    expect(said).toEqual(['tape.wyatt', 'tape.junie', 'tape.ellen']);
+    expect(said.map(text).join(' ').split(/\s+/).length).toBeLessThanOrEqual(18);
+    expect(dialogue.lines.find((l) => l.id === 'tape.wyatt2').cut).toBe(true);
+  });
+});
+
+describe('clip.plot: camera seven at the family plot (Dec 22)', () => {
+  it("is that camera's own scene, with no words, at its own hour", () => {
+    const seven = cluster.trailCams.find((c) => c.id === 7);
+    expect(seven.clip).toBe('clip.plot');
+    expect(plot.tracks.some((t) => t.do === 'line' || t.do === 'text')).toBe(false);
+    expect(plot.hour).toBeGreaterThan(20);
+    expect(placeTrailCams({ clearings: [{ id: 1, cluster: true, key: 'familyCemetery', x: 0, z: 0 }] }, null, { count: 1, bands: [], minSpacing: 0 }, [seven])[0].clip).toBe('clip.plot');
+  });
+  it("adds one that isn't theirs, turned away; then its eyes; then it's gone and the ground's green", () => {
+    const does = (d, a) => plot.tracks.find((t) => t.do === d && t.actor === a)?.at;
+    expect(plot.actors.find((a) => a.id === 'her').hidden).toBe(true);
+    expect(does('show', 'her')).toBeLessThan(does('show', 'eyes'));
+    expect(does('face', 'her')).toBe(does('show', 'eyes'));
+    expect(does('hide', 'her')).toBe(does('hide', 'eyes'));
+    expect(does('show', 'sigil')).toBeGreaterThan(does('hide', 'her'));
+  });
+  it('draws the willow and its dead for the camera looking, wherever Tom is', () => {
+    const body = { mesh: { visible: false } };
+    const fp = Object.assign(Object.create(FamilyPlot.prototype), { ready: true, player: { position: { x: 0, z: 0 } }, plot: { x: 1000, z: 0, radius: 18 }, drawDistance: () => 150, pc: config.familyPlot, model: { group: { visible: false }, update() {} }, hanged: { list: [{ body, state: 'hang' }], update() {} }, placeRopes() {}, placeHearts() {}, placeDebris() {} });
+    fp.update(0.1, false);
+    expect(body.mesh.visible).toBe(false);
+    fp.update(0.1, false, { x: 1005, z: -2 });
+    expect(body.mesh.visible && fp.model.group.visible).toBe(true);
+  });
+});
+
+describe('the infrared trail cam look (Dec 1; Dec 22)', () => {
+  it('is grey, pale greens, green kept, no moonlight shafts, fireflies or stars, and next to nothing burned out', () => {
     const k = config.postFX.looks.trailcam;
     expect(k.saturation).toBe(0);
     expect(k.ir).toBeGreaterThan(0);
     expect(k.keep).toBeGreaterThan(0);
     expect(k.flash).toBeGreaterThan(0);
-    expect(k.noShafts).toBe(true);
+    expect(k.noShafts && k.noFireflies && k.noStars).toBe(true);
+    expect(k.blow).toBeLessThan(0.1);
     // the other looks are untouched
     for (const name of ['cctv', 'camcorder', 'military', 'scope']) expect(config.postFX.looks[name].ir ?? 0, name).toBe(0);
+  });
+
+  it("lights it with Tom's torch's own two lamps, lent and handed back as they were (no light's ever added)", () => {
+    const f = new Flashlight(config.flashlight, new Rng(1), { emit() {} });
+    f.offset = null;
+    const scene = new THREE.Scene();
+    f.light = new THREE.SpotLight();
+    f.spill = new THREE.SpotLight();
+    f.spill.target = f.light.target;
+    f.aim = new THREE.Vector3(0, 0, -1);
+    scene.add(f.light, f.light.target, f.spill);
+    f.setOn(false);
+    const lights = () => { let n = 0; scene.traverse((o) => { if (o.isLight) n++; }); return n; };
+    const before = lights();
+    const ir = { from: { x: 0, y: 2, z: 3 }, to: { x: 0, y: 1, z: -7 }, intensity: 75, distance: 38, angle: 62, decay: 1.15 };
+    f.lend(ir, null);
+    expect(lights()).toBe(before);
+    expect([f.spill.visible, f.spill.intensity, f.light.intensity, f.shining]).toEqual([true, 75, 0, false]);
+    f.lend(ir, { from: { x: 5, y: 1, z: 0 }, to: { x: 0, y: 1, z: 0 }, k: 0.5 });
+    expect(f.light.intensity).toBe(config.flashlight.intensity * 0.5);
+    expect(f.aim.x).toBeCloseTo(-1);
+    expect(f.shining).toBe(true);
+    f.handBack();
+    expect([f.light.visible, f.spill.visible, f.shining, f.on]).toEqual([false, false, false, false]);
+    expect(f.spill.target).toBe(f.light.target);
+    expect(f.spill.distance).toBe(config.flashlight.spill.distance);
+    expect(f.light.intensity).toBe(config.flashlight.intensity);
   });
 });
 

@@ -430,6 +430,15 @@ export class StormShelterProps {
     if (this.door) this.door.rotation.x = open * 2.55; // up and over, back onto the mound
   }
 
+  // Dec 22: before Tom ever came (true), and back (the caller sets the hatch again).
+  asItWas(on) {
+    if (on) {
+      this.setHatch('buried', 0);
+      this.keysShown = this.keys?.visible;
+      if (this.keys) this.keys.visible = false;
+    } else if (this.keys) this.keys.visible = Boolean(this.keysShown);
+  }
+
   // ---- Earl's keys ------------------------------------------------------------------------------------
 
   buildKeys() {

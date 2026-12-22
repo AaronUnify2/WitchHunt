@@ -207,6 +207,10 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 1032 | **What stands open.** | Unsearched car doors and boots, and 18 drawers, boxes and cupboards at the campsite, gas station, farm and outpost. The cars' hoods don't: every car has one. | `ajar` in each place's data; `config.vehicles.ajar` |
 | 1033 | **Left in, as they weren't on your list.** | "West fence repaired (-3 scrap)" and the like when you spend scrap, and the debug menu's own messages. | `src/base/Station.js` |
 | 1035 | **A flit goes round trunks and posts** (Aaron agreed to the plan). What's thin enough to go round? | Anything up to 0.7 m in radius. Of 1,000 flits in random directions through the forest, 95 in 100 go the whole way. | `config.alienShield.flit.round`, `Player.slipRound` |
+| 1036 | **Earl's tape ends with him back at his hatch, dead** (Aaron's pick). How long does he stand there? | About 2 s after he's turned his back, then the tape cuts out. | `clip.pruittTape` in `src/data/cutscenes.json` |
+| 1037 | **Camera six and camera seven stand closer now** (about 7 m from the hatch; under the willow's edge), in the world as in the scenes. | Both posts moved (`dx`, `dz`), and one of the shelter's dead, who'd have stood in the lens. | `src/data/openingCluster.json`, `src/data/stormShelter.json` |
+| 1038 | **A light in the trees on Earl's tape**: his gas station's own, 95 m off, where the path opens. It's the way he runs. Keep it? | Kept: it's really there. | `clip.pruittTape`'s camera |
+| 1039 | **The frontier cameras' pass-bys** got the new light and the quiet, not a new scene. Do they want their own? | Left till Part Two and Three have been played. | `clip.sighting` |
 | 1034 | **The tape's card doesn't say D-pad down.** | It works from the card, but only the prompt that waits on screen says so. | `cardActions` in `src/ui/InspectCard.js` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)

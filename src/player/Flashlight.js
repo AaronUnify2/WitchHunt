@@ -74,6 +74,57 @@ export class Flashlight {
     this.updateGlare(dt, extraCircles);
   }
 
+  // Dec 22 (the trail cams): the torch's two lamps lent to a cutscene, so no light's ever added: the wide one as the
+  // camera's own infrared, the beam (its shadows, its shaft in the mist) as a torch in somebody's hand out there.
+  // ir: { from, to, intensity, distance, angle (degrees), decay }; torch: { from, to, k } or null (points in the
+  // world). Every frame it's lent; handBack() puts both back as they were.
+  lend(ir, torch) {
+    if (!this.lent) {
+      this.lent = { shadow: this.light.castShadow };
+      this.irTarget ??= new THREE.Object3D();
+      this.light.parent.add(this.irTarget);
+      this.spill.target = this.irTarget;
+      this.light.visible = true;
+      this.spill.visible = true;
+    }
+    this.spill.position.set(ir.from.x, ir.from.y, ir.from.z);
+    this.irTarget.position.set(ir.to.x, ir.to.y, ir.to.z);
+    this.spill.intensity = ir.intensity;
+    this.spill.distance = ir.distance;
+    this.spill.angle = ir.angle * DEG_TO_RAD;
+    this.spill.decay = ir.decay;
+    this.lent.torch = Boolean(torch) && torch.k > 0;
+    this.light.intensity = this.lent.torch ? this.cfg.intensity * torch.k : 0;
+    this.light.castShadow = this.lent.shadow;
+    if (!torch) return;
+    this.light.position.set(torch.from.x, torch.from.y, torch.from.z);
+    this.light.target.position.set(torch.to.x, torch.to.y, torch.to.z);
+    this.aim.subVectors(this.light.target.position, this.light.position).normalize();
+    this.glareFactor = torch.k;
+  }
+
+  handBack() {
+    if (!this.lent) return;
+    this.lent = null;
+    this.irTarget.removeFromParent();
+    this.spill.target = this.light.target;
+    const sp = this.cfg.spill;
+    this.spill.distance = sp.distance;
+    this.spill.angle = sp.angle * DEG_TO_RAD;
+    this.spill.decay = sp.decay;
+    this.light.intensity = this.cfg.intensity;
+    this.spill.intensity = sp.intensity;
+    this.light.visible = this.on;
+    this.spill.visible = this.on;
+    this.glareFactor = 1;
+    this.snapAim = true;
+  }
+
+  // Is there a beam out there to see: Tom's, or one in a cutscene?
+  get shining() {
+    return this.lent ? this.lent.torch : this.on;
+  }
+
   // Dec 22: this frame's light, times k (update sets it afresh every frame).
   brighten(k) {
     this.light.intensity *= k;

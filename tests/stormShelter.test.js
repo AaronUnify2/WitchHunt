@@ -110,7 +110,7 @@ describe("the storm shelter's dialogue (Nov 15)", () => {
     const by = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l]));
     expect(by['shelter.below.junie'].cut).toBeUndefined();
     expect(by['shelter.below.ellen'].cut).toBe(true);
-    expect(by['tape.junie'].text).toMatch(/leading her off/);
+    expect(by['tape.junie'].text).toMatch(/ran the wrong way/); // Dec 22 (Aaron): nobody says why; Ellen: "He knew that, Junie."
     expect(by['home.stop.call'].text).toMatch(/fence/);
     expect(by['home.stop.call.dusk'].text).toMatch(/fence/);
     expect(by['shelter.earl.seen'].fresh).toBe(6);

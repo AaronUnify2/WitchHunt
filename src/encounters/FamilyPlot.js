@@ -112,6 +112,11 @@ export class FamilyPlot {
     this.hangThem();
     this.bus?.on?.('hanged:killed', ({ body }) => this.dead.add(body.i));
     this.bus?.on?.('plot:twitch', () => this.hanged.twitch(0)); // sweep.plot's last shot
+    // Dec 22 (clip.plot): where she buried hers here: the one in the ground, else where Night 2 puts it (NightTwo).
+    this.cutscenes?.namedAnchors?.set('familyPlotSigil', () => {
+      const s = this.director?.sigils?.list.find((k) => Math.hypot(k.x - this.plot.x, k.z - this.plot.z) < this.plot.radius + 6);
+      return { x: s?.x ?? this.plot.x + 2.5, z: s?.z ?? this.plot.z + 1.5, yaw: 0 };
+    });
     this.ready = true;
   }
 
@@ -119,11 +124,14 @@ export class FamilyPlot {
     this.hanged?.hang(this.hearts, { x: this.plot.x, z: this.plot.z }, LOOKS, [...this.dead]);
   }
 
-  update(dt, playing) {
+  // seenFrom: the camera that's looking (Dec 22: camera seven's clip, watched from home, showed an empty field: the
+  // willow and its dead were drawn by how far off Tom was).
+  update(dt, playing, seenFrom = null) {
     if (!this.ready || this.demo?.active) return;
     const p = this.player.position;
     const d = Math.hypot(p.x - this.plot.x, p.z - this.plot.z);
-    const near = d < (this.drawDistance?.() ?? 400) + this.plot.radius;
+    const eye = seenFrom ?? p;
+    const near = Math.hypot(eye.x - this.plot.x, eye.z - this.plot.z) < (this.drawDistance?.() ?? 400) + this.plot.radius;
     if (this.model) this.model.group.visible = near;
     for (const h of this.hanged.list) if (h.body) h.body.mesh.visible = near;
     // Nov 24 (Aaron: sweep the ground, the sigil, the moths and the Hanged): once, as he first comes near.

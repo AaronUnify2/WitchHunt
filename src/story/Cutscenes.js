@@ -43,7 +43,7 @@ import { buildWesternFilm } from '../render/westernFilm.js';
 import { filmCard } from '../ui/filmCards.js';
 
 // Nov 25: poses that walk in their own way, so a moving actor isn't switched to the plain walk.
-const OWN_GAIT = new Set(['dead', 'shamble', 'lope']);
+const OWN_GAIT = new Set(['dead', 'shamble', 'lope', 'torchWalk', 'torchRun']);
 
 export class Cutscenes {
   constructor(cfg, bus, data = cutsceneData) {
@@ -240,7 +240,7 @@ export class Cutscenes {
       length: cutsceneLength(data),
       anchors: new Map(),
       actors: new Map(),
-      hour: data.hour ?? null,
+      hour: opts.hour ?? data.hour ?? null, // Dec 22: opts.hour: when a sighting was filmed, whenever it's watched
       shake: 0,
       shakeLeft: 0,
       fade: data.startBlack ? 1 : 0, // M9.2: from black (a fade event brings the picture up)
@@ -369,6 +369,7 @@ export class Cutscenes {
     for (const e of eventsDue(cur.data.tracks, from, cur.t)) this.fire(e);
     if (!this.current) return; // an event ended it
     this.updateActors(dt);
+    this.updateTorch(dt);
     this.updateCamera(dt);
     this.updateFade(dt);
     this.updateFlash(dt);
@@ -403,6 +404,54 @@ export class Cutscenes {
     if (this.frameTimer < 1 / fps) return true;
     this.frameTimer %= 1 / fps;
     return false;
+  }
+
+  // ---- the lamps (Dec 22, the trail cams) ---------------------------------------------------------
+
+  // What's lighting the picture, for Tom's torch's two lamps to play (Game; Flashlight.lend): the camera's own infrared
+  // while it wears an infrared look (config.cutscenes.infrared), and a torch out there ('torch' events). Null: neither.
+  lamps() {
+    const cur = this.current;
+    const ic = this.cc.infrared;
+    if (!cur || !ic || !this.cfg.postFX.looks[this.postFX.lookName]?.ir) return null;
+    const cam = this.camera;
+    const f = cam.getWorldDirection(this.irDir ??= new THREE.Vector3());
+    // A little behind and above the lens, so the grass at its feet isn't the brightest thing in it (a clip's own "ir":
+    // { k, back, her }: how strong, and where: ahead of the lens when what's close to it should stay dark; and how much
+    // of it falls on her: next to none leaves her a shape against what's behind).
+    const own = cur.data.ir ?? {};
+    const back = own.back ?? ic.back;
+    const ir = {
+      from: { x: cam.position.x - f.x * back, y: cam.position.y - f.y * back + ic.up, z: cam.position.z - f.z * back },
+      to: { x: cam.position.x + f.x * 10, y: cam.position.y + f.y * 10, z: cam.position.z + f.z * 10 },
+      intensity: ic.intensity * (own.k ?? 1),
+      distance: ic.distance,
+      angle: ic.angle,
+      decay: ic.decay,
+    };
+    return { ir, torch: this.torchNow() };
+  }
+
+  // A torch's beam this frame: from where it's held (a point, or the actor it's in the hand of) to where it's pointed.
+  torchNow() {
+    const t = this.current.torch;
+    if (!t || t.k <= 0) return null;
+    const held = t.actor ? this.current.actors.get(t.actor)?.mesh : null;
+    const from = held ? held.getWorldPosition(this.torchV ??= new THREE.Vector3()) : t.from;
+    return { from: { x: from.x, y: from.y, z: from.z }, to: { ...t.at }, k: t.k };
+  }
+
+  updateTorch(dt) {
+    const t = this.current.torch;
+    if (!t) return;
+    t.t = Math.min(t.seconds, t.t + dt);
+    const e = t.seconds > 0 ? easeTurn(t.t / t.seconds) : 1;
+    for (const k of ['x', 'y', 'z']) t.at[k] = t.was[k] + (t.to[k] - t.was[k]) * e;
+    if (t.sway) {
+      const s = this.current.t;
+      t.at.x += Math.sin(s * 5.1) * t.sway;
+      t.at.y += Math.sin(s * 7.3) * t.sway * 0.6;
+    }
   }
 
   // ---- anchors --------------------------------------------------------------------------------------
@@ -672,6 +721,25 @@ export class Cutscenes {
       case 'burn':
         if (actor?.sigil) actor.burn = { from: actor.sigil.reveal, fromGlow: actor.sigil.glow, to: e.to ?? 1, glow: e.glow ?? (e.to === 0 ? 0 : 1), t: 0, seconds: e.seconds ?? 1 };
         break;
+      // Dec 22 (Earl's torch): a torch in the picture, its beam real: { anchor, pos } where it's held or `actor` whose
+      // mesh it is; `to` (a point in `anchor`'s frame) or `toward` an actor (`y` up it), swung there over `seconds`
+      // from wherever it pointed; `k` its brightness; `sway` metres of a hand's shake. on: false puts it out.
+      case 'torch': {
+        if (e.on === false) {
+          cur.torch = null;
+          break;
+        }
+        const m = e.toward ? cur.actors.get(e.toward)?.mesh.position : null;
+        const to = m ? { x: m.x, y: m.y + (e.y ?? 1.4), z: m.z } : e.to ? this.at(e.anchor ?? 'player', e.to) : cur.torch?.to;
+        if (!to) break;
+        const was = cur.torch && e.seconds > 0 ? { ...cur.torch.at } : { ...to };
+        cur.torch = { k: cur.torch?.k ?? 1, sway: cur.torch?.sway ?? 0, actor: cur.torch?.actor ?? null, from: cur.torch?.from ?? to, ...cur.torch, was, to: { x: to.x, y: to.y, z: to.z }, at: { ...was }, t: 0, seconds: e.seconds ?? 0 };
+        if (e.actor) Object.assign(cur.torch, { actor: e.actor });
+        if (e.pos) Object.assign(cur.torch, { actor: null, from: this.at(e.anchor ?? 'player', e.pos) });
+        if (e.k !== undefined) cur.torch.k = e.k;
+        if (e.sway !== undefined) cur.torch.sway = e.sway;
+        break;
+      }
       case 'smear':
         if (actor) {
           actor.smearFx ??= new Smear(this.scene, actor.mesh, { ...this.cc.smear, ...(e.color !== undefined ? { color: e.color } : {}), ...(e.opacity !== undefined ? { opacity: e.opacity } : {}) });
@@ -766,7 +834,10 @@ export class Cutscenes {
       case 'osd':
         // A cut to another camera: its look, name and hour.
         if (e.look !== undefined) this.setLook(e.look, e.light);
-        if (e.hour !== undefined) cur.hour = e.hour;
+        if (e.hour !== undefined) {
+          cur.hour = e.hour;
+          cur.hourAt = cur.t; // Dec 22: a camera's clock runs on from the hour it's given, not from the clip's start
+        }
         this.setOsd(e.osd ?? null);
         break;
       default:
@@ -914,7 +985,7 @@ export class Cutscenes {
     if (!osd) return;
     if (osd.tv) return;
     const hour = cur.hour ?? this.clock.hourOfDay;
-    const base = osd.time === 'clock' || !osd.time ? this.clockText(hour, cur.t) : osd.time;
+    const base = osd.time === 'clock' || !osd.time ? this.clockText(hour, cur.t - (cur.hourAt ?? 0), osd.date) : osd.time;
     const look = this.osdEl.dataset.look;
     const oc = this.cc.osd ?? {};
     let time = osd.time === 'none' ? '' : base;
@@ -941,12 +1012,13 @@ export class Cutscenes {
   }
 
   // "OCT 14 2003  02:14:07" style, from an hour and seconds into the clip.
-  clockText(hour, seconds) {
+  // date: another than the story's (Dec 22: Earl's tape runs back months).
+  clockText(hour, seconds, date = null) {
     const total = Math.floor(hour * 3600 + Math.max(0, seconds));
     const hh = String(Math.floor(total / 3600) % 24).padStart(2, '0');
     const mm = String(Math.floor(total / 60) % 60).padStart(2, '0');
     const ss = String(total % 60).padStart(2, '0');
-    return `${this.cc.dateText}  ${hh}:${mm}:${ss}`;
+    return `${date ?? this.cc.dateText}  ${hh}:${mm}:${ss}`;
   }
 
   // Dec 4: a 'flash' event's colour, at full at once and gone over its seconds.
@@ -1080,6 +1152,13 @@ export class Cutscenes {
           under.now = under.from + (under.to - under.from) * k * k * (3 - 2 * k);
           r.setUnderlight(under.color, under.now, mesh.position.y, under.top);
         }
+        // Dec 22: lit by the picture's own lamps in an infrared look (the camera's; a torch out there), and no white
+        // rings round her as she plants (they burn out on it).
+        const lamps = this.lamps();
+        const ic = this.cc.infrared;
+        r.setLamp(0, lamps && { ...lamps.ir, k: ic.her * (this.current?.data.ir?.her ?? 1) });
+        r.setLamp(1, lamps?.torch && { ...lamps.torch, k: ic.herTorch * lamps.torch.k, cos: Math.cos((this.cfg.flashlight.angle * Math.PI) / 180) });
+        if (lamps) r.ritual.scale.setScalar(0);
         const kneel = a.pose === 'kneel' || a.pose === 'down';
         // Nov 24 (the camcorder's tape): her swipe (arms up, then slashed down, at the tape's speed) and her
         // summoning (arms flung up, head back), as the game's attack poses, timed on the pose.
@@ -1169,7 +1248,11 @@ export class Cutscenes {
         r.update(dt, this.gazePoint(a));
       },
       // The camera's lamp on them: a grey glow (their colours are in the vertices).
-      light: (k) => material.emissive.setScalar(k * (this.peopleCfg.albedo + this.cc.actorLightGrey)),
+      light: (k) => {
+        material.emissive.setScalar(k * (this.peopleCfg.albedo + this.cc.actorLightGrey));
+        // Dec 22: a trail cam's infrared lights them for real, so they're held back from burning out to white.
+        material.color.setScalar(this.peopleCfg.albedo * (this.cfg.postFX.looks[this.postFX.lookName]?.ir ? this.cc.infrared.people : 1));
+      },
       dispose: () => r.dispose(),
     };
   }
@@ -1340,6 +1423,26 @@ export function tvClock(hour, seconds) {
   return `${h12}:${String(Math.floor(total / 60) % 60).padStart(2, '0')} ${h24 < 12 ? 'AM' : 'PM'}`;
 }
 
+// A disc in rings of vertices with how bright each is (userData.shade), falling to nothing at its edge and blotched.
+function patchyDisc(old, r) {
+  old.dispose();
+  const rings = 9;
+  const around = 40;
+  const g = new THREE.RingGeometry(0.001, r, around, rings).rotateX(-Math.PI / 2);
+  const p = g.attributes.position;
+  const shade = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const z = p.getZ(i);
+    const d = Math.min(1, Math.hypot(x, z) / r);
+    const blot = 0.5 + 0.5 * Math.sin(x * 23.1 + 2.1 * Math.sin(z * 17.3)) * Math.sin(z * 19.7 + 1.7 * Math.sin(x * 13.9));
+    const v = Math.pow(1 - d, 1.7) * (0.3 + 0.9 * blot);
+    shade.fill(v, i * 3, i * 3 + 3);
+  }
+  g.userData.shade = shade;
+  return g;
+}
+
 export function buildActor(spec, cc) {
   const g = new THREE.Group();
   const size = spec.size ?? 1;
@@ -1390,9 +1493,12 @@ export function buildActor(spec, cc) {
       mesh.position.y = 0.04;
       if (spec.soft) {
         // Dec 21: a torch's pool: bright in its middle, nothing at its edge.
+        // Dec 22: patchy: broken up, as light coming up through grass (a sigil's on a trail cam), not a plate.
+        if (spec.patchy) mesh.geometry = patchyDisc(mesh.geometry, r);
         const n = mesh.geometry.attributes.position.count;
         const shade = new Float32Array(n * 3);
-        shade.fill(1, 0, 3); // the circle's middle is its first vertex
+        if (spec.patchy) shade.set(mesh.geometry.userData.shade);
+        else shade.fill(1, 0, 3); // the circle's middle is its first vertex
         mesh.geometry.setAttribute('color', new THREE.BufferAttribute(shade, 3));
         mesh.material.vertexColors = true;
       }
@@ -1417,7 +1523,15 @@ export function buildActor(spec, cc) {
     case 'mound': {
       // Dec 1: a low hump of dirt (size: its radius), for the ground heaving; sunk to start with, raised by a move.
       const r = spec.size ?? 0.8;
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: spec.color ?? 0x3a3428 }));
+      // Dec 22: lumpy, and lit like the ground round it (it was a flat black dish).
+      const g0 = new THREE.SphereGeometry(r, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2);
+      const p0 = g0.attributes.position;
+      for (let i = 0; i < p0.count; i++) {
+        const lump = 1 + 0.16 * Math.sin(p0.getX(i) * 9.1 / r + 1.3) * Math.sin(p0.getZ(i) * 7.7 / r) + 0.1 * Math.sin(p0.getX(i) * 17 / r + p0.getZ(i) * 13 / r);
+        p0.setXYZ(i, p0.getX(i) * lump, p0.getY(i) * lump, p0.getZ(i) * lump);
+      }
+      g0.computeVertexNormals();
+      const mesh = new THREE.Mesh(g0, new THREE.MeshLambertMaterial({ color: spec.color ?? 0x3a3428 }));
       mesh.scale.y = 0.32;
       g.add(mesh);
       break;

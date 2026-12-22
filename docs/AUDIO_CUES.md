@@ -166,7 +166,8 @@ In order of use (if the credits run out partway, the top ones matter most):
 **Night 1's trail cam (Dec 1): near-silent by Aaron's pick.** Two synthesised placeholders a file can replace:
 `camTrigger.mp3` (a trail camera's relay click as it fires, with the IR lamp's faint high whine; one-shot, under half a
 second) and `feedHiss.mp3` (a quiet, steady hiss of a camera feed patched over a radio; a **loop**, add it to
-`config.sfx.loops`). Prompts to follow with the next batch.
+`config.sfx.loops`). Prompts to follow with the next batch. **Dec 22:** and `tapeHum.mp3` under Earl's tape (a VCR's low mains hum
+and soft tape hiss; a **loop**).
 
 **The Pile (Day 3's tunnel, Nov 25): no sounds of its own yet.** It borrows `mutantRoar` (coming up, its leap,
 its death), `mutantGroan`, `breach` (heaving, blasts), `ropeSnap` (tendrils), `bodyThud` (bodies landing),

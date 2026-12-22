@@ -877,7 +877,7 @@ export class Game {
       },
     });
     this.familyPlot = new FamilyPlot(this.cfg, this.bus); // Nov 24 (Aaron): the headstones, the dead oak, the Hanged
-    this.familyPlot.init(this.scene, { world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, rng: this.rng.fork('familyPlot'), cutscenes: this.cutscenes, demo: this.demo, notify, drawDistance: () => this.drawDistance });
+    this.familyPlot.init(this.scene, { world: this.world, player: this.player, combat: this.combat, director: this.director, colliders: this.colliders, rng: this.rng.fork('familyPlot'), cutscenes: this.cutscenes, demo: this.demo, notify, drawDistance: () => this.drawDistance });
     this.vehicles.busy?.push(this.farm.hud);
     // Round 2, step 5: the family at their stations (Ellen's string board, Junie at the monitors).
     this.stations = new FamilyStations(this.cfg, this.bus);
@@ -2471,7 +2471,11 @@ export class Game {
     // campsite's sweep). After the step, so one starting this frame hides it too.
     this.combat.viewModel.root.visible = !cs.active && !viewer.active && !this.player.riding;
     this.combat.viewModel.digging = Boolean(this.director.digging?.active || this.shelter.digging || this.church?.digging); // Session 15b: the dig's animation (Session 16: the shelter's hatch too)
-    if (this.sweepTorch && cs.active && cs.ownCamera) {
+    // Dec 22: a trail cam's own infrared, and any torch in its picture: Tom's torch's lamps, lent.
+    const lamps = cs.active && cs.ownCamera ? cs.lamps() : null;
+    if (!lamps) this.flashlight.handBack();
+    if (lamps) this.flashlight.lend(lamps.ir, lamps.torch);
+    else if (this.sweepTorch && cs.active && cs.ownCamera) {
       this.flashlight.update(dt, this.lockedInput, cs.camera, []); // Nov 24: a sweep's torch, from its camera
       this.flashlight.brighten(this.sweepTorch.bright);
     } else if (playing) {
@@ -2511,6 +2515,8 @@ export class Game {
     // Dec 1: a camera look can leave the moonlight shafts out (an infrared trail cam doesn't see them: noShafts).
     const lookName = this.renderer.postFX?.lookName;
     this.atmosphere.noShafts = Boolean(lookName && this.cfg.postFX.looks[lookName]?.noShafts);
+    this.atmosphere.noFireflies = Boolean(lookName && this.cfg.postFX.looks[lookName]?.noFireflies);
+    if (lookName && this.cfg.postFX.looks[lookName]?.noStars) this.sky.stars.visible = false;
     // Dec 22: Tom's breath in the cold: from his own eyes only, not through a scope.
     this.atmosphere.hour = hour;
     this.atmosphere.breathing = playing && !cs.active && !viewer.active && this.player.fovMultiplier > this.cfg.fog.breath.zoomed;
@@ -2679,7 +2685,7 @@ export class Game {
     if (first) this.plane.update(dt, controls, outdoors, !locked && !this.player.riding); // Session 25: the crashed plane
     if (first) this.farm.update(dt, controls, outdoors, !locked && !this.player.riding); // Round 2: the Pruitt farm
     if (first) this.updateClearingSave(); // Dec 1
-    if (first) this.familyPlot.update(dt, outdoors); // Nov 24: the Hanged
+    if (first) this.familyPlot.update(dt, outdoors, seenFrom.position); // Nov 24: the Hanged
     if (first) this.tunnel.update(dt, playing && this.combat.alive); // Nov 25: Day 3's tunnel
     if (first) this.pile.update(dt, playing && this.combat.alive); // and its Pile
     if (first) this.stations.update(dt); // Round 2, step 5

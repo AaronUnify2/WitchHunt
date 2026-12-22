@@ -125,6 +125,7 @@ export class Atmosphere {
   update(dt, camera, sky, flashlight) {
     this.updateInner(dt, camera, sky, flashlight);
     if (this.noShafts) this.shafts.mesh.visible = false; // Dec 1 (Game: the infrared trail cam's look)
+    if (this.noFireflies) this.fireflies.points.visible = false; // Dec 22: infrared sees no fireflies either (they read as sparks)
   }
 
   updateInner(dt, camera, sky, flashlight) {
@@ -154,8 +155,8 @@ export class Atmosphere {
 
     const t = this.torch;
     const f = flashlight;
-    t.on = f.on;
-    if (f.on) {
+    t.on = f.shining ?? f.on;
+    if (t.on) {
       const fc = f.cfg;
       t.position.copy(f.light.position);
       t.aim.copy(f.aim);

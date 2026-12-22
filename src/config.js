@@ -209,7 +209,10 @@ export const config = {
       moonlit: { tint: 0xc4d0f0, saturation: 0.6, contrast: 1.12, gain: 3.4, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.5, tear: 0, dropout: 0, chroma: 0, mask: 0, soft: 0.05 },
       // Dec 1 (Aaron: the infrared look, every trail cam): grey, not green; leaves and grass pale (ir), the IR lamp's
       // hot spot low in the middle falling off to dark (flash), a sigil's green and her eyes keeping some colour (keep).
-      trailcam: { tint: 0xe2e8e2, saturation: 0, contrast: 1.2, gain: 3.8, noise: 0.16, scanlines: 0.1, lines: 200, bend: 0.06, vignette: 0.7, tear: 0.0, dropout: 0.0, chroma: 0.5, mask: 0, soft: 0.3, blow: 0.5, blowAt: 0.7, ir: 1, keep: 0.6, flash: 1.1, flashY: -0.15, noShafts: true },
+      // Dec 22 (Aaron: the weakest scenes in Part One; docs/TRAILCAM_PLAN.md): it burned faces, cloth and branches out
+      // to flat white. The gain down and the blow-out nearly gone, so the camera's lamp (config.cutscenes.infrared)
+      // gives things their shape and falls off into the dark; no fireflies, no stars.
+      trailcam: { tint: 0xe2e8e2, saturation: 0, contrast: 1.08, gain: 2.5, noise: 0.08, scanlines: 0.06, lines: 200, bend: 0.05, vignette: 0.45, tear: 0.0, dropout: 0.0, chroma: 0.4, mask: 0, soft: 0.12, blow: 0.06, blowAt: 0.85, ir: 1, keep: 0.9, flash: 0.45, flashY: -0.1, noShafts: true, noFireflies: true, noStars: true },
       camcorder: { tint: 0xfff0dc, saturation: 0.8, contrast: 1.08, gain: 1.5, noise: 0.07, scanlines: 0.08, lines: 288, bend: 0.03, vignette: 0.4, tear: 0.02, dropout: 0.0, chroma: 2.2, mask: 0, soft: 0.2, focusHunt: 0.75, blow: 0.8, blowAt: 0.6, wobble: 0.0035 },
       military: { tint: 0xd4dcc4, saturation: 0.35, contrast: 1.2, gain: 1.8, noise: 0.2, scanlines: 0.22, lines: 200, bend: 0.1, vignette: 0.6, tear: 0.25, dropout: 0.6, chroma: 1.8, mask: 0, soft: 0.25 },
       // Nov 2026 (Aaron: Roswell blue overrun by the witches' green): the cold open's camera, colour enough for both.
@@ -4875,7 +4878,7 @@ export const config = {
     // colour, by look, so a clip at night shows them. A cutscene's "light"
     // overrides it. (A real light would recompile every shader as it came
     // and went: a stutter on the tablet.)
-    actorLight: { trailcam: 0.3, camcorder: 0.35, cctv: 0.3, military: 0.3, government: 0.3, scope: 0.2, broadcast: 0.04, default: 0.1 }, // Dec 21: broadcast (the news studio's lights: low, or the anchor's navy suit goes grey)
+    actorLight: { trailcam: 0.03, camcorder: 0.35, cctv: 0.3, military: 0.3, government: 0.3, scope: 0.2, broadcast: 0.04, default: 0.1 }, // Dec 21: broadcast (the news studio's lights: low, or the anchor's navy suit goes grey)
     actorLightGrey: 0.18, // and this x the same in grey
     // Session 13: the real models in cutscenes.
     zombieCap: 16, // most zombies one cutscene shows
@@ -4888,6 +4891,11 @@ export const config = {
     witchSwipe: { up: 0.16, down: 0.14 },
     witchSummonSeconds: 1.2,
     smear: { count: 7, every: 0.025, life: 0.3, opacity: 0.6, minSpeed: 6, color: 0x050605 },
+    // Dec 22: a trail cam's own infrared lamp, while a cutscene wears its look: Tom's torch's wide lamp, lent
+    // (player/Flashlight.js lend): candela, metres it reaches, degrees (half its cone), how it falls off, and metres
+    // it sits behind and above the lens; her, herTorch: how hard it, and a torch out there, light the witch (she's
+    // unlit); people: this much of their own brightness (skin and cotton come up white in it).
+    infrared: { intensity: 75, distance: 38, angle: 62, decay: 1.15, back: 3, up: 1.0, her: 1.7, herTorch: 1.9, people: 0.5 },
     witchToneColor: 0x8a8a80, // a witch actor's `tone` lifts her black toward this
     // Box stand-ins: a figure with no real model yet (Session 13: only the
     // camper) is drawn as one of these. Metres, colours.
