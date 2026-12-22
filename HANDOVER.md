@@ -3,10 +3,14 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Now: the people, made to look real (Dec 22)
+## Next: the Pile, rebuilt to his concept art (Dec 22)
+
+**docs/PILE_PLAN.md.** Planned, critiqued and revised; **waiting on his three picks, nothing built.** He chose it over redoing Dale and Linda.
+
+## The people, made to look real (Dec 22)
 
 His picks: **1A** faces from his concept art; **2A** the agents to my design (two or three pale, stern faces, real suits, sunglasses that sit on the face); **3A** Ellen first, then his notes, then
-Wyatt, Junie and the agents the same way. **All of them are in the game** (Ellen approved and on main; the rest on the branch till he says). How they're made: `tools/people/README.md`.
+Wyatt, Junie and the agents the same way. **All of them are in the game** (on main, with his Part One notes: he said yes, Dec 22). How they're made: `tools/people/README.md`.
 
 - `render/people.js` loads them before `game.init` (`main.js`); `FamilyRenderer.bodyOf` uses one if it's there, else the old figure (the tests, a failed fetch).
 - They're sculpted arms out, so `buildPerson` gives its own `inverses`: bind with those, not with the bones as they stand.

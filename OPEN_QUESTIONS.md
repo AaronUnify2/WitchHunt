@@ -116,7 +116,7 @@
 | 1077 | **Three men in black, not one:** square-jawed; long and gaunt; older, heavy, going grey. No two side by side the same. | You left them to me (2A). More faces are quick to make. | `tools/people/agents.py` |
 | 1078 | **Their guns are new too** (pistol, SMG, scoped rifle), squared off and held properly, both hands on them. | The old ones were rounded lumps on a mitten. | `render/mibModel.js` |
 | 1079 | **The dead agents and the zombie agents are as they were:** sprites, and the low bodies at the sawmill and the holler. | You wanted zombies kept as sprites. | |
-| 1080 | **Dale and Linda are still the old figures.** | You didn't ask for them, but they look cartoonish beside the new people. | Yours to pick |
+| 1080 | **Dale and Linda are still the old figures.** | You didn't ask for them, but they look cartoonish beside the new people. | Left for now (Aaron, Dec 22: the Pile instead) |
 
 ## The mothership as a tower climb (Nov 26)
 
