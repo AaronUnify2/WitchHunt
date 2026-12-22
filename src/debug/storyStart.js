@@ -24,7 +24,7 @@ import { frameToWorld } from '../world/clearingFrame.js';
 
 // Every flag the opening sets on the way to the outpost's barricade, in order (data/progress.json).
 export const OUTPOST_CLEARED_FLAGS = [
-  'aidBoxTaken', 'towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'night1Planted', 'night1', 'day2',
+  'aidBoxTaken', 'towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'night1Held', 'night1Planted', 'night1', 'day2',
   'gasStationVisited', 'gasMutantKilled', 'earlNoteRead', 'scannerHeard', 'gasWitchSeen', 'shelterCall',
   'earlCombination', 'shelterVisited', 'earlDown', 'shelterSigilDug', 'shelterOpened', 'shelterEntered', 'homeStop',
   'rifleClaimed', 'outpostCall', 'outpostEntered', 'outpostCleared',

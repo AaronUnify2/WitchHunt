@@ -37,6 +37,14 @@ import { VEHICLE_MODELS, mirrorGeometry } from './vehicleModels.js';
 
 const UP_SINK = 0.04; // metres the body sits into the ground
 export const LIDS = ['bonnet', 'boot', 'door', 'door2']; // door2: the passenger door, the driver's mirrored
+// Dec 22 (Aaron: "a little red and black terminal to the battery? It will just make it read as a battery a bit better"): each
+// terminal's clamp and the start of its cable, off the middle of the battery's foot (side by side, as he stands at the bonnet).
+const BATTERY_ENDS = [
+  { colour: 'terminalRed', size: [0.08, 0.075, 0.09], at: [-0.07, 0.265, 0.08] },
+  { colour: 'terminalRed', size: [0.035, 0.03, 0.26], at: [-0.07, 0.285, -0.09] },
+  { colour: 'terminalBlack', size: [0.08, 0.075, 0.09], at: [0.07, 0.265, 0.08] },
+  { colour: 'terminalBlack', size: [0.035, 0.03, 0.26], at: [0.07, 0.285, -0.09] },
+];
 
 // The passenger door: the driver's door mirrored across the vehicle.
 function mirrorLid(lid) {
@@ -210,7 +218,7 @@ export class VehicleRenderer {
         const lid = this.lids[v.type][name];
         solids += (model ? 0 : 1 + (lid.extra?.length ?? 0)) + (lid.hollow ? 1 : 0);
       }
-      solids += 2 + 1; // the battery (body and top), the engine bay
+      solids += 2 + BATTERY_ENDS.length + 1; // the battery (body, top, its terminals), the engine bay
       lamps += t.lamps.length + 1; // and the alarm's light, under the hood
     }
     this.box = new THREE.BoxGeometry(1, 1, 1);
@@ -322,6 +330,7 @@ export class VehicleRenderer {
       look.battery = si;
       this.solid.setColorAt(si++, this.colours.battery);
       this.solid.setColorAt(si++, this.colours.batteryTop);
+      for (const e of BATTERY_ENDS) this.solid.setColorAt(si++, this.colours[e.colour]);
       look.lampKeys = [];
       for (const lamp of t.lamps) {
         this.setBox(this.lamp, li, base, lamp);
@@ -446,10 +455,8 @@ export class VehicleRenderer {
       const [bx, by, bz] = t.batteryAt;
       this.setBox(this.solid, look.battery, look.base, [0.26, 0.2, 0.34, bx, by + 0.1, bz]);
       this.setBox(this.solid, look.battery + 1, look.base, [0.2, 0.03, 0.28, bx, by + 0.215, bz]);
-    } else {
-      this.solid.setMatrixAt(look.battery, this.hidden);
-      this.solid.setMatrixAt(look.battery + 1, this.hidden);
-    }
+      BATTERY_ENDS.forEach((e, k) => this.setBox(this.solid, look.battery + 2 + k, look.base, [e.size[0], e.size[1], e.size[2], bx + e.at[0], by + e.at[1], bz + e.at[2]]));
+    } else for (let k = 0; k < 2 + BATTERY_ENDS.length; k++) this.solid.setMatrixAt(look.battery + k, this.hidden);
     this.solid.instanceMatrix.needsUpdate = true;
   }
 

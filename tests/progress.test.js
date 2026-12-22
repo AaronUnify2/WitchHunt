@@ -38,7 +38,7 @@ describe('progress flags', () => {
     // Dusk 1 opens nothing now: Night 1's clip opens the spur (FirstDay sets night1).
     expect(runTriggers(f, ctx({ event: 'dusk', day: 1 }))).toEqual([]);
     // Dawn 1: the spur (if the clip hasn't opened it) and the gas station trail.
-    expect(runTriggers(f, ctx({ event: 'dawn', day: 1 }))).toEqual(['night1', 'day2']);
+    expect(runTriggers(f, ctx({ event: 'dawn', day: 1 }))).toEqual(['night1', 'night1Held', 'day2']);
     expect(runTriggers(f, ctx({ clearing: 'gasStation' }))).toEqual(['gasStationVisited']);
     // The shelter: just the visit (Session 16: the rifle's stand-in is gone; the safe sets rifleClaimed).
     expect(runTriggers(f, ctx({ clearing: 'stormShelter' }))).toEqual(['shelterVisited']);
@@ -59,7 +59,7 @@ describe('progress flags', () => {
 
   it("doesn't open the gas station trail on a dawn before the campsite", () => {
     const f = flags();
-    expect(runTriggers(f, ctx({ event: 'dawn', day: 2 }))).toEqual(['night1']);
+    expect(runTriggers(f, ctx({ event: 'dawn', day: 2 }))).toEqual(['night1', 'night1Held']);
     expect(f.has('day2')).toBe(false);
   });
 

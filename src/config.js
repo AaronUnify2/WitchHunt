@@ -3624,19 +3624,20 @@ export const config = {
       waves: { count: 3, size: 3, firstDelay: 12, gap: 15, distance: 60, pathDistance: 70, sideAngle: 70, timeout: 150 },
       fenceCallDistance: 14, // line 16 when wave 1 is this close to the fence
       firstCallAfter: 20, // ...or this many seconds after it rises, or once one of it's down (Session 15b)
-      tacticsDelay: 3, // seconds after line 16: Wyatt's shotgun line, then Ellen's: get the rifle from the tower
-      plantAfter: 4, // seconds after the last wave's down: the witch plants at the storm shelter
-      plantClearance: 70, // ...unless Tom is this close (she waits)
-      feedDelay: 3.5, // seconds from Ellen's "a trail cam's live" to camera six (Session 15b)
-      // After the clip, in order (Session 15b): the family talk it over, then
+      // Dec 22 (Aaron: "You go inside and watch it ... You go back outside. Another 6 zombies arrive"): after the news, a
+      // wave (of waves.size) from each of these sides (0 the campsite path, 1 south past the gate, 2 the far side), gap
+      // seconds apart: outFor seconds after he's out of the cabin; or sitsFor after he's seen it, or newsWaits after the
+      // first lot went down, if he's not come out, or not gone in.
+      more: { sides: [1, 0], gap: 7, outFor: 2.5, sitsFor: 25, newsWaits: 110 },
+      // All down, in order (Session 15b): the family talk it over, then
       // the night fades to dawn this many seconds after the last line.
       // Aaron (Nov 14: "after night one there's too much dialogue... cut the lines about not going to the Pruitt
       // land and just speak about going to the gas station"): two short lines (it was three, and the dawn's said
       // it all again); Wyatt's 'she buried something on Pruitt land' (day1.night.after1) is cut.
-      afterClip: ['day1.20', 'day1.night.after3'],
-      quietAfterClip: 4, // Nov 15 (Night 1's plan): seconds of quiet after camera six before the family's lines
+      plan: ['day1.20', 'day1.night.after3'],
+      quietAfter: 2.5, // seconds of quiet once the last is down before the family's lines
       dawnAfterTalk: 2.5,
-      holdBeforeDawn: 20, // the night holds this many seconds short of dawn until she's planted
+      holdBeforeDawn: 20, // the night holds this many seconds short of dawn until they're all down
       holdRadius: 14, // its dead stay this close to it (they never march on the station)
     },
     // Skip intro: what Tom has at Dawn 1.
@@ -4788,7 +4789,6 @@ export const config = {
     // (day2.screamer): it screams, `rise` of the dead come up within `ring` metres of it and come for Tom, and it
     // goes back into the ground (not a fight: it's Night 2's). screamSeconds: its pose held. at: where it stands, in the
     // campsite's frame (the open ground on the path's side of the fire's log reflector).
-    screamerFigure: { enabled: true, variant: 'screamer', at: [0.3, -1.9], spawnAt: 70, showAt: 30, rise: 3, ring: [3, 5.5], screamSeconds: 2.8 },
     // Nov 16 (Aaron: "Let's put one of our mutants in the campground waiting for the player on the morning of day 2.
     // The screamer will be used in the evening, and the mutant is in the gas station. Therefore, we will place our
     // third zombie mutant by the campfire surrounded by 5 zombies"): a mutant crouched at the fire (at, its back to
@@ -4796,14 +4796,21 @@ export const config = {
     // then a fight. Kept, off: set dawnFigure to it to bring it back.
     mutantFigure: { enabled: true, variant: 'mutant', at: [0, -0.9], health: 384, spawnAt: 70, showAt: 30, escortSpots: [[-2.4, -0.4], [2.5, -0.2], [-1.9, 2.6], [1.9, 2.7], [0.3, 3.3]] },
     // Nov 23 (Aaron, play-test: "there shouldn't be a mutant in the campground on day two morning. It's too
-    // intense"; his pick of the options): back to the Screamer's sighting (screamerFigure above): it screams, three
+    // intense"; his pick of the options): back to the Screamer's sighting: it screams, three
     // of the dead claw up and come, and it sinks back into the ground. Night 2 is still its fight.
-    // Nov 24 (Aaron: "Hang around until it takes ... 500 damage? Currently the player doesn't get a very good look at
-    // it before it disappears, and it's always satisfying to shoot something"): after its scream it stays at the
-    // fire, rooted, facing Tom, and burrows once it's taken leaveAfterDamage (it has about 880 on Day 2), or when
-    // he's gone past leaveAt metres from the clearing. rescream: it screams again every `every` s, bringing `rise`
-    // more of the dead, at most `max` times (rise 0: the scream alone).
-    dawnFigure: { enabled: true, variant: 'screamer', at: [0.3, -1.9], spawnAt: 70, showAt: 30, rise: 3, ring: [3, 5.5], screamSeconds: 2.8, leaveAfterDamage: 500, leaveAt: 90, rescream: { every: 10, rise: 2, max: 2 } },
+    // Dec 22 (Aaron: "The screamer at the campground has too much health ... more aggressive ... a little bit more in the
+    // open ground ... blocking the exit of the campground heading towards Earl's shop ... scream a bunch more ... halve
+    // the health, but ... let's make it run away screaming into the forest"): it stands across the trail to the gas
+    // station, `inset` metres inside the clearing's edge; its cutscene once Tom's within showAt of the clearing's
+    // middle. Then it holds its ground: a scream every rescream.every s, each shoving him back (config.screamer.wind),
+    // rescream.rise more of the dead with the first of them. At leaveAfterDamage (it was 500; it has about 880 and
+    // can't be killed) it runs: flee: speed (m/s), turn (degrees off the trail, into the trees), its screams (seconds
+    // in), and it's gone after `seconds`, or lostAt metres from him.
+    dawnFigure: {
+      enabled: true, variant: 'screamer', inset: 5, spawnAt: 70, showAt: 23, rise: 3, ring: [2.6, 4.6], screamSeconds: 2.4, leaveAfterDamage: 250, leaveAt: 90,
+      rescream: { every: 4.2, rise: [0, 2, 0, 2] },
+      flee: { speed: 8, turn: 48, calls: [0, 1.6, 3.4], seconds: 6, lostAt: 60 },
+    },
     // Nov 16: and Wyatt's box from the tower at Day 2's dawn (the morning is rifle and shovel only).
     dawnBox: { rounds: 20 },
     look: {

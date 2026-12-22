@@ -3,14 +3,14 @@
 // release at a federal research site), the helicopter's pictures of the forest, the road north said to be open
 // (Day 3's tunnel), and Ellen, Wyatt and Junie reacting. Planned as a series: report 2 strained, report 3 off the air.
 //
-//  - When: from the first dawn after the campsite (flag day2) until Tom reaches the gas station
-//    (gasStationVisited), unless he's watched it (news1Seen). A few quiet seconds into it, Junie calls him in
-//    ("Dad! The TV's working!": over the radio if he's out).
+//  - When: Dec 22 (Aaron: "Tom, come inside, the news is on"): in the middle of Night 1, once the first of the dead are
+//    down (night1Held; story/FirstDay.js), until Tom reaches the gas station (gasStationVisited), unless he's watched it
+//    (news1Seen). A few quiet seconds into it, Ellen calls him in. (It was at the dawn after.)
 //  - Dec 22 (Aaron, in a playtest: "I missed both of the news prompts if they were there ... I checked in on the station
 //    a couple times to try to catch them"): they can't be slipped past now.
 //      - Called, a report is the objective, its marker on the comms room, till its `until` (step()).
 //      - Past `until` it isn't gone: it stays on (the prompt, the monitors) till one of its `gone` flags, and he's called
-//        again as he comes home (nc.lateWithin metres). Not at night.
+//        again as he comes home (nc.lateWithin metres). Not at night, but for report 1 on Night 1 (night).
 //      - The comms room's monitors show the station's card while one's on (in place of their static) and he's in the cabin.
 //      - Its prompt comes before any other clip waiting on the watch button.
 //      - Missed for good, it goes on the ledger's Monitors page with the clips he's seen (story/Lore.js: 'news:missed').
@@ -49,19 +49,19 @@ import { DEBUG } from '../debug/DebugMenu.js';
 
 // The reports, in order. flag: set as it's watched; from: the flag that puts it on; until: the flag that ends its turn as the
 // objective; gone: the flags that end it (missed); call: the line that calls Tom in; cutscene: what plays; goal: the
-// objective's words; late: lines said differently past `until` ({ line: the one said instead }); after: a line once it's
+// objective's words; night: the night it can be on at all (else none); after: a line once it's
 // seen and Tom's stepped out of the cabin (its flag set as it plays). callAfter: its own quiet seconds (else nc.callAfter).
 export const REPORTS = [
   {
     id: 'news1',
     flag: 'news1Seen',
-    from: 'day2',
+    from: 'night1Held',
+    night: 1, // the one night it's on
     until: 'gasStationVisited',
     gone: ['tunnelSeen', 'farmCall', 'crossedCordon'],
     call: 'news1.call',
     cutscene: 'news.report1',
     goal: 'Watch the news in the comms room.',
-    late: { 'news1.ellen.3': 'news1.ellen.3b' }, // "Gas station first."
   },
   {
     id: 'news2',
@@ -225,11 +225,11 @@ export class NewsReports {
     else if (!here && this.offered && !this.playing) this.withdraw();
   }
 
-  // The report that's on now, or null. None at night: the station has the dead to see to.
+  // The report that's on now, or null. None at night (the station has the dead to see to), but for its own.
   current() {
-    if (this.clock?.phase === 'night') return null;
+    const night = this.clock?.phase === 'night' ? this.clock.day : null;
     const has = (f) => this.progress.has(f);
-    return REPORTS.find((r) => reportState(r, has) === 'on') ?? null;
+    return REPORTS.find((r) => (night === null || r.night === night) && reportState(r, has) === 'on') ?? null;
   }
 
   wasCalled(report) {
@@ -282,7 +282,7 @@ export class NewsReports {
       pad: 'D-pad down: watch the news',
       key: 'V: watch the news',
       first: true, // before any other clip waiting: it's only on in here
-      play: () => this.cutscenes.play(report.cutscene, { lines: isLate(report, (f) => this.progress.has(f)) ? report.late : null }),
+      play: () => this.cutscenes.play(report.cutscene),
     });
     if (ok) this.offered = report.id;
   }

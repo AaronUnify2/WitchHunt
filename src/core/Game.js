@@ -609,6 +609,7 @@ export class Game {
     this.campsite = new Campsite(this.cfg, this.bus);
     this.campsite.init(this.scene, {
       watch: this.watch,
+      screamers: () => this.screamers, // its scream's wind (Day 2's)
       card: this.card, // Session 20
       world: this.world,
       combat: this.combat,
@@ -2672,7 +2673,7 @@ export class Game {
     const seenFrom = this.cutscenes.ownCamera ? this.cutscenes.camera : this.player.camera;
     this.station.update(dt, input, playing, this.clock.phase, seenFrom.position, daylight);
     if (this.station.shovelOnQuad) this.quad.shovelVisible = this.station.shovelAtDoor; // Nov 15: strapped to the rack till he has it
-    this.vehicles.update(dt, input, playing && !locked);
+    this.vehicles.update(dt, input, playing, !locked); // (Dec 22: an alarm wails on through a cutscene the world runs in)
     if (!this.demo.active) this.nightWatch.update(dt, this.clock.phase, playing); // Session 22: the demo sends its own
     this.progress.update(dt, playing && first);
     this.gates.update(dt, playing && first && !locked);

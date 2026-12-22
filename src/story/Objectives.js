@@ -115,8 +115,9 @@ export class Objectives {
     }
 
     // ---- Night 1 ----
-    if (clock.day === 1 && clock.phase === 'night' && !has('night1Planted')) {
-      if (watching('camera6')) return step('camera6', 'Watch the trail cam.');
+    if (clock.day === 1 && clock.phase === 'night' && (!has('night1Planted') || g.firstDay?.planDue)) {
+      const inside = g.firstDay?.newsNext ? g.news?.step?.() : null; // Dec 22 (Aaron): in for the news, then more of them
+      if (inside) return step(inside.id, inside.text, inside.at);
       return step('night1', 'Hold the fence.');
     }
 

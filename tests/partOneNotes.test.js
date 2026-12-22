@@ -5,6 +5,7 @@ import cutscenes from '../src/data/cutscenes.json';
 import dialogue from '../src/data/dialogue.json';
 import { validateCutscenes } from '../src/story/cutsceneTimeline.js';
 import { Zombie, holdOn, stillUp } from '../src/ai/Zombie.js';
+import { FirstDay } from '../src/story/FirstDay.js';
 import { NightTwo, secondDue, act2Due, act3Due, edgeAlong } from '../src/encounters/NightTwo.js';
 
 const scene = (id) => cutscenes.cutscenes.find((c) => c.id === id);
@@ -98,5 +99,79 @@ describe('Night 2: the witch raises the Screamer', () => {
   it('how far to the edge of a clearing', () => {
     expect(edgeAlong({ x: 0, z: 0 }, 0, { x: 0, z: 16, radius: 42 })).toBeCloseTo(58, 6);
     expect(edgeAlong({ x: 0, z: 0 }, Math.PI, { x: 0, z: 16, radius: 42 })).toBeCloseTo(26, 6);
+  });
+});
+
+describe('Night 1: nine, the news, six more, the plan', () => {
+  const N = config.firstDay.night1;
+  const night = () => {
+    const flags = new Set();
+    const said = [];
+    const fd = Object.create(FirstDay.prototype);
+    const tom = { x: 0, z: 0 };
+    Object.assign(fd, {
+      cfg: config, fc: config.firstDay, night: null, player: { position: tom }, prompts: null, did: new Set(), bus: { emit() {} },
+      progress: { has: (f) => flags.has(f), setFlag: (f) => flags.add(f) },
+      clock: { day: 1, phase: 'night', phaseElapsed: 0, currentPhase: { seconds: 360 }, skipPhase() {} },
+      dialogue: { play: (id) => said.push(id), playLater: (id) => said.push(id) }, subtitles: { busy: false },
+      cutscenes: { active: false, played: [], play(id) { this.played.push(id); return true; } },
+      station: { layout: { centre: { x: 0, z: 0 }, radius: 28, cabin: { x: 0, z: 0, halfW: 4, halfD: 4 }, segments: [] } },
+      plantShelterSigil: () => ({ known: false }),
+      sent: [],
+    });
+    fd.sendWave = function () {
+      const n = this.night;
+      this.sent.push(n.waves < N.waves.count ? n.waves : N.more.sides[n.waves - N.waves.count]);
+      n.waves++;
+      n.nextIn = N.waves.gap;
+      n.wave.push({ x: 100, z: 0 });
+    };
+    fd.startNight1();
+    const run = (s) => {
+      for (let t = 0; t < s; t += 0.25) fd.updateNight1(0.25);
+    };
+    return { fd, flags, said, run };
+  };
+
+  it('six of them, after the news', () => {
+    expect(N.more.sides.length * N.waves.size).toBe(6);
+  });
+
+  it('holds the rest back till he has been in for it; then the plan, then dawn', () => {
+    const { fd, flags, said, run } = night();
+    run(60);
+    expect(fd.sent).toEqual([0, 1, 2]);
+    fd.night.wave.length = 0;
+    run(1);
+    expect(flags.has('night1Held')).toBe(true);
+    expect(said).toContain('day1.night.clear');
+    expect(fd.newsNext).toBe(true);
+    run(30); // taking his time
+    expect(fd.sent).toHaveLength(3);
+    flags.add('news1Seen');
+    run(N.more.sitsFor + 1);
+    expect(fd.newsNext).toBe(false);
+    run(N.waves.gap + 1);
+    expect(fd.sent.slice(3)).toEqual(N.more.sides);
+    expect(flags.has('night1Planted')).toBe(false);
+    expect(said).not.toContain('day1.20');
+    fd.night.wave.length = 0;
+    run(1);
+    expect(said.slice(-2)).toEqual(N.plan);
+    expect(flags.has('night1Planted') && flags.has('night1')).toBe(true);
+    run(12);
+    expect(fd.cutscenes.played).toEqual(['day1.dawn']); // and no camera six
+  });
+
+  it('never going in for the news does not hold the night up for ever', () => {
+    const { fd, run } = night();
+    run(60);
+    fd.night.wave.length = 0;
+    run(N.more.newsWaits + 2);
+    expect(fd.sent.length).toBeGreaterThan(3);
+  });
+
+  it('nothing said leans on camera six while it is out', () => {
+    for (const l of dialogue.lines) if (!l.cut && !['day1.17', 'day1.18', 'day1.18b', 'day1.19'].includes(l.id)) expect(l.text, l.id).not.toMatch(/camera six/i);
   });
 });

@@ -104,6 +104,7 @@ export class Vehicles {
       v.flat = false; // the alarm ran the battery flat
       v.alarmArmed = v.alarm;
       v.ringing = false;
+      v.ringFor = null; // (soundAlarm's; else config's)
       v.ringTime = 0;
       v.open = { door: 0, door2: 0, boot: 0, bonnet: 0 };
       v.seen = v.seen ?? false;
@@ -186,8 +187,8 @@ export class Vehicles {
 
   // ---- each frame ----------------------------------------------------------------
 
-  // playing: false while a menu or the map is open.
-  update(dt, input, playing) {
+  // playing: false while a menu or the map is open. hands: false in a cutscene (the controls aren't his).
+  update(dt, input, playing, hands = true) {
     const p = this.player.position;
     if (playing) {
       this.time += dt;
@@ -202,7 +203,7 @@ export class Vehicles {
     }
     const blocked = this.busy.some((b) => b.prompt);
     // Session 15b: locked on Day 1 until the campsite's tape has played (FirstDay sets it).
-    const canInteract = playing && this.combat.alive && !blocked && !this.player.platform && !this.locked;
+    const canInteract = playing && hands && this.combat.alive && !blocked && !this.player.platform && !this.locked;
     if (canInteract) this.updateInteraction(dt, input);
     else {
       this.hud.prompt = '';
@@ -237,11 +238,10 @@ export class Vehicles {
     if (before === 0 || crossed(a.beepEvery)) this.combat.sfx.play(Math.floor(v.ringTime / a.beepEvery) % 2 ? 'carAlarmLow' : 'carAlarm', v);
     if (before === 0 || crossed(a.alertEvery)) this.enemies.alert(v.x, v.z, a.noise);
     this.renderer.setLamps(v, Math.floor(v.ringTime / a.flashEvery) % 2 === 0);
-    if (v.ringTime >= a.seconds) {
-      // It runs the battery flat.
+    if (v.ringTime >= (v.ringFor ?? a.seconds)) {
       v.ringing = false;
+      if (v.hasBattery) v.flat = true; // it's run the battery flat
       v.hasBattery = false;
-      v.flat = true;
       this.renderer.setLamps(v, false);
       this.renderer.refresh(v);
     }
@@ -469,6 +469,16 @@ export class Vehicles {
     v.ringTime = 0;
     // Dec 22 (the text audit): its hood springs open, a light flashing under it, instead of words for how to stop it.
     if (!v.bonnetUp) this.liftBonnet(v);
+    this.bus.emit('vehicle:alarm', { vehicle: v });
+  }
+
+  // Dec 22 (Aaron: "when you take the battery from the car, it should trigger the alarm, and that should be what brings
+  // the zombies to the campground"): one with a battery of its own, as its car's is taken: it wails for `seconds`.
+  soundAlarm(v, seconds) {
+    v.alarmArmed = false;
+    v.ringing = true;
+    v.ringTime = 0;
+    v.ringFor = seconds;
     this.bus.emit('vehicle:alarm', { vehicle: v });
   }
 

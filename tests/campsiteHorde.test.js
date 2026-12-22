@@ -1,6 +1,6 @@
 // Nov 16 (Aaron): the campground's footage and its dialogue play out on their own. Nov 25 (Aaron: "the campsite is
-// quiet until the player watches the found footage, and that's when zombies come"): the horde comes once the tape's
-// lines are said, not off the battery.
+// quiet until the player watches the found footage, and that's when zombies come"). Dec 22 (Aaron: "when you take the
+// battery from the car, it should trigger the alarm, and that should be what brings the zombies to the campground").
 import { describe, it, expect } from 'vitest';
 import { Campsite } from '../src/encounters/Campsite.js';
 import dialogueData from '../src/data/dialogue.json';
@@ -23,6 +23,7 @@ const site = (day = 1) => {
   const said = [];
   const emitted = [];
   let waves = 0;
+  const alarms = [];
   Object.assign(s, {
     car: { id: 'car' },
     arrived: true,
@@ -36,33 +37,19 @@ const site = (day = 1) => {
     player: { position: { x: 0, z: 0 } },
     clearing: { x: 0, z: 0, radius: 30 },
     frameAnchor: () => ({}),
-    startWave: () => waves++,
+    startWave() { this.waveStarted = true; waves++; },
+    vehicles: { soundAlarm: (v, seconds) => alarms.push([v.id, seconds]) },
   });
-  return { s, said, emitted, waves: () => waves };
+  return { s, alarms, said, emitted, waves: () => waves };
 };
 
 describe('the campground footage and the horde (Nov 16)', () => {
-  it('the footage ends on its own lines: that was no animal, then the battery; then the horde, once they stop', () => {
+  it('the footage ends on its own lines: that was no animal, then the battery; and nothing comes of it', () => {
     const { s, said, waves } = site();
     s.playClip();
     expect(said).toEqual(['day1.07']);
     expect(line('day1.07').next).toBe('day1.10');
-    expect(waves()).toBe(0);
-    s.dialogue.quietFor = 0; // still talking
-    s.updateTapeWave();
-    expect(waves()).toBe(0);
-    s.dialogue.quietFor = 5;
-    s.updateTapeWave();
-    s.updateTapeWave();
-    expect(waves()).toBe(1);
-  });
-
-  it('not if the tape was played away from the campground', () => {
-    const { s, waves } = site();
-    s.player.position = { x: 500, z: 0 };
-    s.playClip();
-    s.dialogue.quietFor = 5;
-    s.updateTapeWave();
+    for (let i = 0; i < 100; i++) s.updateAlarmWave(0.1);
     expect(waves()).toBe(0);
   });
 
@@ -79,13 +66,19 @@ describe('the campground footage and the horde (Nov 16)', () => {
     expect(lines).not.toContain('day1.10');
   });
 
-  it("pulling the campers' battery sets nothing off now (Nov 25)", () => {
-    const { s, emitted, waves } = site();
+  it("pulling the campers' battery sets the car's alarm off, and that brings the horde", () => {
+    const { s, emitted, waves, alarms } = site();
     s.onBattery({ id: 'another car' });
+    expect(alarms).toEqual([]);
     s.onBattery(s.car);
     s.onBattery(s.car);
     expect(emitted).toEqual(['campsite:battery']);
-    expect(waves()).toBe(0);
+    expect(alarms).toEqual([['car', campsiteData.wave.alarm]]);
+    expect(waves()).toBe(0); // a moment of it first
+    for (let t = 0; t < campsiteData.wave.afterAlarm + 0.2; t += 0.1) s.updateAlarmWave(0.1);
+    expect(waves()).toBe(1);
+    const scene = cutscene('campsite.horde');
+    expect(campsiteData.wave.alarm).toBeGreaterThan(campsiteData.wave.afterAlarm + scene.duration + 5); // still going as he fights
   });
 
   it('not on a later day', () => {

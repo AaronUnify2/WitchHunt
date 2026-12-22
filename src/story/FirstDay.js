@@ -18,16 +18,17 @@
 //    and Junie's word had (13-14, indoors), the day fades straight to night
 //    (no dusk to stand about in). The forecast comes up once the fade's
 //    done, with Ellen's line 15.
-//  - Night 1, the first defence (Session 15b, Aaron): 9 dead in waves of 3
-//    (Session 16: each wave 15 s after the last rose, so they overlap),
-//    each from a new side (16, then the family on the tower and the
-//    shotgun). Once they're down Ellen says a trail cam's live, and the
-//    witch plants her first sigil at the storm shelter (the one exception
-//    to "night 1 is safe"): camera six's clip (17-19). The sigil goes on
-//    the map, the shelter spur opens (night1), and the family talk it
-//    over: the Pruitts, line 20, and the gas station (supplies, a phone).
-//    Then the night fades to dawn. The sigil's dead hold the shelter
-//    (sigil.hold). The night holds short of dawn until she's planted.
+//  - Night 1, the first defence. Dec 22 (Aaron: "Zombies arrive. You kill them. Tom, come inside, the news is on. You go
+//    inside and watch it. You see the cutscene. You go back outside. Another 6 zombies arrive. And that should give space
+//    for the plan to go to the gas station to check on the Pruitts to emerge"):
+//      1. 9 dead in waves of 3, each 15 s after the last rose, each from a new side (16).
+//      2. Down (night1Held), Ellen calls him in: the news is on (story/NewsReports.js: report 1, news1Seen). The clock
+//         goes on to just short of dawn as it plays (Dale says good morning).
+//      3. Back out of the cabin, 6 more in two waves (or after a while, if he never goes in).
+//      4. Those down, the plan (20, then a phone), and the night fades to dawn.
+//    The night holds short of dawn till then. The witch plants her first sigil at the storm shelter meanwhile, seen by
+//    nobody (sigil.hold: its dead hold the shelter): Earl's note tells of it. Camera six's clip of her at it
+//    (clip.night1) is out of the story till Aaron finds the place for it (playCameraSix: the debug menu's).
 //  - Dawn 1: lines 21 / 22 and 23 (the dialogue's own dawn triggers), the
 //    autosave (Game), and day2 opens the gas station trail.
 //  - Skip intro: a fresh run that starts at Dawn 1 with all of that done.
@@ -95,6 +96,11 @@ export class FirstDay {
         if (day === 1) this.startNight1(resumed);
       }),
       this.bus.on('phase:dawn', () => (this.night = null)),
+      // Dec 22: the news on Night 1 is the early bulletin: the night's nearly over once he's watched it.
+      this.bus.on('cutscene:started', ({ id }) => {
+        const c = this.clock;
+        if (id === 'news.report1' && this.newsNext && c.phase === 'night') c.phaseElapsed = Math.max(c.phaseElapsed, c.currentPhase.seconds - this.fc.night1.holdBeforeDawn);
+      }),
       // Session 15b: the nightfall cutscene's mid-fade.
       this.bus.on('firstDay:nightfall', () => this.fallToNight()),
       this.bus.on('firstDay:dawn', () => this.riseToDawn()),
@@ -333,7 +339,7 @@ export class FirstDay {
   // needed (the family say it; the button shows on screen):
   //  - sprint, out on the long walk to the campsite;
   //  - the torch, stepping outside on Night 1 with it off;
-  //  - the map, as Wyatt says the shelter's on it (plantNight1).
+  //  - the map, as they plan the morning (endNight1).
   updatePrompts(dt) {
     const p = this.player.position;
     const zone = zoneOf(this.station.layout, p.x, p.z);
@@ -470,7 +476,7 @@ export class FirstDay {
     if (c.phase === 'dusk') c.skipPhase();
   }
 
-  // Session 15b (Aaron): after camera six and the talk, the night fades to dawn.
+  // Session 15b (Aaron): after the talk, the night fades to dawn.
   startDawn() {
     if (this.night) this.night.dawnStarted = true;
     if (!this.cutscenes.play('day1.dawn', { onDone: () => this.riseToDawn() })) this.riseToDawn();
@@ -554,13 +560,26 @@ export class FirstDay {
 
   // ---- night 1 --------------------------------------------------------------------------------------
 
-  // resumed (Dec 22): a save made during the night, loaded. Its waves start over; if she's already planted, all
-  // that's left is the fade to dawn.
+  // resumed (Dec 22): a save made during the night, loaded. Its waves start over; or from the news, if he'd held the
+  // fence; or all that's left is the fade to dawn, if she's already planted.
   startNight1(resumed = false) {
     const planted = this.progress.has('night1Planted');
     if (this.night || (planted && !resumed)) return;
-    this.night = { time: 0, waves: 0, wave: [], waveTime: 0, nextIn: this.fc.night1.waves.firstDelay, firstCall: false, tactics: -1, clearIn: -1, feedIn: -1, planted: false, talked: false, dawnIn: -1, dawnStarted: false };
-    if (planted) Object.assign(this.night, { waves: this.fc.night1.waves.count, firstCall: true, planted: true, talked: true, dawnIn: this.fc.night1.dawnAfterTalk });
+    const fc = this.fc.night1;
+    // held: the first waves are down. back: he's been in for the news and come out again (or never went).
+    this.night = { time: 0, waves: 0, wave: [], waveTime: 0, nextIn: fc.waves.firstDelay, firstCall: false, held: false, back: false, heldFor: 0, seenFor: 0, outFor: 0, planted: false, talked: false, dawnIn: -1, dawnStarted: false };
+    if (planted) Object.assign(this.night, { waves: fc.waves.count + fc.more.sides.length, firstCall: true, held: true, back: true, planted: true, talked: true, dawnIn: fc.dawnAfterTalk });
+    else if (this.progress.has('night1Held')) Object.assign(this.night, { waves: fc.waves.count, firstCall: true, held: true });
+  }
+
+  // The first waves are down and he's not been in for the news yet: it's what's next (story/Objectives.js).
+  get newsNext() {
+    return Boolean(this.night?.held && !this.night.back);
+  }
+
+  // Every one of them down, and Ellen not said where to next yet: it's not what's next till she has.
+  get planDue() {
+    return Boolean(this.night?.planted && !this.night.dawnStarted && !this.dialogue.heard?.has(this.fc.night1.plan[0]));
   }
 
   updateNight1(dt) {
@@ -568,7 +587,7 @@ export class FirstDay {
     const fc = this.fc.night1;
     const w = fc.waves;
     n.time += dt;
-    // The night holds short of dawn until she's planted.
+    // The night holds short of dawn until it's all done.
     if (!n.planted) {
       const c = this.clock;
       const hold = c.currentPhase.seconds - fc.holdBeforeDawn;
@@ -583,8 +602,9 @@ export class FirstDay {
     if (n.waves < w.count) {
       n.nextIn -= dt;
       if (n.nextIn <= 0) this.sendWave();
-    } else if (n.wave.length === 0 && n.clearIn < 0 && !n.planted) {
-      n.clearIn = fc.plantAfter;
+    } else if (n.wave.length === 0 && !n.held) {
+      n.held = true;
+      this.progress.setFlag('night1Held'); // the news comes on
       this.dialogue.play('day1.night.clear');
     }
     // Line 16 as the first wave nears the fence, then the family's two ways to fight.
@@ -595,51 +615,42 @@ export class FirstDay {
       const late = n.waves > 1 || n.waveTime > fc.firstCallAfter || n.wave.length < fc.waves.size;
       if (near || late) {
         n.firstCall = true;
-        n.tactics = fc.tacticsDelay;
         this.dialogue.play('day1.16', { where: n.where });
       }
     }
-    if (n.tactics >= 0) {
-      n.tactics -= dt;
-      if (n.tactics < 0) {
-        this.dialogue.play('day1.night.shotgun');
-        this.dialogue.play(this.combat.weapons?.has?.(this.cfg.station.towerRifle.weapon) ? 'day1.night.tower.have' : 'day1.night.tower');
-      }
-    }
-    if (n.clearIn >= 0 && !n.planted && n.feedIn < 0 && !n.offered) {
-      n.clearIn = Math.max(0, n.clearIn - dt);
-      // Not while Tom's right there: she waits till he's gone.
-      const s = this.shelterSpot();
-      const p = this.player.position;
-      if (n.clearIn <= 0 && Math.hypot(p.x - s.x, p.z - s.z) > fc.plantClearance && !this.cutscenes.active) {
-        // Session 15b (Aaron): a warning first: Ellen's got a trail cam live.
-        n.feedIn = fc.feedDelay;
-        this.dialogue.play('day1.night.feed');
-      }
-    }
-    if (n.feedIn >= 0 && !n.planted) {
-      n.feedIn -= dt;
-      if (n.feedIn < 0) {
-        // Session 16 (Aaron): the feed waits for D-pad down (on Tom's own time).
-        n.feedIn = -1;
-        n.offered = true;
-        const play = () => {
-          if (this.night && !this.night.planted) this.plantNight1();
-        };
-        if (!this.watch?.offer({ id: 'camera6', pad: "D-pad down: watch Ellen's trail cam feed", key: "V: watch Ellen's trail cam feed", play })) {
-          if (!this.watch) play();
-        }
-      }
-    }
-    // After the clip and the talk: the night fades to dawn.
+    if (n.held && !n.planted) this.updateMore(dt);
+    // After the talk: the night fades to dawn.
     if (n.talked && !n.dawnStarted && !this.cutscenes.active) {
       if (this.subtitles?.busy) n.dawnIn = fc.dawnAfterTalk;
       else if ((n.dawnIn -= dt) < 0) this.startDawn();
     }
   }
 
-  // Where wave i rises: wave 0 out along the campsite path, then due south,
-  // then the far side from the path. { x, z, where } (where: "west" etc.).
+  // The news watched and Tom out of the cabin again (or he's sat in there a while; or never went in): the rest of them.
+  updateMore(dt) {
+    const n = this.night;
+    const m = this.fc.night1.more;
+    const all = this.fc.night1.waves.count + m.sides.length;
+    if (!n.back) {
+      if (this.cutscenes.active) return;
+      const p = this.player.position;
+      n.heldFor += dt;
+      if (this.progress.has('news1Seen')) {
+        n.seenFor += dt;
+        if (zoneOf(this.station.layout, p.x, p.z) < 2) n.outFor += dt;
+      }
+      if (n.outFor < m.outFor && n.seenFor < m.sitsFor && n.heldFor < m.newsWaits) return;
+      n.back = true;
+      n.nextIn = 0;
+    }
+    if (n.waves < all) {
+      n.nextIn -= dt;
+      if (n.nextIn <= 0) this.sendWave();
+    } else if (n.wave.length === 0) this.endNight1();
+  }
+
+  // Where a wave from side i rises: 0 out along the campsite path, 1 due south,
+  // 2 the far side from the path. { x, z, where } (where: "west" etc.).
   // turn: degrees to swing a side wave back toward due south (when its
   // first spot was no good: the cliff runs close on the east).
   waveStart(i, turn = 0) {
@@ -669,26 +680,28 @@ export class FirstDay {
   sendWave() {
     const n = this.night;
     const w = this.fc.night1.waves;
+    const m = this.fc.night1.more;
+    const more = n.waves - w.count; // of the ones after the news, which (below 0: the first three)
+    const side = more < 0 ? n.waves : m.sides[more];
     const enemies = this.combat.enemies;
     const out = [];
     let start = null;
     // If nowhere near the spot will take them (rock, the cliff), swing toward due south.
     for (let turn = 0; turn <= w.sideAngle && out.length === 0; turn += 10) {
-      start = this.waveStart(n.waves, turn);
+      start = this.waveStart(side, turn);
       for (let i = 0; i < w.size; i++) {
         enemies.spawnPlanned({ type: 'single', count: 1 }, start.x, start.z, { ringMin: 0, ringMax: 4, mix: this.world.variantMixAt(start.x, start.z), mode: 'march', rise: true, out });
       }
-      if (n.waves === 0) break; // the path's spot: no swinging
+      if (side === 0) break; // the path's spot: no swinging
     }
     n.waves += 1;
     n.waveTime = 0;
-    n.nextIn = w.gap;
+    n.nextIn = more < 0 ? w.gap : m.gap;
     n.where = start.where;
     if (out.length) enemies.formMarch(out, { leader: null, radius: this.cfg.zombies.horde.radius });
     n.wave.push(...out); // every wave still up (they overlap)
     this.bus.emit('firstDay:wave', { wave: n.waves, count: out.length });
-    if (n.waves === 2) this.dialogue.play('day1.night.wave2', { where: start.where });
-    if (n.waves === 3) this.dialogue.play('day1.night.wave3', { where: start.where });
+    if (more === 0) this.dialogue.play('day1.night.more', { where: start.where });
   }
 
   // The first sigil's spot: beside the storm shelter's hatch (the clearing's centre).
@@ -699,31 +712,39 @@ export class FirstDay {
     return { x: at.x, z: at.z, clearingId: c.id };
   }
 
-  plantNight1() {
+  // Every one of them down: the plan for the morning, and dawn once it's said. The witch's first sigil is in the ground
+  // at the storm shelter by now (not on the map: nobody saw).
+  endNight1() {
     const n = this.night;
+    const fc = this.fc.night1;
     n.planted = true;
-    this.watch?.cancel('camera6');
     const sigil = this.plantShelterSigil();
     this.progress.setFlag('night1Planted');
-    if (!sigil) return;
-    this.bus.emit('witch:planted', { sigil, scripted: true }); // the milestone and the run's stats
-    this.bus.emit('firstDay:sigil', { sigil });
-    // The family patch camera six through to Tom (lines 17-19 are in the clip).
-    this.cutscenes.play('clip.night1', {
+    this.progress.setFlag('night1');
+    if (sigil) {
+      this.bus.emit('witch:planted', { sigil, scripted: true }); // the milestone and the run's stats
+      this.bus.emit('firstDay:sigil', { sigil });
+    }
+    // Nov 15 (Night 1's dialogue plan, Aaron approved): a few quiet seconds first; dawn waits for them.
+    const quiet = fc.quietAfter;
+    for (const id of fc.plan) {
+      if (quiet > 0 && this.dialogue.playLater) this.dialogue.playLater(id, quiet);
+      else this.dialogue.play(id);
+    }
+    this.mapPrompt('gasStation'); // Session 15b (Aaron): the button for the map
+    n.talked = true;
+    n.dawnIn = quiet + fc.dawnAfterTalk;
+  }
+
+  // Dec 22: camera six (clip.night1: the witch burying her first sigil), out of the story for now ("we prune the trail
+  // scene cutscene. We'll find a spot for it a little later on"). Whatever plays it: the sigil's on the map after it,
+  // and its print goes up on the string board (cameraSix).
+  playCameraSix() {
+    return this.cutscenes.play('clip.night1', {
       onDone: () => {
-        sigil.known = true; // on the map now
-        this.progress.setFlag('night1');
-        // Session 15b (Aaron): they talk it over, then the gas station at first light.
-        // Nov 15 (Night 1's dialogue plan, Aaron approved): a few quiet seconds after camera six before the plan
-        // for the morning (the reveal gets its silence); dawn waits for them.
-        const quiet = this.fc.night1.quietAfterClip ?? 0;
-        for (const id of this.fc.night1.afterClip) {
-          if (quiet > 0 && this.dialogue.playLater) this.dialogue.playLater(id, quiet);
-          else this.dialogue.play(id);
-        }
-        this.mapPrompt('sigil'); // Session 15b (Aaron): the button for the map, as Wyatt says it's on it
-        n.talked = true;
-        n.dawnIn = quiet + this.fc.night1.dawnAfterTalk;
+        const sigil = this.director.sigils?.list?.find((q) => q.firstSigil);
+        if (sigil) sigil.known = true;
+        this.progress.setFlag('cameraSix');
       },
     });
   }
@@ -762,9 +783,8 @@ export class FirstDay {
     this.campsite.completeAll();
     if (this.lore.give('camcorder')) this.lore.handIn('camcorder');
     this.mapUi.fog.reveal(st.layout.tower.x, st.layout.tower.z, st.layout.tower.revealRadius);
-    for (const id of ['towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'night1Planted', 'night1', 'day2']) this.progress.setFlag(id);
-    const sigil = this.plantShelterSigil();
-    if (sigil) sigil.known = true;
+    for (const id of ['towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'night1Held', 'night1Planted', 'night1', 'day2']) this.progress.setFlag(id);
+    this.plantShelterSigil();
     const dawnLines = new Set(this.fc.skip.unheard);
     for (const l of this.dialogue.lines) if (l.script === 'day1' && !dawnLines.has(l.id)) this.dialogue.heard.add(l.id);
     // Dawn after night 1.
@@ -797,17 +817,18 @@ export class FirstDay {
     day1.addItem('Nightfall: fade to dusk now', () => {
       if (this.clock.day === 1 && this.clock.phase === 'day') this.startNightfall();
     });
-    day1.addItem(() => `Night 1: plant the shelter sigil and play camera six (${this.progress.has('night1Planted') ? 'planted' : 'not yet'})`, () => {
+    const of = () => this.fc.night1.waves.count + this.fc.night1.more.sides.length;
+    day1.addItem(() => `Night 1: all down, the plan and dawn (${this.progress.has('night1Planted') ? 'done' : 'not yet'})`, () => {
       if (!this.night) this.startNight1();
-      if (this.night) {
-        this.night.waves = this.fc.night1.waves.count;
-        this.plantNight1();
-      }
+      if (!this.night || this.night.planted) return;
+      this.night.waves = of();
+      this.endNight1();
     });
-    day1.addItem(() => `Night 1: send the next wave now (${this.night ? `${this.night.waves}/${this.fc.night1.waves.count} sent, ${this.night.wave.length} up` : 'not night 1'})`, () => {
+    day1.addItem(() => `Night 1: send the next wave now (${this.night ? `${this.night.waves}/${of()} sent, ${this.night.wave.length} up` : 'not night 1'})`, () => {
       if (!this.night) this.startNight1();
-      if (this.night && this.night.waves < this.fc.night1.waves.count) this.sendWave();
+      if (this.night && this.night.waves < of()) this.sendWave();
     });
+    day1.addItem("Camera six: the witch burying something (out of the story for now)", () => this.playCameraSix());
     day1.addItem(() => `Day 1 step: ${this.currentStep()} (idle ${Math.round(this.idle)}s)`, () => {});
   }
 

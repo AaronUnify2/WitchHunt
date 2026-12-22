@@ -53,7 +53,7 @@ export class DemoMode {
     st.syncColliders();
     st.takeAidBox?.(true);
     // Past Day 1's scripted beats, and nothing left for the radio to say.
-    for (const id of ['towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'night1Planted', 'night1', 'day2', 'aidBoxTaken']) g.progress.setFlag(id);
+    for (const id of ['towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'night1Held', 'night1Planted', 'night1', 'day2', 'aidBoxTaken']) g.progress.setFlag(id);
     for (const l of g.dialogue.lines) g.dialogue.heard.add(l.id);
     g.subtitles.clear?.();
     // No sigils, no witch (Game stops her updating), the clock held.

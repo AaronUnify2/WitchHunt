@@ -79,8 +79,15 @@ describe('Night 1 picked up from a save', () => {
     expect(fd.night).toBe(null); // a night falling again: nothing
     fd.startNight1(true);
     expect(fd.night.planted).toBe(true);
-    expect(fd.night.waves).toBe(config.firstDay.night1.waves.count);
+    expect(fd.night.waves).toBe(config.firstDay.night1.waves.count + config.firstDay.night1.more.sides.length);
     expect(fd.night.dawnIn).toBeGreaterThanOrEqual(0);
+  });
+
+  it('with the first of them held off, it picks up at the news', () => {
+    const fd = day(new Set(['night1Held']));
+    fd.startNight1(true);
+    expect(fd.newsNext).toBe(true);
+    expect(fd.night.waves).toBe(config.firstDay.night1.waves.count);
   });
 
   it('is told by the save that loads into the night', () => {

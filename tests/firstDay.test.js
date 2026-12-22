@@ -256,15 +256,15 @@ describe('Night 1, the first defence (Session 15b)', () => {
     expect(config.firstDay.night1.waves.gap).toBe(15);
   });
   it("has the family's lines for it, drafts for Aaron, with the side they come from", () => {
-    for (const id of ['day1.night.tower', 'day1.night.shotgun', 'day1.night.wave2', 'day1.night.wave3', 'day1.night.clear']) {
+    for (const id of ['day1.night.tower', 'day1.night.shotgun', 'day1.night.wave2', 'day1.night.wave3', 'day1.night.clear', 'day1.night.more']) {
       expect(by[id].cued && by[id].draft).toBe(true);
     }
     expect(by['day1.night.tower'].text).toMatch(/tower/i);
     expect(by['day1.night.shotgun'].text).toMatch(/fence/i); // (Round 2: no shotgun yet: the rifle, at the wire)
-    for (const id of ['day1.16', 'day1.night.wave2', 'day1.night.wave3']) expect(by[id].text).toContain('{where}');
+    for (const id of ['day1.16', 'day1.night.wave2', 'day1.night.wave3', 'day1.night.more']) expect(by[id].text).toContain('{where}');
   });
-  it('sends Tom to the gas station after camera six and at dawn, not to dig', () => {
-    const after = config.firstDay.night1.afterClip;
+  it('sends Tom to the gas station once they are all down, not to dig', () => {
+    const after = config.firstDay.night1.plan;
     expect(after).toContain('day1.20');
     for (const id of after) expect(by[id]).toBeTruthy();
     expect(after.map((id) => by[id].text).join(' ')).toMatch(/gas station/i);
@@ -275,9 +275,6 @@ describe('Night 1, the first defence (Session 15b)', () => {
     expect(by['day1.20'].text).not.toMatch(/stay well away|Pruitt land/i);
     expect(by['day1.20'].text).not.toMatch(/dig/i);
     expect(by['day1.21'].text).toBe('We made it through.'); // Nov 15: the night line already said where (and the joins pass: fewer names)
-    // Nov 15 (Aaron): Ellen says she's patching the feed through (it was cut on Nov 14).
-    expect(by['day1.night.feed'].cut).toBeUndefined();
-    expect(by['day1.night.feed'].text).toMatch(/patching it through/i);
   });
 
   it('fades the night to dawn after the talk', () => {
@@ -351,7 +348,7 @@ describe("the gas station's dialogue (Nov 15, the plan Aaron approved)", () => {
   it("has Ellen's briefing line, camera six, and Junie's reason for the shelter; the safe's rifle line is the card's", () => {
     const by = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l]));
     expect(by['gas.scanner.2'].text).toMatch(/briefings/);
-    expect(by['gas.witch.ellen'].text).toMatch(/camera six/);
+    expect(by['gas.witch.ellen'].text).toMatch(/campers' tape/); // Dec 22: camera six is out for now
     expect(by['gas.witch.junie'].cut).toBeUndefined();
     expect(by['gas.witch.junie'].text).toMatch(/shelter/);
     expect(by['gas.safe.open'].cut).toBe(true);
@@ -362,14 +359,14 @@ describe("the gas station's dialogue (Nov 15, the plan Aaron approved)", () => {
 });
 
 describe("Night 1's dialogue (Nov 15, the plan Aaron approved)", () => {
-  it("marks the night's end with Wyatt's kept promise, and waits a few seconds after camera six", () => {
+  it("marks the night's end with Wyatt's kept promise, and waits a few seconds before the plan", () => {
     const by = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l]));
     expect(by['day1.night.clear'].cut).toBeUndefined();
     expect(by['day1.night.clear'].text).toBe('The fence held, Dad.');
     expect(by['day1.14'].text).toMatch(/ready/);
-    expect(config.firstDay.night1.quietAfterClip).toBeGreaterThanOrEqual(3);
+    expect(config.firstDay.night1.quietAfter).toBeGreaterThanOrEqual(2);
     const src = readFileSync(new URL('../src/story/FirstDay.js', import.meta.url), 'utf8');
     expect(src).toMatch(/playLater\(id, quiet\)/);
-    expect(src).toContain('n.dawnIn = quiet + this.fc.night1.dawnAfterTalk');
+    expect(src).toContain('n.dawnIn = quiet + fc.dawnAfterTalk');
   });
 });

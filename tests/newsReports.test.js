@@ -155,16 +155,17 @@ describe('news.report1 (Dec 21)', () => {
 describe('the report and its window', () => {
   const r = REPORTS[0];
   const has = (...flags) => (f) => flags.includes(f);
-  it('comes on at the first dawn after the campsite and stays on (Dec 22) till the tunnel gives it the lie', () => {
+  it('comes on once the first of Night 1 is held off (Dec 22) and stays on till the tunnel gives it the lie', () => {
     expect(reportState(r, has())).toBe('waiting');
-    expect(reportState(r, has('day2'))).toBe('on');
-    expect(isLate(r, has('day2'))).toBe(false);
-    expect(reportState(r, has('day2', 'gasStationVisited'))).toBe('on');
-    expect(isLate(r, has('day2', 'gasStationVisited'))).toBe(true);
-    expect(reportState(r, has('day2', 'gasStationVisited', 'tunnelSeen'))).toBe('gone');
-    expect(reportState(r, has('day2', 'news1Seen', 'gasStationVisited'))).toBe('seen');
+    expect(reportState(r, has('night1Held'))).toBe('on');
+    expect(isLate(r, has('night1Held'))).toBe(false);
+    expect(reportState(r, has('night1Held', 'gasStationVisited'))).toBe('on');
+    expect(isLate(r, has('night1Held', 'gasStationVisited'))).toBe(true);
+    expect(reportState(r, has('night1Held', 'gasStationVisited', 'tunnelSeen'))).toBe('gone');
+    expect(reportState(r, has('night1Held', 'news1Seen', 'gasStationVisited'))).toBe('seen');
     expect(progressData.flags.some((f) => f.id === 'news1Seen')).toBe(true);
-    expect(lines['news1.call'].speaker).toBe('junie');
+    expect(lines['news1.call']).toMatchObject({ speaker: 'ellen', text: 'Tom, come inside. The news is on.' }); // Aaron's words
+    expect(lines['news1.ellen.3'].text).not.toMatch(/gas station/i); // they've not thought of it yet
   });
 
   it("stands Tom behind the family, facing the middle monitor", () => {
@@ -192,7 +193,7 @@ describe('the report and its window', () => {
 describe('NewsReports (the game side)', () => {
   function rig() {
     const bus = new EventBus();
-    const flags = new Set(['day2']);
+    const flags = new Set(['night1Held']);
     const progress = { has: (f) => flags.has(f), setFlag: (f) => flags.add(f) };
     const watch = new WatchQueue(bus);
     const playedLines = [];
@@ -245,7 +246,7 @@ describe('NewsReports (the game side)', () => {
     expect(intact).toEqual([true, false]);
   });
 
-  it("has Junie call Tom in after a quiet moment, once, and offers it only in the comms room", () => {
+  it("has Ellen call Tom in after a quiet moment, once, and offers it only in the comms room", () => {
     const { n, playedLines, watch, room } = rig();
     run(n, config.news.callAfter - 1);
     expect(playedLines).toEqual([]);
@@ -281,7 +282,7 @@ describe('NewsReports (the game side)', () => {
 
   it("has a debug button that puts Tom in the comms room and plays it now, whatever the day", () => {
     const { n, flags, played, player } = rig();
-    flags.delete('day2'); // not even its window
+    flags.delete('night1Held'); // not even its window
     const items = [];
     n.addDebugItems({ category: () => ({ addItem: (label, run) => items.push({ label, run }) }) });
     expect(items.length).toBe(REPORTS.length + 1); // and the aliens' Western (westernFinale.test.js)
@@ -294,7 +295,7 @@ describe('NewsReports (the game side)', () => {
   });
 
   // Dec 22 (Aaron: "I missed both of the news prompts if they were there").
-  it("is the objective from Junie's call till he's gone on to the gas station, marked on the comms room", () => {
+  it("is the objective from Ellen's call till he's gone on to the gas station, marked on the comms room", () => {
     const { n, flags } = rig();
     run(n, 1);
     expect(n.step()).toBeNull(); // not called yet
@@ -305,8 +306,8 @@ describe('NewsReports (the game side)', () => {
     expect(n.step()).toBeNull();
   });
 
-  it("waits for him after the gas station: called again near home, the prompt still there, and Ellen's last line changed", () => {
-    const { n, flags, watch, room, playedLines, cutscenes } = rig();
+  it("waits for him after the gas station: called again near home, the prompt still there", () => {
+    const { n, flags, watch, room, playedLines, played } = rig();
     run(n, config.news.callAfter + 1);
     flags.add('gasStationVisited');
     room.home = 60;
@@ -323,8 +324,15 @@ describe('NewsReports (the game side)', () => {
     room.in = true;
     run(n, 0.2);
     watch.queue[0].play();
-    expect(cutscenes.opts.lines).toEqual({ 'news1.ellen.3': 'news1.ellen.3b' });
-    expect(lines['news1.ellen.3b'].text).not.toMatch(/gas station/i);
+    expect(played).toEqual(['news.report1']);
+  });
+
+  it("is on in Night 1's quiet, and on no other night", () => {
+    const { n, clock } = rig();
+    Object.assign(clock, { phase: 'night', day: 1 });
+    expect(n.current()?.id).toBe('news1');
+    clock.day = 2;
+    expect(n.current()).toBeNull();
   });
 
   it('holds off at night, and comes before another clip waiting on the button', () => {
@@ -379,7 +387,7 @@ describe('NewsReports (the game side)', () => {
 describe('NewsReports: report 2 (the game side)', () => {
   function rig2() {
     const bus = new EventBus();
-    const flags = new Set(['day2', 'news1Seen', 'gasStationVisited']);
+    const flags = new Set(['night1Held', 'news1Seen', 'gasStationVisited']);
     const progress = { has: (f) => flags.has(f), setFlag: (f) => flags.add(f) };
     const watch = new WatchQueue(bus);
     const playedLines = [];

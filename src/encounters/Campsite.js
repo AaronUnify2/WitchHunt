@@ -10,10 +10,9 @@
 //     by the entrance, the tents, a backpack. Each teaches a pickup.
 //  3. The camcorder (in the slashed tent, tent3): Ellen's line 6,
 //     then the clip (clip.camcorder; Session 16: it waits for D-pad down), then her line 7 and,
-//     straight after it, line 10 (bring me their car's battery). Nov 25 (Aaron): then, once they've
-//     finished, the horde comes out of the trees behind the car (campsite.horde; wave.startsOn 'tape').
-//  3b. The battery: the campers' car's (the cars are locked till the tape's played), for the fence.
-//     (Nov 16 to 25 it was what brought the horde.)
+//     straight after it, line 10 (bring me their car's battery).
+//  3b. The battery: the campers' car's (the cars are locked till the tape's played), for the fence. Dec 22 (Aaron): taking
+//     it sets the car's alarm off, and that's what brings the horde out of the trees behind it (campsite.horde).
 //  4. The shotgun (in the torn tent, deep in the camp): the instant it's
 //     taken the wave bursts from the treeline (line 8): 7 level-1 citizens
 //     from both flanks, a few seconds apart, coming straight for Tom.
@@ -122,7 +121,7 @@ export class Campsite {
     this.unsubscribers = [
       this.bus.on('player:hurt', () => this.hold.interrupt()),
       this.bus.on('campsite:turn', () => this.figureTurn()), // day2.screamer's emits
-      this.bus.on('campsite:scream', () => this.figureScream()),
+      this.bus.on('campsite:scream', (d) => this.figureScream(d?.rise)),
       this.bus.on('campsite:fireTurn', () => this.fireTurn()), // sweep.campsite's last shot
       this.bus.on('campsite:mutantRise', () => this.mutantRise()), // day2.mutant's emits
       this.bus.on('campsite:mutantTurn', () => this.mutantTurn()),
@@ -149,12 +148,14 @@ export class Campsite {
     this.escort = []; // Nov 16: the dead round Day 2's mutant
     this.dawnBoxGiven = false;
     this.figureHanging = false; // Nov 24
+    this.figureFlee = null; // Dec 22: { t, a (which way), calls }
+    this.figureBlow = null;
     this.searched = new Set();
     this.arrived = false;
     this.camcorderFound = false;
     this.shotgunFound = false;
     this.waveStarted = false;
-    this.tapeWaveDue = false; // Nov 25: the horde's waiting on the tape's lines
+    this.waveIn = 0; // Nov 25: the horde's waiting on the tape's lines
     this.waveCleared = false;
     this.batteryTaken = false;
     this.wave = []; // the wave's zombies
@@ -266,7 +267,7 @@ export class Campsite {
     // Nov 16: with the dead at the fire waiting, the sweep plays as Tom comes within their reach (plus a margin),
     // before any of them could notice him, not at the clearing's edge.
     if (!this.arrived && (inside || this.nearFire(p))) this.arrive();
-    this.updateTapeWave();
+    this.updateAlarmWave(dt);
     if (this.pendingClip >= 0) {
       this.pendingClip -= dt;
       if (this.pendingClip < 0) this.playClip();
@@ -300,9 +301,11 @@ export class Campsite {
   // Plan #19: on the ride out on Day 2 (the longest empty leg), once a run: something standing at the
   // campers' cold fire. Aaron (Nov 14: "one of the new types of zombies standing at the campground at the
   // campfire and ... another little cutscene just to show it off"): it's the Screamer, before Night 2 sends
-  // one at the fence. Tom comes near and the camera goes to it (day2.screamer): it screams, a few of the
-  // dead come up out of the dirt round it and come for him, and it sinks back into the ground. Not a
-  // fight (it's Night 2's): a look at it, and what it does.
+  // one at the fence. Tom comes near and the camera goes to it (day2.screamer): it screams, and a few of the
+  // dead come up out of the dirt round it and come for him.
+  // Dec 22 (Aaron: "more aggressive, have it actually do some screaming, raise some zombies ... out of the tents ...
+  // blocking the exit ... halve the health, but ... you don't kill it, let's make it run away screaming into the
+  // forest. And then you can progress to the gas station").
   updateDawnFigure(p, dt = 0) {
     const df = this.cc.dawnFigure;
     if (!df?.enabled || !this.enemies || !this.progress) return;
@@ -315,10 +318,10 @@ export class Campsite {
     if (!this.figureSent) {
       if (!this.progress.has('day2') || this.progress.has('gasStationVisited') || this.clock?.phase === 'night' || d > df.spawnAt || d < c.radius) return;
       this.figureSent = true;
-      const at = df.at ?? [0.3, -1.9];
-      const w = frameToWorld(this.frame, at[0], at[1]);
-      // Its back to the path from home, looking into the fire.
-      const facing = frameYaw(this.frame, 0);
+      // Dec 22 (Aaron: "blocking the exit of the campground heading towards Earl's shop"): in the open, across the
+      // trail out to the gas station, its back to the camp.
+      const w = this.exitSpot(df.inset);
+      const facing = Math.atan2(w.x - c.x, w.z - c.z);
       const z = this.enemies.spawnZombie(w.x, w.z, { variant: df.variant ?? 'screamer', mode: 'linger', linger: { x: w.x, z: w.z, r: 0.8 }, rise: false, facing, authored: 'campsite' });
       if (z) {
         z.sightScale = 0; // it stands there until it's shown
@@ -336,6 +339,11 @@ export class Campsite {
     if (!z.alive) {
       this.figure = null;
       this.figureHanging = false;
+      this.figureFlee = null;
+      return;
+    }
+    if (this.figureFlee) {
+      this.updateFigureFlee(z, p, dt);
       return;
     }
     if (this.figureHanging) {
@@ -360,22 +368,38 @@ export class Campsite {
     this.figureShown = true;
     if (this.player?.riding) this.player.riding.speed = 0; // the quad stops for it
     const done = () => this.figureLeaves();
-    // (The anchor's z runs out of the camp's open side, the way Tom comes: the campsite's frame, turned round.)
-    const anchors = { campScreamer: { x: z.x, z: z.z, yaw: frameAnchor(this.frame).yaw + Math.PI } };
+    // (The anchor's z runs from it into the camp, where Tom is.)
+    const c = this.clearing;
+    const anchors = { campScreamer: { x: z.x, z: z.z, yaw: Math.atan2(z.x - c.x, z.z - c.z) } };
     if (stirred || !this.cutscenes?.play('day2.screamer', { anchors, onDone: done })) done();
   }
 
-  // It turns round, out of the camp (the cutscene's emit, a beat before the scream).
-  figureTurn() {
-    if (this.figure) this.figureFacing = frameYaw(this.frame, 180);
+  // Across the trail out to the gas station: `inset` metres inside the clearing's edge.
+  exitSpot(inset = 5) {
+    const c = this.clearing;
+    const map = this.world.map;
+    const ends = new Set(['campsite', 'gasStation']);
+    const path = map.paths.find((q) => q.cluster && [q.a, q.b].every((i) => ends.has(map.clearings[i].key)));
+    const pts = path ? [...path.points] : [];
+    if (path && map.clearings[path.a].key !== 'campsite') pts.reverse();
+    const out = pts.find((q) => Math.hypot(q.x - c.x, q.z - c.z) >= c.radius) ?? { x: c.x + this.frame.fx, z: c.z + this.frame.fz };
+    const d = Math.hypot(out.x - c.x, out.z - c.z) || 1;
+    const k = (c.radius - inset) / d;
+    return { x: c.x + (out.x - c.x) * k, z: c.z + (out.z - c.z) * k };
   }
 
-  // The scream (the cutscene's emit; skipped before it, or no cutscene: as it ends).
-  figureScream(count = null) {
+  // It snaps round on the camp (the cutscene's emit, a beat before the scream).
+  figureTurn() {
+    const z = this.figure;
+    if (z) z.facing = this.figureFacing = Math.atan2(this.clearing.x - z.x, this.clearing.z - z.z);
+  }
+
+  // A scream (the cutscene's emits; or, skipped before it or with no cutscene, as it ends): `rise` of the dead up out of
+  // the dirt in front of it. Out of the cutscene, its wind too (updateFigureHanging).
+  figureScream(rise = this.cc.dawnFigure.rise ?? 3) {
     const z = this.figure;
     const df = this.cc.dawnFigure;
-    const rise = count ?? df.rise ?? 3;
-    if (!z?.alive || this.figureScreamed) return;
+    if (!z?.alive) return;
     this.figureScreamed = true;
     const p = this.player.position;
     this.figureTurn();
@@ -384,8 +408,7 @@ export class Campsite {
     this.combat?.sfx?.play('screamerCall', z);
     const [r0, r1] = df.ring ?? [3, 5.5];
     for (let i = 0; i < rise; i++) {
-      // Round it, on the open side of the fire.
-      const a = this.figureFacing + (i - (rise - 1) / 2) * 1.5;
+      const a = this.figureFacing + (i - (rise - 1) / 2) * 0.9;
       const r = r0 + ((r1 - r0) * ((i * 7) % 3)) / 2;
       const x = z.x + Math.sin(a) * r;
       const zz = z.z + Math.cos(a) * r;
@@ -396,46 +419,83 @@ export class Campsite {
     this.bus?.emit('campsite:screamed', {});
   }
 
-  // As the cutscene ends (or it's shot first): it screams, then (Nov 24, Aaron) stays at the fire to be shot at.
+  // As the cutscene ends (or it's shot first): it screams, if it hasn't, then stands in his way.
   figureLeaves() {
     const z = this.figure;
     if (!z) return;
-    this.figureScream();
+    if (!this.figureScreamed) this.figureScream();
     if (!z.alive) return this.figureGone();
-    const df = this.cc.dawnFigure;
-    if (!(df.leaveAfterDamage > 0)) return this.figureGone(true);
     this.figureHanging = true;
     this.figureRoot = { x: z.x, z: z.z };
     this.figureCalls = 0;
-    this.figureCallIn = df.rescream?.every ?? 0;
+    this.figureCallIn = this.cc.dawnFigure.rescream.every;
   }
 
-  // Nov 24: hanging around at the fire: rooted, turned to Tom, screaming again now and then; it goes once it's
-  // taken leaveAfterDamage, or he's left.
+  // Dec 22 (Aaron: "make this thing scream a bunch more than it actually is ... that push you away type of scream"): it
+  // holds its ground, turned to Tom, and screams again and again, each one shoving him back (ai/Screamers.js blow) and
+  // some bringing more of the dead; until it's taken leaveAfterDamage: then it runs. Or he's gone.
   updateFigureHanging(z, p, d, df, dt) {
+    z.lastStand = () => true; // it isn't killed: it runs
     z.mode = 'linger'; // a hit would set it chasing: it holds its ground
     z.linger = { x: this.figureRoot.x, z: this.figureRoot.z, r: 0.8 };
     z.pace = 0;
     z.goalX = z.x + (p.x - z.x) * 6;
     z.goalZ = z.z + (p.z - z.z) * 6;
     z.hasGoal = true;
-    if (z.maxHealth - z.health >= df.leaveAfterDamage || d > (df.leaveAt ?? Infinity)) return this.figureGone(true);
-    const rs = df.rescream;
-    if (!rs || this.figureCalls >= (rs.max ?? 0) || this.cutscenes?.active) return;
+    if (d > (df.leaveAt ?? Infinity)) return this.figureGone(true);
+    if (z.maxHealth - z.health >= df.leaveAfterDamage) return this.figureFlees(p);
+    if (this.cutscenes?.active) return;
+    if (z.screamT > 0) this.screamers?.()?.blow(this.figureBlow ??= { z, dustT: 0 }, dt, Math.hypot(p.x - z.x, p.z - z.z));
     this.figureCallIn -= dt;
     if (this.figureCallIn > 0) return;
-    this.figureCalls++;
+    const rs = df.rescream;
     this.figureCallIn = rs.every;
-    this.figureScreamed = false;
-    this.figureScream(rs.rise);
+    this.figureScream(rs.rise[this.figureCalls++] ?? 0);
   }
 
-  // It goes: back into the ground (if it's still standing), and Ellen's line.
+  // Hurt enough: it turns and runs off into the forest, screaming, off to the side of the trail it was blocking.
+  figureFlees(p) {
+    const z = this.figure;
+    const f = this.cc.dawnFigure.flee;
+    const c = this.clearing;
+    const trail = Math.atan2(z.x - c.x, z.z - c.z);
+    const turn = (f.turn * Math.PI) / 180;
+    // Whichever side takes it further from him.
+    const from = (a) => Math.hypot(z.x + Math.sin(a) * 10 - p.x, z.z + Math.cos(a) * 10 - p.z);
+    const a = from(trail + turn) > from(trail - turn) ? trail + turn : trail - turn;
+    this.figureHanging = false;
+    this.figureFlee = { t: 0, a, calls: 0 };
+    z.facing = a;
+    this.bus?.emit('campsite:screamerFled', {});
+  }
+
+  updateFigureFlee(z, p, dt) {
+    const f = this.cc.dawnFigure.flee;
+    const run = this.figureFlee;
+    run.t += dt;
+    z.lastStand = () => true;
+    z.mode = 'linger';
+    z.pace = f.speed / Math.max(z.speed, 0.1);
+    z.goalX = z.lingerX = z.x + Math.sin(run.a) * 20;
+    z.goalZ = z.lingerZ = z.z + Math.cos(run.a) * 20;
+    z.hasGoal = true;
+    if (f.calls[run.calls] <= run.t) {
+      run.calls++;
+      z.screamT = 1;
+      this.combat?.sfx?.play('screamerCall', z);
+    }
+    if (run.t >= f.seconds || Math.hypot(p.x - z.x, p.z - z.z) > f.lostAt) this.figureGone(true);
+  }
+
+  // It's gone (into the ground, out of sight in the trees), and Ellen's line.
   figureGone(burrow = false) {
     const z = this.figure;
+    if (z) z.lastStand = null;
     if (burrow && z?.alive) z.burrow?.();
     this.figure = null;
     this.figureHanging = false;
+    this.figureFlee = null;
+    this.figureBlow = null;
     this.dialogue?.play('day2.figure.ellen');
   }
 
@@ -796,39 +856,27 @@ export class Campsite {
       anchors: { campsite: this.frameAnchor() },
       // Nov 16 (Aaron): the tape and its dialogue play out on their own: line 7, then line 10 (its "next": the
       // battery). The dead come when the battery's pulled, not off the tape.
-      // Nov 25 (Aaron: "the campsite is quiet until the player watches the found footage, and that's when zombies
-      // come"): wave.startsOn 'tape': the horde once those lines are said (updateTapeWave).
-      onDone: () => {
-        this.dialogue.play('day1.07');
-        if (this.data.wave?.startsOn === 'tape' && this.arrived && this.clock?.day === 1 && !this.waveStarted) this.tapeWaveDue = true;
-      },
+      // (Nov 25 to Dec 22 they came off the tape; Aaron: with nothing to bring them it "doesn't necessarily fit as a
+      // story beat": the car's alarm does now, onBattery.)
+      onDone: () => this.dialogue.play('day1.07'),
     });
   }
 
-  // Nov 25: the horde off the tape, once the family's done talking (wave.tapeQuiet seconds of quiet) and nothing's playing.
-  updateTapeWave() {
-    if (!this.tapeWaveDue || this.waveStarted) return;
-    if (this.cutscenes?.active) return;
-    // Played from further off (kept, then D-pad down on the way home): they come out of the campground's trees, so
-    // only while he's still at it.
-    const p = this.player?.position;
-    const c = this.clearing;
-    if (p && c && Math.hypot(p.x - c.x, p.z - c.z) > c.radius + (this.data.wave.tapeReach ?? 40)) {
-      this.tapeWaveDue = false;
-      return;
-    }
-    if ((this.dialogue?.quietFor ?? 99) < (this.data.wave.tapeQuiet ?? 1)) return;
-    this.tapeWaveDue = false;
-    this.startWave();
-  }
-
-  // A battery pulled from a car: the campers' (once). Nov 16 (Aaron: the horde cut off the tape's dialogue): on
-  // Day 1 it's what brings the horde out of the trees.
+  // A battery pulled from a car: the campers' (once). Dec 22 (Aaron): on Day 1 its alarm goes off, and brings the horde.
   onBattery(vehicle) {
     if (vehicle !== this.car || this.batteryTaken) return;
     this.batteryTaken = true;
     this.bus.emit('campsite:battery');
-    if (this.data.wave?.startsOn !== 'tape' && this.arrived && this.clock?.day === 1) this.startWave();
+    if (!this.arrived || this.clock?.day !== 1 || this.waveStarted) return;
+    this.vehicles?.soundAlarm?.(vehicle, this.data.wave.alarm);
+    this.waveIn = this.data.wave.afterAlarm;
+  }
+
+  // The alarm wailing: a moment of it, and out they come.
+  updateAlarmWave(dt) {
+    if (!(this.waveIn > 0) || this.cutscenes?.active) return;
+    this.waveIn -= dt;
+    if (this.waveIn <= 0) this.startWave();
   }
 
   findShotgun(rounds) {
@@ -846,7 +894,7 @@ export class Campsite {
   // Nov 16 (Aaron: "focus is put on the camper's car with the collect the battery to supercharge the fence
   // dialogue, however this time we spawn a horde of zombies in the trees behind the car and let them emerge
   // from the edge of the forest"): the horde, in groups out of the treeline behind the car (between Tom and
-  // home), the first as its cutscene (campsite.horde) starts. Nov 16: started by pulling the car's battery (Ellen
+  // home), the first as its cutscene (campsite.horde) starts. Started by pulling the car's battery (onBattery: Ellen
   // asked for it after the tape), so nothing more's said about the battery here.
   startWave() {
     if (this.waveStarted) return;

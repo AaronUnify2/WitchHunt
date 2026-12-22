@@ -312,59 +312,70 @@ describe('the outpost after the fight (plans #17 and #18)', () => {
 });
 
 describe('the figure at the campers\' fire (plan #19)', () => {
-  it('stands there once, on Day 2, as Tom comes near the camp', () => {
+  it('stands there once, on Day 2, as Tom comes near the camp; screams and screams; and runs', () => {
     const c = Object.create(Campsite.prototype);
     const spawned = [];
     const said = [];
     const sounds = [];
+    const blown = [];
     const flags = new Set(['day2']);
+    const map = { clearings: [{ key: 'campsite', x: 0, z: 0, radius: 20 }, { key: 'gasStation', x: 0, z: 90, radius: 24 }], paths: [{ cluster: true, a: 1, b: 0, points: [{ x: 0, z: 70 }, { x: 0, z: 40 }, { x: 0, z: 22 }] }] };
     Object.assign(c, {
       cc: config.campsite, data: campsiteData, // (Nov 23: the Screamer's beat is Day 2's dawn again)
       frame: { x: 0, z: 0, fx: 0, fz: 1, rx: 1, rz: 0 },
-      clearing: { x: 0, z: 0, radius: 20 },
-      enemies: { spawnZombie: (x, z, o) => (spawned.push(o), { alive: true, mode: o.mode, x, z, health: 880, maxHealth: 880, burrow() { this.gone = true; } }) },
-      progress: { has: (f) => flags.has(f) },
+      clearing: map.clearings[0], world: { map },
+      enemies: { spawnZombie: (x, z, o) => (spawned.push(o), { alive: true, mode: o.mode, x, z, speed: 0.4, health: 880, maxHealth: 880, burrow() { this.gone = true; } }) },
+      progress: { has: (f) => flags.has(f) }, screamers: () => ({ blow: (q, dt, near) => blown.push(near) }),
       clock: { phase: 'day' }, dialogue: { play: (id) => said.push(id) }, figureSent: false, figure: null,
       combat: { sfx: { play: (n) => sounds.push(n) } },
-      player: { position: { x: 0, z: -25 } },
+      player: { position: { x: 0, z: -22 } },
     });
+    const df = config.campsite.dawnFigure;
     c.updateDawnFigure({ x: 0, z: -40 });
     c.updateDawnFigure({ x: 0, z: -40 });
     expect(spawned).toHaveLength(1);
-    expect(spawned[0].mode).toBe('linger');
+    expect(spawned[0]).toMatchObject({ mode: 'linger', variant: 'screamer' });
     expect(ids.has('day2.figure.ellen')).toBe(true);
-    // Nov 14 (Aaron: a new enemy at the campfire, and a cutscene to show it off): it's the Screamer. Near it
-    // (no cutscene system here: straight to the end of it) it screams, the dead rise, it goes to ground.
-    expect(spawned[0].variant).toBe('screamer');
     const figure = c.figure;
-    c.updateDawnFigure({ x: 0, z: -25 }, 0.1);
-    expect(spawned).toHaveLength(1 + config.campsite.screamerFigure.rise);
+    // Dec 22 (Aaron: "blocking the exit of the campground heading towards Earl's shop"): across the trail to the station.
+    expect(figure.x).toBeCloseTo(0, 6);
+    expect(figure.z).toBeCloseTo(20 - df.inset, 6);
+    const tom = { x: 0, z: -22 };
+    c.updateDawnFigure(tom, 0.1); // (no cutscene here: straight to its end)
+    expect(spawned).toHaveLength(1 + df.rise);
     expect(spawned.slice(1).every((o) => o.rise && o.mode === 'chase')).toBe(true);
     expect(sounds).toEqual(['screamerCall', 'rise', 'rise']); // Nov 23: its scream, the dirt breaking
-    // Nov 24 (Aaron: hang around until it takes 500 damage): it stays at the fire, rooted, to be shot at.
-    const df = config.campsite.dawnFigure;
-    expect(df.leaveAfterDamage).toBe(500);
-    expect(figure.gone).toBeUndefined();
-    expect(c.figure).toBe(figure);
     figure.mode = 'chase'; // a hit sets it chasing...
-    c.updateDawnFigure({ x: 0, z: -25 }, 0.1);
+    c.updateDawnFigure(tom, 0.1);
     expect(figure.mode).toBe('linger'); // ...it holds its ground
-    // It screams again on its timer (rescream), bringing a couple more, at most `max` times.
+    // Again and again, each one shoving him back, some with more of the dead.
     const before = spawned.length;
-    for (let t = 0; t < df.rescream.every * (df.rescream.max + 2); t += 0.5) c.updateDawnFigure({ x: 0, z: -25 }, 0.5);
-    expect(spawned.length - before).toBe(df.rescream.rise * df.rescream.max);
+    sounds.length = 0;
+    for (let t = 0; t < 30; t += 0.1) c.updateDawnFigure(tom, 0.1);
+    expect(sounds.filter((n) => n === 'screamerCall').length).toBeGreaterThanOrEqual(6);
+    expect(blown.length).toBeGreaterThan(100);
+    expect(spawned.length - before).toBe(df.rescream.rise.reduce((a, b) => a + b, 0));
+    // Aaron: "halve the health" (500 before), "don't kill it, let's make it run away screaming into the forest".
+    expect(df.leaveAfterDamage).toBe(250);
+    expect(figure.lastStand()).toBe(true);
+    figure.health = figure.maxHealth - 249;
+    c.updateDawnFigure(tom, 0.1);
+    expect(c.figureFlee ?? null).toBe(null);
+    figure.health = figure.maxHealth - 250;
+    c.updateDawnFigure(tom, 0.1);
     expect(figure.gone).toBeUndefined();
-    // 499 taken: still there; 500: back into the ground, and Ellen's line.
-    figure.health = figure.maxHealth - 499;
-    c.updateDawnFigure({ x: 0, z: -25 }, 0.1);
-    expect(figure.gone).toBeUndefined();
-    figure.health = figure.maxHealth - 500;
-    c.updateDawnFigure({ x: 0, z: -25 }, 0.1);
+    sounds.length = 0;
+    c.updateDawnFigure(tom, 0.1);
+    expect(figure.pace * figure.speed).toBeCloseTo(df.flee.speed, 6);
+    expect(Math.hypot(figure.goalX - tom.x, figure.goalZ - tom.z)).toBeGreaterThan(Math.hypot(figure.x - tom.x, figure.z - tom.z)); // away
+    expect(Math.abs(figure.goalX - figure.x)).toBeGreaterThan(10); // off the trail, into the trees
+    for (let t = 0; t < df.flee.seconds + 0.5; t += 0.1) c.updateDawnFigure(tom, 0.1);
+    expect(sounds.filter((n) => n === 'screamerCall')).toHaveLength(df.flee.calls.length);
     expect(figure.gone).toBe(true);
     expect(c.figure).toBe(null);
     expect(said).toEqual(['day2.figure.ellen']);
     const after = spawned.length;
-    c.updateDawnFigure({ x: 0, z: -25 }, 0.1);
+    c.updateDawnFigure(tom, 0.1);
     expect(spawned).toHaveLength(after); // once
   });
 
@@ -374,7 +385,7 @@ describe('the figure at the campers\' fire (plan #19)', () => {
     const z = { alive: true, mode: 'linger', x: 0, z: 0, health: 880, maxHealth: 880, burrow() { this.gone = true; } };
     Object.assign(c, {
       cc: config.campsite, cutscenes: null, dialogue: { play: (id) => said.push(id) },
-      figure: z, figureHanging: true, figureRoot: { x: 0, z: 0 }, figureCalls: 9, figureCallIn: 0,
+      figure: z, figureHanging: true, figureRoot: { x: 0, z: 0 }, figureCalls: 9, figureCallIn: 9,
     });
     c.updateFigureHanging(z, { x: 0, z: -50 }, 50, config.campsite.dawnFigure, 0.1);
     expect(z.gone).toBeUndefined();
@@ -385,7 +396,6 @@ describe('the figure at the campers\' fire (plan #19)', () => {
 
   // Nov 23 (Aaron, play-test: the mutant at Day 2's dawn is "too intense"): the Screamer's sighting again.
   it('is the Screamer at Day 2\'s dawn, not the mutant', () => {
-    expect(config.campsite.dawnFigure).toMatchObject(config.campsite.screamerFigure); // (Nov 24: and it stays to be shot)
     expect(config.campsite.dawnFigure.variant).toBe('screamer');
   });
 
@@ -430,6 +440,7 @@ describe('the figure at the campers\' fire (plan #19)', () => {
 
 // Plan #19, the part left out until now: one of Night 1's closing lines comes on the walk out.
 describe("plan #19: Junie's line on the Dawn 1 walk", () => {
+  // (Dec 22: cut for now, with the clip she sang on.)
   it('no longer follows the dawn line; it is cued, over the radio, a set way from home', async () => {
     const dialogue = (await import('../src/data/dialogue.json')).default;
     const { config } = await import('../src/config.js');
