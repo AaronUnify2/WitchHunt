@@ -33,6 +33,8 @@ import { ZombieRenderer } from '../render/ZombieRenderer.js';
 import { ZOMBIE_FRAMES } from '../ai/Zombie.js';
 import { buildSkyActor, flightAt, SkyFx } from './cutsceneFlight.js';
 import { buildPortal } from '../render/portalFx.js';
+import { buildSite } from '../render/siteGZ.js';
+import { buildMic } from '../render/openingProps.js';
 import { Smear } from './cutsceneSmear.js';
 import { makeGlyphTexture } from '../render/SigilRenderer.js';
 import { Rng } from '../core/Rng.js';
@@ -259,6 +261,23 @@ export class Cutscenes {
     this.skipEl.classList.add('hidden');
     document.body.classList.add('in-cutscene');
     for (const a of data.actors ?? []) cur.actors.set(a.id, this.makeActor(a));
+    // Dec 21 (the opening): Site GZ's own light falls on the people in it; something held is put in a hand.
+    const site = [...cur.actors.values()].find((a) => a.site);
+    if (site) {
+      for (const a of cur.actors.values()) if (a.model) site.site.lightActor(a.mesh);
+      // (The clearing's own signpost stands where the pad is.)
+      cur.signs = this.world.landmarks?.group ?? null;
+      if (cur.signs) cur.signs.visible = false;
+    }
+    for (const a of cur.actors.values()) {
+      const held = a.spec.hold;
+      const bone = held && cur.actors.get(held.actor)?.mesh.getObjectByName(held.bone);
+      if (!bone) continue;
+      bone.add(a.mesh);
+      a.mesh.position.set(...(held.pos ?? [0, 0, 0]));
+      a.mesh.rotation.set(...(held.turn ?? [0, 0, 0]));
+      a.held = true;
+    }
     this.setLook(data.look ?? null, data.light);
     // Session 19 (style pass 2): a reveal (data "jolt") jolts the camera as it takes over.
     if (data.jolt && this.cc.treatments?.jolt) {
@@ -284,6 +303,7 @@ export class Cutscenes {
       a.dispose();
     }
     cur.fx?.dispose();
+    if (cur.signs) cur.signs.visible = true;
     // Nov 2026: its held sounds stop; skipped, everything it started goes quiet (else one-shots ring on).
     for (const held of cur.loops.values()) held.stop(skipped ? 0.25 : 0.05);
     // Skipped: a quick fade. Run to its end, one marked soundsEnd (the cold open: Aaron, nothing of
@@ -592,7 +612,7 @@ export class Cutscenes {
         if (actor) {
           const to = this.at(e.anchor ?? actor.anchor, e.to);
           if (actor.spec.ground) to.y = this.world.ground.heightAt(to.x, to.z) + (e.to?.[1] ?? 0); // Dec 21: as its start
-          actor.move = { from: { ...actor.pos }, to, t: 0, seconds: e.seconds ?? 1, lift: Boolean(e.lift) };
+          actor.move = { from: { ...actor.pos }, to, t: 0, seconds: e.seconds ?? 1, lift: Boolean(e.lift), back: Boolean(e.back), slide: Boolean(e.slide) }; // Dec 21 (the opening): back: walking backward, still facing where they were; slide: dragged, in the pose they're in
         }
         break;
       case 'pose':
@@ -667,6 +687,10 @@ export class Cutscenes {
       case 'portal':
         // Nov 2026: a portal's green, power and spin, eased to over seconds.
         actor?.portal?.to(e);
+        break;
+      case 'site':
+        // Dec 21 (the opening): Site GZ's floodlights, its breaker, its treeline (render/siteGZ.js).
+        actor?.site?.to(e);
         break;
       case 'fade':
         cur.fadeTarget = e.to ?? 1;
@@ -804,6 +828,7 @@ export class Cutscenes {
     this.osdRec.classList.toggle('hidden', !osd.rec);
     this.osdMark.textContent = osd.mark ?? '';
     this.osdMark.classList.toggle('hidden', !osd.mark);
+    this.osdMark.classList.toggle('corner', Boolean(osd.markCorner)); // Dec 21 (the opening): clear of the picture
   }
 
   // Dec 21 (the news): a TV broadcast's graphics, or none (null). tv: { card (a full-screen title card's words), live
@@ -959,7 +984,10 @@ export class Cutscenes {
     // Dec 21 (the aliens' Western): the film's whole set, played from its own clock (render/westernFilm.js; start: the
     // cutscene's time its take begins).
     const western = spec.kind === 'western' ? buildWesternFilm(this.cfg) : null;
-    const mesh = model ? model.mesh : (western ?? studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
+    // Dec 21 (the opening): Site GZ's compound (render/siteGZ.js), and the radio's microphone in Ellen's hand.
+    const site = spec.kind === 'site' ? buildSite(this.cfg.forest, this.rng.fork('siteGZ')) : null;
+    const mic = spec.kind === 'mic' ? buildMic() : null;
+    const mesh = model ? model.mesh : (site ?? mic ?? western ?? studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
     // Dec 21 (the news: a horde on a road far from its anchor): ground: on the ground where it stands, not the anchor's.
     if (spec.ground) pos.y = this.world.ground.heightAt(pos.x, pos.z) + (spec.pos?.[1] ?? 0);
@@ -987,6 +1015,7 @@ export class Cutscenes {
       move: null,
       flare: null,
       portal: mesh.userData.portal ?? null, // Nov 2026: a portal's state ('portal' events)
+      site: mesh.userData.site ?? null, // Dec 21: Site GZ's lights and trees ('site' events)
       sigil, // Dec 1: a sigil's reveal ('burn' events)
       burn: null,
       walk: 0,
@@ -1125,7 +1154,7 @@ export class Cutscenes {
       animate: (dt, a) => {
         // Nov 24: any pose the family renderer knows (log, wave, cower, dead...), at the event's rate.
         // Nov 25: a pose with its own gait (the risen dead, the Hanged's shamble and lope) keeps it while moving.
-        r.setPose(0, a.move && !OWN_GAIT.has(a.pose) ? 'walk' : a.pose ?? 'stand', a.poseRate);
+        r.setPose(0, a.move && !a.move.slide && !OWN_GAIT.has(a.pose) ? 'walk' : a.pose ?? 'stand', a.poseRate);
         // Dec 21 (the news): their head turned to a point ('gaze' events), measured from the way the actor faces.
         r.people[0].facing = mesh.rotation.y;
         r.update(dt, this.gazePoint(a));
@@ -1156,6 +1185,11 @@ export class Cutscenes {
       const m = a.mesh;
       if (m.visible) m.userData.film?.(this.current.t - (a.spec.start ?? 0));
       if (a.portal) a.portal.update(dt);
+      if (a.held) continue; // Dec 21: in somebody's hand
+      if (a.site) {
+        const all = [...this.current.actors.values()];
+        a.site.update(dt, all.find((o) => o.portal)?.portal.state ?? null, all.filter((o) => o.model).map((o) => o.mesh));
+      }
       if (a.fly) {
         // Session 17: flying (no ground under it), facing the way it's going.
         a.fly.t += dt;
@@ -1176,7 +1210,7 @@ export class Cutscenes {
         const off = a.move.lift ? from.y - this.world.ground.heightAt(from.x, from.z) + (toOff - (from.y - this.world.ground.heightAt(from.x, from.z))) * k * k * (3 - 2 * k) : toOff;
         a.pos.y = this.world.ground.heightAt(a.pos.x, a.pos.z) + off;
         // Face the way it's going (the models face +z, as in the game; Aaron, Session 14: the witch walked backwards).
-        if (Math.hypot(to.x - from.x, to.z - from.z) > 0.01) m.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+        if (!a.move.back && !a.move.slide && Math.hypot(to.x - from.x, to.z - from.z) > 0.01) m.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
         a.walk += dt * 9;
         if (k >= 1) a.move = null;
       }

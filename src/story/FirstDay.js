@@ -43,7 +43,7 @@
 import { StormShelter } from '../encounters/StormShelter.js';
 import { zoneOf, compassName } from '../base/stationLayout.js';
 import { DEBUG } from '../debug/DebugMenu.js';
-import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd } from './openingWake.js';
+import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd, openingSpots } from './openingWake.js';
 
 // Nov 15: is `target` ({ x, z }) on screen ahead of Tom: within `degrees` either side of where he faces (pure)?
 // (The forward of yaw is -sin, -cos: Player.js.)
@@ -171,9 +171,13 @@ export class FirstDay {
     return [
       this.bus.on('cutscene:started', ({ id }) => {
         if (id === 'opening.wake' && !this.familyHeld) this.familyHeld = holdFamily(this.station.renderer?.family);
+        // (The desk chair turns with the scene's Ellen.)
+        if (id === 'opening.wake' && this.station.renderer) this.station.renderer.chairSitter = () => this.cutscenes.current?.actors.get('ellen')?.mesh.rotation.y;
       }),
       this.bus.on('cutscene:ended', ({ id }) => {
-        if (id === 'opening.wake') this.restoreOpeningFamily();
+        if (id !== 'opening.wake') return;
+        this.restoreOpeningFamily();
+        if (this.station.renderer) this.station.renderer.chairSitter = null;
       }),
     ];
   }
@@ -183,8 +187,24 @@ export class FirstDay {
     this.familyHeld = null;
   }
 
+  // Dec 21 (no fade as the waking ends): the station's own figures take the scene's places, so nobody moves as Tom
+  // stands up. They keep them till he's out of the cabin (FamilyStations lets them go).
+  placeOpeningFamily() {
+    const scene = this.cutscenes.byId?.get('opening.wake');
+    if (!scene || !this.station.placeFamily || !this.station.layout.cabin.chair) return;
+    openingSpots(this.station.layout.cabin, scene, this.player.position).forEach((s, i) => {
+      this.station.placeFamily(i, { x: s.x, y: this.station.floorY, z: s.z, facing: s.facing });
+      this.station.poseFamily(i, s.pose);
+    });
+    this.station.familyHeld = true;
+    const ellen = this.station.renderer.familyRenderer.people[0];
+    this.station.renderer.chairSitter = () => ellen.facing;
+  }
+
   openingDone(skipped = false) {
     this.restoreOpeningFamily(); // (done already as it ended: cutscene:ended)
+    this.placeOpeningFamily();
+    if (!skipped) this.dialogue.heard.add('day1.01'); // (said in its four parts)
     // Session 16 (Aaron): Ellen's instruction plays as the cutscene ends, skipped or not. Dec 18: skipped before
     // her wake-up line, that comes first.
     for (const id of linesAtEnd(skipped, this.dialogue.heard)) this.dialogue.play(id, {}, false);

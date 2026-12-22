@@ -1408,6 +1408,19 @@ body.in-viewer .final-battle {
   padding: 0.2em 0.6em;
 }
 
+/* Dec 21 (the opening): the stamp small in the corner, off the picture. */
+.cs-osd-mark.corner {
+  top: 1.9em;
+  left: auto;
+  right: 0;
+  transform: none;
+  font-size: 1em;
+  letter-spacing: 0.25em;
+  color: rgba(230, 236, 255, 0.6);
+  border: 2px solid rgba(230, 236, 255, 0.45);
+  padding: 0.15em 0.45em;
+}
+
 /* Dec 21 (the news, news.report1): a 2003 cable-news broadcast, cut into from the comms room. Its own 4:3
    picture between the letterbox bars (black either side: the set's frame), the station's graphics over it: a
    title card, LIVE, the box over the anchor's shoulder, the caption bar, the logo, the clock and the ticker. */

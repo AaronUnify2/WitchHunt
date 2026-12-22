@@ -770,6 +770,10 @@ export class StationRenderer {
     );
     this.screens = this.merged(this.interior.screens, screens, false);
     this.screens.receiveShadow = false;
+    // Dec 21: the desk chair's seat, turned with whoever sits in it (chairSitter: their facing, or null: at the desk).
+    this.chairSeat = this.merged(this.interior.seat, this.lambert);
+    this.chairSeat.position.set(this.interior.seatAt.x, this.floorY, this.interior.seatAt.z);
+    this.chairSitter = null;
     // The rooms' light: a warm point light at each room's lamp (the main
     // room's bulb, the comms room's desk lamp), no shadows.
     const il = this.look.interiorLight;
@@ -871,6 +875,7 @@ export class StationRenderer {
     this.staticUniforms.uLevel.value = 0.55 + 0.45 * night;
     this.crawl?.update(dt, 0.7 + 0.3 * night);
     this.familyRenderer.update(dt, cameraPosition);
+    this.chairSeat.rotation.y = (this.chairSitter?.() ?? Math.PI) - Math.PI;
     // The wires glow while charged, flickering, and flare when a battery goes in.
     this.wirePulse = Math.max(0, this.wirePulse - dt * 0.8);
     if (this.state.powered) {

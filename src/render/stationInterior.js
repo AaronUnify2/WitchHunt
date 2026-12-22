@@ -22,7 +22,7 @@
 import * as THREE from 'three';
 
 // cabin: the layout's cabin; fy: the floor's height; k: config.station.look;
-// box: StationRenderer's box(). Returns { parts, glow, fire, screens,
+// box: StationRenderer's box(). Returns { parts, glow, fire, screens, seat, seatAt,
 // lamps: [{ x, y, z }] (where the room's light hangs, world) }.
 export function buildInterior(cabin, fy, k, box, rng) {
   const c = cabin;
@@ -145,6 +145,11 @@ export function buildInterior(cabin, fy, k, box, rng) {
   add(0.22, 0.006, 0.3, d.x + 0.68, 0.78, d.z - 0.15, k.paper, 0.3);
   add(0.2, 0.006, 0.28, d.x + 0.74, 0.786, d.z - 0.12, shade(k.paper, 0.9), -0.2);
   add(0.08, 0.1, 0.08, d.x + 0.05, 0.78, d.z + 0.2, k.mug);
+  // Dec 21 (the opening): Ellen's phone, its receiver off the hook on the desk beside it: she's been trying the lab.
+  add(0.2, 0.07, 0.2, d.x + 0.06, 0.78, d.z - 0.12, k.radioGrille);
+  add(0.12, 0.012, 0.11, d.x + 0.06, 0.85, d.z - 0.08, k.chrome);
+  add(0.045, 0.035, 0.2, d.x + 0.2, 0.78, d.z + 0.06, k.radioGrille, 0.9);
+  for (const s of [-1, 1]) add(0.06, 0.05, 0.05, d.x + 0.2 + s * 0.07, 0.78, d.z + 0.06 + s * 0.055, k.radioGrille, 0.9);
   // The goose-neck lamp: base, stem, shade; its bulb glows.
   add(0.14, 0.03, 0.14, d.x + 0.78, 0.78, d.z + 0.18, k.metalDark);
   add(0.02, 0.4, 0.02, d.x + 0.78, 0.8, d.z + 0.18, k.metalDark);
@@ -164,8 +169,8 @@ export function buildInterior(cabin, fy, k, box, rng) {
   const ch = c.chair ? { x: c.chair.x - c.x, z: c.chair.z - c.z } : { x: d.x, z: d.z + 0.75 };
   for (let i = 0; i < 5; i++) add(0.04, 0.03, 0.28, ch.x, 0.04, ch.z, k.metalDark, (i / 5) * Math.PI * 2);
   add(0.05, 0.38, 0.05, ch.x, 0.05, ch.z, k.chrome);
-  add(0.48, 0.08, 0.46, ch.x, 0.43, ch.z, k.chairSeat);
-  add(0.44, 0.48, 0.07, ch.x, 0.55, ch.z + 0.22, k.chairSeat);
+  // (Dec 21: its seat and back turn with whoever's in it, so they're a piece of their own, about its column.)
+  const seat = [box(0.48, 0.08, 0.46, 0, 0.43, 0, k.chairSeat), box(0.44, 0.48, 0.07, 0, 0.55, 0.22, k.chairSeat)];
   // Filing cabinets, olive, three drawers each.
   const fc = c.furniture.find((f) => f.id === 'cabinets');
   for (let i = 0; i < 3; i++) {
@@ -532,5 +537,5 @@ export function buildInterior(cabin, fy, k, box, rng) {
     { x: c.x, y: fy + H - 0.85, z: c.z + 1.6 }, // the main room's bulb
     { x: c.desk.x + 0.7, y: fy + 1.05, z: c.desk.z + 0.22 }, // the desk lamp
   ];
-  return { parts, glow, fire, screens, lamps, rack };
+  return { parts, glow, fire, screens, lamps, rack, seat, seatAt: { x: c.x + ch.x, z: c.z + ch.z } };
 }

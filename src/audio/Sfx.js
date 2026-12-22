@@ -1121,6 +1121,27 @@ const RECIPES = {
     s.tone(o, { seconds: 1.0, wave: 'sine', freq: 2800, endFreq: 5200, gain: 0.05, attack: 0.3 });
     s.noiseBurst(o, { seconds: 0.9, type: 'bandpass', freq: 2200, endFreq: 3600, q: 1.2, gain: 0.2, attack: 0.2 });
   },
+  // Dec 21 (the opening at Ground Zero): the breaker hauled down; a bank of floodlights going out; the trees all
+  // leaning at once (wood creaking, needles in no wind). Placeholders till their files (docs/AUDIO_CUES.md).
+  breaker(s) {
+    const o = s.out(undefined, undefined, 0.9);
+    s.noiseBurst(o, { seconds: 0.09, freq: 1800, endFreq: 300, gain: 0.9, attack: 0.001 });
+    s.tone(o, { seconds: 0.22, wave: 'square', freq: 120, endFreq: 48, gain: 0.35 });
+    s.noiseBurst(o, { seconds: 0.35, type: 'highpass', freq: 4200, endFreq: 2600, gain: 0.12, attack: 0.01 });
+  },
+  lampOut(s) {
+    const o = s.out(undefined, undefined, 0.75);
+    s.noiseBurst(o, { seconds: 0.12, freq: 900, endFreq: 140, gain: 0.8, attack: 0.001 });
+    s.tone(o, { seconds: 0.5, wave: 'sine', freq: 120, endFreq: 38, gain: 0.3 });
+    s.tone(o, { seconds: 0.4, wave: 'triangle', freq: 2300, endFreq: 1500, gain: 0.02, attack: 0.05 });
+  },
+  treesLean(s) {
+    const o = s.out(undefined, undefined, 0.9);
+    s.noiseBurst(o, { seconds: 1.5, type: 'bandpass', freq: 500, endFreq: 1500, q: 0.6, gain: 0.35, attack: 1.0 });
+    for (let i = 0; i < 9; i++) {
+      setTimeout(() => s.ready && s.tone(o, { seconds: 0.12 + Math.random() * 0.2, wave: 'sawtooth', freq: 70 + Math.random() * 90, endFreq: 130 + Math.random() * 160, gain: 0.07, attack: 0.03, vibrato: 14 }), i * 120 + Math.random() * 90); // cosmetic
+    }
+  },
   // Ellen switches it off: the set's click, and the hiss cut dead.
   radioClick(s) {
     const o = s.out(undefined, undefined, 0.5);

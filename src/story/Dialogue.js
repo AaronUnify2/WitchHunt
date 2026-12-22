@@ -176,6 +176,7 @@ export class Dialogue {
         urgent: i === 0 && Boolean(line.urgent),
         fresh: l.fresh, // seconds it may wait behind other lines before it's not worth saying (ui/Subtitles.js)
         holdFor: l.hold, // Dec 18: seconds it's held once typed, if the line sets it (the opening's emergency band)
+        rate: l.rate, // Dec 21: letters a second, if the line sets it (the opening's other voice, too slow)
         line: l,
         caller: Boolean(l.caller || vars.caller), // Session 26: the Caller's tell
         dir: vars.dir ?? null, // Session 26: which way a call from the trees came from

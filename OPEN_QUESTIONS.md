@@ -128,6 +128,10 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 965 | **Skippable.** | The Western can be skipped like any cutscene (the blackout before it can't). | `western.finale` `skippable` |
 | 966 | **The gun.** | The hero's gun pops out a flag reading BANG (the script had a flag of smoke). | `westernFilm.js` `filmStreet` |
 | 967 | **The last shot's light.** | From above at night the ground was black, so it's lit as just before dawn and graded blue, with bright pools round the torches. | `postFX.looks.fromAbove`; `western.finale`'s last `osd` event |
+| 968 | **The opening's length.** | About 58 s in all (27.5 at Ground Zero, 30.7 waking); it was 29. Skippable. | `opening.coldOpen`, `opening.wake` `duration` |
+| 969 | **The clock at Ground Zero.** | The cameras' clock runs in real seconds from 02:06, so test forty-one fails inside half a minute. | `opening.coldOpen` `hour` |
+| 970 | **Ellen's phone.** | It stays off its hook on the comms desk for the whole game. | `render/stationInterior.js` |
+| 971 | **The alert on the monitors.** | It stays up after Tom stands, until the view from the tower ends. | `opening.wake`'s `station:crawl` `keep` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 

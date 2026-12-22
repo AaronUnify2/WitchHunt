@@ -1,4 +1,4 @@
-# The opening, upgrade pass (Dec 21; script locked by Aaron; waiting on his take; not built)
+# The opening, upgrade pass (Dec 21; script locked by Aaron; built with subtitles; waiting on his take)
 
 **Aaron's picks:** both scenes (`opening.coldOpen`, `opening.wake`); the last camera shows just the trees; something answers on
 the radio; **dread, no jokes** ("the game itself plays it straight").
@@ -57,3 +57,22 @@ anyone there? [Pause] Please. Is anyone there? [Pause] Who is this?
 get the radio lines clean another way; (2) the wrong mood in the last lines: a second script of only those three; (3) Aaron, or anyone,
 records the ten lines on a phone: the PA and radio treatment hides the room and the microphone; (4) no voice: subtitles with the
 PA's crackle, and the other voice's lines as text a beat too slow. The scene's built so any of these drops in.
+
+## As built (Dec 22; subtitles and blips for now, Aaron: "go ahead and build it all using subtitles")
+
+- **Ground Zero, 27.5 s** (`opening.coldOpen`). Its set is `render/siteGZ.js` (actor kind `site`): the pad, four floodlight masts, blast
+  walls, trucks, cables, the generator and its breaker. Its light is worked out in the materials (no three.js lights added, so
+  no hitch): four floods that die one by one, and the ring's, blue to green, on faces and concrete, with the men's shadows thrown
+  away from it. The treeline (CAM 04) is the game's own trees on bending cards, 420 m up out of the world's sight.
+  `site` events: `flood` [4], `lever`, `lean`, `seconds`. The clearing's signpost is hidden while it plays.
+- **Tom wakes, 30.7 s** (`opening.wake`). The technician is `gzRadio`; the other is `gzOther`: the same name and colour on purpose,
+  lower, typed at 8 letters a second (a line's new `rate`), opening on the Caller's breath in place of the crackle. The
+  microphone is held by a bone (an actor's `hold`). The phone's off its hook on the desk for good.
+- **No fade:** the station's own family take the scene's places as it ends (`FirstDay.placeOpeningFamily`, `openingSpots`), Ellen in her
+  chair (which now turns with whoever's in it), and keep them till Tom's out of the cabin (`FamilyStations.release`). The alert
+  stays on the monitors till the tower's view (`keep`). The torch dims on the family's faces up close (`Station.familyGlare`).
+- **Placeholder sounds** still synthesised: `breaker`, `lampOut`, `treesLean`, `bandStatic`, `bandSqueal`, `radioClick` (docs/AUDIO_CUES.md).
+
+**Putting his voice in:** cut `opening1.mp3` at its silences into one file a line (PA treatment for `gz.*`, radio for `opening.gz.*`; the
+other's two made from his own words, slowed and lowered); an `sfx` event with `offset: 0` at each line's time; `silent: true` on
+the three speakers; holds set to each line's length. Every line has room to spare; the shots needn't move unless he's slow.

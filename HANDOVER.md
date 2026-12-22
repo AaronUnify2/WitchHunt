@@ -1,12 +1,15 @@
 # Handover
 
-## In progress: the opening's upgrade pass (Dec 21)
+## Newest: the opening's upgrade, built with subtitles (Dec 22)
 
-Script and shots locked by Aaron in docs/OPENING_PLAN.md to Aaron's picks (both scenes, just the trees, something answers on the radio,
-no jokes). **Waiting on:** his one Suno take (`opening1.mp3`, no music: cut apart here, no timestamps needed; backups in the plan). Nothing's built. DESIGN has a
-new "Tone" section: the game plays it straight.
+`opening.coldOpen` (27.5 s) and `opening.wake` (30.7 s) to Aaron's locked script: docs/OPENING_PLAN.md ("As built", and how his voice goes
+in). **Waiting on:** his one Suno take, `opening1.mp3` (no music; no timestamps needed). DESIGN has a "Tone" section: the game
+plays it straight. PLAYTEST round 127; OPEN_QUESTIONS #968-971. **Next numbers: OPEN_QUESTIONS #972, PLAYTEST round 128.**
 
-## Newest: the aliens' Western, Part One's last scene (Dec 21)
+**Next job (Aaron, Dec 21):** a big evaluation of Part One, broken down by category, listing low-hanging improvements he needn't be
+asked about; he confirms the list, then it's all coded.
+
+## Before that: the aliens' Western, Part One's last scene (Dec 21)
 
 `western.finale` (97 s), built to Aaron's script, take (`western.mp3`) and timestamps, in Technicolor with Western title
 cards as he asked: docs/NEWS_PLAN.md, "As built". It plays from `CrashedPlane.blackout` between `plane.blackout` and END OF
@@ -15,7 +18,7 @@ film's time (`userData.film(t)`, called by `Cutscenes.updateActors` with the cut
 beat there, a camera in `cutscenes.json`. `ui/filmCards.js` is the lettering (osd `tv.film`). A cutscene filmed at home while
 Tom's far off now finds the station drawn (`Game.update`, `seenFrom`); a `face` line in one needs `radio: false`. Headless
 frames: set `postFX.staticFlash = 0` before the capture, or a glitch's static stays on the picture. **Played: "You nailed it"** (one fix since: the gate opens for the family, `station:gate`;
-PLAYTEST round 126; OPEN_QUESTIONS #962-967). **Next numbers: OPEN_QUESTIONS #968, PLAYTEST round 127.**
+PLAYTEST round 126; OPEN_QUESTIONS #962-967).
 
 ## Before that: the TV news, report 2 (Dec 21)
 

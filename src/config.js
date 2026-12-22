@@ -3043,7 +3043,12 @@ export const config = {
       junie: { name: 'Junie', color: '#e6a0c4', blipFreq: 760 },
       tom: { name: 'Tom', color: '#c8d0b8', blipFreq: 300 },
       radio: { name: 'Radio', color: '#a8b0a0', blipFreq: 440 },
-      band: { name: 'Emergency band', color: '#e08a6a', blipFreq: 300 }, // Dec 18: the broadcasts Ellen tunes through in the opening (opening.wake)
+// Dec 21 (the opening's upgrade, docs/OPENING_PLAN.md): the technician at Ground Zero, then the same man on the
+      // emergency band; and what answers him in his own voice (same name and colour on purpose; lower, slower). Blips
+      // until Aaron's take (opening1.mp3) is in.
+      tech: { name: 'Site GZ control', color: '#c8d4dc', blipFreq: 260 },
+      gzRadio: { name: 'Site GZ', color: '#e08a6a', blipFreq: 260 },
+      gzOther: { name: 'Site GZ', color: '#e08a6a', blipFreq: 172 },
       // Dec 21 (the news, news.report1; Aaron's picks): the TV's anchor. His voice is Aaron's Suno take (news1.mp3: all
       // seven lines and the intro music in one), so no blips.
       dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210, silent: true }, // Dec 21: his voice is in (news1.mp3)

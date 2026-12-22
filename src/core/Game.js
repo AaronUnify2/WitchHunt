@@ -2298,7 +2298,7 @@ export class Game {
       this.flashlight.update(dt, this.lockedInput, cs.camera, []); // Nov 24: a sweep's torch, from its camera
     } else if (playing) {
       this.flashlight.platform = this.player.platform;
-      const glare = this.combat.glareExtras(this.player.position);
+      const glare = this.station.familyGlare(this.player.position, this.combat.glareExtras(this.player.position)); // Dec 22: and the family's faces
       if (this.stairs.glareCircle) glare.push(this.stairs.glareCircle); // Session 33: Junie close in the beam dims it, as the dead do
       this.flashlight.update(dt, controls, this.player.camera, glare);
     } else if (viewer.active) {

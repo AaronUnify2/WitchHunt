@@ -23,6 +23,7 @@ import { StoryBoard } from '../render/storyBoard.js';
 import boardData from '../data/storyBoard.json';
 
 const ELLEN = 0;
+const WYATT = 1;
 const JUNIE = 2;
 
 // Is Ellen's place the board now? By day (and through the dawn), with the systems on; not while she's still
@@ -87,6 +88,7 @@ export class FamilyStations {
   }
 
   reset() {
+    this.release(); // (a save loaded, a new run)
     this.read = new Set();
     this.lastRead = null;
     this.lastTip = null;
@@ -115,6 +117,11 @@ export class FamilyStations {
 
   // Put them where they belong. Ellen only changes places while Tom's outside the cabin (or the first time).
   place() {
+    // Dec 21: still where the opening left them (story/FirstDay.js), till Tom's out of the cabin.
+    if (this.station.familyHeld) {
+      if (this.zone() >= 2) return;
+      this.release();
+    }
     const want = ellenAtBoard(this.clock.phase, this.on, this.clock.day === 1 && !this.progress.has('towerClimbed'));
     if (want !== this.ellenThere && (this.ellenThere === null || this.zone() < 2)) {
       this.ellenThere = want;
@@ -128,9 +135,22 @@ export class FamilyStations {
     }
   }
 
+  // Dec 21: up from where the opening left them, and back to their own places.
+  release() {
+    if (!this.station.familyHeld) return;
+    this.station.familyHeld = false;
+    this.station.renderer.chairSitter = null;
+    for (const i of [ELLEN, WYATT, JUNIE]) {
+      this.station.poseFamily(i, 'stand');
+      this.station.placeFamily(i, null);
+    }
+    this.ellenThere = null;
+    this.junieThere = null;
+  }
+
   // At her board she faces it, and turns to Tom when he's near (in the main room with her).
   turnEllen(dt) {
-    if (!this.ellenThere) return;
+    if (!this.ellenThere || this.station.familyHeld) return;
     const person = this.station.renderer.familyRenderer?.people?.[ELLEN];
     if (!person) return;
     const s = this.boardAt.stand;

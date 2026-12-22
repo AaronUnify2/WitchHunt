@@ -135,11 +135,16 @@ export class Station {
       bus.on('player:hurt', () => this.hold.interrupt()),
       bus.on('player:respawned', () => this.reset()),
       // Dec 18 (the opening): a cutscene puts an emergency alert on the comms room's monitors; it ends with it.
-      bus.on('station:crawl', (spec) => this.renderer.setCrawl?.(spec?.on === false ? null : spec)),
+      // Dec 21: one marked keep stays on past its own cutscene, till the next one ends (Tom's first look from the tower).
+      bus.on('station:crawl', (spec) => {
+        this.crawlKept = Boolean(spec?.keep);
+        this.renderer.setCrawl?.(spec?.on === false ? null : spec);
+      }),
       // Dec 21 (the aliens' Western): a cutscene slides the gate open in the picture (from, seconds); it ends with it.
       bus.on('station:gate', (spec) => this.renderer.setGateShown?.(spec)),
       bus.on('cutscene:ended', () => {
-        this.renderer.setCrawl?.(null);
+        if (!this.crawlKept) this.renderer.setCrawl?.(null);
+        this.crawlKept = false;
         this.renderer.setGateShown?.(null);
       }),
     ];
@@ -147,6 +152,8 @@ export class Station {
 
   // A fresh station for "try again".
   reset() {
+    this.crawlKept = false;
+    this.renderer.setCrawl?.(null);
     this.state.init();
     this.turret.reset();
     this.overrunDone = false;
@@ -592,6 +599,32 @@ export class Station {
     const stood = this.stationColliders?.[i];
     if (stood) stood.off = !spot?.solid || !person.mesh.visible;
     this.bus.emit('family:placed', { index: i, y: at.y, away: Boolean(spot) });
+  }
+
+  // Dec 22 (Aaron's opening: the torch bleached Ellen's face white as he took over): the family as the torch's glare
+  // check sees them, so the beam comes down on a face up close as it does on everything else. Pushed onto `out`.
+  familyGlare(origin, out) {
+    const people = this.renderer.familyRenderer?.people ?? [];
+    this.glareFigures ??= people.map(() => ({ x: 0, z: 0, r: 0.3, vr: 0.3, base: 0, top: 0 }));
+    people.forEach((p, i) => {
+      const at = p.mesh.position;
+      if (!p.mesh.visible || Math.hypot(at.x - origin.x, at.z - origin.z) > this.cfg.zombies.glareRange) return;
+      const c = this.glareFigures[i];
+      c.x = at.x;
+      c.z = at.z;
+      c.base = at.y;
+      c.top = at.y + this.cfg.family.people[p.id].height * (p.pose === 'chair' ? 0.75 : 1);
+      out.push(c);
+    });
+    return out;
+  }
+
+  // Dec 21 (the opening): how one of them stands (render/FamilyRenderer.js's poses), at once, not eased into.
+  poseFamily(i, pose = 'stand') {
+    const fr = this.renderer.familyRenderer;
+    if (!fr?.people?.[i]) return;
+    fr.setPose(i, pose);
+    fr.people[i].cur = null;
   }
 
   // A zombie in the comms room: the family are lost.

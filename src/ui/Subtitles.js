@@ -35,7 +35,8 @@ export class Subtitles {
   }
 
   // entry: { speaker (id), text, radio, urgent, line (the data line, if
-  // any), onStart(), onDone(), holdFor (Dec 18: seconds held once typed, in place of the words' time), caller (Session 26: the Caller's tell), dir
+  // any), onStart(), onDone(), holdFor (Dec 18: seconds held once typed, in place of the words' time), caller (Session 26: the Caller's tell), rate (Dec 21:
+  // letters a second, for a voice that's wrong: the opening's), dir
   // (Session 26: words under the line, e.g. "From the trees, behind you") }. Urgent entries go to the front.
   // Aaron (Nov 14: "by the time Wyatt said 'get away from it'..."): fresh (seconds): a line that's only worth
   // saying now: if it's still waiting behind others after that long, it's dropped unsaid.
@@ -101,7 +102,7 @@ export class Subtitles {
     const c = this.current;
     if (c.shown < c.text.length) {
       const before = Math.floor(c.shown);
-      c.shown = Math.min(c.text.length, c.shown + dt * this.cfg.lettersPerSecond);
+      c.shown = Math.min(c.text.length, c.shown + dt * (c.rate > 0 ? c.rate : this.cfg.lettersPerSecond));
       const after = Math.floor(c.shown);
       for (let i = before; i < after; i++) this.blip(c, c.text[i]);
       this.textEl.textContent = c.text.slice(0, after);

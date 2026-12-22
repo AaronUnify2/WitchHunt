@@ -159,6 +159,12 @@ its death), `mutantGroan`, `breach` (heaving, blasts), `ropeSnap` (tendrils), `b
 (a wet many-throated roar, tendrils lashing, the charge's beep, the mass squelching) could join a later batch: Aaron's
 call (OPEN_QUESTIONS #864). Calls are `Pile.sound(name)` in `src/ai/Pile.js`; a new name needs a recipe in `Sfx.js`.
 
+**The opening's upgrade (Dec 22): Aaron's one voice take to come** (`opening1.mp3`: script, tone and backups in docs/OPENING_PLAN.md),
+and three new synthesised placeholders: `breaker.mp3` (a big industrial breaker hauled down: a heavy clunk, a spit of sparks;
+under half a second), `lampOut.mp3` (a bank of floodlights cutting out: a deep relay thump and a falling hum; half a second) and
+`treesLean.mp3` (hundreds of trees leaning at once with no wind: wood creaking and groaning, needles rushing; about 1.5 s, swelling,
+cut dead). `alertTone` and `bandTune` aren't used any more.
+
 **The opening's waking scene (Dec 18, `opening.wake`): five synthesised placeholders**, Suno later (Aaron's call, Dec 18).
 A file of the same name in `public/audio/sfx` replaces each: `bandStatic.mp3` (the emergency band's static under the
 scene, drifting as if between stations; a **loop**, add it to `config.sfx.loops`), `alertTone.mp3` (the emergency alert's

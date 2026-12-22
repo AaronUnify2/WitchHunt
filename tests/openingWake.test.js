@@ -1,9 +1,9 @@
-// The opening's waking scene rebuilt (Dec 18, Aaron's picks): opening.wake's data (about 20 s, the emergency
-// band's fragments, the monitors' crawl, Ellen at the radio, the kids asleep), the station's family hidden and
+// The opening (Dec 18; its upgrade Dec 21, docs/OPENING_PLAN.md): opening.wake's data (the technician on the band and
+// what answers him, Ellen at the radio, the kids woken), opening.coldOpen's (Site GZ), the station's family hidden and
 // restored exactly (skipped or not), its anchors, the lines as it ends, the crawl's pure parts and the new poses.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd } from '../src/story/openingWake.js';
+import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd, openingSpots } from '../src/story/openingWake.js';
 import { crawlX, crawlText, cardAt, CRAWL_W } from '../src/render/alertCrawl.js';
 import { validateCutscenes, cutsceneLength } from '../src/story/cutsceneTimeline.js';
 import { stationLayout, zoneOf } from '../src/base/stationLayout.js';
@@ -16,64 +16,124 @@ const wake = cutsceneData.cutscenes.find((c) => c.id === 'opening.wake');
 const lines = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l]));
 const at = (pred) => wake.tracks.filter(pred);
 
-describe('opening.wake (Dec 18)', () => {
-  it('is valid, starts black, runs about 20 s and hands back fading up', () => {
+describe('opening.wake (Dec 21: Aaron\'s locked script)', () => {
+  const line = (id) => at((e) => e.do === 'line' && e.line === id)[0];
+  const ends = (id) => line(id).at + lines[id].text.length / (lines[id].rate ?? config.subtitles.lettersPerSecond) + lines[id].hold;
+
+  it('is valid, starts black, runs about half a minute and never fades out: Tom just stands up', () => {
     expect(validateCutscenes([wake], { looks: config.postFX.looks, lineIds: new Set(Object.keys(lines)) })).toEqual([]);
     expect(wake.startBlack).toBe(true);
-    expect(cutsceneLength(wake)).toBeGreaterThanOrEqual(18);
-    expect(cutsceneLength(wake)).toBeLessThanOrEqual(25);
-    expect(wake.handBack).toBeGreaterThan(0);
-    // It ends on black (so the station's family can come back unseen).
+    expect(cutsceneLength(wake)).toBeGreaterThanOrEqual(26);
+    expect(cutsceneLength(wake)).toBeLessThanOrEqual(33);
     const fades = at((e) => e.do === 'fade');
-    expect(fades[fades.length - 1].to).toBe(1);
-    expect(fades.some((f) => f.to === 0)).toBe(true);
+    expect(fades[fades.length - 1].to).toBe(0);
+    expect(at((e) => e.do === 'eye').pop().height).toBe(1.7);
+    expect(at((e) => e.do === 'fov').pop().to).toBeUndefined(); // back to his own
   });
 
-  it('plays three short fragments of the emergency band before Ellen speaks, drafts all', () => {
-    const band = at((e) => e.do === 'line' && e.line.startsWith('opening.band.'));
-    expect(band.length).toBe(3);
-    const ellen = at((e) => e.do === 'line' && e.line === 'day1.01')[0];
-    expect(ellen).toBeTruthy();
-    for (const e of band) {
-      const l = lines[e.line];
-      expect(l.speaker).toBe('band');
-      expect(l.channel).toBe('radio');
-      expect(l.draft && l.cued).toBe(true);
-      expect(l.text.split(/\s+/).filter((w) => /\w/.test(w)).length).toBeLessThanOrEqual(8);
-      expect(l.hold).toBeGreaterThan(0);
-      expect(e.at).toBeLessThan(ellen.at);
+  it('has the technician call, and something answer in his own voice: slower, lower, under the same name', () => {
+    const call = ['opening.gz.1', 'opening.gz.2', 'opening.gz.4'].map((id) => lines[id]);
+    const other = ['opening.gz.3', 'opening.gz.5'].map((id) => lines[id]);
+    for (const l of call) expect(l.speaker).toBe('gzRadio');
+    for (const l of other) {
+      expect(l.speaker).toBe('gzOther');
+      expect(l.caller).toBe(true);
+      expect(l.rate).toBeLessThan(config.subtitles.lettersPerSecond / 4);
+      expect(call.some((c) => c.text.endsWith(l.text))).toBe(true); // only ever his own words back
     }
-    expect(config.story.speakers.band).toBeTruthy();
-    // The three subjects Aaron picked: the shelter-in-place alert, Site GZ called, the army's cordon.
-    const texts = band.map((e) => lines[e.line].text).join(' ');
-    expect(texts).toMatch(/shelter in place/i);
-    expect(texts).toMatch(/Site GZ/);
-    expect(texts).toMatch(/cordon/i);
-    // Day 1's second line still isn't in it: it plays as it ends (FirstDay).
-    expect(at((e) => e.line === 'day1.02').length).toBe(0);
+    const { gzRadio, gzOther } = config.story.speakers;
+    expect(gzOther.name).toBe(gzRadio.name);
+    expect(gzOther.color).toBe(gzRadio.color);
+    expect(gzOther.blipFreq).toBeLessThan(gzRadio.blipFreq);
   });
 
-  it('cuts the band off before Ellen turns and speaks, and puts the alert on the monitors from the start', () => {
+  it("has Ellen lift the microphone, never answer, and switch it off before she turns to him", () => {
+    const pose = (id) => at((e) => e.do === 'pose' && e.actor === id).map((e) => e.pose);
+    expect(pose('ellen')).toEqual(['listen', 'mic', 'switchoff', 'chair']);
+    const mic = at((e) => e.pose === 'mic')[0];
+    expect(mic.at).toBeLessThan(line('opening.gz.3').at);
     const stop = at((e) => e.stop === 'bandStatic')[0];
-    const loop = at((e) => e.sfx === 'bandStatic' && e.loop)[0];
     const turn = at((e) => e.do === 'face' && e.actor === 'ellen')[0];
-    const ellen = at((e) => e.line === 'day1.01')[0];
-    expect(loop.at).toBe(0);
+    expect(ends('opening.gz.5')).toBeLessThanOrEqual(stop.at);
     expect(stop.at).toBeLessThanOrEqual(turn.at);
     expect(turn.toward).toBe('player');
-    expect(turn.at + turn.seconds).toBeLessThanOrEqual(ellen.at + 0.5);
-    const crawl = at((e) => e.do === 'emit' && e.event === 'station:crawl')[0];
-    expect(crawl.at).toBe(0);
-    expect(crawl.payload.crawl.length).toBeGreaterThan(0);
+    expect(turn.at + turn.seconds).toBeLessThanOrEqual(line('day1.01a').at + 0.5);
   });
 
-  it('has its own Ellen at the radio and the kids asleep', () => {
+  it('says her line word for word, in its four parts, and no two subtitles overlap', () => {
+    const parts = ['a', 'b', 'c', 'd'].map((x) => lines[`day1.01${x}`]);
+    expect(parts.map((l) => l.text).join(' ')).toBe(lines['day1.01'].text);
+    const said = at((e) => e.do === 'line').map((e) => e.line);
+    expect(said).not.toContain('day1.01');
+    expect(said).not.toContain('day1.02'); // it plays as it ends (FirstDay)
+    for (let i = 1; i < said.length; i++) expect(ends(said[i - 1])).toBeLessThanOrEqual(line(said[i]).at);
+    expect(ends(said[said.length - 1])).toBeLessThanOrEqual(cutsceneLength(wake) + 0.01);
+  });
+
+  it('wakes the kids with the squeal and has them on their feet by the end; only the monitors say shelter in place', () => {
     const pose = (id) => at((e) => e.do === 'pose' && e.actor === id).map((e) => e.pose);
-    expect(pose('ellen')).toEqual(['desk', 'chair']);
-    expect(pose('wyatt')).toEqual(['asleep']);
-    expect(pose('junie')).toEqual(['asleep']);
-    expect(wake.actors.map((a) => a.look).sort()).toEqual(['ellen', 'junie', 'wyatt']);
+    expect(pose('wyatt')).toEqual(['asleep', 'shelter', 'stand']);
+    expect(pose('junie')).toEqual(['asleep', 'startled', 'stand']);
+    expect(wake.actors.map((a) => a.look).filter(Boolean).sort()).toEqual(['ellen', 'junie', 'wyatt']);
     expect(wake.light).toBe(0); // lit by the room, not the camera's lamp
+    const crawl = at((e) => e.do === 'emit' && e.event === 'station:crawl')[0];
+    expect(crawl.at).toBe(0);
+    expect(crawl.payload.keep).toBe(true); // still up as he takes over
+    expect(crawl.payload.cards).toEqual(['Shelter in place']);
+  });
+});
+
+describe('opening.coldOpen (Dec 21: Site GZ, test forty-one)', () => {
+  const cold = cutsceneData.cutscenes.find((c) => c.id === 'opening.coldOpen');
+  const on = (pred) => cold.tracks.filter(pred);
+
+  it('is valid, under half a minute, over four cameras', () => {
+    expect(validateCutscenes([cold], { looks: config.postFX.looks, lineIds: new Set(Object.keys(lines)) })).toEqual([]);
+    expect(cutsceneLength(cold)).toBeLessThan(30);
+    const cams = new Set(on((e) => e.do === 'osd').map((e) => e.osd.name.slice(-1)));
+    expect([...cams].sort()).toEqual(['1', '2', '3', '4']);
+    for (const e of on((x) => x.do === 'osd')) expect(e.osd.markCorner).toBe(true); // the stamp clear of the ring
+  });
+
+  it("kills the floodlights one bank at a time after the breaker's thrown, and the ring stays lit", () => {
+    const lever = on((e) => e.lever === 1)[0];
+    const banks = on((e) => e.do === 'site' && e.flood);
+    expect(banks.length).toBe(4);
+    expect(banks[0].at).toBeGreaterThan(lever.at);
+    expect(banks.map((e) => e.flood.filter((f) => f === 0).length)).toEqual([1, 2, 3, 4]);
+    const after = on((e) => e.do === 'portal' && e.at > banks[3].at && e.power !== undefined);
+    for (const e of after) expect(e.power).toBeGreaterThan(0.5);
+  });
+
+  it('cuts his last line off with the surge, and ends on the trees leaning, in silence till they do', () => {
+    const talk = on((e) => e.do === 'line');
+    expect(lines[talk[talk.length - 1].line].text).toMatch(/\.\.\.$/);
+    const lean = on((e) => e.lean === 1)[0];
+    const cam4 = on((e) => e.do === 'osd').pop();
+    expect(cam4.osd.name).toMatch(/04$/);
+    const between = on((e) => e.sfx && e.at > cam4.at && e.at < lean.at - 0.1);
+    expect(between).toEqual([]);
+    for (const e of on((x) => x.until)) expect(e.until).toBeLessThanOrEqual(cam4.at);
+  });
+});
+
+describe("the family as the waking hands over (Dec 21: no fade)", () => {
+  it("puts the station's own exactly where the scene left them, facing Tom", () => {
+    const layout = stationLayout(makeMap(1234).clearings[makeMap(1234).homeIndex], makeGround(1234), config.station.layout);
+    const c = layout.cabin;
+    const w = config.firstDay.wake;
+    const tom = { x: c.x + w.dx, z: c.z - c.halfD + w.fromNorthWall };
+    const spots = openingSpots(c, wake, tom);
+    expect(spots.map((s) => s.pose)).toEqual(['chair', 'stand', 'stand']);
+    expect(spots[0].x).toBeCloseTo(c.chair.x);
+    for (const s of spots) {
+      expect(zoneOf(layout, s.x, s.z)).toBe(3);
+      const d = Math.hypot(tom.x - s.x, tom.z - s.z);
+      expect(d).toBeGreaterThan(0.9); // clear of him
+      expect(s.x + Math.sin(s.facing) * d).toBeCloseTo(tom.x);
+      expect(s.z + Math.cos(s.facing) * d).toBeCloseTo(tom.z);
+    }
+    expect(Math.hypot(spots[1].x - spots[2].x, spots[1].z - spots[2].z)).toBeGreaterThan(0.45);
   });
 });
 
@@ -101,6 +161,8 @@ describe("the station's family round the opening", () => {
     expect(linesAtEnd(false, new Set(['day1.01']))).toEqual(['day1.02']);
     expect(linesAtEnd(true, new Set())).toEqual(['day1.01', 'day1.02']);
     expect(linesAtEnd(true, new Set(['day1.01']))).toEqual(['day1.02']);
+    expect(linesAtEnd(true, new Set(['day1.01a', 'day1.01b']))).toEqual(['day1.01', 'day1.02']); // cut short: whole, after
+    expect(linesAtEnd(true, new Set(['day1.01d']))).toEqual(['day1.02']);
   });
 });
 

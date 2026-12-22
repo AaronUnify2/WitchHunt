@@ -447,6 +447,33 @@ export class FamilyRenderer {
         pose[n] = -0.43 * this.heightOf(p);
         break;
       }
+      // Dec 21 (the opening's upgrade): Ellen gone still at the radio (listen); the microphone up to her mouth, not
+      // pressed (mic); reaching to switch the set off (switchoff).
+      case 'listen':
+      case 'mic':
+      case 'switchoff': {
+        const breath = Math.sin(t * 1.1) * 0.006;
+        set('hipL', -1.5, 0, 0.12);
+        set('hipR', -1.5, 0, -0.12);
+        set('kneeL', 1.45);
+        set('kneeR', 1.55);
+        set('spine', (p.pose === 'switchoff' ? 0.36 : 0.24) + breath);
+        set('chest', 0.06, p.pose === 'switchoff' ? -0.25 : -0.08);
+        set('shoulderL', p.pose === 'switchoff' ? -1.4 : -1.0, -0.25, 0.1);
+        set('elbowL', p.pose === 'switchoff' ? -0.3 : -0.8);
+        if (p.pose === 'mic') {
+          set('shoulderR', -0.85, 0.2, -0.32);
+          set('elbowR', -2.05);
+          set('wristR', -0.2, 0.3);
+        } else {
+          set('shoulderR', -0.7, 0.3, -0.1);
+          set('elbowR', -1.35);
+        }
+        set('neck', 0.06);
+        set('head', p.pose === 'mic' ? 0.02 : 0.1, p.pose === 'mic' ? 0.12 : 0.2);
+        pose[n] = -0.43 * this.heightOf(p);
+        break;
+      }
       case 'chair': {
         // Sat back in a chair, turned to whoever she's talking to: hands loose in her lap, leaning in a little.
         const breath = Math.sin(t * 1.4) * 0.01;
@@ -516,6 +543,81 @@ export class FamilyRenderer {
           set('elbowL', -0.3);
         }
         pose[n] = -0.82 * this.heightOf(p);
+        break;
+      }
+      // Dec 21 (the opening's upgrade): shaken awake where they slept, backs to the wall: Junie bolt upright, her
+      // rabbit held tight (startled); Wyatt with his left arm round her (shelter).
+      case 'startled':
+      case 'shelter': {
+        const breath = Math.sin(t * 3.4) * 0.02;
+        const on = p.pose === 'startled';
+        set('hipL', -2.2, 0, 0.1);
+        set('hipR', -2.3, 0, -0.1);
+        set('kneeL', 1.75);
+        set('kneeR', 1.65);
+        set('ankleL', -0.3);
+        set('ankleR', -0.3);
+        set('spine', (on ? -0.02 : -0.16) + breath);
+        set('chest', 0.05 + breath, on ? 0 : 0.2);
+        set('neck', 0.05);
+        set('head', 0, on ? 0 : 0.35);
+        if (on) {
+          set('shoulderR', -0.6, 0.75, 0.16);
+          set('elbowR', -1.75);
+          set('wristR', 0.4, 0, 0.6);
+          set('shoulderL', -0.6, -0.6, -0.18);
+          set('elbowL', -1.85);
+          set('wristL', 0.5, 0, -0.5);
+        } else {
+          set('shoulderL', -0.6, 0.2, 0.92);
+          set('elbowL', -0.95);
+          set('shoulderR', -0.35, 0.2, -0.15);
+          set('elbowR', -1.0);
+        }
+        pose[n] = -0.82 * this.heightOf(p);
+        break;
+      }
+      // The men at Site GZ: bent in to look at the ring (peer); a breaker thrown, the arm up to it and hauled down
+      // (breaker: the pull lands 0.75 s in); taken off his feet toward it, arms out ahead of him (taken).
+      case 'peer':
+        set('spine', 0.3 + Math.sin(t * 0.9) * 0.02);
+        set('chest', 0.14);
+        set('neck', -0.22);
+        set('head', -0.16, Math.sin(t * 0.7) * 0.06);
+        set('shoulderR', -0.35, 0, -0.12);
+        set('elbowR', -0.5);
+        set('shoulderL', -0.1, 0, 0.08);
+        set('elbowL', -0.2);
+        set('hipL', -0.18);
+        set('hipR', 0.12);
+        set('kneeL', 0.2);
+        break;
+      case 'breaker': {
+        const k = Math.max(0, Math.min(1, (p.poseTime - 0.6) / 0.16));
+        set('spine', -0.05 + 0.42 * k);
+        set('chest', 0.05, 0.25 - 0.3 * k);
+        set('shoulderR', -2.45 + 1.5 * k, 0, -0.08);
+        set('elbowR', -0.35 - 0.15 * k);
+        set('shoulderL', -0.5, 0, 0.15);
+        set('elbowL', -0.7);
+        set('hipL', -0.25);
+        set('kneeL', 0.3 + 0.2 * k);
+        set('head', -0.25 + 0.25 * k);
+        break;
+      }
+      case 'taken': {
+        const kick = Math.sin(t * 16);
+        set('root', 0.95);
+        set('shoulderR', -2.5, 0, -0.35 + kick * 0.12);
+        set('shoulderL', -2.3, 0, 0.45);
+        set('elbowR', -0.25);
+        set('elbowL', -0.4);
+        set('hipR', 0.35 + kick * 0.3);
+        set('hipL', 0.35 - kick * 0.3);
+        set('kneeR', 0.5);
+        set('kneeL', 0.7);
+        set('head', -0.5);
+        pose[n] = 0.25 * this.heightOf(p);
         break;
       }
       case 'kneel':

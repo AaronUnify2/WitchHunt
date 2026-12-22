@@ -96,7 +96,7 @@ export function cutsceneLength(cs) {
 }
 
 const STYLES = ['cctv', 'firstPerson', 'sweep', 'black', 'news']; // Dec 21: news (the TV news: keyed cameras cutting between the room and the broadcast)
-const EVENTS = ['line', 'text', 'move', 'pose', 'show', 'hide', 'flare', 'glitch', 'fade', 'emit', 'lookAt', 'shake', 'osd', 'sfx', 'fly', 'beam', 'trail', 'explode', 'caption', 'portal', 'music', 'face', 'spray', 'freeze', 'smear', 'skip', 'underlight', 'burn', 'flash', 'eye', 'fov', 'gaze']; // Dec 21: gaze (the news: a head turned to a point); Dec 18: eye (the opening: Tom wakes in a chair), fov (its close looks); Dec 1: skip, underlight (Night 1's trail cam), burn (the tunnel's sigil); Nov 24: face, spray, freeze, smear (the camcorder's tape); Nov 2026: portal (the cold open's); Session 17: fly, beam, trail and explode, things in the sky; Nov 16: caption (the trailer's)
+const EVENTS = ['line', 'text', 'move', 'pose', 'show', 'hide', 'flare', 'glitch', 'fade', 'emit', 'lookAt', 'shake', 'osd', 'sfx', 'fly', 'beam', 'trail', 'explode', 'caption', 'portal', 'music', 'face', 'spray', 'freeze', 'smear', 'skip', 'underlight', 'burn', 'flash', 'eye', 'fov', 'gaze', 'site']; // Dec 21: site (the opening: Site GZ's lights and trees), gaze (the news: a head turned to a point); Dec 18: eye (the opening: Tom wakes in a chair), fov (its close looks); Dec 1: skip, underlight (Night 1's trail cam), burn (the tunnel's sigil); Nov 24: face, spray, freeze, smear (the camcorder's tape); Nov 2026: portal (the cold open's); Session 17: fly, beam, trail and explode, things in the sky; Nov 16: caption (the trailer's)
 
 // Checks the cutscenes file: unique ids, known styles, looks and events,
 // lines that exist, actors that exist. Returns a list of problems.
@@ -116,7 +116,7 @@ export function validateCutscenes(list, { looks, lineIds }) {
     for (const e of cs.tracks ?? []) {
       if (!EVENTS.includes(e.do)) problems.push(`${id}: unknown event ${e.do}`);
       if (e.do === 'line' && !lineIds.has(e.line)) problems.push(`${id}: no dialogue line ${e.line}`);
-      if (['move', 'pose', 'show', 'hide', 'flare', 'fly', 'trail', 'portal', 'underlight'].includes(e.do) && !actors.has(e.actor)) problems.push(`${id}: no actor ${e.actor}`);
+      if (['move', 'pose', 'show', 'hide', 'flare', 'fly', 'trail', 'portal', 'underlight', 'site'].includes(e.do) && !actors.has(e.actor)) problems.push(`${id}: no actor ${e.actor}`);
       if (e.do === 'beam' && !(actors.has(e.from) && actors.has(e.to))) problems.push(`${id}: a beam between actors it hasn't got`);
       if (e.do === 'face' && !actors.has(e.actor)) problems.push(`${id}: no actor ${e.actor}`);
       if (e.do === 'lookAt' && e.actor && !actors.has(e.actor)) problems.push(`${id}: looks at no actor ${e.actor}`);

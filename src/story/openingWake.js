@@ -35,7 +35,21 @@ export function wakeAnchors(cabin, floorY, groundAt) {
 }
 
 // The lines that play as it ends: Ellen's instruction always; her wake-up line first if it was skipped before
-// she'd said it. heard: the dialogue's heard ids (a Set).
+// she'd said it (Dec 21: the scene says it in four parts, day1.01a to d). heard: the dialogue's heard ids (a Set).
 export function linesAtEnd(skipped, heard) {
-  return skipped && !heard?.has('day1.01') ? ['day1.01', 'day1.02'] : ['day1.02'];
+  return skipped && !heard?.has('day1.01') && !heard?.has('day1.01d') ? ['day1.01', 'day1.02'] : ['day1.02'];
+}
+
+// Dec 21 (no fade as it ends): where the scene leaves them, for the station's own figures to stand in the same places:
+// [Ellen in her chair, turned to Tom; Wyatt and Junie on their feet by the wall], each { x, z, facing, pose }.
+// scene: the cutscene's data (its last moves are the kids' places); tom: { x, z }.
+export function openingSpots(cabin, scene, tom) {
+  const chair = cabin.chair ?? { x: cabin.desk.x, z: cabin.desk.z + 0.75 };
+  const toTom = (p) => Math.atan2(tom.x - p.x, tom.z - p.z);
+  const kid = (id) => {
+    const to = scene.tracks.filter((e) => e.do === 'move' && e.actor === id).pop().to;
+    const p = { x: cabin.x + to[0], z: cabin.z - to[2] };
+    return { ...p, facing: toTom(p), pose: 'stand' };
+  };
+  return [{ x: chair.x, z: chair.z, facing: toTom(chair), pose: 'chair' }, kid('wyatt'), kid('junie')];
 }

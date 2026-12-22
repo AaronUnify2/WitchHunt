@@ -1137,3 +1137,12 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - Wyatt (battery not fitted): "The fence box is just inside the gate, Dad. East side, on the fence."
 - Wyatt (fence not patched): "The east fence is still down, Dad. The ledger's on the desk. They'll walk right in tonight."
 - Junie (after the battery): "Dad? Can you come inside for a minute?"
+## Round 127 (Dec 22: the opening's upgrade; New Run, don't skip)
+
+- [ ] **Ground Zero:** do the four cameras read at once? Is it clear the power's off and the ring isn't?
+- [ ] **The trees:** does the last shot land? Long enough, or a beat too long?
+- [ ] **The voice on the radio:** can you tell it's not him the second time, from the slow typing and lower blips alone?
+- [ ] **Ellen** lifts the microphone, doesn't answer, switches it off. Clear?
+- [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
+- [ ] **Skip** at either scene: nothing missed, nobody out of place.
+
