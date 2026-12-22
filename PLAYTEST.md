@@ -1163,6 +1163,39 @@ All five of your picks from docs/TEXT_AUDIT.md, and three times the shield and f
 - [ ] **RB** passes a gun with no ammunition; the weapon cross still has it.
 - [ ] **The shield and flit:** 90 seconds of shield, or 15 flits, from a full battery. Enough now? Too much?
 
+## Round 137: Part Two, start to end (Dec 22)
+
+It plays straight on from the Western. **To skip Part One:** debug menu, Story, "Continue story: Junie home". Each beat below has its own start there too.
+All in one go it's about an hour. Take notes on the whole thing; nothing here needs an answer on its own.
+
+**The fence, and the ship**
+- [ ] **PART TWO** comes up once the Western's done. Four of these in the whole game now. Right moment?
+- [ ] **The small cell** goes in the fence box, then Ellen asks for another. Did you know where to go?
+- [ ] **Up in the beam:** the quad first, then you.
+- [ ] **The guard on the first deck** has a shield and flits at you. Did you know what you were about to get? Is he too much with the pistol?
+- [ ] **The wristband:** walk over it. LB to raise the shield, LB with the stick forward to flit. Was the glow and "LB" enough to work it out?
+- [ ] **Dying aboard** puts you back with the band on, or at the core. Right places?
+- [ ] **The elite** comes when you pull the core. The shield bursts first, then he can be hurt. Fair? Long enough? Worth being afraid of?
+- [ ] **Out on the quad**, with their terminal hitched behind.
+
+**The terminal**
+- [ ] **What you kill** comes to your wrist as light: into the shield, and once that's full, towards an upgrade (the thin white line). Did you notice it without being told?
+- [ ] **Stand it up in the yard** (hold X), then pick one: the hook, a better shield, a better flit. The bar pulses when you can afford something.
+- [ ] **The hook:** LB with the stick back, looking at a tree or post; a glint marks what it'll catch.
+- [ ] **How fast it comes in:** one upgrade by the time the night starts, was the aim.
+
+**The mega night**
+- [ ] **The core goes in the fence** and the valley lights up, and she sees it. Does it feel like a mistake?
+- [ ] **Eight waves.** Is it far harder than any night before it? Too hard?
+- [ ] **The riot dead** (shot from the front does nothing much), **the throwers, the Hollows** (they won't stay down). Each comes alone first. Did you work each one out?
+- [ ] **The fence** burns down as they hit it, and the light in the valley goes with it. When did yours go?
+- [ ] **The Pile:** no charges, no weak spot. The more bodies on it, the less each shot does. Did you work out to thin it first? Does it drag on?
+- [ ] **Dawn**, Ellen, PART THREE.
+
+**After it, if you want to go on**
+- [ ] **The Mothman at home:** she comes out of the trees and calls him down.
+- [ ] **The cave:** she's stood over him, and he gets up again. A better last fight?
+
 ## Round 136: the trail cams (Dec 22)
 
 All three wait on D-pad down when they come up; then they're on the ledger's Monitors page. Or: debug menu, Cutscenes.
