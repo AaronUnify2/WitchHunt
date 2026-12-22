@@ -11,7 +11,7 @@ They go together, and hold for everything from here on:
 
 (An affordance: the thing itself shows what it's for. A light left on, a lid ajar, a glow, a sound, a hand reaching for it.)
 Before adding a prompt, a toast, a banner or a line that explains something: can the world show it? If not, can the mechanic change so
-that it can? Part One is being audited against them.
+that it can? Part One's audit against them: docs/TEXT_AUDIT.md (Aaron's picks open).
 
 ## How to use this doc
 

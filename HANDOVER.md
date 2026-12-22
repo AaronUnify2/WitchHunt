@@ -14,7 +14,8 @@ at the tunnel open for ammunition (`world/RoadNorth.js`, saved). **The night mus
 **Tom's hands** (round 133, #1023-1025; `player/hands.js`, `Arms.js`, `config.viewModel.hands`): new proportions, the thumb closes on what's
 held (`wrapThumb`), every hold re-posed so no wrist bends past 60 degrees held or aimed (`gunInHand.test.js` keeps it so); a weapon can have its
 own elbows (`elbows`, `elbowsAim`).
-**Next numbers: OPEN_QUESTIONS #1026, PLAYTEST round 134.** Main is still at the build before these notes: Aaron asked to wait before pushing.
+**Part One's text audit** (docs/TEXT_AUDIT.md): 34 cuts, shorter objectives, six things to show instead, six mechanics to change. **Nothing built: his five picks are open.**
+**Next numbers: OPEN_QUESTIONS #1027, PLAYTEST round 134.** Main is still at the build before these notes: Aaron asked to wait before pushing.
 
 ## Before that: the first notes from Aaron's big play-test (Dec 22)
 

@@ -196,6 +196,7 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 1023 | **What was wrong with his hands.** | Mostly the wrists: some bent 60 to 100 degrees (the saw's left hand looked back to front), and the hand ran on past its own wrist. Now 30 to 55 on every weapon, held or aimed. Fingers a touch shorter and thicker, less spread; the thumb closes on what he holds; slimmer cuffs. | `src/player/hands.js`; `config.viewModel.hands` |
 | 1024 | **The bolt.** | He takes the knob between finger and thumb, the rest of his hand curled. It was an open palm. | `holds.rifle.bolt` |
 | 1025 | **The weapons themselves haven't moved.** | Only the hands and arms changed, so the sights, the recoil and where each gun sits are as you tuned them. | `config.viewModel` |
+| 1026 | **Open: Part One's text, against your two rules.** | Five picks at the bottom of docs/TEXT_AUDIT.md: the cuts, the shorter objectives, what to show instead, the witch before the checkpoint, five smaller mechanics. Nothing built. | docs/TEXT_AUDIT.md |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 
