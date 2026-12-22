@@ -1165,8 +1165,8 @@ All five of your picks from docs/TEXT_AUDIT.md, and three times the shield and f
 
 ## Round 137: Part Two, start to end (Dec 22)
 
-It plays straight on from the Western. **To skip Part One:** debug menu, Story, "Continue story: Junie home". Each beat below has its own start there too.
-All in one go it's about an hour. Take notes on the whole thing; nothing here needs an answer on its own.
+It plays straight on from the Western. **To skip Part One:** debug menu, Story, "Continue story": "Junie taken" is where
+Part Two starts, and "The fence" is where the new things start. Each beat below has its own start there too. Take notes on the whole thing; nothing here needs an answer on its own.
 
 **The fence, and the ship**
 - [ ] **PART TWO** comes up once the Western's done. Four of these in the whole game now. Right moment?
