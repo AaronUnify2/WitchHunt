@@ -102,6 +102,7 @@ import { FamilyPlot } from '../encounters/FamilyPlot.js'; // Nov 24: the Pruitts
 import { Tunnel } from '../encounters/Tunnel.js';
 import { Pile } from '../ai/Pile.js';
 import { SiegePile } from '../ai/SiegePile.js';
+import { Gloom } from '../render/gloom.js';
 import { PileRenderer } from '../render/PileRenderer.js';
 import { WitchRenderer } from '../render/WitchRenderer.js'; // Dec 1: the witch waiting at the tunnel
 import { ClearingWatch } from './clearingCheckpoints.js'; // Dec 1: a save as Tom comes into a clearing
@@ -868,18 +869,19 @@ export class Game {
       explosives: this.explosives,
       quad: this.quad,
       dialogue: this.dialogue,
-      makeView: (pile) => new PileRenderer(pile, { scene: this.scene, zombieCfg: this.cfg.zombies, share: this.combat.zombieRenderer, ground: this.world.ground, camera: () => this.player.position }),
+      makeView: (pile) => new PileRenderer(pile, { scene: this.scene, ground: this.world.ground }),
     });
     // Dec 22: the mega night's, out of the trees at home and through the fence (ai/SiegePile.js).
     this.siegePile = new SiegePile(this.cfg, this.bus, {
       ground: this.world.ground, player: this.player, combat: this.combat, explosives: this.explosives, station: this.station, clearing: this.clearing, quads: [this.quad, this.alienQuad],
-      makeView: (pile) => new PileRenderer(pile, { scene: this.scene, zombieCfg: this.cfg.zombies, share: this.combat.zombieRenderer, ground: this.world.ground, camera: () => this.player.position }),
+      makeView: (pile) => new PileRenderer(pile, { scene: this.scene, ground: this.world.ground }),
     });
     this.alienShield.releases.push(() => this.siegePile.tearOut());
     this.tunnel = new Tunnel(this.cfg, this.bus); // Nov 25 (Aaron): Day 3, the caved-in tunnel on the road north
     this.tunnel.init({
       world: this.world, player: this.player, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, demo: this.demo, pile: this.pile,
       weapons: this.combat.weapons,
+      makeGloom: () => new Gloom(this.cfg.tunnel.gloom, { scene: this.scene, sky: this.sky, ground: this.world.ground }),
       // Dec 1: the witch waiting on the tunnel's rubble (her own renderer: the game's witch is in her hut by day).
       makeWitch: () => {
         const r = new WitchRenderer(this.cfg.witch.look, this.rng.fork('tunnel-witch'));

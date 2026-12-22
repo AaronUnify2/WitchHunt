@@ -140,6 +140,7 @@ export class Pile {
     this.z = z;
     this.home = { x, z };
     this.facing = facing;
+    this.face = Math.atan2(this.player.position.x - x, this.player.position.z - z);
     this.bodies = c.bodies;
     this.magic = c.magic;
     this.phase = 'emerge';
@@ -319,6 +320,7 @@ export class Pile {
         this.updateRam(dt);
       }
     }
+    if (this.alive) this.turnFace(dt);
     this.updateFlying(dt);
     this.loose = this.loose.filter((z) => z.active && z.pileOwner === this);
     this.rebuildTargets();
@@ -1071,16 +1073,14 @@ export class Pile {
   // The charge surfaces on the side facing Tom.
   // The charge surfaces off to one side of its face (Nov 25: clear of the eyes), facing Tom.
   chargeSpot() {
-    const p = this.player.position;
-    const a = Math.atan2(p.x - this.x, p.z - this.z) + 0.95 + Math.sin(this.t * 0.7) * 0.25;
+    const a = this.face + 0.95 + Math.sin(this.t * 0.7) * 0.25;
     const r = this.coreRadius + 0.15;
     return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r, a };
   }
 
   // Dec 9: the bonus charge, on the side facing him (the other side of its face from the timed one's).
   bonusSpot() {
-    const p = this.player.position;
-    const a = Math.atan2(p.x - this.x, p.z - this.z) - (this.cfg.bonus?.angle ?? 0.6);
+    const a = this.face - (this.cfg.bonus?.angle ?? 0.6);
     const r = this.coreRadius + 0.15;
     return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r, a };
   }
@@ -1091,33 +1091,33 @@ export class Pile {
     return this.radius * (this.cfg.look.coreScale ?? 0.8);
   }
 
-  // How high its legs hold it off the ground (Nov 25, Aaron's concept art: four great legs carrying the mass), less
-  // as it shrinks, none while it's still coming up.
+  // How high the people under it hold it off the ground (Dec 22, his pick: no great legs, they carry it), a little less as
+  // it shrinks, none while it's still coming up, or once there's nobody left to (it drags itself, by its tendrils).
   get raise() {
-    const L = this.cfg.legs;
-    if (!L) return 0;
-    return L.raise * (0.45 + 0.55 * (this.radius / this.cfg.radius)) * this.risen;
+    return this.cfg.carry.raise * (0.6 + 0.4 * (this.radius / this.cfg.radius)) * Math.min(1, this.bodies / 3) * this.risen;
   }
 
-  // Where each eye sits on its face (Nov 25, the artist's rendition: a cluster, front and centre, toward Tom):
-  // fills `out` with { x, y, z } (y above the ground there), from config.pile.seams.cluster [angle radians, height].
-  eyeSpots(out = []) {
+  // Its face comes round to him, `turn` radians a second at most: the wound, its eyes and its charges are on it.
+  turnFace(dt) {
     const p = this.player.position;
-    const face = Math.atan2(p.x - this.x, p.z - this.z);
-    const R = this.coreRadius + 0.04;
+    const d = Math.atan2(p.x - this.x, p.z - this.z) - this.face;
+    const off = Math.atan2(Math.sin(d), Math.cos(d));
+    this.face += Math.max(-this.cfg.turn * dt, Math.min(this.cfg.turn * dt, off));
+  }
+
+  // Where each eye sits in the wound (Dec 22: where they were sculpted, config.pile.seams.at): fills `out` with
+  // { x, y, z } (y above the ground there).
+  eyeSpots(out = []) {
+    const k = this.radius / this.cfg.radius;
     const g = this.ground?.heightAt?.(this.x, this.z) ?? 0;
-    const cl = this.cfg.seams.cluster;
-    for (let i = 0; i < this.seams.length; i++) {
-      const [da, h] = cl[i % cl.length];
-      const a = face + da;
-      // On its round: further round is further back, and higher up is further in (its meat's squashed sphere).
-      const up = Math.max(-0.95, Math.min(0.95, (h - 0.85) / 0.68));
-      const k = Math.cos(da * 0.6) * Math.sqrt(1 - up * up);
+    const sin = Math.sin(this.face) * k;
+    const cos = Math.cos(this.face) * k;
+    this.cfg.seams.at.forEach(([x, y, z], i) => {
       out[i] ??= { x: 0, y: 0, z: 0 };
-      out[i].x = this.x + Math.sin(a) * R * k;
-      out[i].z = this.z + Math.cos(a) * R * k;
-      out[i].y = g + this.air + this.raise + this.radius * h;
-    }
+      out[i].x = this.x + x * cos + z * sin;
+      out[i].z = this.z + z * cos - x * sin;
+      out[i].y = g + this.air + this.raise + y * k;
+    });
     return out;
   }
 
@@ -1130,7 +1130,7 @@ export class Pile {
     const m = this.mass;
     m.x = this.x;
     m.z = this.z;
-    m.y = g + this.air + this.raise * 0.6; // (its legs hold it up: under it, shots go between them)
+    m.y = g + this.air + this.raise * 0.6; // (held up off the road)
     m.hitRadius = this.coreRadius;
     m.height = r * 1.9;
     m.fullHeight = m.height;
@@ -1152,8 +1152,6 @@ export class Pile {
       T.push(bc);
     }
     if (this.cycle === 'reel') {
-      const p = this.player.position;
-      const face = Math.atan2(p.x - this.x, p.z - this.z);
       const spots = this.eyeSpots(this.eyeAt ??= []);
       this.seams.forEach((s, i) => {
         s.x = spots[i].x;

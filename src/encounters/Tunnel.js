@@ -37,11 +37,13 @@ export class Tunnel {
   }
 
   // ctx: { world, player, progress, dialogue, subtitles, cutscenes, clock, demo, pile (ai/Pile.js),
-  // makeWitch? () => { place(x, y, z, facing), hide(), update(dt) }, weapons? (extraTargets) }.
+  // makeWitch? () => { place(x, y, z, facing), hide(), update(dt) }, makeGloom? () => render/gloom.js's Gloom,
+  // weapons? (extraTargets) }.
   init(ctx) {
     Object.assign(this, ctx);
     // Dec 1: the waiting witch, a target only so a shot can bring the cutscene on.
     this.witchView = this.makeWitch?.() ?? null;
+    this.gloom = this.makeGloom?.() ?? null; // Dec 22: the dark and the fog that come up with the Pile, and the lamp behind it
     this.witchTarget = { alive: true, targetable: false, hitRadius: 0.45, height: 2.3, headBottom: 1.95, headRadius: 0.2, facing: Math.PI, x: 0, y: 0, z: 0, noAssist: true, takeHit: () => { this.provoked = true; return false; } };
     this.weapons?.extraTargets?.push(this.witchTarget);
     this.unsub = [
@@ -58,6 +60,7 @@ export class Tunnel {
     this.provoked = false;
     this.hideWitch();
     this.pile?.stop?.();
+    this.gloom?.clear();
   }
 
   // Is the fight on (for the objective)?
@@ -84,6 +87,7 @@ export class Tunnel {
   }
 
   update(dt, playing) {
+    this.updateGloom(dt);
     if (!playing || this.demo?.active) return;
     if (!this.has('night2Done')) return;
     if (!this.has('tunnelCall')) {
@@ -97,6 +101,15 @@ export class Tunnel {
       this.updateSee();
     }
     else if (!this.has('tunnelCleared')) this.updatePile();
+  }
+
+  // Dec 22 (his pick): from the moment it breaks the ground till it's dead. (Through its cutscene too.)
+  updateGloom(dt) {
+    if (!this.gloom || !this.pile) return;
+    const out = this.pile.alive && (this.pile.phase !== 'intro' || this.pile.burst);
+    if (!out && this.gloom.k <= 0) return;
+    this.gloom.update(dt, out, this.barrier);
+    this.pile.lamp = this.gloom.at;
   }
 
   // The Pile: up out of the rubble in front of the barrier as he comes near (again, after a load or a death).
@@ -236,6 +249,7 @@ export class Tunnel {
 
   dispose() {
     for (const off of this.unsub ?? []) off?.();
+    this.gloom?.dispose();
     const i = this.weapons?.extraTargets?.indexOf(this.witchTarget) ?? -1;
     if (i >= 0) this.weapons.extraTargets.splice(i, 1);
   }

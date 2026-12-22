@@ -328,12 +328,32 @@ export class Sky {
       this.fog.far = lerp(this.fog.far, Math.min(w.far, this.fog.far), this.wall);
     }
 
+    // Dec 22: the Pile's gloom at the tunnel (render/gloom.js sets `gloom`: config.tunnel.gloom with k, 0 to 1): the day
+    // goes dark and the fog closes in.
+    const gl = this.gloom?.k > 0 ? this.gloom : null;
+    if (gl) {
+      this.gloomC ??= new THREE.Color();
+      this.fog.color.lerp(this.gloomC.set(gl.air), gl.k);
+      s.horizon.lerp(this.gloomC, gl.k);
+      this.mistColor.lerp(this.gloomC, gl.k);
+      this.mistAmount = lerp(this.mistAmount, gl.mist, gl.k);
+      s.skyTop.lerp(this.gloomC.set(gl.sky), gl.k);
+      this.fog.near = lerp(this.fog.near, Math.min(gl.near, this.fog.near), gl.k);
+      this.fog.far = lerp(this.fog.far, Math.min(gl.far, this.fog.far), gl.k);
+      s.ambient.lerp(this.gloomC.set(gl.tint), gl.k);
+      s.light.lerp(this.gloomC, gl.k);
+    }
+
     this.domeUniforms.uTop.value.copy(s.skyTop);
     this.domeUniforms.uHorizon.value.copy(s.horizon);
     this.ambient.color.copy(s.ambient);
     this.ambient.intensity = lerp(a.ambientIntensity, b.ambientIntensity, t);
     this.light.color.copy(s.light);
     this.light.intensity = lerp(a.lightIntensity, b.lightIntensity, t);
+    if (gl) {
+      this.ambient.intensity *= lerp(1, gl.ambient, gl.k);
+      this.light.intensity *= lerp(1, gl.light, gl.k);
+    }
 
     this.starUniforms.uTime.value = this.time;
     this.starUniforms.uOpacity.value = stars;
@@ -393,7 +413,7 @@ export class Sky {
     const night = this.night;
     const shape = u.uCloudShape.value;
     shape.y = lerp(k.cover.day, k.cover.night, night);
-    shape.w = this.thermal ? 0 : (1 - this.fogNight) * (1 - this.wall);
+    shape.w = this.thermal ? 0 : (1 - this.fogNight) * (1 - this.wall) * (1 - (this.gloom?.k ?? 0));
     const d = this.domeUniforms;
     d.uCloudLook.value.set(lerp(k.cloud.day, k.cloud.night, night), lerp(k.thick.day, k.thick.night, night), 1);
     // The light in their edges: the sun's, strongest when it's low (dawn and dusk); the moon's at night.

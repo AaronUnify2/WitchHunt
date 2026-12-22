@@ -12,12 +12,14 @@
 import * as THREE from 'three';
 
 export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3'];
+export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
+const ALL = [...PEOPLE, ...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
 
 const HEIGHT = 1.7; // metres, as sculpted
 const loaded = new Map(); // id -> { header, arrays, map }
 const built = new Map(); // id -> the body, shared
 
-export async function loadPeople(base = import.meta.env?.BASE_URL ?? '/', ids = PEOPLE) {
+export async function loadPeople(base = import.meta.env?.BASE_URL ?? '/', ids = ALL) {
   await Promise.all(
     ids.map(async (id) => {
       try {
@@ -95,7 +97,7 @@ export function buildPerson(id, { height = HEIGHT } = {}) {
   // Their eyes' openings, for the lids to close over (tools/people/lids.py): each eye's middle, half its width, its tilt,
   // and up and down to its lids; and the lids' colour.
   const lids = header.lids ? { eyes: header.lids.map(([x, y, hw, tilt, up, low]) => [x * k, y * k, hw * k, tilt, up * k, low * k]), tone: header.lidTone } : null;
-  const body = { geometry, joints, inverses, map, lids };
+  const body = { geometry, joints, inverses, map, lids, header };
   built.set(id, body);
   return body;
 }

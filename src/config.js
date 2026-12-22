@@ -6870,7 +6870,12 @@ export const config = {
   // she's a silhouette in the arch from about 50 m).
   // Dec 1: checkpointAt: metres from the barrier that the tunnel saves like a clearing (it isn't one), short of where
   // the witch's cutscene starts (seeAt), so a death at the Pile tries again from there and the cutscene plays again.
-  tunnel: { call: { after: 8 }, talkAt: 130, seeAt: 30, checkpointAt: 70, pileOut: 9, witch: { outFromFace: 0.7, dx: 0, lift: 0.3, lineAt: 55 } }, // pileOut: metres south of the barrier the Pile comes up
+  tunnel: { call: { after: 8 }, talkAt: 130, seeAt: 30, checkpointAt: 70, pileOut: 9, witch: { outFromFace: 0.7, dx: 0, lift: 0.3, lineAt: 55 }, // pileOut: metres south of the barrier the Pile comes up
+    // Dec 22 (his pick, as in his concept art): as it climbs out, the morning goes dark and the fog closes in on the road,
+    // an army lamp burning behind it; it lifts when the Pile dies. seconds: [closing in, lifting]; near, far: the fog
+    // (metres); air, sky: their colours; ambient, light: what's left of the day (x); tint: the day's light; lamp: metres
+    // from the barrier ([x, height, z]), its glow in the fog (metres across), how bright.
+    gloom: { seconds: [5, 9], near: 3, far: 52, air: 0x4e5b65, sky: 0x4a5761, tint: 0x9fb2c0, ambient: 0.68, light: 0.14, mist: 0.6, lamp: { at: [-6.2, 7, -1.2], glow: 17, core: 1.6, bright: 1, color: 0xdfe9f0, blink: 0.08 } } },
   // Nov 25 (Aaron): the Pile, Day 3's fight at the tunnel (ai/Pile.js; render/PileRenderer.js). A first pass, to tune
   // in play. bodies: its size at the start (Aaron: 30); magic: its real health (charges and seams only).
   pile: {
@@ -6934,11 +6939,11 @@ export const config = {
     // hurting Tom playerDamageScale as much (his pick: half); then none for `every` s.
     bonus: { kinds: ['slam', 'grab'], within: 6, angle: 0.6, every: 10, playerDamageScale: 0.5 },
     charge: { beep: [0.6, 0.12], first: 7, every: 22, afterReclaimed: 4, window: 7, hitRadius: 0.42, magic: 20, shedShare: 0.35, blast: { radius: 4.5, damage: 120, playerDamage: 35 } },
-    // Nov 25 (the artist's rendition): six eyes clustered on its face, [angle off facing Tom (radians), height x radius].
-    // Nov 25 (Aaron's concept art, again: a big red eye in the middle, "its heart is vulnerable"): a seventh, its
-    // heart, at the centre of the ring: bigger, red, and worth heart.magicScale times as much.
-    seams: { seconds: 5, hitRadius: 0.3, magicPerDamage: 0.06, count: 7, heart: { index: 6, hitRadius: 0.42, magicScale: 2 },
-      cluster: [[-0.42, 0.98], [0, 1.14], [0.42, 0.98], [-0.42, 0.62], [0, 0.46], [0.42, 0.62], [0, 0.8]] }, // after a blast: the glowing seams (about 10 magic for a full window of rifle fire)
+    // Dec 22 (his concept art, pile-eyes.jpg): five eyes, no two the same size, and its red heart, bigger, worth
+    // heart.magicScale times as much, shut till a charge tears it open. at: [x, y, z, size], metres, where they were
+    // sculpted at its full size (tools/people/pileheap.py's EYES: change both).
+    seams: { seconds: 5, hitRadius: 0.3, magicPerDamage: 0.06, count: 6, heart: { index: 5, hitRadius: 0.42, magicScale: 2 }, // about 10 magic for a full window of rifle fire
+      at: [[0.77, 2.62, 1.9, 0.25], [0.24, 2.28, 2.03, 0.2], [-0.32, 2.14, 2.04, 0.26], [-0.62, 1.7, 1.96, 0.19], [0.02, 1.6, 2.09, 0.28], [0.64, 1.78, 1.97, 0.33]] },
     dynamite: { shed: 4, magic: 6 }, // a stick (or any blast) going off against it
     shed: { distance: [3, 8], spread: 2.2, flight: 0.8, gravity: 18 },
     tendrils: { max: 2, range: 22, reach: 16, drag: 5, points: 4, hitRadius: 0.32 },
@@ -6946,14 +6951,20 @@ export const config = {
     lines: { grab: 'pile.grab.wyatt', emerge: 'pile.emerge.wyatt', charge: 'pile.charge.wyatt', missed: 'pile.missed.wyatt', tendril: 'pile.tendril.wyatt', blast: 'pile.blast.ellen', dead: 'pile.dead.ellen' },
     // Pass 2: the particles' colours ({ r, g, b }, 0..1), and the shakes.
     fx: { blood: { r: 0.2, g: 0.02, b: 0.03 }, dust: { r: 0.42, g: 0.38, b: 0.31 }, rubble: { r: 0.22, g: 0.21, b: 0.2 }, magic: { r: 0.35, g: 1, b: 0.42 }, emergeShake: 0.9, deathShake: 1.3, deathSeconds: 0.9 },
-    // Nov 25 (Aaron: "more resident evil style": flesh, her green in its veins, eyes for its weak spots, more
-    // tendrils). flesh: the core's colours, dark to light; vein: the green in it; idle: tendrils always out.
-    // Nov 25 (Aaron's concept art: the mass carried on four great gnarled legs, like a spider): raise metres off the
-    // ground at full size; reach: how far out past its meat each foot plants (x radius); stride: metres a foot is
-    // left behind before it steps; stepSeconds; thick: the legs' width at the hip.
-    legs: { count: 4, raise: 1.5, reach: 1.35, stride: 2.2, stepSeconds: 0.32, stepHeight: 0.7, thick: 0.5 },
-    look: { spin: 0.6, flesh: [0x1a0406, 0x34080e, 0x4a1016, 0x260a10], vein: 0x5ae860, veinGlow: 0.45, coreLight: 0x6ac860, coreIntensity: 0.7, coreReach: 8,
-      sinew: 0x24120e, sinewGlow: 0x061408, bone: 0xb8ac8a, eye: 0x9a8c56, iris: 0xa8e818, irisDim: 0x3a4a10, irisCore: 0xd8ff50, heartDim: 0x4a0a0a, heartBright: 0xff2a20, heartCore: 0xffa080, dimEyes: 18, dimEye: 0x56621a, pack: 0x46462a, lobe: 0x3e0a10, pupil: 0x060404, idle: 4, eyeTease: 1.5, coreScale: 0.8, eyeShut: 0.35, warn: 0xd8ff60, charge: 0x3e4a2a, chargeLight: 0xff3020 },
+    // Dec 22 (his concept art, pile-eyes.jpg; his pick over the four great legs): the people under it carry it, raise
+    // metres off the road at full size; turn: how fast its face comes round to him (radians a second). haul: the four
+    // tendrils driven into the road round it: angles off its face; reach out past its meat (x radius); height up it they
+    // leave it (metres); stride: metres one's left behind before it's driven in again.
+    carry: { raise: 0.45 },
+    turn: 2.6,
+    haul: { angles: [0.72, -0.8, 1.95, -2.05], reach: 0.95, height: 1.5, stride: 2.0, stepSeconds: 0.42, stepHeight: 0.9, thick: 0.15 },
+    // Its look (render/pileParts.js). flesh: the meat, dark to light; glow, eyesLight: its eyes' green on itself; hollow:
+    // in its wound; pool: on the road; lampLight: the lamp behind it, along its edges (config.tunnel.gloom); idle:
+    // tendrils always waving; eyeOpen, eyeBright: between blasts (0..1).
+    look: { spin: 0.6, flesh: [0x1a0406, 0x34080e, 0x4a1016, 0x260a10], glow: 0x5cd02c, eyesLight: 0.9, hollow: 1.6, pool: { color: 0x78c81e, red: 0xff3018, size: 2.6, glow: 0.2 }, lampLight: 0.9, lamp: 0xdfe8ee,
+      coreLight: 0x86d23c, coreIntensity: 0.8, coreReach: 8, sinew: 0x2b1a10, sinewLight: 0x5c4024, bone: 0xcabd9a,
+      iris: 0xb8e020, irisCore: 0xf0ff70, irisRim: 0x4c7a08, pupil: 0x050604, lid: 0x2c090a, heartDim: 0x5a0606, heartBright: 0xff2a18, heartCore: 0xffa070,
+      idle: 4, eyeTease: 1.5, coreScale: 0.8, eyeOpen: 0.86, eyeBright: 0.72, warn: 0xd8ff60, charge: 0x3e4a2a, chargeLight: 0xff3020 },
   },
 
   // The mega night's Pile (Dec 22; docs/PART_TWO_PLAN.md; ai/SiegePile.js): only what differs from config.pile, which
@@ -6986,9 +6997,8 @@ export const config = {
     fx: { emergeShake: 0.45, scrap: { r: 0.13, g: 0.1, b: 0.08 }, hit: { scraps: 18, scrapSpeed: 3.2, spray: 30, spraySpeed: 5.5, out: 0.7 } },
     look: {
       light: false, // (no light of its own: a new one recompiles every shader)
-      // Its heart, as it's stripped: how much bigger and brighter; the red in the meat round it, the glow in front of it
-      // and on the ground under it (all unlit).
-      heart: { grow: 0.6, flesh: 0x8c0c08, glow: 0xff3018, glowSize: 5, haloGlow: 0.55, ground: 3.4, groundGlow: 0.5 },
+      // Its heart, as it's stripped: how much bigger; the red in the meat round it.
+      heart: { grow: 0.35, flesh: 0x8c0c08 },
       heartCore: 0xff6c34,
     },
   },
