@@ -34,10 +34,12 @@ const FRAGMENT = /* glsl */ `
     // nothing at its outline (where the surface turns side-on), so the
     // cone's walls never show as hard edges.
     float facing = abs(dot(normalize(vNormal), normalize(vView)));
-    float along = smoothstep(0.0, 0.15, vAlong) * pow(1.0 - vAlong, 1.6);
+    float along = smoothstep(0.0, 0.15, vAlong) * pow(max(0.0, 1.0 - vAlong), 1.6);
     float near = smoothstep(uNear.x, uNear.y, vDist);
     float a = uAmount * along * near * pow(facing, 2.0);
-    if (a < 0.002) discard;
+    // Dec 22: this way round, so a pixel that isn't a number goes too. From some spots one did come out so
+    // (seen in the software renderer; why isn't pinned down), and the bloom spread it over the whole screen: black.
+    if (!(a >= 0.002)) discard;
     gl_FragColor = vec4(uColor, a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
