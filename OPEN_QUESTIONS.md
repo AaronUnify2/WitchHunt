@@ -132,6 +132,16 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 969 | **The clock at Ground Zero.** | The cameras' clock runs in real seconds from 02:06, so test forty-one fails inside half a minute. | `opening.coldOpen` `hour` |
 | 970 | **Ellen's phone.** | It stays off its hook on the comms desk for the whole game. | `render/stationInterior.js` |
 | 971 | **The alert on the monitors.** | It stays up after Tom stands, until the view from the tower ends. | `opening.wake`'s `station:crawl` `keep` |
+| 972 | **"Mom" in Part Two too.** | The words pass was for Part One, but five lines after Junie's taken still said Mum or torch: changed to match (your own news line has "Mom!"). | `dialogue.json` |
+| 973 | **The volumes stop at 100%.** | 100% is the level you've tuned by ear; the settings only turn things down. | `core/settings.js` |
+| 974 | **Quitting in the opening.** | Day 1 and Night 1 still don't save where you stand; Quit to menu says which place Continue goes back to, and takes a second press. | `Game.quitPlace` |
+| 975 | **A retry's rounds.** | At least 10 for the rifle and 6 for the shotgun, if he's carrying them. | `config.save.retryAmmo` |
+| 976 | **Giving up a run.** | New Run, Skip intro and B on the death screen each take a second press. | `StartScreen.activate`, `RunEndScreen.update` |
+| 977 | **The turret pad's words.** | "A turret would go here, if there were one to be had": it no longer names the Car Armory. | `Station.js` |
+| 978 | **"Hold X" let go of.** | With that option on, X again, a hit or walking off stops it. Tapping free of a snare is still tapping. | `core/inputAssist.js` |
+| 979 | **Walking turns the view.** | 105 degrees a second at full stick, slower while aiming, and the sidestep drops to a third. Off on the quad and the vehicles. | `config.input.assist.steer` |
+| 980 | **Junie's line when he's hurt.** | Once a run, under 25 health for two seconds, away from home. Ellen's: under 40 as he comes in, once a day. | `config.hurtLines` |
+| 981 | **The goal's box is narrower.** | A quarter of the screen, so it never touches the messages in the middle. | `.objective-banner` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 

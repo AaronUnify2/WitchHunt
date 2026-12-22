@@ -39,7 +39,7 @@ A snapshot for redesigning the mid-game and end-game: what a run is today, what'
 
 ### A run today
 
-1. **The menu** over a live CCTV feed of the station gate: Continue, New Run, Skip intro (once the opening's been seen on this device). Modifiers and Settings are greyed out.
+1. **The menu** over a live CCTV feed of the station gate: Continue, New Run, Skip intro (once the opening's been seen on this device). Settings and Controls (Dec 22). Modifiers is greyed out.
 2. **The opening** (Day 1, can't be failed): the Ground Zero cold open; Tom wakes in the comms room; the tower (the UFO hanging far south, then zipping off; the campsite's smoke); the campsite (the camcorder, the shotgun, the first wave, the first battery); home (patch the fence, fit the battery, Junie's talk).
 3. **Night 1**, the first defence: 9 zombies in three overlapping waves at the fence; the rifle on the tower or the shotgun at the fence; camera six's clip of the witch planting at the Pruitts' storm shelter; a fade to dawn.
 4. **Day 2 onward**, the rest of the opening cluster: the gas station (the forecourt pack, the first mutant, Earl's note, the scanner, the witch at the treeline, Earl's quad bike) → the storm shelter (12 dead and Earl holding the hatch, the sigil, Earl's keys, the room below, the diary and the tapes; a stop at home on the ride back) → the safe opens (the hunting rifle, empty; Ellen's call to adventure) → the military outpost (waves of army dead, helmets, the gun pit's rounds and machine gun, the generator and its floodlights, the barricade's peak, the compound's beetles, the Mothman's container C-7, the resin body, the armoury's charge, the field report and manifest, the dogfight through the scope from the watchtower) → the checkpoint opens.
@@ -118,6 +118,23 @@ Everything past the cordon. **Redesigned with Aaron on Nov 8** as one story spin
 - **Optional seeded encounters** (Nov 8), each giving a killdozer part: the moonshiners' holler, the railway cutting, the sawmill, the mineshaft, Milo's barn designed *(all five built, Sessions 26-31)*; the Flatwoods landing, the National Guard convoy, the Men in Black listening post and the Headless Horseman bridge named only. The 1903 railway line on every map *(built, Session 21, with the road north and the cave's brush; the optional encounters are dealt and placed as placeholders)*.
 - **The systems they need:** a fixed story spine on the map *(built, Session 21)*; the interior system *(built, Session 21)*; Men in Black and alien AI; the Mothman (two fights) and Bigfoot; the Caller as a voice only; the place beyond and the realm of stories (procedural); new zombie types (the Hollow, the Screamer, the Hanged); giant moths; the railroad spike maul, the chainsaw and its workbench, dynamite, the wire cutters; set-piece rides (the mineshaft's turret cart); the garage and Sheriff's upgrades; one power unit for the fence and the alien quad; the healing pool, the loadout and tool belt, ammo types on B, inspect cards for special items; the classified documents (outlined, unwritten); sigil grounds' dressing.
 - **Late-game meta:** modifiers, achievements, the final HUD and menus.
+
+### The Part One pass (Dec 22, 2026)
+
+*Aaron asked for a big evaluation of Part One and a long list of small improvements he needn't be asked about; he approved all 84 (`docs/PART_ONE_AUDIT.md`, ticked there with the reason for each). What's true now that wasn't:*
+
+- **Moving:** one stride drives the view, the gun in view, the sound of his boots and the dip of a landing (`player/stride.js`), so they can't drift apart; what's under him sets the sound (`player/footing.js`). A sprint opens the view a little. A stamina line shows only while it's in use.
+- **Fighting:** a press just before a gun's ready still counts (`weapons.buffer`). The aim cancels a one-by-one reload. The crosshair is as wide as the shot. A red arc points at whatever hit him, redder for a worse hit, greyer if the armour took it. A helmet's hit marks grey. The shovel rings and stops on what it hits. Heal and reload are offered when they're needed. The controller rumbles (`core/Rumble.js`).
+- **The dead:** a swing, a mutant's or the Pile's wind-up can be heard before it lands. One that's shot by an unseen Tom comes for him. They step into a blow, and can't reach through a wall. They get up out of the ground in the outpost's waves.
+- **Nights:** a broken panel is named on screen ("WEST FENCE DOWN") and heard further off; the dead at a fence keep time with their own claws.
+- **The quad:** RT gas, LT brake then reverse (the stick still works), a lean, dust and a wider view with speed. Its controls are told twice, then not.
+- **Saving:** a retry starts with at least 50 health and a few rounds for the guns he carries (`save.retryAmmo`). Anything that wipes a run takes a second press. Losing the controller, or switching apps, pauses the game and its sound. In the opening the pause menu's **Quit to menu** says which place Continue goes back to.
+- **The map** shows only the opening's places till Tom crosses the cordon (`mapScreen.nearMargin`).
+- **Words:** American throughout (flashlight, hood, trunk, Mom); "the dead", never zombies, in anything the player reads outside the demo; no goal names what he hasn't seen; button names are what's in his hands (`ui/buttonWords.js`; write prompts for the controller, it turns them into keys).
+- **The family** notice when he's badly hurt (`story/HurtLines.js`), and have something to say at home on Night 1, after the witch, after Earl and after Night 2.
+- **Settings** (`core/settings.js`, kept on the device) and a **Controls** page (`ui/ControlsPage.js`), from the pause menu and the main menu. Five **one-handed options**, all off by default: aim pressed on and off; a "Hold X" that carries on once it's started; sprint by itself; the trigger held for shot after shot; walking turns the view. They sit in the input, not in each system (`core/inputAssist.js`).
+- **The screen:** one column at the top middle for alarms and messages, the goal on the left, the map and the time of day on the right; subtitles stand above the health and the pack.
+- **Sound:** one mix with a limiter, far sounds duller, the music and forest dip under talk (`audio/Mixer.js`).
 
 ## Core loop
 
@@ -2021,7 +2038,7 @@ The first 20 minutes teach through the radio and the world, not pop-ups. Only co
 ### Main menu
 
 - The pixel-font title over a live, slow CCTV feed of the forest at night.
-- **New Run**, **Continue** (if a save exists), **Modifiers**, **Settings**, **Quit**.
+- **New Run**, **Continue** (if a save exists), **Modifiers**, **Settings**, **Controls** (Dec 22). (No Quit: it's a browser tab.)
 - **Demo** *(Aaron, Session 22; built)*: see "Demo mode" below.
 
 ### Demo mode (a marketing tool: "if it runs in demo mode, it'll run on your device")
@@ -2076,7 +2093,7 @@ After the first run, **Skip intro** starts at Dawn 1 with the tutorial done (fen
 ### As built (M9.2, Session 15)
 
 `story/FirstDay.js`, agreed with Aaron (my recommendations; OPEN_QUESTIONS #185-197):
-- **The menu:** the title over a looping grey CCTV feed from the station gate; New Run, Continue, Skip intro (once the opening's been seen on the device), Modifiers and Settings greyed out until M16 and Session 49; no Quit (a browser tab).
+- **The menu:** the title over a looping grey CCTV feed from the station gate; New Run, Continue, Skip intro (once the opening's been seen on the device), Settings and Controls (Dec 22), Modifiers greyed out until M16; no Quit (a browser tab).
 - **The opening:** the cold open, then Tom wakes in the comms room facing Ellen (from black), lines 1-2.
 - **The tower:** the first climb on Day 1; far south, the UFO itself hangs at the edge of sight for about 2 s, then zips off up and away (Session 25, Aaron: it was a blinking red light); the pan to the smoke over the campsite; lines 3-4.
 - **Day 1 can't fail** (a 20% health floor, the day only) and **its clock holds at 17:00** until nightfall: Session 15b, once the battery's fitted, the torn fence patched and Junie's had her word (or 60 s), the day fades to dusk (`day1.nightfall`). Draft nudge lines (`day1.nudge.*`) if Tom seems stuck.
@@ -2123,7 +2140,7 @@ Console style (mockup: the "Witch Hunt HUD" design canvas). Nothing in boxed pan
 | --- | --- |
 | Top left | Night number and clock; zombie level as five pips (one per active sigil) |
 | Top centre | Station-under-attack banner with a direction arrow (only during an alarm) |
-| Top right | Round minimap with fog of war and a north marker |
+| Top right | Round minimap with fog of war and a north marker; the time of day and how long till dusk or dawn under it (Dec 22) |
 | Centre | Small crosshair; interaction prompts below it (controller glyph with a hold-progress ring) |
 | Bottom left | Health (10 segments), three slim colour-coded armour bars, stealth eye icon when hidden |
 | Bottom centre | Subtitles: speaker name above, line on a dark strip |
