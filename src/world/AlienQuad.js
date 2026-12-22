@@ -238,12 +238,6 @@ export class AlienQuad extends Quad {
     this.lampTouched = false;
     this.setLamp(this.daylight < this.qc.headlamp.autoBelow);
     this.fireTimer = 0.25; // the press that got him on doesn't fire
-    const pad = this.device !== 'keyboardMouse';
-    this.combat.hud?.pickup?.(
-      pad
-        ? 'The alien quad: left stick to ride, RT plasma, hold LT to charge an orb, L3 or A to boost, hold X (slow) to get off.'
-        : 'The alien quad: WASD to ride, left mouse plasma, hold right mouse to charge an orb, Shift or Space to boost, hold E (slow) to get off.',
-    );
     this.bus.emit('alienQuad:mounted');
   }
 

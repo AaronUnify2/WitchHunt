@@ -489,7 +489,7 @@ export class Station {
     const p = this.sc.power;
     if ((z.zapReady ?? 0) > this.time) return;
     z.zapReady = this.time + p.zapCooldown;
-    this.state.drain(p.zapCost);
+    this.state.drain(p.zapCost * (this.zapScale ?? 1)); // (the mega night's cost more: encounters/MegaNight.js)
     const at = { x: (z.x + z.viaX) / 2, y: z.y + 1.2, z: (z.z + z.viaZ) / 2 };
     // From the far side of the wire, so the jolt throws it back.
     const from = { x: z.viaX * 2 - z.x, z: z.viaZ * 2 - z.z };

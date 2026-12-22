@@ -100,6 +100,7 @@ export class MegaNight {
     this.wait = 0;
     this.kin = []; // what's been sent
     this.told = null;
+    if (this.station) this.station.zapScale = 1;
     this.siegeDead?.clear?.();
     this.siegePile?.stop?.();
     if (!this.has('megaNightDone')) this.progress?.setFlag('megaNightStarted', false);
@@ -190,6 +191,7 @@ export class MegaNight {
     this.kin = [];
     this.set('megaNightStarted');
     if (this.clock?.phase !== 'night') this.skipToNight?.();
+    if (this.station) this.station.zapScale = this.mc.zapCost;
     this.bus.emit('mega:started');
   }
 
@@ -310,6 +312,7 @@ export class MegaNight {
   finish() {
     if (this.state !== 'night') return;
     this.state = 'done';
+    this.station.zapScale = 1;
     this.set('megaNightDone');
     this.siegeDead?.clear?.();
     this.siegePile?.stop?.();
