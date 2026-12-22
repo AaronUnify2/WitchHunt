@@ -933,6 +933,8 @@ Hand-built set pieces placed by the map generator. The campsite, gas station, st
 
 ### The story spine after the outpost (Aaron, Nov 8)
 
+*Dec 22: beats 6 to 10 have a new order, planned with Aaron and not built yet: docs/PART_TWO_PLAN.md. Below is the order the game has now.*
+
 The main story encounters, in order. They become **fixed** places on the map as the story settles (for now only the crashed plane is fixed; see Map: Structure). The optional, seeded encounters fill the map around them.
 
 1. **The crashed plane:** a quick-draw standoff and shootout with a lone grey alien. It drops the pilot's pistol, alien shells, an alien med kit and a small power cell.

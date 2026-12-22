@@ -3,6 +3,11 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Next: Part Two's new order, planned with Aaron (Dec 22; nothing built)
+
+**docs/PART_TWO_PLAN.md** has all of it: the fence, then the alien ship, then the mega night (far harder; three new dead and the Pile with no charges), then
+Bigfoot, then the Car Armory. His decisions and Claude's proposals are marked. **Don't build until he says so.** Open with him: how the Pile's brute-forced.
+
 ## Newest: the text audit's picks, built (Dec 22)
 
 All five of Aaron's picks from docs/TEXT_AUDIT.md (1A to 5A), and the shield and flit x3. PLAYTEST round 134, OPEN_QUESTIONS #1026-1034.
