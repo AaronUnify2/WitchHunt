@@ -298,6 +298,8 @@ export function startFromLater(game, point, { quiet = false } = {}) {
     g.plane?.ready && g.plane.loot();
   }
   for (const f of flags) g.progress.setFlag(f);
+  // He's been over the line into the south and back before this: Ellen's said her piece about it.
+  if (flags.includes('junieFound')) for (const id of ['comms.warn.ellen', 'comms.cut.ellen', 'comms.back.ellen']) g.dialogue.heard.add(id);
   g.plane?.reset();
   g.junieTaken?.reset();
   g.church?.reset();

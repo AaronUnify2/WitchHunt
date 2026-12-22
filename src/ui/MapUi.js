@@ -68,7 +68,7 @@ export class MapUi {
     this.screen.objective = o;
   }
 
-  // Dec 22: the time under the minimap ('16:12', 'dusk in 2h 48m'); '' in the dark places, which say their own.
+  // Dec 22: the time under the minimap ('16:12', 'dusk in 2h 48m').
   setClock(time, left) {
     const text = time ? `${time}|${left}` : '';
     if (text === this.clockText) return;

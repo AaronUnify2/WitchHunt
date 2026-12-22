@@ -4,7 +4,7 @@
 // light; the clock on the HUD; leaving (and saving) puts Tom outside.
 import { describe, it, expect } from 'vitest';
 import { Interiors, timeUntilTurn } from '../src/world/Interiors.js';
-import { interiorTimeText } from '../src/ui/InteriorHud.js';
+import { timeLeftText } from '../src/ui/timeLeft.js';
 import { StormShelter } from '../src/encounters/StormShelter.js';
 import { EventBus } from '../src/core/EventBus.js';
 import { tierFor } from '../src/ai/simTiers.js';
@@ -37,10 +37,8 @@ function makeInteriors() {
   const sky = {};
   const atmosphere = {};
   const sfx = {};
-  const shown = [];
-  const hud = { show: (n) => shown.push(n), update: () => {} };
   const it = new Interiors(config, bus);
-  it.init({ scene: null, player, combat, sky, atmosphere, sfx, hud });
+  it.init({ scene: null, player, combat, sky, atmosphere, sfx });
   let loaded = 0;
   let unloaded = 0;
   const def = {
@@ -58,7 +56,7 @@ function makeInteriors() {
     light: config.stormShelter.interior.light,
   };
   it.define(def);
-  return { it, player, combat, sky, atmosphere, sfx, shown, events, counts: () => ({ loaded, unloaded }) };
+  return { it, player, combat, sky, atmosphere, sfx, events, counts: () => ({ loaded, unloaded }) };
 }
 
 describe('the interior system', () => {
@@ -81,20 +79,18 @@ describe('the interior system', () => {
     expect(config.interiors.depth).toBeGreaterThan(Math.max(300, ...presets) * 2);
   });
 
-  it('hides Tom from the world outside, lights it its own way, muffles the world and shows the clock', () => {
+  it('hides Tom from the world outside, lights it its own way, and muffles the world', () => {
     const t = makeInteriors();
     t.it.enter('cellar');
     expect(t.combat.inside).toBe('cellar');
     expect(t.sky.interior).toBe(config.stormShelter.interior.light);
     expect(t.atmosphere.inside).toBe(true);
     expect(t.sfx.muffled).toBe(config.interiors.muffle);
-    expect(t.shown).toEqual(['Cellar']);
     t.it.leave();
     expect(t.combat.inside).toBe(null);
     expect(t.sky.interior).toBe(null);
     expect(t.atmosphere.inside).toBe(false);
     expect(t.sfx.muffled).toBe(1);
-    expect(t.shown).toEqual(['Cellar', null]);
   });
 
   it('unloads it on the way out and puts Tom outside the entrance', () => {
@@ -183,11 +179,11 @@ describe('the clock on the HUD inside', () => {
     expect(timeUntilTurn(cc, 'night', 2).hours).toBeCloseTo(4);
   });
 
-  it('reads the day, the time and what\'s coming', () => {
+  it('says what\'s coming', () => {
     const clock = { day: 3, phase: 'day', hourOfDay: 16.2, formatTime: () => '16:12' };
-    expect(interiorTimeText(cc, clock)).toBe('Day 3 · 16:12 · dusk in 2h 48m');
+    expect(timeLeftText(cc, clock)).toBe('dusk in 2h 48m');
     const late = { day: 3, phase: 'day', hourOfDay: 18.75, formatTime: () => '18:45' };
-    expect(interiorTimeText(cc, late)).toBe('Day 3 · 18:45 · dusk in 15m');
+    expect(timeLeftText(cc, late)).toBe('dusk in 15m');
   });
 });
 
@@ -200,7 +196,7 @@ describe('the storm shelter\'s room, on the interior system', () => {
     bus.init();
     const player = { ...stubPlayer(), riding: null, camera: { position: { y: 0 } } };
     const interiors = new Interiors(config, bus);
-    interiors.init({ scene: null, player, combat: {}, sky: {}, atmosphere: {}, sfx: {}, hud: null });
+    interiors.init({ scene: null, player, combat: {}, sky: {}, atmosphere: {}, sfx: {} });
     const sh = new StormShelter(config, bus);
     sh.init(null, { world: { map, ground }, player, interiors, progress: { setFlag() {}, has: () => false }, dialogue: { play() {} }, notify() {} });
     return { sh, player, interiors, bus };

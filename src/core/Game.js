@@ -87,7 +87,7 @@ import { FirstDay } from '../story/FirstDay.js';
 import { NewsReports } from '../story/NewsReports.js';
 import { RoadNorth } from '../world/RoadNorth.js';
 import { Interiors } from '../world/Interiors.js';
-import { InteriorHud, timeLeftText } from '../ui/InteriorHud.js';
+import { timeLeftText } from '../ui/timeLeft.js';
 import { MetaStore } from '../meta/MetaStore.js';
 import { DemoMode } from '../demo/DemoMode.js';
 import { PlaceBeyond } from '../encounters/PlaceBeyond.js';
@@ -209,10 +209,8 @@ export class Game {
     this.bus.on('ambience:gust', ({ volume, seconds, swell }) => this.world.forest.gust(Math.min(1, 0.6 + volume), seconds, swell));
     this.initUi(root);
     // Session 21 (M10.2): interiors (the storm shelter's room first): loaded on the way in, the world simulating on outside.
-    this.interiorHud = new InteriorHud(cfg.clock);
-    this.interiorHud.init(root);
     this.interiors = new Interiors(cfg, this.bus);
-    this.interiors.init({ scene: this.scene, player: this.player, combat: this.combat, sky: this.sky, atmosphere: this.atmosphere, flashlight: this.flashlight, sfx: this.combat.sfx, hud: this.interiorHud });
+    this.interiors.init({ scene: this.scene, player: this.player, combat: this.combat, sky: this.sky, atmosphere: this.atmosphere, flashlight: this.flashlight, sfx: this.combat.sfx });
     this.initDialogue(root);
     this.initDirector();
     this.hut = new Hut(this.cfg, this.bus); // M7 step 4
@@ -2511,15 +2509,14 @@ export class Game {
     const witchOnMap = this.witch.showOnMap ? this.witch : null;
     this.mapUi.screen.near = !this.progress.has('crossedCordon'); // Dec 22: only the county he can walk, till then
     this.mapUi.dark = noMapIn(this.cfg.maps.noneIn, this.interiors.id);
-    if (this.interiors.id) this.mapUi.setClock('');
-    else this.mapUi.setClock(this.clock.formatTime(), timeLeftText(this.cfg.clock, this.clock));
+    this.mapUi.setClock(this.clock.formatTime(), timeLeftText(this.cfg.clock, this.clock));
     this.mapUi.update(dt, controls, this.player, enemies.living, running && !this.debugMenu.isOpen && this.combat.alive && !locked && !cs.active && !held, sigilsOnMap, tierColors, witchOnMap);
     // M8: a cutscene draws from its own camera, at its own hour (the grade and sky).
     // Session 13: the model viewer draws from its own camera, at its light's hour.
     const camera = viewer.active ? viewer.camera : cs.ownCamera ? cs.camera : this.player.camera;
     const hour = viewer.active ? (viewer.hour ?? this.clock.hourOfDay) : (cs.hour ?? this.clock.hourOfDay);
     // Session 21: inside an interior its own light (not for a cutscene's or the viewer's own camera, out in the world).
-    if (this.state === 'running') this.interiors.update(dt, this.clock);
+    if (this.state === 'running') this.interiors.update(dt);
     // Session 31: unless the cutscene's camera is in there with him (data "indoors": the mine's last scene).
     const indoors = this.interiors.inside && !viewer.active && (!cs.ownCamera || cs.current?.data.indoors) ? this.interiors.inside : null;
     this.sky.interior = indoors?.light ?? null;

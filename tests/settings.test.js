@@ -7,7 +7,7 @@ import { HoldAction, holds } from '../src/player/HoldAction.js';
 import { controlRows } from '../src/ui/ControlsPage.js';
 import { DemoPanel } from '../src/demo/DemoPanel.js';
 import { UiSounds } from '../src/audio/uiSounds.js';
-import { timeLeftText } from '../src/ui/InteriorHud.js';
+import { timeLeftText } from '../src/ui/timeLeft.js';
 
 // Dec 22: the settings, the one-handed options and the controls page.
 

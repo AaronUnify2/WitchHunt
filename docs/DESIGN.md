@@ -933,7 +933,7 @@ Hand-built set pieces placed by the map generator. The campsite, gas station, st
 
 ### The story spine after the outpost (Aaron, Nov 8)
 
-*Dec 22: beats 6 to 10 have a new order, planned with Aaron and not built yet: docs/PART_TWO_PLAN.md. Below is the order the game has now.*
+*Dec 22: beats 6 to 10 are in a new order, planned with Aaron and built (the plan and the reasons: docs/PART_TWO_PLAN.md). **The game is in four parts; it plays straight on, with a title card as each begins:** One, to the end of beat 2 and the aliens' Western; Two, beats 3 to 7; Three, beats 8 and 9; Four, from beat 10.*
 
 The main story encounters, in order. They become **fixed** places on the map as the story settles (for now only the crashed plane is fixed; see Map: Structure). The optional, seeded encounters fill the map around them.
 
@@ -942,11 +942,11 @@ The main story encounters, in order. They become **fixed** places on the map as 
 3. **Junie is taken:** while Tom's unconscious, the Caller lures the family out of the compound with his voice. Junie doesn't come back.
 4. **The old church and the time capsule:** the 1903 warning. Where the nature spirit is, the Caller isn't.
 5. **The stairs in the woods:** into the foggy place beyond. Follow the silence three times and bring Junie home.
-6. **The family's plan:** the nature spirit is Earl's Bigfoot, and Earl's maps point to the cave.
-7. **The Bigfoot cave:** the military's dozer, the bug-zapper fight at the station, then the rematch in the cave. Kill the Mothman, free Bigfoot, and the Caller is gone for good. The Blessing is buried at the station; comms reach the south again.
-8. **The quad goes missing and the mega night:** the witch's answer, about 150 zombies at the station; Ellen asks for the alien ship's big core.
-9. **The crashed UFO and the mothership:** the beam up, the big core, and Earl's quad rebuilt as the alien quad.
-10. **The Car Armory, Sheriff and the ute:** free the friendly grey, escape in a turret chase; Sheriff moves into the station's new garage.
+6. **The fence, and the alien ship:** the grey's small cell goes into the fence box, and Ellen asks what else the ship that came down might have. Tom rides into its light and it takes the quad up first, then him. **The guard on the first deck has a wristband** with a shield and a flit in it, and uses both on him; beaten, the band's Tom's and the way up opens. The climb to the core; pulling it brings down **the elite**, a soldier with a shield and flit of his own. Then out through the hangar on Earl's quad, rebuilt as the alien quad, with an **alien terminal hitched behind it**, and down at dusk. What Tom kills fills the band, and what's over is experience, spent at the terminal once it's stood up in the yard.
+7. **The mega night:** the ship's core goes into the fence, the wire lights the whole valley, and the witch sees it. Eight waves, about 250 of the dead, with riot dead, throwers and Hollows among them, each alone before they come together; the wire burns down as they hit it. Last, **the Pile, with no charges in it**: the bodies on it are its armour. At dawn Ellen says they can't do that twice.
+8. **The family's plan, and the Mothman at home:** the nature spirit is Earl's Bigfoot, and Earl's maps point to the cave. The military's dozer; then flares over the station, and the witch comes out of the trees and calls the Mothman down on them. Zapped on the fence, he goes north.
+9. **The Bigfoot cave:** she raises him again where he fell. Kill the Mothman, free Bigfoot, and the Caller is gone for good. The Blessing is buried at the station; comms reach the south again.
+10. **The Car Armory, Sheriff and the ute:** with the radio clear they hear somebody alive down there. Free the friendly grey, escape in a turret chase; Sheriff moves into the station's new garage.
 11. **The killdozer and the portal:** Sheriff builds the killdozer from parts the optional encounters give; Tom goes through the portal at Ground Zero into the realm of stories and breaks the anchor.
 12. **The hut:** the witchfire ring gutters out; the final battle.
 

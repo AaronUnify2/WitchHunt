@@ -17,8 +17,7 @@
 //  - The light is the interior's own: the sun and moon don't reach it, the
 //    ambient light and fog are its own (Sky), no ground mist (Atmosphere);
 //    the torch glares off its floor, ceiling and walls (Flashlight).
-//  - The clock runs, and shows on the HUD with how long until dusk or dawn
-//    (ui/InteriorHud.js): there's no sky to read in there.
+//  - The clock runs, and shows under the map as it does outside.
 //  - Leaving puts Tom back at the entrance, outside. A save made inside
 //    (the dawn autosave, Save and quit) saves him outside it too.
 //
@@ -47,7 +46,7 @@ export class Interiors {
   }
 
   // ctx: { scene, player, combat (inside: hides Tom from the senses), sky,
-  // atmosphere, flashlight, sfx, hud (InteriorHud) }.
+  // atmosphere, flashlight, sfx }.
   init(ctx) {
     Object.assign(this, ctx);
   }
@@ -112,12 +111,11 @@ export class Interiors {
     if (this.sky) this.sky.interior = def ? def.light : null;
     if (this.atmosphere) this.atmosphere.inside = Boolean(def);
     if (this.sfx) this.sfx.muffled = def ? this.ic.muffle : 1;
-    this.hud?.show(def ? def.name : null);
   }
 
-  // Each frame: the HUD's clock; and if something moved Tom out without
-  // leaving (a debug teleport), tidy up as if he'd left.
-  update(dt, clock) {
+  // Each frame: if something moved Tom out without leaving (a debug
+  // teleport), tidy up as if he'd left.
+  update(dt) {
     const cur = this.current;
     if (!cur) return;
     if (this.player.platform?.space !== cur.def.id) {
@@ -129,7 +127,6 @@ export class Interiors {
       return;
     }
     cur.space?.update?.(dt);
-    this.hud?.update(clock);
   }
 
   // Where a save puts Tom: outside the entrance when he's inside, else null.
