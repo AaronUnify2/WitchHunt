@@ -32,6 +32,8 @@ const THUMB = { at: [-0.021, -0.012, -0.016], bones: [0.046, 0.035, 0.028], r: 0
 const CURL_LIMIT = [1.5, 1.8, 1.15];
 const PALM_AT = [0, -0.0155, -0.064]; // the middle of the palm's skin: a hold's `at` goes here
 
+const REACH = [0.003, 0.007, 0.014, 0.025]; // how far out the shading looks for something close by
+
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
 // Distance from (x, y, z) to a tapered capsule c: [ax, ay, az, bx, by, bz, ra, rb (as ra)].
@@ -69,7 +71,10 @@ export function heldDistance(held, x, y, z) {
     const qx = Math.abs(x - b[0]) - b[3];
     const qy = Math.abs(y - b[1]) - b[4];
     const qz = Math.abs(z - b[2]) - b[5];
-    d = Math.min(d, Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0));
+    const ox = Math.max(qx, 0);
+    const oy = Math.max(qy, 0);
+    const oz = Math.max(qz, 0);
+    d = Math.min(d, Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(qx, qy, qz), 0));
   }
   return d;
 }
@@ -235,8 +240,12 @@ export function buildHand(hold, look) {
   const all = (x, y, z) => {
     let d = Math.min(free(x, y, z), palmDistance(palm, x, y, z));
     for (const c of chains) {
-      if (Math.hypot(x - c.mid.x, y - c.mid.y, z - c.mid.z) - c.reach > d) continue;
-      for (const b of c.bones) d = Math.min(d, capsule(b, x, y, z));
+      const dx = x - c.mid.x;
+      const dy = y - c.mid.y;
+      const dz = z - c.mid.z;
+      const far = d + c.reach;
+      if (far < 0 || dx * dx + dy * dy + dz * dz > far * far) continue;
+      for (let j = 0; j < c.bones.length; j++) d = Math.min(d, capsule(c.bones[j], x, y, z));
     }
     return d;
   };
@@ -262,8 +271,8 @@ export function buildHand(hold, look) {
       n.set(f0 - f1 - f2 + f3, f2 + f3 - f0 - f1, f1 + f3 - f0 - f2).normalize();
       // Creases and contact: how much is close by, looking out along the normal.
       let shut = 0;
-      for (const h of [0.003, 0.007, 0.014, 0.025]) shut += Math.max(0, h - all(p.x + n.x * h, p.y + n.y * h, p.z + n.z * h)) / h;
-      const open = Math.max(0.22, 1 - shut * look.crease);
+      for (const h of REACH) shut += Math.max(0, h - all(p.x + n.x * h, p.y + n.y * h, p.z + n.z * h)) / h;
+      const open = Math.max(0.28, 1 - shut * look.crease);
       toWeapon(p.x + n.x * lift, p.y + n.y * lift, p.z + n.z * lift, w).sub(wrist);
       nw.set(0, 0, 0).addScaledVector(ex, n.x).addScaledVector(ey, n.y).addScaledVector(ez, n.z);
       const t = tint(i, p);
@@ -369,7 +378,7 @@ export function buildHand(hold, look) {
         const p = at.addScaledVector(dir, rt);
         for (let q = 0; q < 3; q++) p.addScaledVector(dir, -field(p.x, p.y, p.z));
         nail.push(p);
-        edge.push(i === 0 || k === 0 || k === 4 ? 0.3 : 0);
+        edge.push(i === 0 || k === 0 || k === 4 ? 0.4 : 0.18);
       }
     }
     piece(nail, field, gridIndex(4, 5, false, flip), (i) => ({ dark: edge[i] }), 0.0005, new THREE.Color(look.nail));

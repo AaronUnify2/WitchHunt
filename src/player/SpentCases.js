@@ -69,6 +69,7 @@ export class SpentCases {
       brass: turned([[0.0001, 0, cfg.brass], [0.0062, 0.0001, cfg.brass], [0.0062, 0.003, 0x4a3a18], [0.0058, 0.0032, cfg.brass], [0.0056, 0.038, cfg.brass], [0.0042, 0.044, cfg.brass], [0.0042, 0.051, cfg.brass]], 8).scale(k, k, k),
       shell: turned([[0.0001, 0, cfg.brass], [0.0115, 0.0001, cfg.brass], [0.0115, 0.004, cfg.brass], [0.0103, 0.0042, cfg.brass], [0.0103, 0.018, cfg.shell], [0.0104, 0.0182, cfg.shell], [0.0104, 0.062, cfg.shell]], 9).scale(k, k, k),
     };
+    this.cap = cfg.pool; // how many of each at once (the quality preset's: ViewModel.setQuality)
     this.kinds = {};
     for (const kind of ['brass', 'shell']) {
       const mesh = new THREE.InstancedMesh(geometry[kind], this.material, cfg.pool);
@@ -80,6 +81,7 @@ export class SpentCases {
       const items = Array.from({ length: cfg.pool }, () => ({ life: 0, axis: new THREE.Vector3(1, 0, 0) }));
       this.kinds[kind] = { mesh, items, next: 0, live: 0 };
     }
+    this.warm = 3; // drawn (all of them nowhere) for the first few frames, so the first shot doesn't stop to compile a shader
     this.m = new THREE.Matrix4();
     this.q = new THREE.Quaternion();
     this.p = new THREE.Vector3();
@@ -89,10 +91,11 @@ export class SpentCases {
   // Throw one. kind: 'brass' or 'shell'; from: a world point; right, up, back:
   // the camera's axes; vx, vz: his own movement; floor: the ground there.
   eject(kind, from, right, up, back, vx, vz, floor) {
+    if (this.cap <= 0) return;
     const c = this.cfg;
     const k = this.kinds[kind];
-    const s = k.items[k.next];
-    k.next = (k.next + 1) % c.pool;
+    const s = k.items[k.next % this.cap];
+    k.next = (k.next + 1) % this.cap;
     // Cosmetic only: not the run's dice.
     const out = c.out * (0.8 + Math.random() * 0.4);
     const lift = c.up * (0.8 + Math.random() * 0.4);
@@ -114,20 +117,26 @@ export class SpentCases {
   }
 
   update(dt) {
-    for (const k of Object.values(this.kinds)) {
-      if (!k.live) continue;
+    const warming = this.warm > 0 && this.warm-- > 1;
+    for (const kind in this.kinds) {
+      const k = this.kinds[kind];
+      if (!k.live) {
+        k.mesh.visible = warming;
+        continue;
+      }
       let live = 0;
-      k.items.forEach((s, i) => {
-        if (s.life <= 0) return;
+      for (let i = 0; i < k.items.length; i++) {
+        const s = k.items[i];
+        if (s.life <= 0) continue;
         stepCase(s, dt, this.cfg);
         if (s.life <= 0) {
           k.mesh.setMatrixAt(i, HIDDEN);
-          return;
+          continue;
         }
         live++;
         this.q.setFromAxisAngle(s.axis, s.a);
         k.mesh.setMatrixAt(i, this.m.compose(this.p.set(s.x, s.y, s.z), this.q, this.one));
-      });
+      }
       k.live = live;
       k.mesh.visible = live > 0;
       k.mesh.instanceMatrix.needsUpdate = true;

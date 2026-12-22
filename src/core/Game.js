@@ -1677,6 +1677,7 @@ export class Game {
     this.world.cover.setQuality(q.groundCover ?? 0, q.groundCoverReach ?? 0);
     this.stains.setQuality(q.groundStains ?? 0);
     this.flashlight.setShadow(q.flashlightShadow, q.shadowMapSize);
+    this.combat.viewModel.setQuality(q); // Dec 22: spent cases
     this.setFrameCap(q.frameCap);
   }
 
