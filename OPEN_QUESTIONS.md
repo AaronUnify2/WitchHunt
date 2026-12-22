@@ -1,5 +1,7 @@
 # Open questions
 
+**Part Two, all of it to play (Dec 22):** built to your order and your five ideas. My calls are #1040 on, below. Try it from PLAYTEST round 137.
+
 **The text audit, built (Dec 22):** all five of your picks, and three times the shield. My calls are #1027-1034 below. Try it from PLAYTEST round 134.
 
 **Your big play-test, more notes (Dec 22):** the news you missed, the bushes, the army's crates, the night music under the Western. My calls are #1014-1022 below. Try it from PLAYTEST round 132. **Tom's hands** rebuilt: #1023-1025, round 133.
@@ -65,6 +67,22 @@
 **Session 26 (Nov 11):** Junie taken, the Caller and comms in the south, the old church and the time capsule, then the stairs, the place beyond and Junie home (Session 27's batch too), all from HANDOVER's defaults while Aaron was at work. My calls are #449-475 below.
 
 **Session 25 (Nov 10-11):** Aaron's play-through notes are all built, with the giant moths and the crashed plane's beats. My calls are #412-445 below. **The notes changed earlier answers:** every gun is carried (#390 is moot), and Milo's suit is white with dots.
+
+## Part Two, built (Dec 22)
+
+| # | Question | What it does now | Where to change it |
+| --- | --- | --- | --- |
+| 1040 | **What the four parts are called.** | Just PART TWO, PART THREE, PART FOUR, for four seconds as each begins. | `config.release.partCard` |
+| 1041 | **When you're put back if you die aboard.** | On the first deck with the band on; or at the core before you pull it (so the elite comes again). | `Mothership.checkpoint` |
+| 1042 | **What the band starts with.** | Half full. The guard's the only one who hands you anything. | `config.mothership.guard.charge` |
+| 1043 | **What a kill's worth, and the prices.** | One of the dead 1, a bigger thing more; the first upgrade is 100, then 250, then 400. The elite always brings it up to the next one, so you come home able to buy. | `config.alienShield.drink`, `prices` |
+| 1044 | **One of each upgrade.** The hook, the better shield (as it bursts, everything near is thrown back), the better flit (straight through a mutant). | All three can be had by the end. Any others you want? | `config.alienShield.upgrades` |
+| 1045 | **The elite's name on its bar.** | THE MARSHAL, after their own Western. Too close to a joke? | `config.mothership.elite.name` |
+| 1046 | **The elite's look.** | A head taller than the rest, an old leather gun belt over the plate. No hat, no star. | `src/render/eliteModel.js` |
+| 1047 | **How long the elite takes.** | About 75 seconds; about 50 if you flit into it (that bursts its shield at once). It hits hard: without your shield or a bench to stand behind you've about 8 seconds. | `config.mothership.elite.health`, `shield` |
+| 1048 | **It can't be shot from outside its rooms.** | From the crown its shield comes straight back. | `config.mothership.elite` |
+| 1049 | **You come home at dusk, whatever time you went up.** | And dusk waits for you to get home and fit the core. | `Mothership.takeQuad`, `config.megaNight.duskHold` |
+| 1050 | **You can't get ready for long.** | The night starts as the core goes in, about ten seconds after. Before that you've as long as you like (stand the terminal up, buy, barricade). | `src/encounters/MegaNight.js` |
 
 ## The mothership as a tower climb (Nov 26)
 
