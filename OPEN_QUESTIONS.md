@@ -1,5 +1,7 @@
 # Open questions
 
+**Your big play-test, more notes (Dec 22):** the news you missed, the bushes, the army's crates, the night music under the Western. My calls are #1014-1022 below. Try it from PLAYTEST round 132.
+
 **Your big play-test, the first notes (Dec 22):** six fixes. My calls are #1010-1013 below. Try it from PLAYTEST round 131.
 
 **The alien shield and flit (Dec 22):** built to your picks (LB for both; driving is free; you can shoot from inside it). My calls are #1000-1009 below. Try it from PLAYTEST round 130.
@@ -122,7 +124,7 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 
 | # | Question | What it does now | Where to change it |
 | --- | --- | --- | --- |
-| 954 | **When it's on.** | **Moved (Dec 21, your pick):** as you come home from the tunnel on Day 3: from the farm call (`farmCall`) until you reach the Pruitts' farm (`farmVisited`). It was the dawn after the tunnel, when Tom's far from home or Part One's over, so most players would have missed it. Wyatt calls once you're within 130 m of home: "Dad, before you go. They're repeating the morning news." It's a repeat, so she still says good morning; the tag says REPEAT. | `REPORTS` (`from`, `until`, `callWithin`, `callAfter`) in `story/NewsReports.js` |
+| 954 | **When it's on.** | (Changed Dec 22: #1014-1017.) **Moved (Dec 21, your pick):** as you come home from the tunnel on Day 3: from the farm call (`farmCall`) until you reach the Pruitts' farm (`farmVisited`). It was the dawn after the tunnel, when Tom's far from home or Part One's over, so most players would have missed it. Wyatt calls once you're within 130 m of home: "Dad, before you go. They're repeating the morning news." It's a repeat, so she still says good morning; the tag says REPEAT. | `REPORTS` (`from`, `until`, `callWithin`, `callAfter`) in `story/NewsReports.js` |
 | 955 | **Linda Price.** | Her own figure: the kit's woman, a dark red blazer, a cream blouse in the V, an auburn bob with a fringe, hands clasped on the desk. Her speaker is silent (her voice is the take). | `familyLooks.lindaPrice`; `config.people.lindaPrice`; `speakers.linda` |
 | 956 | **The half-lit studio.** | The backdrop and monitors at half light, the desk and floor at three quarters; two of the six monitors dark (top left, bottom middle). | the `studio` actor's `dim` and `dead`; `buildNewsStudio` |
 | 957 | **The shots on your timestamps.** | Title card MORNING NEWS (0); Linda, wide, her name on the caption bar (2.8); Sky 6's outpost pictures again, tagged FILE, "Officials: release contained" (5); the tunnel's fall, the barricades and ROAD CLOSED boards in front, from 25 m down the road, COURTESY U.S. ARMY, a slight shake (10); the hotline, full frame (14.5); the studio with the weather balloon over her shoulder (19); tighter on her, NATIONAL GUARD / Stay in your homes (23); the set, wide, pulling back (29). The room from 33.6 s, the take's fade under it. | the build script (`news/build3.py`, scratchpad) |
@@ -182,6 +184,15 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 1011 | **The alien quad casts no shadow either.** | Same handlebars, same torch. The ute and the dozer still cast theirs. | `alienQuadModel`, `Quad.buildMesh` |
 | 1012 | **The Screamer's torch is 1.7 x Tom's.** | At his own strength it was still dim; at 3 x its red eyes bleached out. Day 2's reveal at the campground only. | `day2.screamer` in cutscenes.json |
 | 1013 | **The man at the breaker uses his left arm.** | Turned round, his back hid the lever. He stands to its other side now and pulls with the arm nearer the camera. | `FamilyRenderer` 'breaker' |
+| 1014 | **Why you missed the news.** | Report 1 ended the moment you reached the gas station. Report 2 came on with the farm call, and Wyatt waited till that was said and you were near home: on the quad you were at the farm, and it was gone, 9 seconds after it came on. (Replaces #935 and the timing in #954.) | `REPORTS` in `story/NewsReports.js` |
+| 1015 | **A report is the objective.** | From the call till you go on without it: "Watch the news with the family, in the comms room", marked there. You can still ignore it. | `NewsReports.step`, `Objectives` |
+| 1016 | **How long they stay on.** | Report 1 till you've seen the tunnel (it says the tunnel's open); report 2 till you're past the checkpoint. Not at night. Coming back within 130 m of home, you're called once more. | `gone`, `config.news.lateWithin` |
+| 1017 | **The farm waits for the news.** | On Day 3 the Pruitts' generator starts once you've watched report 2 and Ellen's told you what she thinks outside, or 2.5 minutes after the Pile if you don't go in. | `config.news.farmWaits`, `tellWaits` |
+| 1018 | **Lines changed or added (drafts).** | Wyatt's call loses "before you go" (it comes before the farm now). Watched after the gas station, Ellen ends report 1 on "Not with those things on the road." without "Gas station first." Two answers from Ellen if you ask her what's next. | `news2.call`, `news1.ellen.3b`, `board.news1`, `board.news2` |
+| 1019 | **Missed for good.** | It goes on the ledger's Monitors page with the clips you have seen. | `news:missed` in `story/Lore.js` |
+| 1020 | **How far out the bushes come in.** | 34 m, from 23 (40 on High), and the ground ahead is filled before you get there: they fell behind the ute. About 5% more to draw. | `groundCoverReach`, `config.groundCover` |
+| 1021 | **What's in the crates.** | Ten crates: 40 rifle rounds and 25 shells in all. Once each, and it's saved. A crate of shells gives rifle rounds if you've no shotgun. | `config.map.roadNorth.crates` |
+| 1022 | **END OF PART ONE is quiet.** | The night music doesn't start up again under it; the wind and the night do. | `Game.update` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 
@@ -201,7 +212,7 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | # | Question | What it does now | Where to change it |
 | --- | --- | --- | --- |
 | 934 | **Its length.** | About 71 s, not 45-50: the script at the subtitles' reading pace (each line held about 0.8 s plus 0.2 s a word once typed). The anchor's seven lines are most of it. Your Suno voice will set the real timing. | `news.report1` in `data/cutscenes.json`; each line's `hold` in `data/dialogue.json` |
-| 935 | **When it's offered.** | From the first dawn after the campsite (Dawn 1) until Tom reaches the gas station; missed, it's gone. Junie calls him in after 6 quiet seconds. | `REPORTS` in `story/NewsReports.js`; `config.news.callAfter` |
+| 935 | **When it's offered.** | (Changed Dec 22: #1014-1016.) From the first dawn after the campsite (Dawn 1) until Tom reaches the gas station; missed, it's gone. Junie calls him in after 6 quiet seconds. | `REPORTS` in `story/NewsReports.js`; `config.news.callAfter` |
 | 936 | **Where it's watched.** | Only in the comms room: the prompt ("D-pad down: watch the news") comes as he walks in and is taken back as he leaves. In there, D-pad down plays it before the weapon cross. | `NewsReports.update` |
 | 937 | **Tom's place.** | Stood 1.7 m west of the cabin's middle and 1.1 m north, behind the family, facing the middle monitor (only if he's in the comms room: a debug replay elsewhere leaves him be). | `config.news.spot` |
 | 938 | **The family's places.** | The scene's own figures: Ellen behind the desk chair (arms folded), Wyatt to her right, Junie nearest the screens; the station's family hidden while it plays and shown again as they were. | `news.report1`'s actors |

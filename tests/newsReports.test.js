@@ -6,7 +6,7 @@
 // Linda Price, Aaron's second take): its timings, shots and graphics, its window, Wyatt's call, Ellen's radio after.
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
-import { NewsReports, REPORTS, reportState, viewSpot } from '../src/story/NewsReports.js';
+import { NewsReports, REPORTS, reportState, isLate, viewSpot } from '../src/story/NewsReports.js';
 import { WatchQueue } from '../src/story/WatchQueue.js';
 import { EventBus } from '../src/core/EventBus.js';
 import { tickerText, tickerAt, tvClock } from '../src/story/Cutscenes.js';
@@ -155,10 +155,13 @@ describe('news.report1 (Dec 21)', () => {
 describe('the report and its window', () => {
   const r = REPORTS[0];
   const has = (...flags) => (f) => flags.includes(f);
-  it('comes on at the first dawn after the campsite and is gone once Tom reaches the gas station', () => {
+  it('comes on at the first dawn after the campsite and stays on (Dec 22) till the tunnel gives it the lie', () => {
     expect(reportState(r, has())).toBe('waiting');
     expect(reportState(r, has('day2'))).toBe('on');
-    expect(reportState(r, has('day2', 'gasStationVisited'))).toBe('gone');
+    expect(isLate(r, has('day2'))).toBe(false);
+    expect(reportState(r, has('day2', 'gasStationVisited'))).toBe('on');
+    expect(isLate(r, has('day2', 'gasStationVisited'))).toBe(true);
+    expect(reportState(r, has('day2', 'gasStationVisited', 'tunnelSeen'))).toBe('gone');
     expect(reportState(r, has('day2', 'news1Seen', 'gasStationVisited'))).toBe('seen');
     expect(progressData.flags.some((f) => f.id === 'news1Seen')).toBe(true);
     expect(lines['news1.call'].speaker).toBe('junie');
@@ -199,8 +202,9 @@ describe('NewsReports (the game side)', () => {
       active: false,
       namedAnchors: new Map(),
       anchor: () => ({ x: 0, y: 0, z: 0, yaw: 0 }),
-      play(id) {
+      play(id, opts) {
         played.push(id);
+        this.opts = opts;
         this.active = true;
         bus.emit('cutscene:started', { id });
         return true;
@@ -215,10 +219,11 @@ describe('NewsReports (the game side)', () => {
     const intact = [];
     const world = { ground: { heightAt: () => 0 }, map: { roadNorth: { portal: { x: 30, face: -50 } } }, roadNorthProps: { setIntact: (on) => intact.push(on) } };
     const player = { teleports: [], teleport(x, z, yaw) { this.teleports.push([x, z, yaw]); }, pitch: 0.4 };
-    const room = { in: false, out: false };
+    const room = { in: false, out: false, home: 0 };
+    const clock = { phase: 'day' };
     const n = new NewsReports(config, bus);
-    n.init({ cutscenes, station, world, player, progress, dialogue: { play: (id) => playedLines.push(id), pending: [] }, subtitles: { busy: false }, watch, inRoom: () => room.in, outside: () => room.out });
-    return { n, bus, flags, watch, playedLines, family, played, cutscenes, player, room, intact };
+    n.init({ clock, inCabin: () => room.in, homeDistance: () => room.home, cutscenes, station, world, player, progress, dialogue: { play: (id) => playedLines.push(id), pending: [] }, subtitles: { busy: false }, watch, inRoom: () => room.in, outside: () => room.out });
+    return { n, bus, flags, watch, playedLines, family, played, cutscenes, player, room, intact, clock };
   }
   const run = (n, seconds) => {
     for (let t = 0; t < seconds; t += 0.1) n.update(0.1, true);
@@ -288,15 +293,86 @@ describe('NewsReports (the game side)', () => {
     expect(player.teleports[0]).toEqual([s.x, -s.z, s.yaw]); // the anchor's at 0, 0 in the rig
   });
 
-  it("is gone, unoffered, once Tom's reached the gas station without watching", () => {
-    const { n, flags, watch, room } = rig();
+  // Dec 22 (Aaron: "I missed both of the news prompts if they were there").
+  it("is the objective from Junie's call till he's gone on to the gas station, marked on the comms room", () => {
+    const { n, flags } = rig();
+    run(n, 1);
+    expect(n.step()).toBeNull(); // not called yet
+    run(n, config.news.callAfter);
+    expect(n.step()).toMatchObject({ id: 'news1', at: { x: -2.5, z: -3.3 } });
+    expect(n.step().text).toMatch(/Watch the news/);
+    flags.add('gasStationVisited');
+    expect(n.step()).toBeNull();
+  });
+
+  it("waits for him after the gas station: called again near home, the prompt still there, and Ellen's last line changed", () => {
+    const { n, flags, watch, room, playedLines, cutscenes } = rig();
     run(n, config.news.callAfter + 1);
+    flags.add('gasStationVisited');
+    room.home = 60;
+    run(n, 30);
+    expect(playedLines).toEqual(['news1.call']); // not as he sets off
+    room.home = 240;
+    run(n, 30);
+    expect(playedLines).toEqual(['news1.call']); // not out there
+    room.home = 60;
+    run(n, config.news.callAfter + 1);
+    expect(playedLines).toEqual(['news1.call', 'news1.call']);
+    run(n, 60);
+    expect(playedLines.length).toBe(2);
     room.in = true;
     run(n, 0.2);
-    expect(watch.has('news1')).toBe(true);
-    flags.add('gasStationVisited');
+    watch.queue[0].play();
+    expect(cutscenes.opts.lines).toEqual({ 'news1.ellen.3': 'news1.ellen.3b' });
+    expect(lines['news1.ellen.3b'].text).not.toMatch(/gas station/i);
+  });
+
+  it('holds off at night, and comes before another clip waiting on the button', () => {
+    const { n, watch, room, clock } = rig();
+    watch.offer({ id: 'trailCam3', pad: '', key: '', play() {} });
+    run(n, config.news.callAfter + 1);
+    room.in = true;
+    clock.phase = 'night';
     run(n, 0.2);
     expect(watch.has('news1')).toBe(false);
+    expect(n.step()).toBeNull();
+    clock.phase = 'dawn';
+    run(n, 0.2);
+    expect(watch.queue.map((q) => q.id)).toEqual(['news1', 'trailCam3']);
+  });
+
+  it("shows the station's card on the monitors while it's on and he's in the cabin", () => {
+    const { n, bus, room, cutscenes } = rig();
+    const crawls = [];
+    bus.on('station:crawl', (e) => crawls.push(e));
+    run(n, config.news.callAfter + 1);
+    expect(crawls).toEqual([]);
+    room.in = true;
+    run(n, 1);
+    expect(crawls).toEqual([{ news: 'card' }]);
+    cutscenes.play('sweep.other');
+    cutscenes.end(false, 'sweep.other'); // the station puts its static back at any cutscene's end
+    run(n, 1);
+    expect(crawls.length).toBe(2);
+    room.in = false;
+    run(n, 0.2);
+    expect(crawls[2]).toEqual({ on: false });
+  });
+
+  it('missed for good, is told of once (it goes on the ledger), with no prompt and no line after', () => {
+    const { n, bus, flags, watch, room, playedLines } = rig();
+    const missed = [];
+    bus.on('news:missed', (e) => missed.push(e));
+    for (const f of ['gasStationVisited', 'tunnelSeen', 'tunnelCleared', 'farmCall', 'crossedCordon']) flags.add(f);
+    room.in = true;
+    run(n, 5);
+    expect(watch.queue).toEqual([]);
+    expect(missed.map((m) => m.cutscene)).toEqual(['news.report1', 'news.report2']);
+    flags.add('news2Seen'); // watched off the ledger
+    room.in = false;
+    room.out = true;
+    run(n, 5);
+    expect(playedLines).toEqual([]);
   });
 });
 
@@ -320,35 +396,44 @@ describe('NewsReports: report 2 (the game side)', () => {
     for (let t = 0; t < seconds; t += 0.1) n.update(0.1, true);
   };
 
-  it("has Wyatt call Tom in after its own quiet moment (not straight away on report 1's), and only near home", () => {
+  it("has Wyatt call Tom in as the Pile goes down, wherever he is (not straight away on report 1's quiet)", () => {
     const { n, flags, playedLines, room } = rig2();
     flags.delete('news1Seen');
     flags.delete('gasStationVisited');
     run(n, config.news.callAfter + 1);
     expect(playedLines).toEqual(['news1.call']);
-    flags.add('news1Seen');
-    flags.add('gasStationVisited');
-    flags.add('farmCall');
-    room.home = 400; // still up at the tunnel: he isn't called in from there
-    run(n, 20);
-    expect(playedLines).toEqual(['news1.call']);
-    room.home = 100;
+    for (const f of ['news1Seen', 'gasStationVisited', 'tunnelSeen', 'tunnelCleared']) flags.add(f);
+    room.home = 250; // still up at the tunnel: over the radio
     run(n, 0.3);
     expect(playedLines).toEqual(['news1.call']);
     run(n, 2);
     expect(playedLines).toEqual(['news1.call', 'news2.call']);
+    expect(n.step()).toMatchObject({ id: 'news2' });
+    expect(n.step().text).toMatch(/Head home/);
   });
 
-  it("is gone once he's at the farm if it wasn't watched", () => {
+  it("holds the farm call till it's watched and Ellen's had her word, a while at most", () => {
     const { n, flags, watch, room } = rig2();
+    expect(n.holding()).toBe(false);
+    flags.add('tunnelSeen');
+    flags.add('tunnelCleared');
+    run(n, config.news.farmWaits - 5);
+    expect(n.holding()).toBe(true);
+    run(n, 6);
+    expect(n.holding()).toBe(false); // he's not going
     flags.add('farmCall');
-    run(n, config.news.callAfter + 1);
+    expect(n.step()).toBeNull(); // the farm's next
+    flags.add('farmVisited');
     room.in = true;
     run(n, 0.2);
-    expect(watch.has('news2')).toBe(true);
-    flags.add('farmVisited');
-    run(n, 0.2);
-    expect(watch.has('news2')).toBe(false);
+    expect(watch.has('news2')).toBe(true); // but it's still on if he does go home
+    flags.add('news2Seen');
+    room.in = false;
+    expect(n.holding()).toBe(true);
+    run(n, config.news.tellWaits + 1);
+    expect(n.holding()).toBe(false); // sat indoors
+    flags.add('news2Told');
+    expect(n.holding()).toBe(false);
   });
 
   it("has Ellen tell Tom, alone, over the radio once he's been out of the cabin a moment after watching it (once)", () => {
@@ -382,12 +467,13 @@ describe('news.report2 (Dec 21: Day 3, home from the tunnel)', () => {
   const at = (id) => said2.find((e) => e.line === id).at;
   const has = (...flags) => (f) => flags.includes(f);
 
-  it("is on from the farm call till he's at the farm: Part One's last time at home", () => {
+  it("is on from the Pile's end till he's past the checkpoint: Part One's last time at home", () => {
     const r = REPORTS.find((x) => x.id === 'news2');
     expect(r.cutscene).toBe('news.report2');
-    expect(reportState(r, has('tunnelCleared'))).toBe('waiting');
-    expect(reportState(r, has('farmCall'))).toBe('on');
-    expect(reportState(r, has('farmCall', 'farmVisited'))).toBe('gone');
+    expect(reportState(r, has('tunnelSeen'))).toBe('waiting');
+    expect(reportState(r, has('tunnelSeen', 'tunnelCleared'))).toBe('on');
+    expect(reportState(r, has('tunnelCleared', 'farmCall', 'farmVisited'))).toBe('on');
+    expect(reportState(r, has('tunnelCleared', 'farmCall', 'farmVisited', 'crossedCordon'))).toBe('gone');
     expect(reportState(r, has('farmCall', 'news2Seen', 'farmVisited'))).toBe('seen');
     const flag = (id) => progressData.flags.find((f) => f.id === id);
     expect(flag('farmCall') && flag('farmVisited')).toBeTruthy();

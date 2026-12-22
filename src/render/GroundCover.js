@@ -35,6 +35,7 @@ const VERTEX_COMMON = /* glsl */ `
   uniform vec4 uCoverWind; // sway, flutter, flutter speed, lean in a gust
   uniform float uCoverFlat; // the first piece that lies flat
   uniform float uCoverFace;
+  uniform float uCoverFlatEnd; // how far out the flat ones go, as a share of the rest
   uniform vec2 uTintBrightness;
   uniform vec3 uTintWarm;
   uniform vec3 uTintCool;
@@ -55,7 +56,7 @@ const VERTEX_NORMAL = /* glsl */ `
 
 const VERTEX_PLACE = /* glsl */ `
   float coverDist = distance(cameraPosition.xz, aPlace.xz);
-  float coverEnd = mix(uCoverFade.x, uCoverFade.y, aLook.w);
+  float coverEnd = mix(uCoverFade.x, uCoverFade.y, aLook.w) * (aLook.x > uCoverFlat - 0.5 ? uCoverFlatEnd : 1.0);
   float coverSize = 1.0 - smoothstep(coverEnd - uCoverFade.z, coverEnd, coverDist);
   // Nor right against the lens (a low camera in the grass).
   coverSize *= smoothstep(uCoverFade.w * 0.5, uCoverFade.w, distance(cameraPosition, aPlace.xyz + vec3(0.0, aPlace.w * 0.5, 0.0)));
@@ -142,7 +143,7 @@ export class GroundCover {
     this.piece = {};
     this.groundAt = this.groundAt.bind(this);
 
-    const span = 2 * Math.ceil((this.furthest + c.tile) / c.tile) + 1;
+    const span = 2 * Math.ceil((this.furthest + (c.ahead ?? 0) + c.tile) / c.tile) + 1;
     this.capacity = Math.ceil(span * span * 0.85) * this.most * this.most;
     this.data = new Float32Array(this.capacity * STRIDE);
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, STRIDE);
@@ -183,6 +184,7 @@ export class GroundCover {
       uCoverWind: { value: new THREE.Vector4(c.wind.sway, c.wind.flutter, c.wind.flutterSpeed, c.wind.gustLean) },
       uCoverFlat: { value: PIECES.indexOf('leaves') },
       uCoverFace: { value: c.look.face },
+      uCoverFlatEnd: { value: c.fade.flat ?? 1 },
       uCoverAtlas: { value: new THREE.Vector2(c.look.cell * COVER_COLUMNS, c.look.cell * COVER_ROWS) },
     };
     this.material = new THREE.MeshLambertMaterial({ map: this.atlas, alphaTest: c.alphaTest, side: THREE.DoubleSide });
@@ -310,7 +312,7 @@ export class GroundCover {
     if (!on) return;
     if (this.terrain.maskVersion !== this.maskVersion) this.cut();
     const size = c.tile;
-    const reach = this.reach;
+    const reach = this.reach + (c.ahead ?? 0); // Dec 22: a strip beyond it, ready before it's needed
     let changed = false;
     // Tiles left behind.
     for (const [key, t] of this.tiles) {
@@ -333,15 +335,15 @@ export class GroundCover {
         if (tileDistance(ti, tj, size, x, z) > reach) continue;
         const t = this.tiles.get(tj * 65536 + ti);
         if (t && !t.stale) have++;
-        else wanted.push(ti, tj);
+        else wanted.push({ ti, tj, d: t ? 0 : tileDistance(ti, tj, size, x, z) });
       }
     }
     if (wanted.length) {
-      const all = wanted.length / 2 > have; // a jump: no time to grow
-      const most = all ? wanted.length / 2 : c.tilesPerFrame;
-      for (let k = 0; k < most && k * 2 < wanted.length; k++) {
-        const ti = wanted[k * 2];
-        const tj = wanted[k * 2 + 1];
+      const all = wanted.length > have; // a jump: no time to grow
+      wanted.sort(nearer); // Dec 22: the nearest first (they were filled in the map's order: in the ute, last where he was)
+      for (let k = 0; k < wanted.length; k++) {
+        const { ti, tj, d } = wanted[k];
+        if (!all && k >= (d < this.reach ? c.tilesLate : c.tilesPerFrame)) break;
         const key = tj * 65536 + ti;
         const old = this.tiles.get(key);
         if (old) this.free.push(old.data);
@@ -377,6 +379,8 @@ export class GroundCover {
     this.atlas.dispose();
   }
 }
+
+const nearer = (a, b) => a.d - b.d;
 
 // From (x, z) to the nearest point of tile (ti, tj).
 function tileDistance(ti, tj, size, x, z) {

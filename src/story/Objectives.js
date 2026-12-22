@@ -120,6 +120,10 @@ export class Objectives {
       return step('night1', 'Hold the fence. The dead are coming from the woods.');
     }
 
+    // ---- the news ---- Dec 22 (Aaron missed both reports): called in to a report, that's what's next (story/NewsReports.js).
+    const news = g.news?.step?.();
+    if (news) return step(news.id, news.text, news.at);
+
     // ---- the gas station ----
     if (!has('gasStationVisited')) return step('gasStation', 'Check on the Pruitts at the gas station, south of the campground.', clearing('gasStation'));
     if (gas.frame) {

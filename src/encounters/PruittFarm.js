@@ -371,6 +371,9 @@ export class PruittFarm {
   updateCall(dt = 0) {
     if (!this.has('night2Done') || this.has('farmCall') || !this.has('tunnelSeen') || !this.has('tunnelCleared')) return;
     this.clearedT = (this.clearedT ?? 0) + dt;
+    // Dec 22 (Aaron missed the news): report 2 is on as he comes home from the tunnel; this waits till he's watched it, a
+    // while at most (NewsReports.holding), whatever the hour. Riding straight on to the farm took it away unseen.
+    if (this.newsOn?.()) return;
     if (!lateInDay(this.clock, this.fc.clock.dayLeft) && this.clearedT < (this.fc.clock.afterPile ?? Infinity)) return;
     if (this.cutscenes?.active || this.subtitles?.busy || this.dialogue?.pending?.length) return;
     this.set('farmCall');

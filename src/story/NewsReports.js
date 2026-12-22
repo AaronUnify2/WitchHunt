@@ -5,7 +5,15 @@
 //
 //  - When: from the first dawn after the campsite (flag day2) until Tom reaches the gas station
 //    (gasStationVisited), unless he's watched it (news1Seen). A few quiet seconds into it, Junie calls him in
-//    ("Dad! The TV's working!": over the radio if he's out). Missed, it's gone.
+//    ("Dad! The TV's working!": over the radio if he's out).
+//  - Dec 22 (Aaron, in a playtest: "I missed both of the news prompts if they were there ... I checked in on the station
+//    a couple times to try to catch them"): they can't be slipped past now.
+//      - Called, a report is the objective, its marker on the comms room, till its `until` (step()).
+//      - Past `until` it isn't gone: it stays on (the prompt, the monitors) till one of its `gone` flags, and he's called
+//        again as he comes home (nc.lateWithin metres). Not at night.
+//      - The comms room's monitors show the station's card while one's on (in place of their static) and he's in the cabin.
+//      - Its prompt comes before any other clip waiting on the watch button.
+//      - Missed for good, it goes on the ledger's Monitors page with the clips he's seen (story/Lore.js: 'news:missed').
 //  - Watching: it waits on the watch button (story/WatchQueue.js: D-pad down, V), offered only while Tom is in
 //    the comms room (taken back when he leaves), and plays when he presses it.
 //  - The scene's people are its own actors (the family gathered at the monitors, the anchor in his studio): the
@@ -23,34 +31,48 @@
 //    'news:tunnel' { intact } and the fall and the barrier are hidden till it says otherwise (or it ends).
 //
 //  - Dec 21 (Aaron's take: Linda Price's voice, news2.mp3): report 2 (news.report2) is on as Tom comes home from
-//    the tunnel on Day 3: from the farm call (farmCall) till he's at the Pruitts' farm (farmVisited), Part One's last
-//    time at home (it was the dawn after, when he's far off or Part One's over). A repeat of the morning's report, so
-//    she still says good morning. Wyatt calls Tom in once he's near home (callWithin). Linda's on the desk (Dale's
+//    the tunnel on Day 3, Part One's last time at home (it was the dawn after, when he's far off or Part One's over). A
+//    repeat of the morning's report, so she still says good morning. Dec 22: it comes on as the Pile goes down
+//    (tunnelCleared) and Wyatt calls on the ride home; the farm call (encounters/PruittFarm.js) waits for it (holding()),
+//    news.farmWaits seconds at most. (It was on from that call, and called him only near home once it had been said: on the
+//    quad he was at the farm, and it was gone, first.) Linda's on the desk (Dale's
 //    not), the studio's half lit, and the story's moved on: the release 'contained', the tunnel a 'rockslide' (the army's
 //    own pictures), a hotline for the families who left by Route 9, the lights a weather balloon. In front of the kids
 //    Ellen holds the line; once Tom steps out of the cabin she tells him, alone, over the radio (news2.ellen.radio,
 //    news2Told: a report's after line, nc.tellAfter seconds outside).
 //
-// Saved through its flag (news1Seen, data/progress.json). Events: 'news:offered' { id }, 'news:seen' { id }.
+// Saved through its flag (news1Seen, data/progress.json). Events: 'news:offered' { id }, 'news:seen' { id },
+// 'news:missed' { id, cutscene } (each load too, while it's missed).
 
 import { holdFamily, restoreFamily, wakeAnchors } from './openingWake.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
-// The reports, in order. flag: set as it's watched; from / until: the flags that open and close its window;
-// call: the line that calls Tom in; cutscene: what plays; after: a line once it's seen and Tom's stepped out of the
-// cabin (its flag set as it plays). callWithin: metres from home the call waits for (else anywhere); callAfter: its own
-// quiet seconds (else nc.callAfter).
+// The reports, in order. flag: set as it's watched; from: the flag that puts it on; until: the flag that ends its turn as the
+// objective; gone: the flags that end it (missed); call: the line that calls Tom in; cutscene: what plays; goal: the
+// objective's words; late: lines said differently past `until` ({ line: the one said instead }); after: a line once it's
+// seen and Tom's stepped out of the cabin (its flag set as it plays). callAfter: its own quiet seconds (else nc.callAfter).
 export const REPORTS = [
-  { id: 'news1', flag: 'news1Seen', from: 'day2', until: 'gasStationVisited', call: 'news1.call', cutscene: 'news.report1' },
+  {
+    id: 'news1',
+    flag: 'news1Seen',
+    from: 'day2',
+    until: 'gasStationVisited',
+    gone: ['tunnelSeen', 'farmCall', 'crossedCordon'],
+    call: 'news1.call',
+    cutscene: 'news.report1',
+    goal: "The TV's working. Watch the news with the family, in the comms room.",
+    late: { 'news1.ellen.3': 'news1.ellen.3b' }, // "Gas station first."
+  },
   {
     id: 'news2',
     flag: 'news2Seen',
-    from: 'farmCall',
-    until: 'farmVisited',
+    from: 'tunnelCleared',
+    until: 'farmCall',
+    gone: ['crossedCordon'],
     call: 'news2.call',
-    callWithin: 130,
     callAfter: 1.5,
     cutscene: 'news.report2',
+    goal: 'Head home. Watch the news with the family, in the comms room.',
     after: { line: 'news2.ellen.radio', flag: 'news2Told' },
   },
 ];
@@ -63,10 +85,13 @@ export const FINALE = 'western.finale';
 // Where a report stands: 'waiting' (not yet), 'on' (it can be watched), 'seen', or 'gone' (missed). has(flag).
 export function reportState(report, has) {
   if (has(report.flag)) return 'seen';
-  if (report.until && has(report.until)) return 'gone';
+  if (report.gone?.some(has)) return 'gone';
   if (report.from && !has(report.from)) return 'waiting';
   return 'on';
 }
+
+// Its turn as the objective is over (he's gone on without it): it's still on, if it's not gone.
+export const isLate = (report, has) => Boolean(report.until && has(report.until));
 
 // Where Tom stands to watch, in the newsRoom anchor's frame (x east, z north, from the cabin's middle): behind the
 // family, a little east of the monitors, facing them. yaw: the player's, facing from there to the screens.
@@ -83,13 +108,19 @@ export class NewsReports {
   }
 
   // ctx: { cutscenes, station, world, player, progress, dialogue, subtitles, watch, inRoom() (Tom's in the comms
-  // room), outside() (Tom's out of the cabin: its yard or beyond), homeDistance() (metres from the station's centre), demo }.
+  // room), inCabin(), outside() (Tom's out of the cabin: its yard or beyond), homeDistance() (metres from the station's
+  // centre), clock, demo }.
   init(ctx) {
     Object.assign(this, ctx);
     this.quiet = 0; // seconds of quiet since a report came on (the call comes after nc.callAfter)
     this.quietFor = null; // the report those seconds are counting for (each report's call waits its own)
     this.outFor = 0; // seconds Tom's been out of the cabin with an after line due
-    this.called = new Set(); // reports Junie has called Tom in for (this session: a load calls again)
+    this.onFor = 0; // seconds report 2 has been on, unseen, and
+    this.seenFor = 0; // since he watched it, Ellen's radio not come yet (both hold the farm call)
+    this.called = new Set(); // the calls made: a report's id, and `${id}:late` (this session: a load calls again)
+    this.wentOut = false; // he's been away from home since its turn was over
+    this.missed = new Set(); // reports told of as missed ('news:missed')
+    this.onScreens = false; // the station's card is on the comms room's monitors
     this.offered = null; // the report waiting on the watch button
     this.familyHeld = null;
     this.playing = null;
@@ -112,12 +143,14 @@ export class NewsReports {
     this.unsubscribers = [
       this.bus.on('news:tunnel', ({ intact }) => this.world?.roadNorthProps?.setIntact?.(Boolean(intact))),
       this.bus.on('cutscene:started', ({ id }) => {
+        this.onScreens = false; // the monitors are the cutscene's, and static again after it (base/Station.js)
         if (!ids.has(id)) return;
         this.playing = id;
         if (!this.familyHeld) this.familyHeld = holdFamily(this.station.renderer?.family);
         if (id !== FINALE) this.standTom();
       }),
       this.bus.on('cutscene:ended', ({ id }) => {
+        this.onScreens = false;
         if (!ids.has(id)) return;
         this.playing = null;
         this.world?.roadNorthProps?.setIntact?.(false); // skipped mid-shot: the tunnel's fallen in again
@@ -152,36 +185,85 @@ export class NewsReports {
     const has = (f) => this.progress.has(f);
     const busy = this.cutscenes?.active || this.subtitles?.busy || this.dialogue?.pending?.length;
     this.updateAfter(dt, playing, busy, has);
-    const report = REPORTS.find((r) => reportState(r, has) === 'on');
+    for (const r of REPORTS) {
+      if (this.missed.has(r.id) || reportState(r, has) !== 'gone') continue;
+      this.missed.add(r.id);
+      this.bus.emit('news:missed', { id: r.id, cutscene: r.cutscene });
+    }
+    const report = this.current();
+    if (playing && report?.id === 'news2') this.onFor += dt;
+    else if (playing && has('news2Seen') && !has('news2Told')) this.seenFor += dt;
+    this.showScreens(Boolean(report && this.wasCalled(report) && this.inCabin?.()));
     if (!report) {
       this.withdraw();
       return;
     }
-    // Someone calls Tom in, once, a few quiet seconds after it comes on.
-    if (!this.called.has(report.id)) {
-      if (this.quietFor !== report.id) {
-        this.quietFor = report.id;
+    // Someone calls Tom in, once, a few quiet seconds after it comes on; and once more, if he's gone on without it, as
+    // he's next near home.
+    const late = isLate(report, has);
+    const call = late ? `${report.id}:late` : report.id;
+    if (!this.called.has(call) && !this.inRoom?.()) {
+      if (this.quietFor !== call) {
+        this.quietFor = call;
         this.quiet = 0;
       }
-      if (!playing || busy) return;
-      if (report.callWithin && (this.homeDistance?.() ?? 0) > report.callWithin) return;
-      this.quiet += dt;
-      if (this.quiet < (report.callAfter ?? this.nc.callAfter)) return;
-      this.called.add(report.id);
-      this.dialogue?.play(report.call);
-      this.bus.emit('news:offered', { id: report.id });
-      return;
+      const far = (this.homeDistance?.() ?? 0) > this.nc.lateWithin;
+      if (!late) this.wentOut = false;
+      else if (far) this.wentOut = true;
+      const near = !late || (this.wentOut && !far); // coming home, not setting off
+      if (playing && !busy && near) this.quiet += dt;
+      if (this.quiet >= (report.callAfter ?? this.nc.callAfter)) {
+        this.called.add(call);
+        this.dialogue?.play(report.call);
+        this.bus.emit('news:offered', { id: report.id });
+      }
     }
-    // On the watch button while he's in the comms room.
+    // On the watch button while he's in the comms room (called or not: he's found it on).
     const here = Boolean(this.inRoom?.());
+    if (here && playing) this.called.add(call);
     if (here && !this.offered && !this.cutscenes?.active) this.offer(report);
     else if (!here && this.offered && !this.playing) this.withdraw();
+  }
+
+  // The report that's on now, or null. None at night: the station has the dead to see to.
+  current() {
+    if (this.clock?.phase === 'night') return null;
+    const has = (f) => this.progress.has(f);
+    return REPORTS.find((r) => reportState(r, has) === 'on') ?? null;
+  }
+
+  wasCalled(report) {
+    return this.called.has(report.id) || this.called.has(`${report.id}:late`);
+  }
+
+  // The objective while a report's waiting for Tom and its turn isn't over (story/Objectives.js): { id, text, at }, or null.
+  step() {
+    if (this.demo?.active) return null;
+    const report = this.current();
+    if (!report || !this.wasCalled(report) || isLate(report, (f) => this.progress.has(f))) return null;
+    const desk = this.station.layout.cabin.desk;
+    return { id: report.id, text: report.goal, at: desk ? { x: desk.x, z: desk.z } : null };
+  }
+
+  // The farm call waits while this is true: report 2's on and Tom's not seen it (news.farmWaits seconds at most), or he
+  // has and Ellen's radio after it is still to come (news.tellWaits at most).
+  holding() {
+    if (this.demo?.active) return false;
+    if (this.current()?.id === 'news2') return this.onFor < this.nc.farmWaits;
+    return this.progress.has('news2Seen') && !this.progress.has('news2Told') && this.seenFor < this.nc.tellWaits;
+  }
+
+  // The station's card on the comms room's monitors, or their static.
+  showScreens(on) {
+    if (on === this.onScreens || this.cutscenes?.active) return;
+    this.onScreens = on;
+    this.bus.emit('station:crawl', on ? { news: 'card' } : { on: false });
   }
 
   // A report's after line (report 2: Ellen, to Tom alone): once it's seen and he's been out of the cabin
   // nc.tellAfter seconds, with the world quiet. Once (its flag).
   updateAfter(dt, playing, busy, has) {
-    const due = REPORTS.find((r) => r.after && has(r.flag) && !has(r.after.flag));
+    const due = REPORTS.find((r) => r.after && has(r.flag) && !has(r.after.flag) && !r.gone?.some(has)); // (not on a missed one, seen later off the ledger)
     if (!due || !this.outside?.()) {
       this.outFor = 0;
       return;
@@ -199,7 +281,8 @@ export class NewsReports {
       id: report.id,
       pad: 'D-pad down: watch the news',
       key: 'V: watch the news',
-      play: () => this.cutscenes.play(report.cutscene),
+      first: true, // before any other clip waiting: it's only on in here
+      play: () => this.cutscenes.play(report.cutscene, { lines: isLate(report, (f) => this.progress.has(f)) ? report.late : null }),
     });
     if (ok) this.offered = report.id;
   }
@@ -245,5 +328,6 @@ export class NewsReports {
   dispose() {
     for (const off of this.unsubscribers ?? []) off();
     this.withdraw();
+    this.showScreens(false);
   }
 }

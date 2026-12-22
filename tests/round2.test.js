@@ -5,6 +5,7 @@ import { readSeconds } from '../src/ui/Toast.js';
 import { deepInForest, DeepForest } from '../src/ai/DeepForest.js';
 import { EventBus } from '../src/core/EventBus.js';
 import clusterData from '../src/data/openingCluster.json';
+import { REPORTS } from '../src/story/NewsReports.js';
 import dialogueData from '../src/data/dialogue.json';
 
 const ids = new Set(dialogueData.lines.map((l) => l.id));
@@ -430,9 +431,11 @@ describe('step 5: the family at their stations', () => {
     const away = new Set(['camcorder', 'wave', 'planeFlare']); // (mid-clip, mid-fight: never at home)
     for (const s of new Set(steps.slice(0, upTo))) if (!away.has(s)) expect(ids.has(`board.${s}`), s).toBe(true);
     expect(ids.has('board.none')).toBe(true);
+    const news = REPORTS.map((r) => r.id); // Dec 22: a report waiting for Tom is a step too (NewsReports.step)
+    for (const id of news) expect(ids.has(`board.${id}`), id).toBe(true);
     for (const l of dialogueData.lines.filter((x) => x.id.startsWith('board.'))) {
       expect(l).toMatchObject({ speaker: 'ellen', channel: 'face', cued: true, repeatable: true, draft: true });
-      expect(steps.includes(l.id.slice(6)) || src.includes(`'${l.id.slice(6)}'`) || l.id === 'board.none', l.id).toBe(true); // (Nov 14: or a step named in a ternary, e.g. ufoGo)
+      expect(steps.includes(l.id.slice(6)) || src.includes(`'${l.id.slice(6)}'`) || news.includes(l.id.slice(6)) || l.id === 'board.none', l.id).toBe(true); // (Nov 14: or a step named in a ternary, e.g. ufoGo)
     }
   });
 

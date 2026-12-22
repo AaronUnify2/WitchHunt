@@ -12,10 +12,15 @@
 //  - Once it's clear, standing at the mouth: what's there (the cave
 //    itself is built with its story beat, M12; Session 21's interior
 //    system is how it will load).
-// Events: 'roadNorth:brushPiece' { index }, 'roadNorth:brushCleared' { by }.
+//  - Dec 22 (Aaron: "put some ammunition in them for me? I ran out of bullets
+//    around there"): the army's loose ammo crates (the layout's `crates`):
+//    hold X by one and its lid comes off: rounds for a gun he carries. Once
+//    each, and saved.
+// Events: 'roadNorth:crate' { index, item, amount }, 'roadNorth:brushPiece' { index }, 'roadNorth:brushCleared' { by }.
 
 import { roadNorthColliders } from './roadNorth.js';
 import { distanceToSegment } from './gates.js';
+import { HoldAction } from '../player/HoldAction.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
 export class RoadNorth {
@@ -28,7 +33,7 @@ export class RoadNorth {
   }
 
   // ctx: { world (map.roadNorth, roadNorthProps, ground), colliders, player, progress,
-  // notify(text), sfx, fx, clearing (LandClearing: the bare earth left), dozer }.
+  // notify(text), sfx, fx, clearing (LandClearing: the bare earth left), dozer, combat (the crates' rounds) }.
   init(ctx) {
     Object.assign(this, ctx);
     this.layout = ctx.world.map.roadNorth;
@@ -37,6 +42,9 @@ export class RoadNorth {
     this.popped = new Set(); // pieces of the brush knocked away
     this.bumpTimers = { barrier: 0, brush: 0 };
     this.colliders = [];
+    this.opened = new Set(); // the ammo crates emptied
+    this.hold = new HoldAction(this.cfg.station.hold.releaseDrain);
+    this.hold.init();
     if (!this.layout) return;
     for (const c of roadNorthColliders(this.layout, this.rc)) {
       const y = ctx.world.ground.heightAt(c.x, c.z);
@@ -51,8 +59,10 @@ export class RoadNorth {
     return this.colliders.filter((c) => c.what === 'brush');
   }
 
-  update(dt, playing) {
+  // input, free: for the crates (free: nothing else wants the button).
+  update(dt, playing, input = null, free = true) {
     this.hud.prompt = '';
+    this.hud.progress = 0;
     if (!this.layout) return;
     for (const k of Object.keys(this.bumpTimers)) this.bumpTimers[k] = Math.max(0, this.bumpTimers[k] - dt);
     if (!playing) return;
@@ -71,6 +81,44 @@ export class RoadNorth {
       const m = this.layout.mouth;
       if (!this.caveBuilt && Math.hypot(pos.x - m.x, pos.z - m.z) < this.rc.mouthRange) this.hud.prompt = 'A cave, going deep into the rock. It smells of wet fur. (Built with its story: M12)';
     }
+    if (input) this.updateCrates(dt, input, free);
+  }
+
+  // ---- the army's ammo crates (Dec 22) -----------------------------------------------------------------
+
+  // The nearest unopened crate in reach, or -1.
+  crateNear(x, z) {
+    let best = -1;
+    let bestD = this.rc.crates.reach;
+    this.layout.crates.forEach((c, i) => {
+      const d = Math.hypot(x - c.x, z - c.z);
+      if (this.opened.has(i) || d > bestD) return;
+      best = i;
+      bestD = d;
+    });
+    return best;
+  }
+
+  updateCrates(dt, input, free) {
+    const pos = this.player.position;
+    const i = free ? this.crateNear(pos.x, pos.z) : -1;
+    const done = this.hold.update(dt, i < 0 ? null : i, input.isDown('interact'), this.rc.crates.hold);
+    if (i < 0) return;
+    if (done) return this.openCrate(i);
+    this.hud.prompt = this.hold.active ? 'Opening…' : `Hold ${input.activeDevice === 'gamepad' ? 'X' : 'E'}: open the ammo crate`;
+    this.hud.progress = this.hold.progress;
+  }
+
+  openCrate(i) {
+    const c = this.layout.crates[i];
+    if (!c || this.opened.has(i)) return;
+    this.opened.add(i);
+    this.props?.setCrateOpen?.(i, true);
+    const type = this.combat?.items?.[c.item]?.ammo;
+    const item = type && this.combat.weapons?.has?.(type) === false ? 'rifleAmmo' : c.item;
+    const amount = this.rc.crates.rounds[item];
+    this.combat?.takePickup?.(item, amount);
+    this.bus?.emit('roadNorth:crate', { index: i, item, amount });
   }
 
   // Is (x, z) within `pad` of a piece of brush still standing?
@@ -153,13 +201,15 @@ export class RoadNorth {
   // ---- saving ----------------------------------------------------------------------------------------
 
   saveState() {
-    return { brushCleared: this.brushCleared, popped: [...this.popped] };
+    return { brushCleared: this.brushCleared, popped: [...this.popped], crates: [...this.opened] };
   }
 
   loadState(d) {
     if (!d) return;
     for (const i of d.popped ?? []) if (Number.isInteger(i)) this.popPiece(i, 0, 1, true);
     if (d.brushCleared) this.clearBrush('load');
+    this.opened = new Set((d.crates ?? []).filter((i) => Number.isInteger(i))); // (none in a save from before Dec 22)
+    this.layout?.crates.forEach((_, i) => this.props?.setCrateOpen?.(i, this.opened.has(i)));
   }
 
   // ---- debug -----------------------------------------------------------------------------------------

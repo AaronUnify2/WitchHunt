@@ -124,7 +124,7 @@ export const config = {
         groundTwoSizes: true,
         treeTrunks: 30,
         groundCover: 6,
-        groundCoverReach: 23,
+        groundCoverReach: 34, // (Aaron: "aren't spawning in until they're too close": was 23)
         groundStains: 48,
         fallingLeaves: 45,
         breath: 1,
@@ -148,7 +148,7 @@ export const config = {
         groundTwoSizes: true,
         treeTrunks: 40,
         groundCover: 7,
-        groundCoverReach: 27,
+        groundCoverReach: 40,
         groundStains: 72,
         fallingLeaves: 80,
         breath: 1,
@@ -710,6 +710,20 @@ export const config = {
         { id: 'homeOfBigfoot', along: -82, side: 5.4, for: 'southbound', title: 'HOME OF BIGFOOT', lines: ["EARL'S GAS  BAIT  GIFTS", 'JUST AHEAD', 'WE BELIEVE!'] },
       ],
       prints: [[-1.0, 1.2, 0.12], [0.5, 2.6, -0.05], [-0.7, 4.1, 0.1]], // the big prints going into the brush: metres from the mouth's line, south of the brush; turn (radians)
+      // Dec 22 (Aaron: "scatter those a little wider and put some ammunition in them. I ran out of bullets around
+      // there"): the army's ammo crates, left as they pulled out. [metres east of the barrier's middle, metres south
+      // of it, yaw, what's in it, metres off the ground: on another]. The last three are the ones at their post.
+      // rounds: how many a crate holds (a kind he's no gun for: rifle rounds instead).
+      crates: {
+        at: [
+          [-6.5, 12, 0.4, 'rifleAmmo'], [6, 18, 2.1, 'shotgunAmmo'], [-8.5, 27, 1.2, 'rifleAmmo'], [10.5, 26, -0.5, 'shotgunAmmo'],
+          [15, 36, 0.8, 'rifleAmmo'], [-5.5, 38, 2.7, 'shotgunAmmo'], [7.5, 45, 0.2, 'rifleAmmo'],
+          [-15.6, 17.4, 1.5, 'shotgunAmmo'], [-10.5, 19.2, 0.7, 'rifleAmmo'], [-14.5, 15.15, 0.2, 'shotgunAmmo', 0.48],
+        ],
+        rounds: { rifleAmmo: 8, shotgunAmmo: 5 },
+        reach: 2, // metres
+        hold: 0.6, // seconds
+      },
       bumpDistance: 1.4, // metres: walking into the barrier or the brush says what it is
       bumpCooldown: 8, // seconds
       mouthRange: 3.5, // metres from the mouth: the cave's prompt (once the brush is cleared)
@@ -1115,13 +1129,16 @@ export const config = {
   // and groundCoverReach.
   groundCover: {
     tile: 4, // metres: worked out a tile at a time as he moves
-    tilesPerFrame: 2,
+    tilesPerFrame: 2, // of the strip beyond the reach (`ahead` metres of it), ready before it's needed...
+    ahead: 4,
+    tilesLate: 8, // ...and of what's already in reach, when he's outrunning them (the ute), nearest first
     maxHeight: 40, // metres above the ground: none drawn for a camera higher than this
     jitter: 0.9, // how far from its square's middle a piece can stand (1 = anywhere in it)
     cliffGap: 3.5, // metres kept clear along the foot of the cliff
     // Each piece goes at its own distance, between nearest x the reach and the reach, shrinking over `over` metres.
-    // lens: none this close to the camera itself (metres).
-    fade: { nearest: 0.55, over: 3.5, lens: 0.7 },
+    // flat: the leaves and twigs go at this share of that (nobody can see them further). lens: none this close to the
+    // camera itself (metres). (Dec 22, Aaron: he could see them growing in: they began at 13 m, over 3.5; now 21, over 7.)
+    fade: { nearest: 0.62, over: 7, flat: 0.65, lens: 0.7 },
     // Per unit of the trees' windStrength, metres a metre-high blade's tip moves; gustLean: how far a gust lays it over.
     wind: { sway: 1.6, flutter: 0.7, flutterSpeed: 3.7, gustLean: 0.4 },
     alphaTest: 0.42,
@@ -3396,7 +3413,7 @@ export const config = {
     // Nov 23 (Aaron, playing: the night's screams far too often): seconds between calls, by day and by night.
     calls: { day: 'dayCall', night: 'nightCall', every: [60, 150], everyNight: [150, 360], distance: [25, 60], volume: [0.35, 0.7] },
     gusts: { name: 'windGust', every: [35, 90], volume: [0.3, 0.55] },
-    quietStyles: ['cctv', 'black'], // cutscenes that are footage from elsewhere
+    quietStyles: ['cctv', 'black', 'news'], // cutscenes that are footage from elsewhere (news: Dec 22, Aaron: the night music ran on under the aliens' Western)
     nightMusic: { track: 'night', from: 0.6 }, // music/night.mp3 once it's this dark, outdoors
   },
 
@@ -3538,7 +3555,9 @@ export const config = {
   // monitor, both [x east, z north] from the cabin's middle (the newsRoom anchor's frame).
   // Dec 21: tellAfter: seconds outside the cabin before a report's after-line (report 2: Ellen to Tom alone, the radio).
   // westernHeight: the aliens' Western's sets, above the studio's.
-  news: { studioHeight: 400, westernHeight: 600, callAfter: 6, tellAfter: 2, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
+  // Dec 22 (Aaron missed both): lateWithin: gone on without a report, he's called again coming back within this many
+  // metres of home; farmWaits: seconds the farm call waits on report 2 unwatched, and tellWaits: on Ellen's radio after it.
+  news: { studioHeight: 400, westernHeight: 600, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 150, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
 
   firstDay: {
     // Day 1 can't be failed: Tom's health stops at this share of full.

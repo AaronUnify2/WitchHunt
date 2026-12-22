@@ -1146,6 +1146,16 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
 - [ ] **Skip** at either scene: nothing missed, nobody out of place.
 
+## Round 132 (Dec 22: more from your big play-test: the news, the bushes, the crates)
+
+- [ ] **The news can't slip past now.** Dawn 1: Junie calls, and the objective is to watch it, marked on the comms room. The TV shows the station's logo while a report's on. **D-pad down** in the comms room, as before.
+- [ ] **Missed report 1?** It's still on when you come home from the gas station, up to the tunnel on Day 3. Junie calls you again near home.
+- [ ] **Day 3, the ride home from the tunnel:** Wyatt calls you to report 2 on the way. Watch it, step outside for Ellen, and only then does the Pruitts' generator start up. Does that run well, or does it drag?
+- [ ] **To see both now:** debug menu, **First day & campsite > News: watch news1 / news2 now**.
+- [ ] **The bushes:** drive the ute flat out through the trees. Any still popping in close by?
+- [ ] **The Laurel Gap crates:** ten of them, spread over the road and its edges. **Hold X** at one: rifle rounds or shells. Enough for the Pile?
+- [ ] **The end of Part One:** no night music under the Western or the END OF PART ONE card.
+
 ## Round 131 (Dec 22: the first notes from your big play-test)
 
 - [ ] **The opening, the man at the breaker:** he faces the box now and hauls the lever down with his near arm. Does it read?

@@ -5,8 +5,9 @@
 // (D-pad down; V on a keyboard). One at a time, oldest first; the prompt
 // hides while a cutscene, the map or a menu is up.
 //
-// offer({ id, pad, key, play }): pad / key: the prompt's words for each
-// device; play(): starts it. has(id), cancel(id). Not saved: whoever
+// offer({ id, pad, key, play, first }): pad / key: the prompt's words for each
+// device; play(): starts it; first (Dec 22): before the others waiting (one that's only on where Tom is
+// standing: the news). has(id), cancel(id). Not saved: whoever
 // offers re-offers on load.
 //
 // Events: 'watch:offered' { id }, 'watch:played' { id }.
@@ -26,7 +27,8 @@ export class WatchQueue {
 
   offer(item) {
     if (!item?.id || this.has(item.id)) return false;
-    this.queue.push(item);
+    if (item.first) this.queue.unshift(item);
+    else this.queue.push(item);
     this.bus?.emit('watch:offered', { id: item.id });
     return true;
   }

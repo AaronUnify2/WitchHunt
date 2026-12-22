@@ -1,11 +1,20 @@
 # Handover
 
-## Newest: the first notes from Aaron's big play-test (Dec 22)
+## Newest: more notes from Aaron's big play-test (Dec 22)
+
+PLAYTEST round 132, OPEN_QUESTIONS #1014-1022. **The news** (`story/NewsReports.js`): a report called is the objective (`step()`, read by
+`Objectives`), stays on past its turn (`until`) to its `gone` flags, is called again coming home, shows on the monitors
+(`station:crawl { news: 'card' }`), goes first on the watch button (`WatchQueue` `first`), and missed goes on the ledger (`news:missed`).
+Report 2 now runs from `tunnelCleared`; the farm call waits for it (`NewsReports.holding`, `PruittFarm.updateCall`). `Cutscenes.play` takes
+`lines: { id: id }` (say this one instead). **The forest floor** is loaded ahead of its reach, nearest first (`GroundCover`). **The army's crates**
+at the tunnel open for ammunition (`world/RoadNorth.js`, saved). **The night music** is off in 'news' cutscenes and under the end card.
+**Next numbers: OPEN_QUESTIONS #1023, PLAYTEST round 133.** Also open: Tom's hands on the guns and shovel (looked at, a plan offered, not built).
+
+## Before that: the first notes from Aaron's big play-test (Dec 22)
 
 Six fixes (PLAYTEST round 131, OPEN_QUESTIONS #1010-1013; more notes are coming as he plays): the breaker man in `opening.coldOpen`
 faces his box; `config.vehicleRadio.speaker` down; no shadow from either quad; `day2.screamer` lit by `sweep:torch`, which now takes
 `bright` (x the torch's light, `Flashlight.brighten`); `sfx.recipeGain` stepWood / stepRoad 0.5; `music.tracks.night.volume` 0.16.
-**Next numbers: OPEN_QUESTIONS #1014, PLAYTEST round 132.** Also open: Tom's hands on the guns and shovel (looked at, a plan offered, not built).
 
 ## Before that: the alien shield and flit (Dec 22)
 

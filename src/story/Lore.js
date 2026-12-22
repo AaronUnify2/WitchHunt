@@ -32,6 +32,8 @@ export class Lore {
       this.bus.on('cutscene:ended', ({ id }) => {
         if (this.cutscenes.byId.get(id)?.rewatch) this.addClip({ cutscene: id });
       }),
+      // Dec 22: a news report Tom never watched (story/NewsReports.js): on the monitors all the same.
+      this.bus.on('news:missed', ({ cutscene }) => this.addClip({ cutscene })),
       // A trail cam sighting: its clip, at that camera.
       this.bus.on('witch:trailCam', ({ cam, sighting }) => {
         const h = Math.floor(sighting.hour);

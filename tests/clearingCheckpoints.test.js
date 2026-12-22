@@ -111,6 +111,19 @@ describe("Day 3: the generator heard on the ride home (Dec 1)", () => {
     expect(said).toEqual(['farm.call.wyatt']);
   });
 
+  it('waits while the news is on for Tom (Dec 22: he missed it), however late in the day', () => {
+    const flags = new Set(['night2Done', 'tunnelCall', 'tunnelSeen', 'tunnelCleared']);
+    const clock = { phase: 'day', phaseElapsed: 470, currentPhase: { seconds: 480 } };
+    const { f, said } = farm(flags, clock);
+    let on = true;
+    f.newsOn = () => on;
+    f.updateCall(60);
+    expect(said).toEqual([]);
+    on = false;
+    f.updateCall(0.1);
+    expect(said).toEqual(['farm.call.wyatt']);
+  });
+
   it('then races the day to where the call used to come, and no further', () => {
     const flags = new Set(['night2Done', 'tunnelCleared', 'farmCall']);
     const clock = { phase: 'day', phaseElapsed: 120, currentPhase: { seconds: 480 } };

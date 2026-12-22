@@ -168,6 +168,9 @@ still asks after Dale in the room. His timestamps (each line's first word) and t
 | 29 | The set, wide, pulling back. | Tri-State 6 / Stay inside | Linda 7 |
 | 33.6 | The room (the take fading under it). | | Junie, Ellen, Wyatt, Ellen; fade at +14.2 |
 
+**Changed Dec 22 (Aaron missed both reports):** it's on from `tunnelCleared` till `crossedCordon`, Wyatt calls on the ride home, it's the
+objective till it's watched, and the farm call waits for it. Report 1 stays on till `tunnelSeen`. OPEN_QUESTIONS #1014-1019. As it was:
+
 About 51 s. The window (moved Dec 21, Aaron's pick; it was the dawn after the tunnel, when Tom's never home): `farmCall` to
 `farmVisited`, Day 3 on the way home from the tunnel; a repeat of the morning's report (tag REPEAT). Wyatt's call
 (`news2.call`: "Dad, before you go. They're repeating the morning news. You should see this.") waits till Tom's within

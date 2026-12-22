@@ -277,7 +277,7 @@ export class Game {
     this.initExperimental(root);
     // Session 21 (M10.2): the end of the road north (the barrier, the brush the dozer clears, the cave's mouth).
     this.roadNorth = new RoadNorth(cfg, this.bus);
-    this.roadNorth.init({ world: this.world, colliders: this.colliders, player: this.player, progress: this.progress, notify: (text) => this.toast.show(text), sfx: this.combat.sfx, fx: this.combat.fx, clearing: this.clearing, dozer: this.dozer });
+    this.roadNorth.init({ world: this.world, colliders: this.colliders, player: this.player, progress: this.progress, notify: (text) => this.toast.show(text), sfx: this.combat.sfx, fx: this.combat.fx, clearing: this.clearing, dozer: this.dozer, combat: this.combat });
     this.combat.promptSources.push(this.roadNorth.hud);
     this.initSpikes();
     this.initSouth(root); // Session 26: Junie taken, the radio's reach
@@ -759,7 +759,9 @@ export class Game {
       subtitles: this.subtitles,
       watch: this.watch,
       demo: this.demo,
+      clock: this.clock,
       inRoom: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) === 3,
+      inCabin: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) >= 2,
       outside: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) <= 1,
       homeDistance: () => Math.hypot(this.player.position.x - this.station.layout.centre.x, this.player.position.z - this.station.layout.centre.z),
     });
@@ -842,7 +844,7 @@ export class Game {
     this.deepForest.init({ moths: this.moths, player: this.player, ground: this.world.ground, clock: this.clock, interiors: this.interiors, cutscenes: this.cutscenes, rng: this.rng.fork('deepForest'), beetles: this.forestBeetles });
     // Round 2 (Aaron's play-test, Nov 13): the Pruitt farm, Day 3's way into the outpost.
     this.farm = new PruittFarm(this.cfg, this.bus);
-    this.farm.init(this.scene, { world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance });
+    this.farm.init(this.scene, { world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
     this.combat.promptSources.push(this.farm.hud);
     // Nov 25 (Aaron): Day 3's fight at the tunnel, the Pile (ai/Pile.js; drawn by render/PileRenderer.js).
     this.pile = new Pile(this.cfg.pile, this.bus, {
@@ -1113,7 +1115,7 @@ export class Game {
     this.bigfootCave = new BigfootCave(this.cfg, this.bus);
     this.bigfootCave.init({ scene: this.scene, world: this.world, roadNorth: this.roadNorth, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, beetles: this.mineBeetles, flashlight: this.flashlight, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify });
     this.combat.promptSources.push(this.bigfootCave.hud);
-    this.vehicles.busy?.push(this.bigfootCave.hud);
+    this.vehicles.busy?.push(this.bigfootCave.hud, this.roadNorth.hud);
     // Build queue item 4: the missing quad and the mega night (encounters/MegaNight.js).
     // Round 2 (Aaron's play-test, Nov 13): the Screamer; Wyatt up the tower; Night 2's defence at the station.
     this.screamers = new Screamers(this.cfg, this.bus);
@@ -2596,7 +2598,8 @@ export class Game {
       cutscene: this.cutscenes.current,
       quietStyles: this.cfg.ambience.quietStyles,
       listener: this.combat.sfx.listener,
-      radio: this.radio.on && this.radio.level > 0.02, // Dec 22: the night music steps aside for it
+      // Dec 22: the night music steps aside for the radio, and doesn't start up again under END OF PART ONE.
+      radio: (this.radio.on && this.radio.level > 0.02) || this.runEnd.isOpen,
     }));
     this.overlay.update(dt);
   }
@@ -2648,7 +2651,7 @@ export class Game {
     this.gates.update(dt, playing && first && !locked);
     // M9.2: the campsite's search points wait while another prompt shows.
     const busy = this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || (this.player.riding && this.player.riding.hud?.prompt);
-    const rideFree = !locked && !this.holler?.traps?.held && !(this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || this.campsite.hud.prompt || this.gasStation.hud.prompt || this.shelter.hud.prompt || this.outpost.hud.prompt || this.bigfootCave?.hud.prompt || this.bugZapper?.hud.prompt || this.mothership?.hud.prompt); // (build queue: a story prompt beside a parked vehicle comes first)
+    const rideFree = !locked && !this.holler?.traps?.held && !(this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || this.campsite.hud.prompt || this.gasStation.hud.prompt || this.shelter.hud.prompt || this.outpost.hud.prompt || this.bigfootCave?.hud.prompt || this.roadNorth?.hud.prompt || this.bugZapper?.hud.prompt || this.mothership?.hud.prompt); // (build queue: a story prompt beside a parked vehicle comes first)
     this.quad.update(dt, controls, playing && first, rideFree && !(this.player.riding && this.player.riding !== this.quad) && !this.experimental.some((v) => v.hud.prompt), daylight);
     let offered = Boolean(this.quad.hud.prompt) && !this.player.riding;
     for (const v of this.experimental) {
@@ -2669,7 +2672,7 @@ export class Game {
     const outdoors = playing && this.combat.alive && !this.interiors.inside;
     if (story) this.witchEscape.update(dt, playing && this.combat.alive);
     if (story) this.homeStop.update(dt, playing && this.combat.alive);
-    if (first) this.roadNorth.update(dt, playing && this.combat.alive);
+    if (first) this.roadNorth.update(dt, playing && this.combat.alive, controls, !locked && !busy && !this.player.riding);
     if (first) this.flyer.update(dt, playing && this.combat.alive); // Session 22: the flyer spike
     if (first && !this.demo.active) this.deepForest.update(dt, playing && this.combat.alive); // Round 2: moths in the deep forest
     if (first && !this.demo.active) this.moths.update(dt, playing && this.combat.alive); // Session 25: the giant moths

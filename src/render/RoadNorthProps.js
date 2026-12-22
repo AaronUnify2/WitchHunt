@@ -325,7 +325,7 @@ export class RoadNorthProps {
     const b = this.layout.barrier;
     const y = (x, z) => this.ground.heightAt(x, z);
     const c = {
-      crate: k.crate ?? 0x3e4228, crateDark: k.crateDark ?? 0x2a2c1a, stencil: k.stencil ?? 0x8a8a6a, brass: k.brass ?? 0x8a6a2a,
+      crate: k.crate ?? 0x3e4228, crateDark: k.crateDark ?? 0x2a2c1a, stencil: k.stencil ?? 0x8a8a6a, inside: k.crateInside ?? 0x0a0a07, brass: k.brass ?? 0x8a6a2a,
       stone: k.fireStone ?? 0x4a4844, ash: k.ash ?? 0x2a2622, log: k.deadwood ?? 0x3a2e22, pole: k.pole ?? 0x2e3032, rust: k.rust ?? 0x5a3420,
       rustDark: k.rustDark ?? 0x3a2418, steel: k.steel ?? 0x3e4044, paper: k.paper ?? 0x9a968a,
     };
@@ -344,25 +344,22 @@ export class RoadNorthProps {
       }
     }
     // Ammo crates, stacked and loose: olive wood, dark ends, a stencil band.
-    const crate = (x, z, yaw, h = 0) => {
+    // Dec 22: a loose one's lid is its own (crateLids: it comes off as Tom empties it); under it, the dark inside.
+    const crate = (x, z, yaw, h = 0, loose = false) => {
       const gy = y(x, z) + h;
       this.box(1.0, 0.42, 0.5, x, gy, z, c.crate, yaw);
-      this.box(1.04, 0.06, 0.54, x, gy + 0.42, z, c.crateDark, yaw);
+      if (loose) this.box(0.9, 0.012, 0.4, x, gy + 0.415, z, c.inside, yaw);
+      else this.box(1.04, 0.06, 0.54, x, gy + 0.42, z, c.crateDark, yaw);
       this.box(0.06, 0.44, 0.54, x - Math.cos(yaw) * 0.5, gy, z + Math.sin(yaw) * 0.5, c.crateDark, yaw);
       this.box(0.06, 0.44, 0.54, x + Math.cos(yaw) * 0.5, gy, z - Math.sin(yaw) * 0.5, c.crateDark, yaw);
       this.box(0.5, 0.1, 0.01, x - Math.sin(yaw) * 0.255, gy + 0.18, z - Math.cos(yaw) * 0.255, c.stencil, yaw);
     };
     crate(px - 2, pz - 1.8, 0.1);
     crate(px - 1, pz - 1.9, -0.05);
-    crate(px - 1.5, pz - 1.85, 0.2, 0.48);
-    crate(px - 2.6, pz + 0.4, 1.5);
-    crate(px + 2.5, pz + 2.2, 0.7);
-    // Crates and kit dropped across the road as they pulled out.
-    for (let i = 0; i < 7; i++) {
-      const cx = b.x + (this.rand() * 2 - 1) * 6;
-      const cz = b.z + 13 + this.rand() * 26;
-      crate(cx, cz, this.rand() * 6);
-    }
+    // The loose ones, by the post and dropped as they pulled out (Dec 22, Aaron: wider, with ammunition in them:
+    // config.map.roadNorth.crates; world/RoadNorth.js has the opening of them).
+    for (const l of this.layout.crates) crate(l.x, l.z, l.yaw, l.up, true);
+    this.buildCrateLids(c.crateDark);
     // Spent brass and papers on the road.
     for (let i = 0; i < 60; i++) {
       const bx = b.x + (this.rand() * 2 - 1) * 5.5;
@@ -675,6 +672,30 @@ export class RoadNorthProps {
     this.clearedMesh.visible = false;
     this.clearedMesh.receiveShadow = true;
     this.group.add(this.clearedMesh);
+  }
+
+  // Dec 22: the loose crates' lids, one draw call: on, or off and leaned against the crate's side.
+  buildCrateLids(color) {
+    const list = this.layout.crates;
+    const mat = this.hold(new THREE.MeshLambertMaterial({ color }));
+    this.lids = new THREE.InstancedMesh(this.hold(new THREE.BoxGeometry(1.04, 0.06, 0.54)), mat, list.length);
+    this.lids.name = 'ammoCrateLids';
+    this.lids.castShadow = true;
+    this.lids.receiveShadow = true;
+    this.lids.frustumCulled = false; // (they're spread over the whole road's end, which is culled as one)
+    this.group.add(this.lids);
+    list.forEach((_, i) => this.setCrateOpen(i, false));
+  }
+
+  setCrateOpen(i, open) {
+    const l = this.layout.crates[i];
+    if (!l || !this.lids) return;
+    const gy = this.ground.heightAt(l.x, l.z) + l.up;
+    const m = new THREE.Matrix4().makeRotationY(l.yaw).setPosition(l.x, gy, l.z);
+    // Its own frame: x along it, z across it.
+    const lid = open ? new THREE.Matrix4().makeRotationX(1.08).setPosition(0.07, 0.25, 0.42) : new THREE.Matrix4().makeTranslation(0, 0.455, 0);
+    this.lids.setMatrixAt(i, m.multiply(lid));
+    this.lids.instanceMatrix.needsUpdate = true;
   }
 
   // Shown (true) until the dozer clears it: every piece back, or all gone and the churned ground left.

@@ -597,8 +597,12 @@ export class Cutscenes {
         // radio: true / false (face to face), else the line's own channel.
         // Session 17 (Aaron, after trying it everywhere): cutscenes talk as they play, except one marked
         // "linesAfter" (the dogfight: too crowded): its lines, the family's reaction, wait until it's over.
-        if (this.speaksDuring(cur.data)) this.dialogue.play(e.line, cur.opts.vars ?? {}, e.radio ?? null);
-        else cur.after.push([e.line, cur.opts.vars ?? {}, e.radio ?? null]);
+        // opts.lines (Dec 22, the news): { a line: the one said in its place this time }.
+        {
+          const line = cur.opts.lines?.[e.line] ?? e.line;
+          if (this.speaksDuring(cur.data)) this.dialogue.play(line, cur.opts.vars ?? {}, e.radio ?? null);
+          else cur.after.push([line, cur.opts.vars ?? {}, e.radio ?? null]);
+        }
         break;
       case 'caption':
         this.caption(e.text, e.sub ?? '', e.seconds ?? 2.6);

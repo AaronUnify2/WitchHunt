@@ -1,6 +1,6 @@
 # Witch Hunt: Status
 
-Last updated: Dec 22, 2026 (late): **The first notes from Aaron's big play-test**: the breaker man in the opening faces his box; the vehicles' radio, the night music and Tom's steps on boards and road turned down; neither quad casts a shadow; the Day 2 Screamer's reveal lit by a torch. PLAYTEST round 131. 1934 tests. More notes to come.
+Last updated: Dec 22, 2026 (late): **More notes from Aaron's big play-test**: the two news reports wait for Tom and are the objective when they're on (he missed both); the forest floor fills in further out and keeps up with the ute; the army's crates at the tunnel are spread out and hold ammunition; no night music under the Western or the end card. PLAYTEST round 132. 1944 tests. Before that, **the first notes**: the breaker man in the opening faces his box; the vehicles' radio, the night music and Tom's steps on boards and road turned down; neither quad casts a shadow; the Day 2 Screamer's reveal lit by a torch. PLAYTEST round 131. 1934 tests. More notes to come.
 
 Before that: Dec 22, 2026 (night): **The alien shield and flit** (Aaron's idea, planned with him, his picks: LB for both; charging costs only the drive; shooting from inside it). `combat/AlienShield.js`, debug menu only (Player). One battery, filled by driving the alien quad; the shield takes damage before armour; the flit throws him 9 m forward and rams what's in the way. 1930 tests pass; checked in the real game headless (a crowd, the station's fence, the witch, saving). Not checked: the tablet, how the five new sounds sound.
 

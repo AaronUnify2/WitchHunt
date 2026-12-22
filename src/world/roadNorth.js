@@ -57,13 +57,15 @@ export function roadNorthLayout(geo, north, cfg) {
   });
   // Big prints in the soft ground by the brush, going in (a hint, not a sign).
   const prints = cfg.prints.map(([dx, dz, turn]) => ({ x: mouth.x + dx, z: brush.z + brush.hz + dz, yaw: Math.PI + turn }));
+  // Dec 22: the army's ammo crates, loose on the ground.
+  const crates = cfg.crates.at.map(([dx, dz, yaw, item, up = 0]) => ({ x: barrier.x + dx, z: barrier.z + dz, yaw, item, up }));
   // Ground kept open (no trees): the road's end, the barrier, the spur and the brush.
   const open = [
     { x: x0, z: line + 6, r: p.width / 2 + 3 },
     { x: (outcrop.x0 + outcrop.x1) / 2, z: (outcrop.z0 + outcrop.z1) / 2, r: Math.hypot(outcrop.x1 - outcrop.x0, outcrop.z1 - outcrop.z0) / 2 + 2 },
     { x: brush.x, z: brush.z, r: Math.hypot(brush.hx, brush.hz) + 2 },
   ];
-  return { end: { x: end.x, z: end.z }, line, portal, barrier, outcrop, mouth, brush, signs, prints, open };
+  return { end: { x: end.x, z: end.z }, line, portal, barrier, outcrop, mouth, brush, crates, signs, prints, open };
 }
 
 // The brush's pieces ({ x, z, r, kind: 'bush' | 'log', back: 0..1 toward the rock, seed }), from a fixed seed.
