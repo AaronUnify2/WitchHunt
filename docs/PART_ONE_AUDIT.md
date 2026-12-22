@@ -43,7 +43,7 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 - [x] **M2. Footsteps, and a landing.** M. Neither exists. Soft steps on that same beat, different on grass, dirt, boards and road, near silent crouched;
   a thud and a small dip on landing. (The dead hear Tom's steps already; the player can't.)
 - [x] **M3. Early presses count.** S. A jump just before landing, a trigger pull just before the gun's ready, a reload during a swap: all dropped now.
-- [ ] **M4. Sprint feels like sprint.** S. The view eases about 6% wider; the gun lowers and tilts across, and snaps back to fire.
+- [x] **M4. Sprint feels like sprint.** S. The view eases about 6% wider; the gun lowers and tilts across, and snaps back to fire.
 - [x] **M5. A stamina bar.** S. There's none: sprint just stops. A thin line under health, only while it isn't full; Tom's breath when it's gone.
 
 ## 3. Weapons and combat
@@ -59,8 +59,8 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 - [x] **W7. Aim cancels a shotgun reload** once a shell's in. S. Up to 2.2 s of nothing now.
 - [x] **W8. The shovel strikes what's there.** S. A clank and dust on a tree, wall or car.
 - [x] **W9. Healing answers.** S. "Health is full" / "Nothing to heal with"; a reminder of the button when Tom's badly hurt.
-- [ ] **W10. The gun trails the view slightly** as he turns. S.
-- [ ] **W11. Spent cases** thrown from the rifle and shotgun. S.
+- [x] **W10. The gun trails the view slightly** as he turns. S.
+- [x] **W11. Spent cases** thrown from the rifle and shotgun. S.
 - [x] **W12. Controller rumble,** if the tablet's browser has it: shots, hits, explosions, a mutant's slam. S. Off switch in the settings.
 
 ## 4. Enemies
@@ -106,7 +106,7 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
   But the drawing is a trapezium with a head floating over it: no neck, no shoulders, no feet, straight legs, and from the front the reaching arms are two circles on
   its chest. After his concept art (`zombie-1`, `zombie-2-police`, `zombies-crowd`): a neck and sloped shoulders, a hunch, bent elbows and fingers, knees, boots, folds and
   torn cloth, sunken eyes and a slack jaw, a dragging walk. Every variant gets it, since they share the figure.
-- [ ] **G2. Tom's hands on the guns** [seen]. M. They float; his concept art has hands. Forearms in the ranger's sleeves on the rifle, shotgun, pistol, hunting rifle and shovel.
+- [x] **G2. Tom's hands on the guns** [seen]. M. They float; his concept art has hands. Forearms in the ranger's sleeves on the rifle, shotgun, pistol, hunting rifle and shovel.
 - [ ] **G3. The forest floor.** M. Tufts of grass, ferns, twigs and leaf clumps near Tom, one draw call, bent by the same wind, thinning into the fog. Counted by the quality preset.
 - [ ] **G4. Blood on the ground.** S. None now: a stain spreading under the fallen, spots behind a shot, fading as the bodies go.
 - [ ] **G5. Autumn leaves coming down** by day, more in a gust. S.
