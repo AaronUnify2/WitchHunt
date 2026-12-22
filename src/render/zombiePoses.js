@@ -23,16 +23,17 @@ const reachL = (y, z) => hand([15.5, y, z], [0.75, -1, -0.3], [-0.05, -0.35, 1],
 // The walk: the left leg steps, the right one's dragged after it, stiff and turned out, the body lurching over
 // whichever is down. arms: how this one carries them ('left' up and reaching, 'both', or 'hang').
 function walk(i, arms) {
-  const sway = [0.8, 2, -0.4, -2][i];
+  const sway = [0.4, 1.2, -0.3, -1.4][i]; // (small: the head has to stay where the head shots land)
   const p = {
     pelvis: [sway, [58.3, 60, 58.6, 59.4][i], -3],
     lean: [0.24, 0.17, 0.22, 0.2][i],
-    side: [0.02, 0.07, -0.02, -0.09][i],
+    side: [0, 0.03, -0.02, -0.05][i],
     twist: [-0.12, -0.02, 0.12, 0.04][i],
     hunch: 3.4,
     neck: 0.7,
-    head: { pitch: [0.16, 0.08, 0.18, 0.12][i], yaw: 0.05, roll: [0.16, 0.2, 0.12, 0.08][i] },
+    head: { pitch: [0.16, 0.08, 0.18, 0.12][i], yaw: 0.05, roll: [0.13, 0.17, 0.08, 0.02][i] },
     jaw: 0.35,
+    back: 5,
     raise: [-1.6, 0.8],
     feet: [
       [foot([-7, 9, -14], -0.5, 0.75), foot([5.5, 5, 10], 0.1)],
@@ -46,14 +47,14 @@ function walk(i, arms) {
   return p;
 }
 
-// The pose of one column, for a zombie that carries its arms like so.
+// The pose of one column (back: how far it stands behind the middle of its frame), for a zombie that carries its arms like so.
 export function zombiePose(col, arms = 'left') {
   const step = F.walk.indexOf(col);
   if (step >= 0) return walk(step, arms);
   if (col === F.attackWindup) {
     // The tell: reared back, both arms flung up over its head, claws open, the mouth wide.
     return {
-      pelvis: [0, 58.5, -4], lean: -0.17, side: 0.05, twist: -0.18, hunch: 0.5, neck: 0.25,
+      pelvis: [0, 58.5, -4], back: 0, lean: -0.17, side: 0.05, twist: -0.18, hunch: 0.5, neck: 0.25,
       head: { pitch: -0.22, yaw: 0.1, roll: 0.12 }, jaw: 1, raise: [4, 3],
       hands: [hand([-22, 113, 2], [-1, 0.05, -0.25], [0.3, 0.75, 0.6], 0.45, 1.1), hand([24, 106, 6], [1, -0.15, -0.25], [-0.15, 0.75, 0.7], 0.45, 1.1)],
       feet: [foot([-8, 5, -9], -0.4), foot([7, 5, 8], 0.2)],
@@ -62,7 +63,7 @@ export function zombiePose(col, arms = 'left') {
   if (col === F.attackStrike) {
     // Thrown forward and down, both arms raking across in front of it.
     return {
-      pelvis: [0, 55, -8], lean: 0.6, side: -0.05, twist: 0.22, hunch: 4.5, neck: 0.95,
+      pelvis: [0, 55, -8], back: 4, lean: 0.6, side: -0.05, twist: 0.22, hunch: 4.5, neck: 0.95,
       head: { pitch: 0.02, yaw: -0.05, roll: -0.18 }, jaw: 0.9, raise: [2, 0],
       hands: [hand([-9, 60, 27], [-1, -0.2, -0.2], [0.15, -0.55, 0.9], 0.4, 1), hand([14, 67, 27], [1, -0.3, -0.2], [-0.25, -0.45, 0.9], 0.4, 1)],
       feet: [foot([-8, 9.5, -19], -0.4, 0.8), foot([7, 5, 10], 0.1)],
@@ -71,7 +72,7 @@ export function zombiePose(col, arms = 'left') {
   if (col === F.stagger) {
     // Hit: the chest punched back and round, the head snapping, arms flung loose, a foot off the ground.
     return {
-      pelvis: [-1, 57, -1], lean: -0.36, side: -0.16, twist: -0.5, hunch: -1, neck: -0.1,
+      pelvis: [-1, 57, -1], back: 0, lean: -0.36, side: -0.16, twist: -0.5, hunch: -1, neck: -0.1,
       head: { pitch: -0.42, yaw: 0.35, roll: -0.4 }, jaw: 0.8, raise: [0, 4],
       hands: [hand([-31, 74, -6], [-0.2, -1, -0.4], [-0.8, -0.5, 0.2], 0.4, 0.8), hand([20, 92, 16], [0.8, -0.8, 0], [0.35, 0.6, 0.7], 0.6, 0.8)],
       feet: [foot([-9, 5, -14], -0.5), foot([7, 9, 9], 0.2, -0.5)],
@@ -217,8 +218,8 @@ function toppling(turn, b) {
     return { hip, knee, ankle, toe: norm([0.8, -0.3, 0.3 * face[2]]), side: s };
   });
   const neck = joint(0.95, 0, 0);
-  const head = headAxes(add([-0.25, -0.35, 0], face, 0.8), 0, norm([-0.85, 0.35, 0]));
-  head.c = add(add(neck, [-0.8, 0.3, 0.1], b.neck + 4.5), head.W, 1.2);
+  const head = headAxes(add([0, -0.15, 0], face, 1), 0, norm([-0.85, 0.5, 0]));
+  head.c = add(add(neck, [-0.85, 0.4, 0.1], b.neck + 4.5), head.W, 1.2);
   return { pelvis, V, U, W, shoulders, arms, legs, neck, head, jaw: 0.6, hunch: 5, hang: 0, slope: 0, view: true };
 }
 

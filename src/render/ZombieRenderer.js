@@ -133,11 +133,13 @@ const MAP_FRAGMENT = /* glsl */ `
     float zbFade = 1.0 - smoothstep( 0.6, 1.4, max( fwidth( zbTx.x ), fwidth( zbTx.y ) ) );
     if ( vStyle.y > 1.5 ) {
       // Camouflage (the army): soft blotches, dark brown and pale khaki, on shirt and trousers.
-      vec2 zbC = zbTx / uCamo.x;
+      // Dec 22: laid over the frame, not the whole atlas, so it stays put as it walks; each has its own.
+      vec2 zbC = mod( zbTx, uFrameSize ) / uCamo.x;
+      float zbK = 5.0 + floor( vBlood.y + 0.5 );
       vec2 zbI = floor( zbC );
       vec2 zbF = fract( zbC );
       zbF = zbF * zbF * ( 3.0 - 2.0 * zbF );
-      float zbN = mix( mix( zbHash( zbI, 5.0 ).x, zbHash( zbI + vec2( 1.0, 0.0 ), 5.0 ).x, zbF.x ), mix( zbHash( zbI + vec2( 0.0, 1.0 ), 5.0 ).x, zbHash( zbI + vec2( 1.0 ), 5.0 ).x, zbF.x ), zbF.y );
+      float zbN = mix( mix( zbHash( zbI, zbK ).x, zbHash( zbI + vec2( 1.0, 0.0 ), zbK ).x, zbF.x ), mix( zbHash( zbI + vec2( 0.0, 1.0 ), zbK ).x, zbHash( zbI + vec2( 1.0 ), zbK ).x, zbF.x ), zbF.y );
       vec3 zbTone = zbN < 0.4 ? uCamo.y * vec3( 1.1, 0.92, 0.7 ) : zbN > 0.62 ? vec3( uCamo.z ) : vec3( 1.0 );
       zbTone = mix( vec3( 1.0 ), zbTone, zbFade );
       zbShirt *= zbTone;

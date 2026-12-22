@@ -30,9 +30,9 @@ const BUILDS = {
 
 // The torso's outline from below the hem (v -0.4) to the neck: [v, half width, half depth].
 const TORSO = [
-  [-0.4, 13.8, 11.6],
-  [-0.22, 13, 10.6],
-  [0, 11.5, 8.8],
+  [-0.4, 14.2, 11.6],
+  [-0.2, 13.6, 10.8],
+  [0, 11.6, 8.9],
   [0.22, 10.5, 7.7],
   [0.45, 11.6, 8.4],
   [0.65, 12.9, 8.9],
@@ -95,7 +95,7 @@ function fixed(s, c, tone = 1) {
 function materials(t, kit, b, seed) {
   const blood = rgbOf(t.blood);
   const flesh = rgbOf(t.flesh);
-  const boot = rgbOf(kit.boots ?? t.boots);
+  const boot = rgbOf(t.boots);
   const sole = rgbOf(t.soles);
   const belt = kit.belt !== undefined ? rgbOf(kit.belt) : null;
   const badge = kit.badge !== undefined ? rgbOf(kit.badge).map((x) => x * 0.72) : null; // (tarnished: the torch blooms on anything brighter)
@@ -158,17 +158,18 @@ function materials(t, kit, b, seed) {
           else if (s.v < 0.525 || Math.abs(px) > 2.3) k *= 0.74;
         }
       }
-      if (kit.stains !== false && s.v > 0.5 && Math.abs(across + 1) < 5 * noise(s.v * 9, seed) + 1.5 && s.v > 0.62) k *= 0.8; // what's run down from its mouth
+      if (s.v > 0.62 && Math.abs(across + 1) < 5 * noise(s.v * 9, seed) + 1.5) k *= 0.8; // what's run down from its mouth
     }
     if (!jacket) {
       for (const h of holes) {
         if (s.w * h[3] < 0) continue;
-        const du = (s.u - h[0]) * 0.42;
-        const dv = (s.v - h[1]) * 1.25;
+        // (long slashes, on a slant)
+        const du = (s.u - h[0]) * 0.52 + (s.v - h[1]) * 0.5;
+        const dv = (s.v - h[1]) * 0.85 - (s.u - h[0]) * 0.12;
         if (du * du + dv * dv > 0.06) continue;
-        const d = Math.sqrt(du * du + dv * dv) + (noise(s.x * 0.8, s.y * 0.8) - 0.5) * 0.09;
-        if (d < h[2] * 0.62) {
-          if (d < h[2] * 0.2) return fixed(s, flesh, 0.9);
+        const d = Math.sqrt(du * du + dv * dv) + (noise(s.x * 0.8, s.y * 0.8) - 0.5) * 0.13;
+        if (d < h[2] * 0.6) {
+          if (d < h[2] * 0.42 && noise(s.x * 0.7 + seed, s.y * 0.7) > 0.52) return fixed(s, flesh, 1.1);
           skin(s, 0.4);
           s.tone *= 0.72;
           return undefined;
@@ -273,6 +274,7 @@ function materials(t, kit, b, seed) {
   // The head: the skull, and the jaw hung under it. Gaunt: hollows under the cheekbones and at the temples.
   M.skull = (s) => {
     skin(s, 0.26);
+    s.tone *= 1.12; // (a pale face, so it's the face you see first far off)
     if (s.w > 0.1 && s.v < -0.35) s.tone *= 0.8;
     if (Math.abs(s.u) > 0.72 && s.w > 0) s.tone *= 0.8;
     if (s.w > 0.5 && s.v > 0.2 && Math.abs(s.v - 0.42) < 0.07) s.tone *= 0.86; // the brow's furrow
@@ -288,12 +290,13 @@ function materials(t, kit, b, seed) {
     }
     if (s.w > 0.1 && s.v <= bottom && Math.abs(s.u + 0.1) < 0.12 + noise(s.v * 5 + seed, 2) * 0.4) return fixed(s, blood, 1.2);
     skin(s, 0.26);
+    s.tone *= 1.08;
     if (Math.abs(s.u) > 0.55 && s.v > -0.3) s.tone *= 0.66; // the hollow cheek
     return undefined;
   };
   M.bone = (s) => {
     skin(s, 0.12);
-    s.tone *= 1.1;
+    s.tone *= 1.18;
   };
   M.hair = (s) => {
     s.part = HAIR;
@@ -401,8 +404,9 @@ function ring(table, hunch, hang, scale, which = 0) {
   for (let i = 0; i <= STEPS + 1; i++) {
     const j = i * 3;
     out.data[j] = table[j] * scale;
-    out.data[j + 1] = table[j + 1] * scale;
-    out.data[j + 2] = (table[j + 2] - hunch * BOW[i] + hang * BELOW[i]) * scale;
+    const tail = hang * BELOW[i] * 0.5; // (the front of it hangs forward; the back stays over the seat)
+    out.data[j + 1] = (table[j + 1] + tail) * scale;
+    out.data[j + 2] = (table[j + 2] - hunch * BOW[i] + tail) * scale;
   }
   return out;
 }
@@ -421,7 +425,7 @@ export function drawZombie(P, fig, turn, col) {
   const lying = col === ZOMBIE_FRAMES.dying[2] || col === ZOMBIE_FRAMES.corpse;
   const pose = lying ? null : kit.screamer ? screamerPose(col) : zombiePose(col, b.arms);
   const sk = lying ? fallen(col, turn, b) : skeleton(pose, b);
-  const view = viewOf(P, lying ? 0 : turn, pose?.tilt ?? 0, 2.5);
+  const view = viewOf(P, lying ? 0 : turn, pose?.tilt ?? 0, pose?.back ?? 2.5);
   P.begin();
   const to = project(sk, view);
   drawLegs(P, fig, to);
@@ -482,17 +486,16 @@ function drawLegs(P, fig, to) {
   const f = b.limb;
   const front = to.W;
   // The seat of the trousers.
-  const seat = add(to.pelvis, to.V, -1.5);
-  P.ball(seat, to.U, to.V, to.W, 10.4 * b.hips, 8, 7.6 * b.depth, M.trousers, G.body);
+  const seat = add(to.pelvis, to.V, -3);
+  P.ball(seat, to.U, to.V, to.W, 10.2 * b.hips, 7.6, 7.2 * b.depth, M.trousers, G.body);
   if (M.belt) {
     const c = add(to.pelvis, to.V, 1);
-    P.limb(add(c, to.V, -1.2), 1, add(c, to.V, 1.2), 1, front, M.belt, G.body); // (behind it, so there's no gap)
-    P.ball(c, to.U, to.V, to.W, 11.4 * b.waist, 3.2, 8.4 * b.waist * b.depth + b.belly * 0.6, M.belt, G.body, (u, v) => Math.abs(v) > 0.62);
+    P.ball(c, to.U, to.V, to.W, 13 * b.hips, 3.4, 10 * b.depth + b.belly * 0.6, M.belt, G.body, (u, v) => Math.abs(v) > 0.62);
   }
   for (const leg of to.legs) {
     const g = G.leg[leg.side > 0 ? 1 : 0];
     const { hip, knee, ankle } = leg;
-    P.limb(hip, 5.5 * f * hip[3], knee, 4.3 * f * knee[3], front, M.thigh, g);
+    P.limb(hip, 5.2 * f * hip[3], knee, 4.3 * f * knee[3], front, M.thigh, g);
     const cuff = mix(knee, ankle, 0.86);
     const shin = leg.side > 0 ? M.shinL : M.shinR;
     const calf = mix(knee, ankle, 0.3);
@@ -705,11 +708,11 @@ function drawFace(P, fig, to, glow) {
     return;
   }
   const eye = rgbOf(wrapped ? t.bandageEyes : t.eyes).map((x) => x * glow);
-  const dim = eye.map((x) => x * 0.55); // (the lower half: a tired, heavy eye, not a lamp)
+  const dim = eye.map((x) => x * 0.78); // (the lower half, a little duller)
   eyes.forEach((p, i) => {
     if (facing[i] < 0.12 || !P.shows(p, 4)) return;
     const row = P.ground - p[1];
-    P.smudge(p[0], row, 2.7, 2.6, wrapped ? 0.05 : 0.16);
+    P.smudge(p[0], row, 2.5, 2.5, wrapped ? 0.05 : 0.2);
   });
   eyes.forEach((p, i) => {
     if (facing[i] < 0.12 || !P.shows(p, 4)) return;
@@ -822,7 +825,7 @@ function drawSnakeHead(P, fig, to, pose) {
     s.tone = 0.86 + ((s.x + s.y) % 2) * 0.16;
     return undefined;
   };
-  P.ball(at(0, -4.5, -3), U, V, W, 14.5 * flare * k, 14 * k, 3.2 * k, hood, G.kit, (u, v) => Math.abs(u) > (v > 0.1 ? 1 : 0.98 + (v - 0.1) * 0.78));
+  P.ball(at(0, -4.5, -4.8), U, V, W, 14.5 * flare * k, 14 * k, 3.4 * k, hood, G.kit, (u, v) => Math.abs(u) > (v > 0.1 ? 1 : 0.98 + (v - 0.1) * 0.78));
   // The head: flat and long, a blunt snout; the jaw swung down on its hinge, the cheeks stretched after it.
   const scaled = (s) => {
     s.part = SKIN;

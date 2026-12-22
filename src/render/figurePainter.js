@@ -257,8 +257,15 @@ export class FigurePainter {
     const [c0, c1, r0, r1] = this.span(bx0, bx1, by0, by1);
     const { z: Z, w: width, ground } = this;
     const vz = V[2] / len;
-    const tries = Math.abs(V[2]) < 0.1 ? 2 : Math.abs(V[2]) < 0.45 ? 3 : 5;
+    const tries = Math.abs(V[2]) < 0.2 ? 2 : Math.abs(V[2]) < 0.45 ? 3 : 5;
     const lean = slope / 12;
+    // How far each side of its line it can reach, so what's clear of it costs nothing.
+    const flat = Math.hypot(V[0], V[1]) || 1e-6;
+    const px = -V[1] / flat;
+    const py = V[0] / flat;
+    const pU = U[0] * px + U[1] * py;
+    const pW = W[0] * px + W[1] * py;
+    const play = 1 + 14 * Math.abs(V[2]) + Math.abs(slope) * len;
     const uz = U[2];
     const wz = W[2];
     const e = per / len;
@@ -266,8 +273,11 @@ export class FigurePainter {
       const my = ground - r - 0.5 - o[1];
       for (let c = c0; c <= c1; c++) {
         const mx = c + 0.5 - o[0];
-        const pu = mx * U[0] + my * U[1];
         const pv = (mx * V[0] + my * V[1]) / len;
+        const f0 = (pv - from) * per;
+        const j0 = (f0 < 0 ? 0 : f0 > steps ? steps : f0 | 0) * 3;
+        if (Math.abs(mx * px + my * py - pW * data[j0 + 2]) > Math.abs(pU) * data[j0] + Math.abs(pW) * data[j0 + 1] + play) continue;
+        const pu = mx * U[0] + my * U[1];
         const pw = mx * W[0] + my * W[1];
         // Settle on the depth: the ring at this height, where the ray meets it, the ring there...
         let t = 0;
