@@ -3357,7 +3357,8 @@ export const config = {
     // Dec 22 (the Part One audit): the new synthesised sounds' levels, to tune by ear (1: as made; any recipe's
     // name can go in here; a file's level is fileGain's).
     recipeGain: {
-      stepDirt: 1, stepGrass: 1, stepWood: 1, stepRoad: 1, land: 1, winded: 1, heartbeat: 1,
+      stepDirt: 1, stepGrass: 1, stepWood: 0.5, stepRoad: 0.5, // (Aaron, playing: in the cabin and on the road, half)
+      land: 1, winded: 1, heartbeat: 1,
       zombieWonder: 1, zombieSwing: 1, mutantWindup: 1, pileWindup: 1, shovelClank: 1,
       uiMove: 1, uiPick: 1, uiBack: 1, denied: 1,
     },
@@ -3407,7 +3408,7 @@ export const config = {
     fadeOut: 0.8, // seconds: Aaron, the title music fades out as soon as a choice is picked
     loopCrossfade: 4, // seconds a track's end overlaps its start when it loops
     title: 'title', // the main menu's track (music/title.mp3)
-    tracks: { night: { volume: 0.32, fadeIn: 6, fadeOut: 5 } }, // Nov 2026: a track's own level and fades
+    tracks: { night: { volume: 0.16, fadeIn: 6, fadeOut: 5 } }, // Nov 2026: a track's own level and fades (Dec 22, Aaron: the night's halved, was 0.32)
     stingVolume: 0.7,
     // Dec 22 (A5): the night's music until there's a music/night.mp3 (audio/nightBed.js): a low drone, made once,
     // at dusk, and looped. level: how loud it's made, under tracks.night's volume.
@@ -4150,8 +4151,9 @@ export const config = {
     hush: { range: 9, carries: 0.5 }, // small noises this near it carry only this share as far (config.stealth.startle)
     // Its sound: how loud aboard, and at its own side when it's left; metres it carries; a small speaker's band (Hz),
     // `far` its top at the edge of hearing; the hiss under a song, and with no song; the dip under talk; the last
-    // seconds of its battery, sinking.
-    speaker: { aboard: 1.05, left: 1.3, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
+    // seconds of its battery, sinking. (Aaron, playing: "simply too loud": the two levels were 1.05 and 1.3. How far
+    // the dead hear it is lure.radius, not these.)
+    speaker: { aboard: 0.45, left: 0.55, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
   },
 
   // Dec 22 (Aaron): the greys' shield and flit for Tom (combat/AlienShield.js). Debug menu only for now (Player).

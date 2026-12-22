@@ -383,9 +383,10 @@ export class Game {
     this.bus.on('player:respawned', () => this.dynamite.reset());
     // Nov 24 (the Pruitt yard's and plot's sweeps): 'sweep:torch' turns Tom's torch on, held from the cutscene's
     // camera, for the close shots of things a dusk sweep leaves black (the scarecrow); put back as it was after.
-    this.bus.on('sweep:torch', () => {
+    // Dec 22: bright: this many times its light, for a look at something (the Screamer: the glare rule dims it there).
+    this.bus.on('sweep:torch', ({ bright = 1 } = {}) => {
       if (!this.cutscenes.active || this.sweepTorch) return;
-      this.sweepTorch = { was: this.flashlight.on };
+      this.sweepTorch = { was: this.flashlight.on, bright };
       if (!this.flashlight.on) this.flashlight.setOn(true);
     });
     this.bus.on('cutscene:ended', () => {
@@ -2471,6 +2472,7 @@ export class Game {
     this.combat.viewModel.digging = Boolean(this.director.digging?.active || this.shelter.digging || this.church?.digging); // Session 15b: the dig's animation (Session 16: the shelter's hatch too)
     if (this.sweepTorch && cs.active && cs.ownCamera) {
       this.flashlight.update(dt, this.lockedInput, cs.camera, []); // Nov 24: a sweep's torch, from its camera
+      this.flashlight.brighten(this.sweepTorch.bright);
     } else if (playing) {
       this.flashlight.platform = this.player.platform;
       const glare = this.station.familyGlare(this.player.position, this.combat.glareExtras(this.player.position)); // Dec 22: and the family's faces

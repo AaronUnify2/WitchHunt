@@ -74,6 +74,12 @@ export class Flashlight {
     this.updateGlare(dt, extraCircles);
   }
 
+  // Dec 22: this frame's light, times k (update sets it afresh every frame).
+  brighten(k) {
+    this.light.intensity *= k;
+    this.spill.intensity *= k;
+  }
+
   // How hard the beam hits a surface goes as facing / distance ^ decay
   // (facing = 1 head-on, near 0 at a glancing angle). If the strongest hit
   // is brighter than a head-on surface at glare.fullDistance, dim the torch

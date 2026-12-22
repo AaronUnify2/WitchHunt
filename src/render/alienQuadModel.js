@@ -120,7 +120,7 @@ export function buildAlienQuad(cfg) {
   const add = (geo, mat, parent = body, name = '') => {
     const m = new THREE.Mesh(geo, mat);
     m.name = name;
-    m.castShadow = !mat.isMeshBasicMaterial;
+    m.castShadow = false; // Dec 22 (Aaron): as the quad bike: his torch threw the bars' ahead of him
     m.receiveShadow = !mat.isMeshBasicMaterial;
     parent.add(m);
     meshes.push(m);

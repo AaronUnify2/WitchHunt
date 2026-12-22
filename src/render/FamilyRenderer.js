@@ -595,13 +595,14 @@ export class FamilyRenderer {
       case 'breaker': {
         const k = Math.max(0, Math.min(1, (p.poseTime - 0.6) / 0.16));
         set('spine', -0.05 + 0.42 * k);
-        set('chest', 0.05, 0.25 - 0.3 * k);
-        set('shoulderR', -2.45 + 1.5 * k, 0, -0.08);
-        set('elbowR', -0.35 - 0.15 * k);
-        set('shoulderL', -0.5, 0, 0.15);
-        set('elbowL', -0.7);
-        set('hipL', -0.25);
-        set('kneeL', 0.3 + 0.2 * k);
+        // (Dec 22: his left arm: it's the lever's side as he faces it, and the camera's.)
+        set('chest', 0.05, -0.25 + 0.3 * k);
+        set('shoulderL', -2.1 + 1.15 * k, 0, 0.08);
+        set('elbowL', -0.35 - 0.15 * k);
+        set('shoulderR', -0.5, 0, -0.15);
+        set('elbowR', -0.7);
+        set('hipR', -0.25);
+        set('kneeR', 0.3 + 0.2 * k);
         set('head', -0.25 + 0.25 * k);
         break;
       }

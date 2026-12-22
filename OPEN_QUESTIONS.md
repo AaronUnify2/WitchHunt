@@ -1,5 +1,7 @@
 # Open questions
 
+**Your big play-test, the first notes (Dec 22):** six fixes. My calls are #1010-1013 below. Try it from PLAYTEST round 131.
+
 **The alien shield and flit (Dec 22):** built to your picks (LB for both; driving is free; you can shoot from inside it). My calls are #1000-1009 below. Try it from PLAYTEST round 130.
 
 **Stealth, the radio and the jump off the quad (Dec 22):** built to your picks (one-hit silent kills; a quarter of the witch's health; the radio as a decoy; no tutorial). My calls are #990-999 below. Try it from PLAYTEST round 129.
@@ -176,6 +178,10 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 1007 | **Holding X under the shield.** | A hit still breaks it off, so you can't dig up a sigil in a crowd behind the shield. | `Combat.hurtPlayer` |
 | 1008 | **What a flit won't hit.** | Dynamite (it would go off) and Milo. It breaks totems and charms. | `noRam` |
 | 1009 | **It's saved.** | With the run, battery and all. A new run or a respawn takes it off again (debug menu to put it back). | `AlienShield.save` |
+| 1010 | **How much quieter the radio is.** | You said "simply too loud", no number: 1.05 to 0.45 aboard, 1.3 to 0.55 for one left playing. All four vehicles, as it's one radio. The dead hear it from as far as before. | `config.vehicleRadio.speaker` |
+| 1011 | **The alien quad casts no shadow either.** | Same handlebars, same torch. The ute and the dozer still cast theirs. | `alienQuadModel`, `Quad.buildMesh` |
+| 1012 | **The Screamer's torch is 1.7 x Tom's.** | At his own strength it was still dim; at 3 x its red eyes bleached out. Day 2's reveal at the campground only. | `day2.screamer` in cutscenes.json |
+| 1013 | **The man at the breaker uses his left arm.** | Turned round, his back hid the lever. He stands to its other side now and pulls with the arm nearer the camera. | `FamilyRenderer` 'breaker' |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 

@@ -293,7 +293,7 @@ export class Quad {
         geos.forEach((g) => g.dispose());
         if (color === k.lamp) this.lampMesh = mesh; // its lenses glow while the headlamp's on
         else this.tailMesh = mesh; // and its tail lamp
-        mesh.castShadow = true;
+        mesh.castShadow = false; // Dec 22 (Aaron): the quad casts none: his torch threw its handlebars' ahead of him
         mesh.receiveShadow = true;
         this.mesh.add(mesh);
         continue;
@@ -309,7 +309,7 @@ export class Quad {
     }
     const bodyMesh = new THREE.Mesh(mergeGeometries(body), new THREE.MeshLambertMaterial({ vertexColors: true }));
     body.forEach((g) => g.dispose());
-    bodyMesh.castShadow = true;
+    bodyMesh.castShadow = false;
     bodyMesh.receiveShadow = true;
     this.mesh.add(bodyMesh);
     this.scene.add(this.mesh);
@@ -554,7 +554,7 @@ export class Quad {
     parts.forEach((g) => g.dispose());
     const m = new THREE.Mesh(geo, mat);
     m.name = 'quadShovel';
-    m.castShadow = true;
+    m.castShadow = false;
     // Lengthwise along the rear rack's right-hand rail, the blade flat at the back.
     m.position.set(0.3, 0.92, 0.82);
     m.rotation.set(Math.PI / 2, 0, Math.PI / 2, 'YXZ');
@@ -841,7 +841,7 @@ export class Quad {
     const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshLambertMaterial({ vertexColors: true }));
     geos.forEach((g) => g.dispose());
     m.name = 'quadRam';
-    m.castShadow = true;
+    m.castShadow = false;
     m.visible = false;
     this.ramMesh = m;
     this.mesh.add(m);

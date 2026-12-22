@@ -1146,6 +1146,15 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
 - [ ] **Skip** at either scene: nothing missed, nobody out of place.
 
+## Round 131 (Dec 22: the first notes from your big play-test)
+
+- [ ] **The opening, the man at the breaker:** he faces the box now and hauls the lever down with his near arm. Does it read?
+- [ ] **The radio on the quad** (and the other vehicles): well under half as loud. Still clear over the engine at full speed?
+- [ ] **Torch on, on the quad:** no handlebar shadow out in front. The alien quad the same.
+- [ ] **The Screamer's reveal on Day 2:** lit by a torch the whole way in. Bright enough on the tablet?
+- [ ] **Footsteps** in the cabin and on the road: half as loud. Dirt and grass are as they were: right beside them?
+- [ ] **The night music:** half as loud.
+
 ## Round 130 (Dec 22: the alien shield and flit)
 
 Debug menu, **Player**: "Alien shield and flit" turns it on with a full battery. **Experimental vehicles**: "Alien quad: bring it here".

@@ -1,9 +1,16 @@
 # Handover
 
-## Newest: the alien shield and flit (Dec 22)
+## Newest: the first notes from Aaron's big play-test (Dec 22)
+
+Six fixes (PLAYTEST round 131, OPEN_QUESTIONS #1010-1013; more notes are coming as he plays): the breaker man in `opening.coldOpen`
+faces his box; `config.vehicleRadio.speaker` down; no shadow from either quad; `day2.screamer` lit by `sweep:torch`, which now takes
+`bright` (x the torch's light, `Flashlight.brighten`); `sfx.recipeGain` stepWood / stepRoad 0.5; `music.tracks.night.volume` 0.16.
+**Next numbers: OPEN_QUESTIONS #1014, PLAYTEST round 132.** Also open: Tom's hands on the guns and shovel (looked at, a plan offered, not built).
+
+## Before that: the alien shield and flit (Dec 22)
 
 Planned with Aaron, then built to his picks (LB for both; driving is free; he can shoot from inside it): DESIGN "The alien shield and flit",
-PLAYTEST round 130, OPEN_QUESTIONS #1000-1009. **Next numbers: OPEN_QUESTIONS #1010, PLAYTEST round 131.** Debug menu only (Player).
+PLAYTEST round 130, OPEN_QUESTIONS #1000-1009. Debug menu only (Player).
 **Waiting on:** his play. Next to talk over with him: how Tom comes by it in the story, and an enemy that makes it needed (one that shoots).
 
 - **Where it lives:** `combat/AlienShield.js` (the battery, the shield, what a flit hits), `Player.startDash` / `updateDash` (the movement, in 0.2 m
