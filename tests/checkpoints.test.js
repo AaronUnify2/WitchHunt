@@ -86,6 +86,8 @@ describe('the death screen with a retry (Nov 23)', () => {
     expect(sent).toEqual(['run:retryRequested']);
     ({ s, sent } = screen());
     s.update(1, pressing('menuBack'));
+    expect(sent).toEqual([]); // Dec 22: it wipes the run: a second press
+    s.update(0.1, pressing('menuBack'));
     expect(sent).toEqual(['run:newRequested']);
   });
 

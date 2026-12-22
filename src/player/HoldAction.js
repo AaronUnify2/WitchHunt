@@ -6,6 +6,9 @@
 // let go before the next one can start, so one long hold never chains
 // "repair" into "build a barricade".
 
+// Dec 22: what the holds did since Input last looked (core/inputAssist.js: tap to start one and let go).
+export const holds = { filling: false, done: false };
+
 export class HoldAction {
   // releaseDrain: how many times faster the bar empties than it fills.
   constructor(releaseDrain = 2) {
@@ -33,7 +36,9 @@ export class HoldAction {
       return false;
     }
     this.progress += seconds > 0 ? dt / seconds : 1;
+    holds.filling = true;
     if (this.progress < 1) return false;
+    holds.done = true;
     this.progress = 0;
     this.active = false;
     this.needsRelease = true;

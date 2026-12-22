@@ -9,18 +9,29 @@
 // return): the choice is greyed with the reason.
 // D-pad / arrows move, A / Enter picks; taps and clicks pick too.
 //
-// actions: { resume(), saveAndQuit(), canSave() -> null | reason }.
+// Dec 22: the day, the time and what's next at the top; Settings (ui/SettingsPanel.js); and while the opening
+// can't be saved where he stands, Quit says which clearing's save Continue goes back to.
+//
+// actions: { resume(), saveAndQuit(), canSave() -> null | reason, quitTo() -> place | '' | null, quit(),
+// settings(), status() -> { when, objective } }.
 
-export const PAUSE_ITEMS = ['resume', 'saveQuit', 'settings'];
+import { buttonWords } from './buttonWords.js';
+
 const GRACE_MS = 250;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
-// The menu's rows for a save state (exported for the tests).
-export function pauseRows(saveRefusal) {
+// The menu's rows for a save state (exported for the tests). quitTo: where Continue would start if he quits
+// without saving here ('' if nothing's saved yet), or null when that isn't offered.
+export function pauseRows(saveRefusal, quitTo = null) {
+  const leave =
+    saveRefusal && quitTo !== null
+      ? { id: 'quit', label: 'Quit to menu', note: quitTo ? `Continue starts from ${quitTo}` : 'nothing is saved yet: it starts over', enabled: true }
+      : { id: 'saveQuit', label: 'Save and quit', note: saveRefusal ?? 'back to the main menu: Continue picks it up', enabled: !saveRefusal };
   return [
     { id: 'resume', label: 'Resume', note: '', enabled: true },
-    { id: 'saveQuit', label: 'Save and quit', note: saveRefusal ?? 'back to the main menu: Continue picks it up', enabled: !saveRefusal },
-    { id: 'settings', label: 'Settings', note: 'coming later', enabled: false },
+    { id: 'settings', label: 'Settings', note: '', enabled: true },
+    { id: 'controls', label: 'Controls', note: '', enabled: true },
+    leave,
   ];
 }
 
@@ -39,6 +50,8 @@ export class PauseMenu {
     this.el.innerHTML = `
       <div class="pause-panel">
         <h2 class="pause-title">PAUSED</h2>
+        <p class="pause-when"></p>
+        <p class="pause-objective"></p>
         <div class="pause-choices"></div>
         <p class="pause-hint"></p>
       </div>
@@ -46,6 +59,8 @@ export class PauseMenu {
     root.appendChild(this.el);
     this.choicesEl = this.el.querySelector('.pause-choices');
     this.hintEl = this.el.querySelector('.pause-hint');
+    this.whenEl = this.el.querySelector('.pause-when');
+    this.objectiveEl = this.el.querySelector('.pause-objective');
     this.onPointerUp = (e) => {
       if (!this.isOpen) return;
       e.preventDefault();
@@ -61,7 +76,9 @@ export class PauseMenu {
     this.isOpen = true;
     this.openedAt = now();
     this.device = device;
-    this.rows = pauseRows(this.actions.canSave?.() ?? null);
+    this.rows = pauseRows(this.actions.canSave?.() ?? null, this.actions.quitTo?.() ?? null);
+    this.status = this.actions.status?.() ?? { when: '', objective: '' };
+    this.armed = null;
     this.focus = 0;
     this.render();
     this.el?.classList.remove('hidden');
@@ -76,6 +93,8 @@ export class PauseMenu {
   render() {
     if (!this.el) return;
     const pad = this.device !== 'keyboardMouse';
+    this.whenEl.textContent = this.status?.when ?? '';
+    this.objectiveEl.textContent = this.status?.objective ? `Next: ${buttonWords(this.status.objective, this.device)}` : '';
     this.choicesEl.innerHTML = this.rows
       .map((r, i) => `<button type="button" class="start-choice${i === this.focus ? ' focused' : ''}" data-choice="${r.id}"${r.enabled ? '' : ' disabled'}>${r.label}${r.note ? `<span class="start-note">${r.note}</span>` : ''}</button>`)
       .join('');
@@ -103,6 +122,20 @@ export class PauseMenu {
     } else if (id === 'saveQuit') {
       this.close();
       this.actions.saveAndQuit?.();
+    } else if (id === 'settings') {
+      this.actions.settings?.(this.device);
+    } else if (id === 'controls') {
+      this.actions.controls?.(this.device);
+    } else if (id === 'quit') {
+      // It goes back a way: a second press to be sure.
+      if (this.armed !== 'quit') {
+        this.armed = 'quit';
+        row.note = `${row.note}. Pick it again to quit`;
+        this.render();
+        return;
+      }
+      this.close();
+      this.actions.quit?.();
     }
   }
 

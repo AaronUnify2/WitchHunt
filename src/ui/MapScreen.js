@@ -6,6 +6,16 @@
 
 import { drawQuadMarker, drawObjectiveMarker, MAP_COLORS, drawClearingMarker, drawPlayerArrow, drawSigilMarker, drawWitchMarker, drawVehicleMarker, drawTrailCams, vehicleShown, vehicleColor, updateFogCanvas, fogRect } from './mapImage.js';
 
+// The part of the map round the opening's places (Dec 22): { xMin, xMax, zMin, zMax }, `margin` metres past the
+// furthest of them, never past the map's edges.
+export function clusterBounds(clearings, geo, margin) {
+  const near = clearings.filter((c) => c.cluster);
+  if (!near.length) return geo;
+  const lo = (k) => Math.min(...near.map((c) => c[k] - (c.radius ?? 0))) - margin;
+  const hi = (k) => Math.max(...near.map((c) => c[k] + (c.radius ?? 0))) + margin;
+  return { xMin: Math.max(geo.xMin, lo('x')), xMax: Math.min(geo.xMax, hi('x')), zMin: Math.max(geo.zMin, lo('z')), zMax: Math.min(geo.zMax, hi('z')) };
+}
+
 export class MapScreen {
   constructor(mapScreenConfig) {
     this.cfg = mapScreenConfig;
@@ -66,11 +76,11 @@ export class MapScreen {
     this.resize();
     this.draw(player, enemies, sigils, tierColors, witch);
     const o = this.objective;
-    this.objectiveEl.textContent = o?.text ? `NEXT: ${o.text}` : '';
+    this.objectiveEl.textContent = o?.text ? `NEXT: ${this.words ? this.words(o.text) : o.text}` : '';
     this.objectiveEl.classList.toggle('hidden', !o?.text);
     const sigilKey = (sigils ? '   ◆ (green) Sigil (debug)' : '') + (witch ? '   ✕ (violet) The witch (debug)' : '');
     const vehicleKey = (this.vehicles ? '   ▮ Vehicle (grey: emptied)' : '') + (this.trailCams ? '   ▪ Trail cam, blue (red: saw something)' : '');
-    this.legend.textContent = `${this.objective?.at ? '★ Where to go   ' : ''}${this.quad ? '▣ (orange) Quad bike   ' : ''}■ Home   ▲ Witch's hut   ◆ Encounter   ● Sigil ground   ○ Clearing${vehicleKey}${sigilKey}   ${footer}   D-pad up / M / B: close`;
+    this.legend.textContent = `${this.objective?.at ? '★ Where to go   ' : ''}${this.quad ? '▣ (orange) Quad bike   ' : ''}■ Home   ${this.near ? '' : "▲ Witch's hut   "}◆ Place   ● Sigil ground   ○ Clearing${vehicleKey}${sigilKey}   ${footer}   ${this.words ? this.words('D-pad up / B: close') : 'D-pad up / B: close'}`;
   }
 
   resize() {
@@ -87,7 +97,9 @@ export class MapScreen {
     const ctx = this.ctx;
     const W = this.canvas.width;
     const H = this.canvas.height;
-    const geo = this.ground.geo;
+    const full = this.ground.geo;
+    // Dec 22: till Tom's past the cordon, only the county he can walk (it was a strip a quarter of the screen high).
+    const geo = this.near ? clusterBounds(this.map.clearings, full, this.cfg.nearMargin) : full;
     const cell = this.ground.maskCell;
     const mapW = geo.xMax - geo.xMin;
     const mapD = geo.zMax - geo.zMin;
@@ -99,8 +111,13 @@ export class MapScreen {
 
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
-    const [mx, my] = toScreen(geo.xMin - cell / 2, geo.zMin - cell / 2);
+    const [mx, my] = toScreen(full.xMin - cell / 2, full.zMin - cell / 2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ox, oy, mapW * scale, mapD * scale);
+    ctx.clip();
     ctx.drawImage(this.mapCanvas, mx, my, this.mapCanvas.width * cell * scale, this.mapCanvas.height * cell * scale);
+    ctx.restore();
     if (!this.showGraph) {
       const f = fogRect(this.fog);
       const [fx, fy] = toScreen(f.x, f.z);
@@ -124,6 +141,7 @@ export class MapScreen {
     ctx.textBaseline = 'top';
     for (const c of this.map.clearings) {
       if (!this.showGraph && !this.fog.isRevealed(c.x, c.z)) continue;
+      if (c.x < geo.xMin || c.x > geo.xMax || c.z < geo.zMin || c.z > geo.zMax) continue;
       const [sx, sy] = toScreen(c.x, c.z);
       drawClearingMarker(ctx, c, sx, sy, marker);
       if (c.kind === 'wild' && !this.showGraph) continue;

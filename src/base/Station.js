@@ -825,7 +825,7 @@ export class Station {
       const status = `${Math.floor(t.rounds)} rounds, ${t.mode}${s.powered ? '' : ', no power'}`;
       offer(dist(pad), { key: 'turret-menu', prompt: `Hold ${X}: turret (load ammo, fire mode). ${status}`, seconds: h.load, act: () => this.ledger.open('turret') });
     } else {
-      offer(dist(pad), { key: 'pad', prompt: 'Turret pad: empty (the turret is at the Car Armory)', act: null });
+      offer(dist(pad), { key: 'pad', prompt: 'Turret pad: empty. A turret would go here, if there were one to be had', act: null });
     }
 
     for (const door of [s.doors.front, s.doors.comms]) {
@@ -944,7 +944,7 @@ export class Station {
     for (const i of todo) spent += this.state.buildFloodlight(i, inv.scrap - spent);
     inv.spendScrap(spent);
     this.combat.sfx.play('hammer');
-    return `Floodlights put up round the fence (-${spent} scrap)`;
+    return `Floodlights put up around the fence (-${spent} scrap)`;
   }
 
   // The fence's sides, for spike traps a side at a time (Session 15b):
@@ -1077,7 +1077,7 @@ export class Station {
     const turret = [];
     const t = s.turret;
     if (!t.available) {
-      turret.push({ label: 'Locked', value: "you'll find the turret later in the run", action: null });
+      turret.push({ label: 'Locked', value: "there isn't one here", action: null });
     } else if (!t.installed) {
       turret.push({ label: 'Install the turret on its pad', value: 'by the front door', action: () => this.installTurret() });
     } else {

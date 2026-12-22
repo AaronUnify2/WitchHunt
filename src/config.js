@@ -792,6 +792,7 @@ export const config = {
   mapScreen: {
     marginVmin: 5, // TV-safe margin
     refreshPerSecond: 10,
+    nearMargin: 60, // Dec 22: till Tom crosses the cordon, only the opening's places show, with this many metres round them
     enemyDotPixels: 3,
   },
   // Debug only: sigils drawn on the minimap and map screen.
@@ -1076,6 +1077,7 @@ export const config = {
       landMax: 0.08,
       landRecover: 9,
     },
+    autoSprintAfter: 0.9, // Dec 22: with Sprint by itself on (Settings): seconds walking flat out before he breaks into a run
     jumpBuffer: 0.12, // Dec 22: seconds a jump pressed just before he lands still counts
     sprintFov: 1.06, // Dec 22: the view opens this much at a sprint
     stamina: {
@@ -3691,6 +3693,10 @@ export const config = {
     mountSeconds: 0.6,
     dismountSeconds: 0.5,
     dismountSpeed: 1.5, // m/s: slow down to get off
+    tellControls: 2, // Dec 22: the controls are spelled out the first times he gets on, then not
+    // Dec 22: at full speed the view opens to fov x its own and leans `lean` radians into a full turn; a puff of dirt
+    // off a back wheel every dustEvery seconds (oftener the faster) from dustFrom m/s.
+    feel: { fov: 1.12, lean: 0.045, ease: 4, dustFrom: 4.5, dustEvery: 0.09 },
     stepOff: 1.3, // metres to the side he steps off
     wheel: { radius: 0.32, width: 0.26 },
     // Into the dead at speed (scaled by speed: full at maxSpeed). A citizen
@@ -6035,6 +6041,9 @@ export const config = {
   // and waits in the comms room with the others at night; Junie watches the monitors at the comms desk.
   // The board's pinned things show as the story's flags are set (checked every checkEvery seconds); looking
   // at the board (within lookRange of its foot, holding for lookSeconds) reads the newest of them.
+  // Dec 22 (story/HurtLines.js): the family notice when Tom's badly hurt: shares of full health, and how long he's
+  // been that low before Junie hears it over the radio.
+  hurtLines: { radioBelow: 0.25, homeBelow: 0.4, holdSeconds: 2 },
   familyStations: {
     enabled: true,
     turnRange: 3.6,
@@ -6381,6 +6390,7 @@ export const config = {
     checkpointKey: 'witchHunt.checkpoint',
     checkpointAtDusk: true,
     retryMinHealth: 50, // a retry starts with at least this much health (a checkpoint made on 8 health isn't a trap)
+    retryAmmo: { rifle: 10, shotgun: 6 }, // Dec 22: and at least this many rounds for each of these he's carrying
     // Dec 1 (Aaron: "save when you enter into a clearing, and if you die, it sends you back to the start of the
     // clearing"; core/clearingCheckpoints.js): the run's save and the checkpoint, silently, once a visit (re-armed
     // `rearm` metres outside its edge). names: what the death screen calls each ("try again from the gas station");
@@ -6404,6 +6414,7 @@ export const config = {
   meta: {
     key: 'witchHunt.meta',
     pendingKey: 'witchHunt.pendingStart',
+    settingsKey: 'settings', // Dec 22: the player's settings (core/settings.js), under this name
   },
 
   // Nov 17 (Aaron): the game is released a third at a time. part: how much is out. While it's 1, the
@@ -6548,6 +6559,10 @@ export const config = {
       invertY: false,
       activityThreshold: 0.3, // stick deflection that makes the pad the active device
     },
+    // Dec 22: the one-handed options (core/inputAssist.js). carrySeconds: a "Hold X" let go of stops this long after
+    // there's nothing left to fill. steer: how fast a full sideways push turns the view, how much slower while
+    // aiming, and how much of the sidestep is kept.
+    assist: { carrySeconds: 0.25, steer: { degreesPerSecond: 105, aiming: 0.4, sidestep: 0.3 } },
     mouse: {
       sensitivity: 0.0022, // radians per pixel of mouse movement
       invertY: false,

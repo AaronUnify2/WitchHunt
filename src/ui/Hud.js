@@ -125,6 +125,8 @@ export class Hud {
 
   show(visible) {
     this.el.classList.toggle('hidden', !visible);
+    this.alarmEl.classList.toggle('hud-off', !visible); // (it stands in the column of messages: Game.initUi)
+    document.body.classList.toggle('hud-up', visible); // Dec 22: subtitles stand clear of it
   }
 
   // helmet (Dec 22): it rang off a helmet: grey.
@@ -238,7 +240,7 @@ export class Hud {
   showDeath(kills, title = 'YOU DIED', reason = '') {
     this.deathTitleEl.textContent = title;
     this.deathReasonEl.textContent = reason;
-    this.deathStatsEl.textContent = `Zombies killed: ${kills}`;
+    this.deathStatsEl.textContent = kills > 0 ? `You stopped ${kills} of the dead` : '';
     this.deathEl.classList.remove('hidden');
   }
 
@@ -311,9 +313,11 @@ export class Hud {
       const battery = inv.batteries > 0 ? `   Battery ×${inv.batteries}` : '';
       const placed = s.chargesPlaced ? ` (${s.chargesPlaced} planted)` : '';
       const charges = inv.charges > 0 || s.chargesPlaced ? `   Charges ×${inv.charges}${placed}` : '';
-      const flares = `   Flares ×${inv.flares} (${pad ? 'Y' : 'F'})`; // M9.1
+      const flares = inv.flares > 0 ? `   Flares ×${inv.flares} (${pad ? 'Y' : 'F'})` : ''; // M9.1
+      const scrap = inv.scrap > 0 ? `   Scrap ${inv.scrap}` : '';
+      const healing = inv.healing > 0 ? `Healing ${inv.healing} (${pad ? 'D-pad →' : 'H'})` : ''; // Dec 22: nothing's said about what he has none of
       const dynamite = inv.dynamite > 0 ? `   Dynamite ×${inv.dynamite}` : ''; // Session 27
-      this.kitsEl.textContent = `Healing: ${inv.healing}  (${pad ? 'D-pad →' : 'H'})   Scrap ${inv.scrap}${battery}${flares}${charges}${dynamite}`;
+      this.kitsEl.textContent = `${healing}${scrap}${battery}${flares}${charges}${dynamite}`.trim();
     });
 
     let prompt = '';

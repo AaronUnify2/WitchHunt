@@ -21,11 +21,22 @@ export function checkpointFor(d, seed, valid) {
 
 // The save a retry loads: the checkpoint as it was, with the run's live stats (time played and kills carry on
 // across a retry) counting this retry, and at least minHealth to start on. Never changes `checkpoint`.
-export function retrySave(checkpoint, liveStats = {}, minHealth = 0) {
+// ammo (Dec 22): [{ gun, pool, rounds }]: a gun he's carrying starts with at least this many rounds, in it and in the pack.
+export function retrySave(checkpoint, liveStats = {}, minHealth = 0, ammo = []) {
   const d = JSON.parse(JSON.stringify(checkpoint));
   const retries = Number.isFinite(liveStats?.retries) ? liveStats.retries : 0;
   d.stats = { ...(d.stats ?? {}), ...(liveStats ?? {}), retries: retries + 1 };
   if (Number.isFinite(d.player?.health)) d.player.health = Math.max(d.player.health, minHealth);
+  const p = d.player;
+  for (const { gun, pool, rounds } of ammo) {
+    if (!p?.pools || !p.weapons?.[gun] || !Number.isFinite(p.pools[pool])) continue;
+    p.pools[pool] = Math.max(p.pools[pool], rounds - (p.weapons[gun].mag ?? 0));
+  }
   d.checkpoint = { ...d.checkpoint, retried: true };
   return d;
+}
+
+// retrySave's ammo floors, from config.save.retryAmmo ({ gun: rounds }) and what each gun fires.
+export function retryAmmo(cfg) {
+  return Object.entries(cfg.save.retryAmmo ?? {}).map(([gun, rounds]) => ({ gun, rounds, pool: cfg.weapons[gun]?.ammo ?? gun }));
 }

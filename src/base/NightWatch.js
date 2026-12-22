@@ -236,7 +236,7 @@ export class NightWatch {
       <div class="verdict ${f.verdict.band}">Security ${f.sec.total.toFixed(0)} vs danger ${f.danger.total.toFixed(0)} &rarr; ${sign}${f.margin.toFixed(0)} &middot; ${escapeHtml(f.verdict.label)} if you're away</div>
       <div class="cols">
         <div><h3>SECURITY</h3><ul>${sec}</ul></div>
-        <div><h3>DANGER (zombie level ${f.level})</h3><ul>${danger}</ul></div>
+        <div><h3>DANGER (the dead: level ${f.level})</h3><ul>${danger}</ul></div>
       </div>
       ${warnings}
       <div class="dismiss">${this.dismissHint ? escapeHtml(this.dismissHint()) : 'Press A to dismiss'}</div>
@@ -252,7 +252,7 @@ export class NightWatch {
     const n = Math.round(p.marchers * p.arriving);
     const text = p.held
       ? 'its dead stay where they rise: none will march on the station'
-      : n <= 0 ? 'too far to reach the station tonight' : `about ${n} zombies, the first around ${this.hourText(p.firstArrival)} (${p.value.toFixed(0)})`;
+      : n <= 0 ? 'too far to reach the station tonight' : `about ${n} of the dead, the first around ${this.hourText(p.firstArrival)} (${p.value.toFixed(0)})`;
     return label ? `${p.label}: ${text}` : text;
   }
 
@@ -526,7 +526,7 @@ export class NightWatch {
     // Plan #11: what it cost the fence box.
     const st = this.station?.state;
     const charge = st && log.chargeAtStart !== null ? ` Fence charge ${Math.round(log.chargeAtStart)} → ${Math.round(st.charge)}.` : '';
-    this.notify(`While you were away: ${log.attacks} attack${log.attacks === 1 ? '' : 's'} by ${log.zombies} zombies. ${broke}${turret}${charge}`);
+    this.notify(`While you were away: ${log.attacks} attack${log.attacks === 1 ? '' : 's'} by ${log.zombies} of the dead. ${broke}${turret}${charge}`);
     this.newLog();
   }
 

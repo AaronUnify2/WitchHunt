@@ -6,11 +6,11 @@ import { config } from './mapFixture.js';
 const press = (action) => ({ activeDevice: 'gamepad', wasPressed: (a) => a === action, swallowHeld() {} });
 
 describe('the pause menu (Session 20)', () => {
-  it('Resume, Save and quit, Settings greyed; saving can be refused with a reason', () => {
-    expect(pauseRows(null).map((r) => [r.id, r.enabled])).toEqual([['resume', true], ['saveQuit', true], ['settings', false]]);
+  it('Resume, Settings, Controls, Save and quit; saving can be refused with a reason', () => {
+    expect(pauseRows(null).map((r) => [r.id, r.enabled])).toEqual([['resume', true], ['settings', true], ['controls', true], ['saveQuit', true]]);
     const refused = pauseRows('saving starts at dawn after night 1');
-    expect(refused[1].enabled).toBe(false);
-    expect(refused[1].note).toContain('dawn');
+    expect(refused[3].enabled).toBe(false);
+    expect(refused[3].note).toContain('dawn');
   });
 
   it('A picks; B or Menu resumes; the press that opened it does not close it', () => {
@@ -24,13 +24,13 @@ describe('the pause menu (Session 20)', () => {
     expect(got).toEqual(['resume']);
     m.open();
     m.openedAt -= 1000;
-    m.update(press('menuDown'));
+    m.update(press('menuUp')); // round to the last
     m.update(press('menuConfirm'));
     expect(got).toEqual(['resume', 'save']);
     m.open();
     m.openedAt -= 1000;
-    m.update(press('menuDown'));
-    m.update(press('menuDown')); // Settings is greyed: skipped, round to Resume
+    m.update(press('menuUp'));
+    m.update(press('menuDown')); // round to Resume
     expect(m.rows[m.focus].id).toBe('resume');
     m.update(press('menuBack'));
     expect(m.isOpen).toBe(false);

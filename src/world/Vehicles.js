@@ -306,7 +306,7 @@ export class Vehicles {
       };
     }
     if (!v.bonnetUp) {
-      return { key: `${v.id}-bonnet`, prompt: `Hold ${X}: ${words.bonnet}`, busy: 'Lifting the bonnet…', seconds: h.bonnet, act: () => this.liftBonnet(v) };
+      return { key: `${v.id}-bonnet`, prompt: `Hold ${X}: ${words.bonnet}`, busy: 'Lifting the hood…', seconds: h.bonnet, act: () => this.liftBonnet(v) };
     }
     if (v.hasBattery) {
       return {
@@ -318,7 +318,7 @@ export class Vehicles {
         act: () => this.pullBattery(v),
       };
     }
-    return { key: `${v.id}-empty`, prompt: v.flat ? "The battery's flat: the alarm drained it" : 'No battery in this one', act: null };
+    return { key: `${v.id}-empty`, prompt: v.flat ? "The battery's dead: the alarm drained it" : 'No battery in this one', act: null };
   }
 
   // Opening a door or the boot: a clunk, and an armed alarm goes off.

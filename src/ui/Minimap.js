@@ -24,6 +24,10 @@ export class Minimap {
     this.fogCanvas = fogCanvas;
     this.el = document.createElement('div');
     this.el.className = 'minimap hidden';
+    // Dec 22: the time of day under it (DESIGN: always shown; it was only inside). MapUi.setClock fills it.
+    this.timeEl = document.createElement('div');
+    this.timeEl.className = 'minimap-time';
+    this.el.appendChild(this.timeEl);
     this.el.style.setProperty('--minimap-size', `${this.cfg.sizeVmin}vmin`);
     this.canvas = document.createElement('canvas');
     this.north = document.createElement('div');

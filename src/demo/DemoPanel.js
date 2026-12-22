@@ -4,17 +4,21 @@
 // (D-pad or arrows, or tap the arrows), maybe an action (A / Enter, or tap
 // the row). B / Menu / Esc closes it. Styled as the pause menu.
 //
+// Dec 22: the settings screen too (core/settings.js): title and hint, and { heading } rows between the others.
+//
 // row: { id, label, value?() -> string, adjust?(step), pick?(), note?() -> string }
 
 const GRACE_MS = 250;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 export class DemoPanel {
-  constructor(rows, onClose) {
+  constructor(rows, onClose, { title = 'DEMO', back = 'back to the game' } = {}) {
     this.rows = rows;
+    this.title = title;
+    this.back = back;
     this.onClose = onClose;
     this.isOpen = false;
-    this.focus = 0;
+    this.focus = Math.max(0, rows.findIndex((r) => !r.heading));
   }
 
   init(root) {
@@ -23,7 +27,7 @@ export class DemoPanel {
     this.el.className = 'pause demo-panel hidden';
     this.el.innerHTML = `
       <div class="pause-panel">
-        <h2 class="pause-title">DEMO</h2>
+        <h2 class="pause-title">${this.title}</h2>
         <div class="pause-choices demo-rows"></div>
         <p class="pause-hint"></p>
       </div>
@@ -67,18 +71,20 @@ export class DemoPanel {
     const pad = this.device !== 'keyboardMouse';
     this.choicesEl.innerHTML = this.rows
       .map((r, i) => {
+        if (r.heading) return `<div class="settings-heading">${r.heading}</div>`;
         const value = r.value ? `<span class="demo-value"><span class="demo-arrow" data-step="-1">◀</span> ${r.value()} <span class="demo-arrow" data-step="1">▶</span></span>` : '';
         const note = r.note?.() ?? '';
         return `<button type="button" class="start-choice demo-row${i === this.focus ? ' focused' : ''}" data-row="${i}"><span class="demo-label">${r.label}</span>${value}${note ? `<span class="start-note">${note}</span>` : ''}</button>`;
       })
       .join('');
     this.choicesEl.children[this.focus]?.scrollIntoView?.({ block: 'nearest' });
-    this.hintEl.textContent = pad ? 'D-pad: move and change · A: pick · B: back to the game' : 'Arrows: move and change · Enter: pick · Esc: back to the game';
+    this.hintEl.textContent = pad ? `D-pad: move and change · A: pick · B: ${this.back}` : `Arrows: move and change · Enter: pick · Esc: ${this.back}`;
   }
 
   move(step) {
     const n = this.rows.length;
-    this.focus = (this.focus + step + n) % n;
+    do this.focus = (this.focus + step + n) % n;
+    while (this.rows[this.focus].heading);
     this.render();
   }
 

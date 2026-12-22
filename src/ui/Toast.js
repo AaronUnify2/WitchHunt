@@ -8,8 +8,10 @@ export function readSeconds(text, r) {
 }
 
 export class Toast {
-  constructor(uiConfig) {
+  // words(text) (Dec 22): the text in the device's own buttons (ui/buttonWords.js), or null.
+  constructor(uiConfig, words = null) {
     this.cfg = uiConfig;
+    this.words = words;
   }
 
   init(root) {
@@ -25,12 +27,13 @@ export class Toast {
   // Nov 15 (the toasts and cards pass, Aaron approved): one already showing isn't replaced: the new one waits its
   // turn (a short queue; the same text twice isn't queued again).
   show(text, seconds = this.cfg.toastSeconds) {
-    if (this.remaining > 0 && this.el.textContent !== String(text)) {
+    if (this.remaining > 0 && this.shown !== String(text)) {
       this.queue ??= [];
       if (!this.queue.some((q) => q.text === text) && this.queue.length < (this.cfg.toastQueue ?? 3)) this.queue.push({ text, seconds });
       return;
     }
-    this.el.textContent = text;
+    this.el.textContent = this.words ? this.words(text) : text;
+    this.shown = String(text);
     this.el.classList.remove('hidden');
     this.remaining = Math.max(seconds, readSeconds(text, this.cfg.toastRead));
   }

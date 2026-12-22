@@ -9,6 +9,7 @@
 import { applyRadialDeadZone, applyResponseCurve, clampLength } from './stickMath.js';
 import { GamepadInput, GAMEPAD_BUTTONS, GAMEPAD_AXES } from './GamepadInput.js';
 import { KeyboardMouseInput } from './KeyboardMouseInput.js';
+import { InputAssist } from './inputAssist.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 
@@ -30,6 +31,9 @@ export class Input {
     this.pad.init();
 
     this.activeDevice = this.cfg.defaultDevice;
+    this.lookSpeed = 1; // Dec 22: the player's settings (core/settings.js)
+    this.invertY = false;
+    this.assist = new InputAssist(this.cfg.assist);
     this.down = new Set();
     this.prevDown = new Set();
     this.move = { x: 0, y: 0 }; // x right, y forward, length <= 1
@@ -57,9 +61,12 @@ export class Input {
       this.resetCombos();
     }
     this.applySwallowed();
+    this.assist.apply(dt, this.down);
 
-    this.move = this.computeMove(kb, pad);
+    const { move, turn } = this.assist.steerMove(dt, this.computeMove(kb, pad), this.down.has('aim'));
+    this.move = move;
     this.look = this.computeLook(kb, pad, dt);
+    this.look.x += turn;
     this.updateActiveDevice(kb, pad);
   }
 
@@ -209,7 +216,7 @@ export class Input {
       x += stick.x * g.lookSpeedX * DEG_TO_RAD * dt;
       y += stick.y * g.lookSpeedY * DEG_TO_RAD * dt * (g.invertY ? -1 : 1);
     }
-    return { x, y };
+    return { x: x * this.lookSpeed, y: y * this.lookSpeed * (this.invertY ? -1 : 1) };
   }
 
   // ---- active device -------------------------------------------------------

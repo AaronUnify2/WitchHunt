@@ -4,6 +4,8 @@
 // stepping away (a different target, or none) starts over; taking damage
 // interrupts it and loses the progress.
 
+import { holds } from './HoldAction.js';
+
 export class Digging {
   constructor(diggingConfig) {
     this.cfg = diggingConfig;
@@ -30,7 +32,9 @@ export class Digging {
       return null;
     }
     this.progress += dt / this.cfg.seconds;
+    holds.filling = true;
     if (this.progress < 1) return null;
+    holds.done = true;
     const done = this.target;
     this.target = null;
     this.progress = 0;

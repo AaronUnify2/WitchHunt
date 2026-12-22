@@ -41,10 +41,15 @@ export class InteriorHud {
 
 // "Day 3 · 16:12 · dusk in 2h 48m" (pure).
 export function interiorTimeText(clockCfg, clock) {
+  return `Day ${clock.day} · ${clock.formatTime()} · ${timeLeftText(clockCfg, clock)}`;
+}
+
+// "dusk in 2h 48m" (pure).
+export function timeLeftText(clockCfg, clock) {
   const { until, hours } = timeUntilTurn(clockCfg, clock.phase, clock.hourOfDay);
   const mins = Math.max(0, Math.round(hours * clockCfg.minutesPerHour));
   const h = Math.floor(mins / clockCfg.minutesPerHour);
   const m = mins % clockCfg.minutesPerHour;
   const left = h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
-  return `Day ${clock.day} · ${clock.formatTime()} · ${until} in ${left}`;
+  return `${until} in ${left}`;
 }

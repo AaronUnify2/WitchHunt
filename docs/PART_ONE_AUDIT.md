@@ -86,19 +86,19 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 
 ## 6. Vehicles (the quad)
 
-- [ ] **V1. Triggers drive it.** S. RT gas, LT brake and reverse, as well as the stick.
-- [ ] **V2. Its controls line only the first two times** he gets on. S.
-- [ ] **V3. The view leans and widens with speed,** and dust or wet leaves come off the back wheels. S-M.
+- [x] **V1. Triggers drive it.** S. RT gas, LT brake and reverse, as well as the stick.
+- [x] **V2. Its controls line only the first two times** he gets on. S.
+- [x] **V3. The view leans and widens with speed,** and dust or wet leaves come off the back wheels. S-M.
 
 ## 7. Places, flow and saving
 
-- [ ] **P1. Pause when the controller drops or the app's put away,** and the sound stops. S. The dead keep coming now.
-- [ ] **P2. New Run asks twice** before it wipes a save (and B on the death screen). S. "This erases your saved run. Press again."
-- [ ] **P3. The full map fits Part One.** M. The opening area is a sixth of the screen's width; it zooms to it until the checkpoint's crossed.
-- [ ] **P4. A retry never starts empty.** S. A floor of about 10 rifle rounds and 6 shells for guns he owns.
-- [ ] **P5. A way out during Day 1 and Night 1.** S. "Quit to menu: continue from (place)", now those saves exist.
-- [ ] **P6. The signs at unbuilt clearings** say "Sigil ground (placeholder)" and "Story beat 9: built in M13" [seen]. S. Plain Forest Service signs.
-- [ ] **P7. The pause menu says where things stand:** day, time and the current objective. S.
+- [x] **P1. Pause when the controller drops or the app's put away,** and the sound stops. S. The dead keep coming now.
+- [x] **P2. New Run asks twice** before it wipes a save (and B on the death screen). S. "This erases your saved run. Press again."
+- [x] **P3. The full map fits Part One.** M. The opening area is a sixth of the screen's width; it zooms to it until the checkpoint's crossed.
+- [x] **P4. A retry never starts empty.** S. A floor of about 10 rifle rounds and 6 shells for guns he owns.
+- [x] **P5. A way out during Day 1 and Night 1.** S. "Quit to menu: continue from (place)", now those saves exist.
+- [x] **P6. The signs at unbuilt clearings** say "Sigil ground (placeholder)" and "Story beat 9: built in M13" [seen]. S. Plain Forest Service signs.
+- [x] **P7. The pause menu says where things stand:** day, time and the current objective. S.
 
 ## 8. Graphics
 
@@ -117,24 +117,24 @@ Size: **S** under about 40 lines, **M** a bit more, **L** the few big ones. Tick
 
 ## 9. Story and text (no new lines; those are below, for him)
 
-- [ ] **T1. American words** where characters and prompts slip into Australian and British: torch, bonnet, boot (of a car), flat battery, "round the". S. About 30 strings; "quad bike" stays.
-- [ ] **T2. "The dead", not "zombies" or "put down",** in the watch and the dawn report, as the story says it. S.
-- [ ] **T3. Two spoilers in the objectives.** S. "Something's in the dead oak" gives away the Mothman before he's seen; "the turret is at the Car Armory".
-- [ ] **T4. Why go south at night.** S. The objective only says to go. "The checkpoint is open. Go south and find the plane. Someone may be alive in it."
-- [ ] **T5. "I won't miss this time" lost its setup** in the dialogue cut. S. One line on the lever-action's card: Earl let Wyatt shoot it once, at a can on a post. He missed.
-- [ ] **T6. Button names match what's in his hands** in the goals, the ledger and the weapon cross. S. "(D-pad down)" shows on a keyboard.
+- [x] **T1. American words** where characters and prompts slip into Australian and British: torch, bonnet, boot (of a car), flat battery, "round the". S. About 30 strings; "quad bike" stays.
+- [x] **T2. "The dead", not "zombies" or "put down",** in the watch and the dawn report, as the story says it. S.
+- [x] **T3. Two spoilers in the objectives.** S. "Something's in the dead oak" gives away the Mothman before he's seen; "the turret is at the Car Armory".
+- [x] **T4. Why go south at night.** S. The objective only says to go. "The checkpoint is open. Go south and find the plane. Someone may be alive in it."
+- [x] **T5. "I won't miss this time" lost its setup** in the dialogue cut. S. One line on the lever-action's card: Earl let Wyatt shoot it once, at a can on a post. He missed.
+- [x] **T6. Button names match what's in his hands** in the goals, the ledger and the weapon cross. S. "(D-pad down)" shows on a keyboard.
 
 ## 10. Screens and options
 
-- [ ] **U1. A settings screen** in the pause and main menus ("coming later" now). M. Look speed, invert, field of view, brightness, sound and music volume, subtitle
+- [x] **U1. A settings screen** in the pause and main menus ("coming later" now). M. Look speed, invert, field of view, brightness, sound and music volume, subtitle
   size, camera shake and bob, aim assist strength, rumble, quality. Kept between runs.
-- [ ] **U2. One-handed options** in it, all off by default. M. **Aim: hold or tap. Tap instead of hold** for every "Hold X". **Auto-sprint** after a moment's walking. **Hold to keep firing** on
+- [x] **U2. One-handed options** in it, all off by default. M. **Aim: hold or tap. Tap instead of hold** for every "Hold X". **Auto-sprint** after a moment's walking. **Hold to keep firing** on
   the rifle and shotgun. **Look steering**: walking turns the view gently, so one stick gets Tom about.
-- [ ] **U3. Subtitles clear of the health bar and the kit line** [seen]. S.
-- [ ] **U4. The messages at the top stop overlapping** [seen]. S-M. One column in the middle for toasts, hints and alerts; the objective keeps the left.
-- [ ] **U5. The time of day under the minimap.** S. DESIGN wants it always shown; it isn't outdoors.
-- [ ] **U6. A controls page** for the controller and the keyboard; the title stops listing the debug menu. S-M.
-- [ ] **U7. Small text up a size** (the objective's label is about 11 px). The kit line hides what he has none of. S.
+- [x] **U3. Subtitles clear of the health bar and the kit line** [seen]. S.
+- [x] **U4. The messages at the top stop overlapping** [seen]. S-M. One column in the middle for toasts, hints and alerts; the objective keeps the left.
+- [x] **U5. The time of day under the minimap.** S. DESIGN wants it always shown; it isn't outdoors.
+- [x] **U6. A controls page** for the controller and the keyboard; the title stops listing the debug menu. S-M.
+- [x] **U7. Small text up a size** (the objective's label is about 11 px). The kit line hides what he has none of. S.
 
 ## 11. Sound (synthesised here; nothing for him to record)
 

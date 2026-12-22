@@ -104,7 +104,7 @@ export class Objectives {
       if (cs.waveStarted && !cs.waveCleared) return step('wave', 'Fight off the dead at the campground.', cs.nearestDead?.(g.player.position));
       if (!cs.camcorderFound) return step('search', "Search the campers' shelters.", this.nearestTent());
       if (!has('campsiteBattery') && g.combat.inventory.batteries <= 0 && !has('day1Battery')) return step('battery', "Take the battery from the campers' car for the fence.", cs.car);
-      if (!has('day1Battery')) return step('fit', 'Take the battery home and fit it in the fence box, inside the gate.', L.fenceBox);
+      if (!has('day1Battery')) return step('fit', 'Take the battery home and hook it up in the fence box, inside the gate.', L.fenceBox);
       const broken = st.state.segments.findIndex((s) => s.health <= 0);
       if (broken >= 0) {
         const s = L.segments[broken];
@@ -139,7 +139,7 @@ export class Objectives {
           if (gas.done.has('scannerTried') && g.combat.inventory.batteries <= 0) return step('scannerBattery', gas.sureCar?.gives ? "Earl's scanner needs a car battery. The sheriff's car is just up the road: take its, and look inside." : "Earl's scanner needs a car battery. Take one from a car on the forecourt.", gas.sureCar ?? at('scanner'));
           return step('scanner', gas.done.has('scannerTried') ? "Wire the battery into Earl's scanner in the stockroom." : "Try Earl's scanner in the stockroom, out back.", at('scanner'));
         }
-        if (!gas.done.has('note')) return step('note', "Look round Earl's office. There's a note on the desk.", at('note'));
+        if (!gas.done.has('note')) return step('note', "Look around Earl's office. There's a note on the desk.", at('note'));
         if (!gas.witchSeen) {
           const fc = gas.data.forecourt;
           return step('gasLook', 'Check the forecourt out front before you go.', frameToWorld(gas.frame, 0, (fc.z0 + fc.z1) / 2));
@@ -204,8 +204,8 @@ export class Objectives {
     // if Marcy's all right (farmCall); the outpost comes up once the Mothman's been seen there (outpostCall).
     if (pf?.frame && has('farmCall') && !has('outpostCleared') && !op?.approachStarted) {
       if (!has('farmVisited')) return step('farm', "Go to the Pruitts' farm, up the track east of home. See if Marcy's all right.", pf.frame);
-      if (!has('farmMothsDone')) return steps('farmMoths', "The Pruitts' porch light is thick with moths. Kill them, or kill the light: Earl's generator is round the side of the house.", [pf.spot('steps'), pf.spot('generator')]);
-      if (!has('mothmanGlimpsed')) return step('farmYard', "Step out into the Pruitts' yard. Something's in the dead oak.", pf.spot('yard'));
+      if (!has('farmMothsDone')) return steps('farmMoths', "The Pruitts' porch light is thick with moths. Kill them, or kill the light: Earl's generator is around the side of the house.", [pf.spot('steps'), pf.spot('generator')]);
+      if (!has('mothmanGlimpsed')) return step('farmYard', "Step out into the Pruitts' yard.", pf.spot('yard'));
       if (!has('marcyJournal') || !has('farmShotgun')) return steps('farmHouse', "Search the Pruitts' house.", [has('marcyJournal') ? null : pf.spot('journal'), has('farmShotgun') ? null : pf.spot('shotgun')]); // Nov 24: farmShotgun, the farm's own
       if (has('outpostCall')) {
         const buried = pf.plotSigil();
@@ -249,7 +249,7 @@ export class Objectives {
       if (!op.searched.has('manifest') && pt('manifest')) list.push(pt('manifest'));
       if (!op.dogfightSeen) list.push(op.ladderAt);
       if (list.filter(Boolean).length) return steps('outpostCompound', "Explore the outpost's compound: the containers, the comms hut, and the view from the watchtower.", list);
-      return step('cross', 'The checkpoint is open. Go through, into the south.', g.world.map.cluster.checkpoint);
+      return step('cross', 'The checkpoint is open. Go south and find the plane. Someone may be alive in it.', g.world.map.cluster.checkpoint);
     }
     // ---- the crashed plane (Session 25) ----
     const pl = g.plane;

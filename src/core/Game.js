@@ -85,7 +85,7 @@ import { FirstDay } from '../story/FirstDay.js';
 import { NewsReports } from '../story/NewsReports.js';
 import { RoadNorth } from '../world/RoadNorth.js';
 import { Interiors } from '../world/Interiors.js';
-import { InteriorHud } from '../ui/InteriorHud.js';
+import { InteriorHud, timeLeftText } from '../ui/InteriorHud.js';
 import { MetaStore } from '../meta/MetaStore.js';
 import { DemoMode } from '../demo/DemoMode.js';
 import { PlaceBeyond } from '../encounters/PlaceBeyond.js';
@@ -128,11 +128,16 @@ import { RadioStatus } from '../ui/RadioStatus.js';
 import { startFromOutpostCleared, startFromLater, startAtPile, STORY_POINTS } from '../debug/storyStart.js';
 import { CrashSite } from '../world/CrashSite.js';
 import { SaveStore } from './SaveStore.js';
-import { checkpointLabel, checkpointFor, retrySave } from './checkpoints.js';
+import { checkpointLabel, checkpointFor, retrySave, retryAmmo } from './checkpoints.js';
 import { Music } from '../audio/Music.js';
 import { Ambience, ambienceState } from '../audio/Ambience.js';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner.js';
 import { Rumble } from './Rumble.js';
+import { Settings } from './settings.js';
+import { DemoPanel } from '../demo/DemoPanel.js';
+import { ControlsPage } from '../ui/ControlsPage.js';
+import { HurtLines } from '../story/HurtLines.js';
+import { buttonWords } from '../ui/buttonWords.js';
 import {
   SAVE_VERSION,
   validSave,
@@ -244,6 +249,11 @@ export class Game {
       resume: () => this.resumeFromPause(),
       saveAndQuit: () => this.saveAndQuit(),
       canSave: () => this.saveRefusal(),
+      quitTo: () => this.quitPlace(),
+      quit: () => this.quitToMenu(),
+      settings: (device) => this.settingsPanel.open(device),
+      controls: (device) => this.controlsPage.open(device),
+      status: () => ({ when: `Day ${this.clock.day}, ${this.clock.formatTime()}`, objective: this.mapUi.screen.objective?.text ?? '' }),
     });
     this.pauseMenu.init(root);
     // Session 22 (Aaron): Demo mode, from the main menu (the station on its own; demo/DemoMode.js).
@@ -251,7 +261,7 @@ export class Game {
     this.demo.init(root, this);
     // Session 16 (Aaron): tapes and feeds wait for D-pad down.
     this.watch = new WatchQueue(this.bus);
-    this.watch.init(root);
+    this.watch.init(this.topStack);
     this.initFirstDay();
     this.initExperimental(root);
     // Session 21 (M10.2): the end of the road north (the barrier, the brush the dozer clears, the cave's mouth).
@@ -276,6 +286,7 @@ export class Game {
     this.addOverlayStats();
     this.addDebugMenuItems();
     this.applyQuality(this.startQuality());
+    this.initSettings(root); // Dec 22
     this.director.setDrawDistance(this.drawDistance);
     this.wireEvents();
 
@@ -484,6 +495,8 @@ export class Game {
       stateFlags: () => this.storyFlags(),
       notify: (text) => this.toast.show(text),
     });
+    this.hurtLines = new HurtLines(this.cfg);
+    this.hurtLines.init({ combat: this.combat, dialogue: this.dialogue, clock: this.clock, withFamily: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) >= 2 });
   }
 
   // M8: talking to the family face to face, the trail cameras, cutscenes.
@@ -1239,18 +1252,25 @@ export class Game {
     this.mapUi = new MapUi(cfg, this.world, this.bus);
     this.mapUi.init(root);
     this.bus.on('map:refused', ({ text }) => this.toast.show(text)); // Session 33: no map in the place beyond or the mine
-    this.toast = new Toast(cfg.ui);
-    this.toast.init(root);
-    this.objectiveBanner = new ObjectiveBanner(cfg.objectiveBanner, this.bus); // Nov 2026 (Aaron)
+    const words = (text) => buttonWords(text, this.input.activeDevice); // Dec 22: button names in what's in his hands
+    this.mapUi.screen.words = words;
+    // Dec 22: one column at the top for the alarm, the news, hints and the alert: they stood on each other.
+    this.topStack = document.createElement('div');
+    this.topStack.className = 'top-stack';
+    root.appendChild(this.topStack);
+    this.topStack.appendChild(this.combat.hud.alarmEl);
+    this.toast = new Toast(cfg.ui, words);
+    this.toast.init(this.topStack);
+    this.objectiveBanner = new ObjectiveBanner(cfg.objectiveBanner, this.bus, words); // Nov 2026 (Aaron)
     this.objectiveBanner.init(root);
     // Session 15b (Aaron): control prompts in their own slot under the toast
     // (a later toast replaced them); their time doesn't run in a cutscene.
     this.hints = new Toast(cfg.ui);
-    this.hints.init(root);
+    this.hints.init(this.topStack);
     this.hints.el.className = 'toast hint hidden';
     // Session 17 (Aaron): ESCAPE THE WITCH, early in the run (story/WitchEscape.js).
     this.alert = new Toast(cfg.ui);
-    this.alert.init(root);
+    this.alert.init(this.topStack);
     this.alert.el.className = 'toast alert hidden';
     this.overlay = new DebugOverlay(cfg.debug, this);
     this.overlay.init(root);
@@ -1544,6 +1564,54 @@ export class Game {
     for (let i = 0; i < this.cfg.clock.phases.length && this.clock.phase !== name; i++) this.clock.skipPhase();
   }
 
+  // Dec 22: the player's settings (core/settings.js), kept on this device, and the controls page. Both open over
+  // the pause menu or the main menu.
+  initSettings(root) {
+    const { player, input } = this;
+    const { weapons, sfx } = this.combat;
+    const volumes = (k) => (v) => sfx.setVolumes?.({ [k]: v });
+    const base = { fov: this.cfg.render.fov, exposure: this.cfg.render.exposure };
+    this.settings = new Settings(this.meta, this.cfg.meta.settingsKey, {
+      lookSpeed: (v) => (input.lookSpeed = v),
+      invertY: (v) => (input.invertY = v),
+      fov: (v) => (this.cfg.render.fov = v),
+      brightness: (v) => (this.renderer.renderer.toneMappingExposure = base.exposure * v),
+      effects: volumes('effects'),
+      music: volumes('music'),
+      ambience: volumes('ambience'),
+      subtitles: (v) => document.documentElement.style.setProperty('--subtitle-scale', v),
+      shake: (v) => (player.shakeScale = v),
+      bob: (v) => (player.bobScale = v),
+      quality: (v) => {
+        this.meta.set(this.cfg.demo.metaQualityKey, v);
+        if (this.qualityName !== v) this.applyQuality(v);
+      },
+      aimAssist: (v) => (weapons.assistShare = v),
+      rumble: (v) => (this.rumble.enabled = v),
+      aimToggle: (v) => (input.assist.aimToggle = v),
+      tapInteract: (v) => (input.assist.tapInteract = v),
+      autoSprint: (v) => (player.autoSprint = v),
+      keepFiring: (v) => (weapons.keepFiring = v),
+      steer: (v) => (input.assist.steer = v),
+    });
+    this.settings.values.quality = this.qualityName ?? this.startQuality(); // (its own key: the demo's test sets it too)
+    this.settings.applyAll();
+    const back = () => {
+      if (this.state !== 'running') this.startScreen.back();
+    };
+    this.settingsPanel = new DemoPanel(this.settings.rows(), back, { title: 'SETTINGS', back: 'back' });
+    this.settingsPanel.init(root);
+    this.controlsPage = new ControlsPage(back);
+    this.controlsPage.init(root);
+  }
+
+  // Dec 22: the settings or the controls are up (over the pause menu or the main menu).
+  updatePages() {
+    const page = this.settingsPanel.isOpen ? this.settingsPanel : this.controlsPage.isOpen ? this.controlsPage : null;
+    page?.update(this.input);
+    return Boolean(page);
+  }
+
   // Session 22: the preset this device's demo test (or demo panel) chose, else the config's.
   startQuality() {
     const kept = this.meta.get(this.cfg.demo.metaQualityKey);
@@ -1636,6 +1704,8 @@ export class Game {
       bus.on('input:gamepadDisconnected', () => {
         this.startScreen.setControllerStatus(null);
         this.toast.show('Controller disconnected. Reconnect it, or use keyboard and mouse.');
+        // Dec 22: a flat battery mid-fight pauses the game instead of leaving Tom standing there.
+        if (this.input.activeDevice === 'gamepad' && this.canPause() && !this.demo.active) this.pauseMenu.open('gamepad');
       }),
       bus.on('display:fullscreenChanged', ({ fullscreen }) => this.onFullscreenChanged(fullscreen)),
       bus.on('render:contextLost', () => this.toast.show('Graphics context lost. Reload the page.')),
@@ -1727,6 +1797,9 @@ export class Game {
     // Don't let a hidden tab produce one huge frame on return.
     this.onVisibility = () => {
       this.lastTime = null;
+      // Dec 22: another app over the top, or the tablet asleep: paused, and silent.
+      this.combat.sfx.setSuspended?.(document.hidden);
+      if (document.hidden && this.canPause() && !this.demo.active) this.pauseMenu.open(this.input.activeDevice);
     };
     document.addEventListener('visibilitychange', this.onVisibility);
   }
@@ -1809,6 +1882,10 @@ export class Game {
   // 'begin' carries on with the choice from before the reload; 'resume'
   // is back from leaving fullscreen.
   onStartChoice(choice) {
+    if (choice === 'settings' || choice === 'controls') {
+      (choice === 'settings' ? this.settingsPanel : this.controlsPage).open(this.input.activeDevice);
+      return;
+    }
     if (choice === 'title' || choice === 'titlePadAgain') {
       this.titleTapped = true;
       this.combat.sfx.unlock();
@@ -1925,6 +2002,18 @@ export class Game {
     return null;
   }
 
+  // Dec 22: when it can't be saved where he stands (the opening), the last clearing's save is still there: what
+  // the pause menu's Quit says Continue goes back to. '' if there isn't one yet; null past the point of no return.
+  quitPlace() {
+    if (this.pastNoReturn || this.demo?.active) return null;
+    return this.saves.load() ? this.checkpointNow()?.checkpoint?.label ?? '' : '';
+  }
+
+  quitToMenu() {
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    reloadWithSeed(this.seed);
+  }
+
   // Aaron (Session 20): Continue puts Tom back at a safe point (home, in the
   // cabin), the clock and everything else as they were. Then back to the
   // main menu: the page reloads on the same seed and offers Continue.
@@ -1985,6 +2074,7 @@ export class Game {
       dozer: this.dozer.saveState(), // build queue item 1: where the dozer stands (optional; null until it's in the world)
       clearing: this.clearing.saveState(), // the experimental dozer: the trees it felled, the trails it cut (optional)
       homeStop: this.homeStop.saveState(), // Session 18 (optional)
+      hurtLines: this.hurtLines.saveState(), // Dec 22 (optional)
       roadNorth: this.roadNorth.saveState(), // Session 21: the brush in front of the cave (optional)
     };
   }
@@ -2070,7 +2160,7 @@ export class Game {
   // death screen's retry ({ id, label }); with none, the run's save goes (permadeath) and null.
   retryFromCheckpoint() {
     const cp = this.cfg.save.checkpoints ? this.checkpointNow() : null;
-    if (cp && this.saves.save(retrySave(cp, this.stats, this.cfg.save.retryMinHealth))) return { id: 'checkpoint', label: cp.checkpoint.label };
+    if (cp && this.saves.save(retrySave(cp, this.stats, this.cfg.save.retryMinHealth, retryAmmo(this.cfg)))) return { id: 'checkpoint', label: cp.checkpoint.label };
     this.saves.clear();
     return null;
   }
@@ -2122,6 +2212,7 @@ export class Game {
     this.quad.loadState(d.quad);
     this.clearing.loadState(d.clearing);
     this.homeStop.loadState(d.homeStop);
+    this.hurtLines.loadState(d.hurtLines);
     this.roadNorth.loadState(d.roadNorth);
     this.plane.reset(); // Session 25: the crashed plane, as its flags say (a fight that was on starts again)
     this.comms.reset(); // Session 26: which side of the comms line Tom's on, the radio as the flags say
@@ -2230,7 +2321,10 @@ export class Game {
 
   update(dt) {
     this.input.update(dt);
-    if (this.state !== 'running') this.startScreen.update(this.input); // M9.2: the menu on the controller
+    // Dec 22: the one-handed options only while Tom's on his feet with nothing else up.
+    this.input.assist.live = this.state === 'running' && !this.player.riding && !this.pauseMenu.isOpen && !this.mapUi.isOpen && !this.cutscenes.active && !this.station.ledger.isOpen && !this.debugMenu.isOpen && !this.paper.isOpen && !this.card.isOpen && !this.weaponCross.isOpen && !this.viewer.active && this.combat.alive;
+    const pageUp = this.updatePages();
+    if (this.state !== 'running' && !pageUp) this.startScreen.update(this.input); // M9.2: the menu on the controller
     if (this.input.wasPressed('debugOverlay')) this.overlay.toggle();
     if (this.input.wasPressed('debugMenu')) this.debugMenu.toggle();
 
@@ -2260,7 +2354,7 @@ export class Game {
       else pm.open(this.input.activeDevice);
       this.input.swallowHeld?.();
     }
-    pm.update(this.input, !wasPaused);
+    if (!pageUp) pm.update(this.input, !wasPaused);
     dp?.update(this.input, !wasPanel);
     // Session 25 (Aaron): the weapon cross: D-pad down (V / G on a keyboard) when there's nothing
     // waiting to watch (that comes first). It holds the world like the pause menu.
@@ -2323,7 +2417,10 @@ export class Game {
     const enemies = this.combat.enemies;
     const tierColors = enemies.showTiers ? this.cfg.zombies.lod.tierColors : null;
     const witchOnMap = this.witch.showOnMap ? this.witch : null;
+    this.mapUi.screen.near = !this.progress.has('crossedCordon'); // Dec 22: only the county he can walk, till then
     this.mapUi.dark = noMapIn(this.cfg.maps.noneIn, this.interiors.id);
+    if (this.interiors.id) this.mapUi.setClock('');
+    else this.mapUi.setClock(this.clock.formatTime(), timeLeftText(this.cfg.clock, this.clock));
     this.mapUi.update(dt, controls, this.player, enemies.living, running && !this.debugMenu.isOpen && this.combat.alive && !locked && !cs.active && !held, sigilsOnMap, tierColors, witchOnMap);
     // M8: a cutscene draws from its own camera, at its own hour (the grade and sky).
     // Session 13: the model viewer draws from its own camera, at its light's hour.
@@ -2456,6 +2553,7 @@ export class Game {
     // M8: the family (before the station, whose prompts wait while theirs shows).
     if (first) this.familyTalk.update(dt, controls, playing && this.combat.alive && !locked);
     this.dialogue.update(dt, playing);
+    this.hurtLines.update(dt, playing && !locked && !this.demo.active);
     this.trailCams.update(dt, playing);
     // Dec 21: drawn round the camera that's looking: a cutscene's at home while Tom's far off (the aliens' Western) finds the station there.
     const seenFrom = this.cutscenes.ownCamera ? this.cutscenes.camera : this.player.camera;

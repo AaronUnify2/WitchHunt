@@ -220,7 +220,8 @@ export class GreyBoss {
     }
     // The arcs: close in while its shield's up and they find him.
     this.arcT -= dt;
-    if (this.shield > 0 && d < b.arc.range && this.arcT <= 0 && !this.blink) {
+    // Dec 22: not through the hull or the trees: with something in the way it waits for a clear line.
+    if (this.shield > 0 && d < b.arc.range && this.arcT <= 0 && !this.blink && (this.hasLineTo?.(g, tom) ?? true)) {
       this.arcT = b.arc.every;
       this.zap();
     }

@@ -148,7 +148,7 @@ export class WeaponCross {
     }
     this.close();
     if (!slot.weapon) {
-      this.notify?.("The flare gun's always to hand: Y fires a flare");
+      this.notify?.("The flare gun's always to hand: Y fires a flare"); // (Game's toast puts it in his own buttons)
       return true;
     }
     if (slot.weapon !== this.weapons.id) this.weapons.selectId(slot.weapon);

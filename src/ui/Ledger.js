@@ -211,6 +211,7 @@ export class Ledger {
     // highlight to the top before the list scrolls (Aaron, M5).
     const scroller = this.el.querySelector('.ledger-scroll');
     const scroll = scroller?.scrollTop ?? 0;
+    const words = (t) => (this.words ? this.words(t) : t); // Dec 22: in the device's own buttons
     const help = page.plan ? 'LB / RB: tab &middot; D-pad: move round the plan &middot; A or tap: do it &middot; B: close' : `${this.only ? '' : 'LB / RB: tab &middot; '}D-pad / stick: move &middot; A or tap: do it &middot; B: close`;
     this.el.innerHTML = `
       <div class="ledger-book">
@@ -223,7 +224,7 @@ export class Ledger {
           ${plan}
         </div>
         <div class="ledger-message">${escapeHtml(this.message)}</div>
-        <p class="ledger-help">${help} &middot; the night goes on while you read</p>
+        <p class="ledger-help">${words(help)} &middot; the night goes on while you read</p>
       </div>
     `;
     const sc = this.el.querySelector('.ledger-scroll');

@@ -62,7 +62,7 @@
         "door": {"box": [0.035, 0.52, 1.06, -0.873, 0.66, 0.11], "hinge": "frontSide", "angle": 0.4, "colour": "body", "hollow": [0.06, 0.5, 1.0, -0.86, 0.66, 0.1]}
       },
       "batteryAt": [0.45, 0.867, 1.75],
-      "spots": {"door": "search the car", "boot": "search the boot", "bonnet": "lift the bonnet"},
+      "spots": {"door": "search the car", "boot": "search the trunk", "bonnet": "lift the hood"},
       "loot": {
         "door": [
           {"item": "scrap", "chance": 0.7, "min": 1, "max": 3},
@@ -101,7 +101,7 @@
         "door": {"box": [0.035, 0.67, 1.17, -0.938, 0.865, 0.135], "hinge": "frontSide", "angle": 0.4, "colour": "body", "hollow": [0.06, 0.62, 1.1, -0.92, 0.87, 0.13]}
       },
       "batteryAt": [0.5, 1.156, 2.2],
-      "spots": {"door": "search the cab", "boot": "search the truck bed", "bonnet": "lift the bonnet"},
+      "spots": {"door": "search the cab", "boot": "search the truck bed", "bonnet": "lift the hood"},
       "loot": {
         "door": [
           {"item": "scrap", "chance": 0.6, "min": 1, "max": 3},
@@ -140,7 +140,7 @@
         "door": {"box": [0.035, 0.54, 1.1, -0.888, 0.67, 0.11], "hinge": "frontSide", "angle": 0.4, "colour": "body", "hollow": [0.06, 0.52, 1.04, -0.875, 0.67, 0.11]}
       },
       "batteryAt": [0.45, 0.89, 1.85],
-      "spots": {"door": "search the police car", "boot": "search the boot", "bonnet": "lift the bonnet"},
+      "spots": {"door": "search the police car", "boot": "search the trunk", "bonnet": "lift the hood"},
       "loot": {
         "door": [
           {"item": "pistolAmmo", "chance": 0.6, "min": 4, "max": 10},
@@ -183,7 +183,7 @@
         "door": {"box": [0.035, 0.6, 0.8, -0.99, 1.3, 1.65], "hinge": "frontSide", "angle": 0.4, "colour": "body", "hollow": [0.06, 0.6, 0.78, -0.98, 1.3, 1.65]}
       },
       "batteryAt": [0.25, 1.545, 2.6],
-      "spots": {"door": "search the cab", "boot": "search the back", "bonnet": "lift the bonnet"},
+      "spots": {"door": "search the cab", "boot": "search the back", "bonnet": "lift the hood"},
       "loot": {
         "door": [
           {"item": "rifleAmmo", "chance": 0.5, "min": 2, "max": 5},

@@ -21,7 +21,7 @@
    }
   },
   "bear": {
-   "hint": "Leaves piled too neat, all the one colour. Nobody rakes a holler. Something's under there.",
+   "hint": "Leaves piled too neat, all one color. Nobody rakes a holler. Something's under there.",
    "disarm": {
     "prompt": "spring it with a stick",
     "busy": "Feeling for the pan…",
@@ -149,7 +149,7 @@
   "shut": "The still's cold. The worm can come out now."
  },
  "family": {
-  "up": "They're coming. The Rigsbys, what's left of them, from round the still.",
+  "up": "They're coming. The Rigsbys, what's left of them, from around the still.",
   "trees": "More of them, down off the ridge.",
   "down": "The holler's quiet. Just the branch, and the still ticking."
  },

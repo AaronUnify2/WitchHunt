@@ -10,21 +10,17 @@ import { ChunkCuller } from './ChunkCuller.js';
 
 // The board's title and smaller lines for a clearing.
 export function signText(clearing, typeName) {
-  const type = typeName ? `${typeName} clearing` : null;
+  const agency = 'U.S. Forest Service';
   switch (clearing.kind) {
     case 'home':
-      return { title: 'RANGER STATION', lines: ['U.S. Forest Service', 'Fire lookout'] }; // built in M5
-    case 'hut':
-      return { title: "WITCH'S HUT", lines: [`Built in ${clearing.builtIn}`, 'Placeholder'] };
+      return { title: 'RANGER STATION', lines: [agency, 'Fire lookout'] }; // built in M5
+    case 'hut': // (never stands: the hut's there instead)
+      return { title: 'NO ACCESS', lines: [agency, 'Area closed'] };
     case 'sigilGround':
-      return { title: clearing.name.toUpperCase(), lines: ['Sigil ground (placeholder)', type] };
     case 'encounter':
-      // Session 21: the story spine's places and the seed's optional encounters say which they are.
-      if (clearing.spine) return { title: clearing.name.toUpperCase(), lines: [`Story beat ${clearing.beat}: built in ${clearing.builtIn}`, 'Placeholder'] };
-      if (clearing.optional) return { title: clearing.name.toUpperCase(), lines: [`Optional encounter: built in ${clearing.builtIn}`, 'Placeholder'] };
-      return { title: clearing.name.toUpperCase(), lines: [`Encounter: built in ${clearing.builtIn}`, type] };
+      return { title: clearing.name.toUpperCase(), lines: [agency, 'Stay on the trail'] };
     default:
-      return { title: (typeName ?? 'Clearing').toUpperCase(), lines: ['Clearing', clearing.band] };
+      return { title: (typeName ?? 'Trail clearing').toUpperCase(), lines: [agency, 'No open fires'] };
   }
 }
 

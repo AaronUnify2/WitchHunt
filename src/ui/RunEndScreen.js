@@ -76,6 +76,7 @@ export class RunEndScreen {
     if (!this.isOpen) return;
     this.summaryShown = true;
     this.summaryTime = 0;
+    this.givingUp = false;
     this.el.className = `run-end ${this.kind}`;
     this.titleEl.textContent = this.title;
     this.reasonEl.textContent = this.reason ?? '';
@@ -95,7 +96,15 @@ export class RunEndScreen {
     this.summaryTime += dt;
     if (this.summaryTime <= this.cfg.summaryInputDelay) return;
     if (input.wasPressed('menuConfirm')) this.bus.emit(this.retry ? 'run:retryRequested' : 'run:newRequested');
-    else if (this.retry && input.wasPressed('menuBack')) this.bus.emit('run:newRequested'); // Nov 23: a retry is always offered now, so B gives up
+    else if (this.retry && input.wasPressed('menuBack')) {
+      // Nov 23: a retry is always offered now, so B gives up. Dec 22: on the second press (it wipes the checkpoint too).
+      if (this.givingUp) this.bus.emit('run:newRequested');
+      else {
+        this.givingUp = true;
+        const el = this.el?.querySelector('.run-end-prompt');
+        if (el) el.innerHTML = `A / Enter: try again from ${escapeHtml(this.retry.label)}<br>B / Esc again: give this run up and start a new one`;
+      }
+    }
   }
 
   dispose() {

@@ -387,7 +387,7 @@ export class Quad {
     if (this.riding) {
       this.updateLamp(input);
       if (this.lampOn) this.updateLampGlare(dt);
-      const off = this.wheelSnare ? `Snare round the front wheel! Hold ${X}: get off` : `Hold ${X}: get off the quad`;
+      const off = this.wheelSnare ? `Snare around the front wheel! Hold ${X}: get off` : `Hold ${X}: get off the quad`;
       if (Math.abs(this.speed) < this.qc.dismountSpeed) offer = { key: 'quad-off', prompt: off, seconds: this.qc.dismountSeconds, act: () => this.dismount() };
     } else if (canInteract && !this.player.platform) {
       const p = this.player.position;
@@ -518,7 +518,11 @@ export class Quad {
     this.lampTouched = false;
     this.setLamp(this.daylight < this.qc.headlamp.autoBelow);
     const pad = this.device !== 'keyboardMouse';
-    this.combat.hud?.pickup?.(pad ? 'On the quad: left stick to ride, D-pad right: headlamp, hold X (slow) to get off. No shooting from the saddle.' : 'On the quad: WASD to ride, H: headlamp, hold E (slow) to get off. No shooting from the saddle.');
+    // Dec 22: the controls, the first couple of times only.
+    this.mounts = (this.mounts ?? 0) + 1;
+    if (this.mounts <= this.qc.tellControls) {
+      this.combat.hud?.pickup?.(pad ? 'On the quad: RT gas, LT brake, left stick to steer. D-pad right: headlight. Hold X (slow) to get off. No shooting from the saddle.' : 'On the quad: WASD to ride, H: headlight, hold E (slow) to get off. No shooting from the saddle.');
+    }
     this.bus.emit('quad:mounted');
   }
 
@@ -578,6 +582,9 @@ export class Quad {
       spot ??= c;
     }
     p.teleport(spot.x, spot.z, p.yaw);
+    p.fovMultiplier = 1;
+    this.lean = 0;
+    this.combat.weapons?.holdFire?.(); // the trigger he was riding on mustn't fire
     this.park();
     this.setLamp(false);
     this.combat.sfx?.engine?.(false);
@@ -589,6 +596,9 @@ export class Quad {
     if (!this.riding) return;
     this.riding = false;
     this.speed = 0;
+    this.player.fovMultiplier = 1;
+    this.lean = 0;
+    this.combat.weapons?.holdFire?.();
     this.park();
     this.setLamp(false);
     this.combat.sfx?.engine?.(false);
@@ -604,7 +614,9 @@ export class Quad {
     const stuck = player.rooted || this.wheelSnare;
     if (this.wheelSnare) this.speed = 0;
     const move = stuck ? { x: 0, y: 0 } : input.getMove();
-    const throttle = move.y;
+    // Dec 22: the triggers as well as the stick, as every other game's quad: RT the gas, LT the brake, then reverse.
+    const pedals = stuck ? 0 : (input.isDown?.('attack') ? 1 : 0) - (input.isDown?.('aim') ? 1 : 0);
+    const throttle = Math.max(-1, Math.min(1, move.y + pedals));
     const steer = move.x;
     // Undergrowth off the pathways holds it back hard.
     const brush = this.ground.undergrowthAt(this.x, this.z);
@@ -641,6 +653,7 @@ export class Quad {
     this.z = pos.z;
     this.ram(dt, player);
     this.pose(dt);
+    this.feel(dt, steer, player);
     // Tom sits on it.
     // His eye q.eyeHeight above the ground, over the seat (seatBack behind its middle).
     player.position.set(this.x - ax * q.seatBack, this.y + q.eyeHeight - player.eyeHeight, this.z - az * q.seatBack);
@@ -649,6 +662,32 @@ export class Quad {
     player.onGround = true;
     player.verticalSpeed = 0;
     this.combat.sfx?.engine?.(true, Math.min(1, Math.abs(this.speed) / q.maxSpeed), Math.abs(throttle));
+  }
+
+  // Dec 22: speed you can feel: the view opens with it, he leans into the bends, and the back wheels throw up dirt.
+  feel(dt, steer, player) {
+    const f = this.qc.feel;
+    const k = Math.min(1, Math.abs(this.speed) / this.qc.maxSpeed);
+    const ease = 1 - Math.exp(-f.ease * dt);
+    player.fovMultiplier += (1 + (f.fov - 1) * k * k - player.fovMultiplier) * ease;
+    this.lean = (this.lean ?? 0) + (-steer * f.lean * k - (this.lean ?? 0)) * ease;
+    if (Math.abs(this.speed) < f.dustFrom) return;
+    this.dustT = (this.dustT ?? 0) - dt;
+    if (this.dustT > 0) return;
+    this.dustT = f.dustEvery / Math.max(0.4, k);
+    this.dustSide = -(this.dustSide ?? 1);
+    const ax = -Math.sin(this.heading);
+    const az = -Math.cos(this.heading);
+    const x = this.x - ax * 0.85 - az * this.dustSide * 0.45;
+    const z = this.z - az * 0.85 + ax * this.dustSide * 0.45;
+    this.combat.fx?.dust?.(x, this.ground.heightAt(x, z) + 0.1, z);
+  }
+
+  // The view from the saddle: his lean (Player calls it after placing the camera).
+  placeCamera(player) {
+    if (!this.lean) return;
+    player.camera.rotation.z = this.lean;
+    player.camera.updateMatrixWorld();
   }
 
   // Nov 25 (Aaron): the spiked ram, once the trap's jaws are bolted on (story flag quadRam).
@@ -759,7 +798,7 @@ export class Quad {
   // ---- saving and debug -----------------------------------------------------------------------------
 
   saveState() {
-    return { x: this.x, z: this.z, heading: this.heading };
+    return { x: this.x, z: this.z, heading: this.heading, mounts: this.mounts ?? 0 };
   }
 
   loadState(d) {
@@ -767,6 +806,7 @@ export class Quad {
     this.eject();
     if (this.player?.riding === this) this.player.riding = null;
     this.place(d.x, d.z, d.heading ?? 0);
+    this.mounts = d.mounts ?? 0;
   }
 
   addDebugItems(menu) {

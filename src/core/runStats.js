@@ -27,7 +27,7 @@ export function formatDuration(seconds) {
 export function summaryRows(stats, nights) {
   return [
     ['Nights survived', String(nights)],
-    ['Zombies killed', String(stats.kills)],
+    ['The dead you stopped', String(stats.kills)],
     ['Sigils dug up', String(stats.sigilsDug)],
     ['Sigils she planted', String(stats.sigilsPlanted)],
     ['Rituals you broke', String(stats.ritualsBroken)],

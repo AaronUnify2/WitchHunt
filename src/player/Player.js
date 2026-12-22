@@ -211,6 +211,7 @@ export class Player {
   }
 
   shake(amount) {
+    amount *= this.shakeScale ?? 1; // Dec 22: the player's setting
     if (amount > this.shakeAmount) this.rumble?.shook(amount); // Dec 22: the pad feels it (core/Rumble.js, set by Game)
     this.shakeAmount = Math.max(this.shakeAmount, amount);
   }
@@ -268,6 +269,9 @@ export class Player {
     const amount = Math.hypot(move.x, move.y);
     const moving = amount >= c.sprintMinMove;
     if (!moving || this.stamina.empty) this.sprintLatched = false;
+    // Dec 22 (Settings: Sprint by itself): flat out and forward for a moment, he breaks into a run.
+    this.flatOut = this.autoSprint && amount >= 0.92 && move.y > 0.5 && !this.crouched && !this.stamina.empty ? (this.flatOut ?? 0) + dt : 0;
+    if (this.flatOut >= c.autoSprintAfter) this.sprintLatched = true;
 
     // No sprinting while aiming or just after firing (moveMultiplier < 1).
     const wantSprint = (this.sprintLatched || input.isDown('sprint')) && moving && !this.crouched && this.moveMultiplier >= 1 && !this.rooted;

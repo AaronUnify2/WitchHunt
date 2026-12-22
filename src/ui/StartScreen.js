@@ -6,8 +6,8 @@
 // map needs. Also shows whether a controller has been detected.
 //
 // Choices: Continue (a saved run), New Run, Skip intro (once the opening
-// has been seen on this device), and Modifiers and Settings, greyed out
-// until their sessions (M12, Session 28). No Quit: it's a browser tab.
+// has been seen on this device), Settings and Controls (Dec 22), and Modifiers, greyed out
+// until its session (M12). No Quit: it's a browser tab.
 // Tap or click a choice; on the controller the d-pad moves and A picks;
 // on the keyboard the arrows and Enter (or N for New Run).
 //
@@ -33,7 +33,6 @@ const TEXT = {
   begin: 'Tap to begin',
   noController: 'No controller yet: press any button on it to connect',
   later: 'coming later',
-  hint: 'Keyboard and mouse: WASD and mouse to move, Shift sprint, C crouch, Space jump, L flashlight, left click fire, right click aim, R reload, 1-4 or wheel weapons, F flare, H first aid, M map, F3 overlay, ` debug menu',
 };
 
 const KEYS_UP = new Set(['ArrowUp', 'KeyW']);
@@ -53,12 +52,10 @@ export class StartScreen {
       <p class="start-prompt"></p>
       <div class="start-choices"></div>
       <p class="start-controller"></p>
-      <p class="start-hint"></p>
     `;
     this.promptEl = this.el.querySelector('.start-prompt');
     this.choicesEl = this.el.querySelector('.start-choices');
     this.controllerEl = this.el.querySelector('.start-controller');
-    this.el.querySelector('.start-hint').textContent = TEXT.hint;
     this.setControllerStatus(null);
     root.appendChild(this.el);
     this.items = [];
@@ -124,6 +121,17 @@ export class StartScreen {
 
   activate(choice) {
     if (!this.visible || !choice) return;
+    // Dec 22: anything that would wipe the saved run takes a second press.
+    const item = this.mode === 'menu' ? this.items.find((it) => it.choice === choice) : null;
+    if (item?.erases && this.armed !== choice) {
+      this.armed = choice;
+      this.focus = this.items.indexOf(item);
+      const note = this.buttons[this.focus].querySelector('.start-note') ?? this.buttons[this.focus].appendChild(Object.assign(document.createElement('span'), { className: 'start-note' }));
+      note.textContent = 'this erases your saved run. Pick it again to go ahead';
+      this.buttons[this.focus].classList.add('armed');
+      this.paintFocus();
+      return;
+    }
     this.hide();
     this.onActivate(choice);
   }
@@ -135,12 +143,15 @@ export class StartScreen {
     this.promptEl.classList.add('hidden');
     this.items = [];
     if (save) this.items.push({ choice: 'continue', label: `Continue`, note: save });
-    this.items.push({ choice: 'new', label: 'New Run' });
-    if (skipIntro) this.items.push({ choice: 'skip', label: 'Skip intro', note: 'start at dawn after night 1' });
-    this.items.push({ choice: partTwo ? 'partTwo' : null, label: 'Part Two', note: partTwo ? 'start at dawn after the crashed plane' : TEXT.later });
+    this.armed = null;
+    const erases = Boolean(save);
+    this.items.push({ choice: 'new', label: 'New Run', erases });
+    if (skipIntro) this.items.push({ choice: 'skip', label: 'Skip intro', note: 'start at dawn after night 1', erases });
+    this.items.push({ erases, choice: partTwo ? 'partTwo' : null, label: 'Part Two', note: partTwo ? 'start at dawn after the crashed plane' : TEXT.later });
     this.items.push({ choice: 'demo', label: 'Demo', note: 'will it run on this device? try it here' });
     this.items.push({ choice: null, label: 'Modifiers', note: TEXT.later });
-    this.items.push({ choice: null, label: 'Settings', note: TEXT.later });
+    this.items.push({ choice: 'settings', label: 'Settings' });
+    this.items.push({ choice: 'controls', label: 'Controls' });
     this.choicesEl.innerHTML = this.items
       .map((it) => `<button class="start-choice" data-choice="${it.choice ?? ''}"${it.choice ? '' : ' disabled'}>${it.label}${it.note ? `<span class="start-note">${it.note}</span>` : ''}</button>`)
       .join('');
@@ -184,6 +195,12 @@ export class StartScreen {
   hide() {
     this.el.classList.add('hidden');
     this.visible = false;
+  }
+
+  // The menu again as it was (back from the settings or the controls).
+  back() {
+    this.el.classList.remove('hidden');
+    this.visible = true;
   }
 
   // name = controller name, or null when none is connected.

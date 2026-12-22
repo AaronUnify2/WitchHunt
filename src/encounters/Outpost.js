@@ -1282,8 +1282,8 @@ export class Outpost {
     const ga = this.generatorAt();
     const fl = this.oc.look.floods;
     if (ga && !this.floodsOn && fl && dist(ga) < fl.fitRange) {
-      if ((this.combat?.inventory?.batteries ?? 0) > 0) return { key: 'generator', prompt: `Hold ${X}: fit a battery to the generator`, busy: 'Wiring it in…', seconds: fl.fitSeconds, act: () => this.fitGenerator() };
-      return { key: 'generator-info', prompt: "A generator for the floodlights, its battery flat. It'd take a car battery", act: null };
+      if ((this.combat?.inventory?.batteries ?? 0) > 0) return { key: 'generator', prompt: `Hold ${X}: hook a battery up to the generator`, busy: 'Wiring it in…', seconds: fl.fitSeconds, act: () => this.fitGenerator() };
+      return { key: 'generator-info', prompt: "A generator for the floodlights, its battery dead. It'd take a car battery", act: null };
     }
     let best = null;
     let bestD = this.oc.interactRange;
@@ -1303,7 +1303,7 @@ export class Outpost {
     if (!this.told.has('resinOpen') && dist(this.resinDoorAt) < this.oc.crates.pryRange + 0.4) return { key: 'resin', prompt: `Hold ${X}: haul the container's doors open`, busy: 'Hauling…', seconds: h.crate, act: () => this.openResin() };
     // A crate still whole: prise it open (something's scratching inside).
     for (let i = 0; i < (this.crateAt?.length ?? 0); i++) {
-      if (this.crates[i] === 'whole' && dist(this.crateAt[i]) < this.oc.crates.pryRange) return { key: `crate${i}`, prompt: `Hold ${X}: prise the crate open`, busy: 'Prising…', seconds: h.crate, act: () => this.breakCrate(i) };
+      if (this.crates[i] === 'whole' && dist(this.crateAt[i]) < this.oc.crates.pryRange) return { key: `crate${i}`, prompt: `Hold ${X}: pry the crate open`, busy: 'Prying…', seconds: h.crate, act: () => this.breakCrate(i) };
     }
     return null;
   }

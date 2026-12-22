@@ -295,7 +295,8 @@ export class Weapons {
     if (w.kind === 'thrown') return; // Session 27: dynamite: combat/Dynamite.js lights and throws it
     if (w.kind === 'saw') return; // Session 28: the chainsaw: combat/Chainsaw.js revs it and cuts
     // Session 10b: automatic guns keep firing while the trigger is held.
-    const wants = w.kind === 'melee' || w.auto ? input.isDown('attack') : w.kind === 'remote' ? input.wasPressed('attack') : this.fireWanted > 0;
+    // Dec 22 (Settings: Hold to keep firing): so do the others, if he's asked for it.
+    const wants = w.kind === 'melee' || w.auto || (this.keepFiring && w.kind === 'hitscan') ? input.isDown('attack') : w.kind === 'remote' ? input.wasPressed('attack') : this.fireWanted > 0;
     if (!wants) return;
     // M7: the detonator only signals (combat/Explosives.js sets the charges off).
     if (w.kind === 'remote') {
@@ -465,7 +466,7 @@ export class Weapons {
   // Dec 22: with a gun in hand only, not at a sprint, and only for a body he
   // could hit (it used to drag the look over the dead behind walls and trees).
   updateAimAssist() {
-    if (!this.assistCfg.enabled || this.weapon.kind !== 'hitscan' || this.player.sprinting) {
+    if (!this.assistCfg.enabled || this.assistShare === 0 || this.weapon.kind !== 'hitscan' || this.player.sprinting) {
       this.player.lookScale = 1;
       return;
     }
@@ -486,7 +487,8 @@ export class Weapons {
       head.y = z.y + (z.headBottom + z.height) / 2;
       head.r = z.headRadius;
     }
-    this.player.lookScale = aimSlowdown(this.eye, this.forward, targets, this.aiming ? this.assistCfgAiming : this.assistCfg, n, this.assistClear);
+    const slow = aimSlowdown(this.eye, this.forward, targets, this.aiming ? this.assistCfgAiming : this.assistCfg, n, this.assistClear);
+    this.player.lookScale = Math.max(0.15, 1 - (1 - slow) * (this.assistShare ?? 1)); // Dec 22: as much of it as he's asked for
   }
 
   // Which rounds a gun fires (its config's `ammo`, else its own id).

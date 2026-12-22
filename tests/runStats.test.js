@@ -23,7 +23,7 @@ describe('run stats and the ending (step 6)', () => {
   it('the summary lists every stat', () => {
     const rows = summaryRows({ ...createStats(), kills: 7 }, 3);
     expect(rows[0]).toEqual(['Nights survived', '3']);
-    expect(rows.find(([l]) => l === 'Zombies killed')[1]).toBe('7');
+    expect(rows.find(([l]) => l === 'The dead you stopped')[1]).toBe('7');
     expect(rows.length).toBe(8);
   });
 

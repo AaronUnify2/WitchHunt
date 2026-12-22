@@ -68,6 +68,14 @@ export class MapUi {
     this.screen.objective = o;
   }
 
+  // Dec 22: the time under the minimap ('16:12', 'dusk in 2h 48m'); '' in the dark places, which say their own.
+  setClock(time, left) {
+    const text = time ? `${time}|${left}` : '';
+    if (text === this.clockText) return;
+    this.clockText = text;
+    this.minimap.timeEl.innerHTML = time ? `${time}<span>${left}</span>` : '';
+  }
+
   // Session 16: the quad bike on both maps (its x, z, heading, riding).
   setQuad(quad) {
     this.minimap.quad = quad;
