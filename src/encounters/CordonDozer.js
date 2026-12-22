@@ -181,7 +181,6 @@ export class CordonDozer {
     if (this.has('dozerTaken') && !this.has('dozerHome') && !cut && this.station?.layout && dozerIsHome(this.dozer, this.station.layout, this.ec.homeMargin)) {
       this.set('dozerHome');
       this.dialogue?.play('dozer.home.ellen');
-      this.notify?.('The dozer is home');
       this.bus.emit('dozer:home');
     }
   }

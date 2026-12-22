@@ -1,6 +1,6 @@
 # Part Two (and what follows it): the new order
 
-Planned with Aaron, Dec 22. **Being built** (Dec 22, his go-ahead: "Once the plan has been updated, go to work on making a playable part 2"). It replaces the
+Planned with Aaron, Dec 22. **Built, ready to play-test** (Dec 22, his go-ahead: "Once the plan has been updated, go to work on making a playable part 2"). It replaces the
 order in DESIGN.md "The story spine after the outpost", beats 6 to 10.
 Marked **(his)** where it's Aaron's decision, **(mine)** where it's Claude's proposal and he can change it.
 

@@ -89,6 +89,10 @@
 | 1054 | **The throwers.** | Never more than one throw every 6 seconds, however many there are; the fire takes 2 seconds to land, so stopping or turning gets clear. They throw at the tower too: Wyatt ducks for 5 seconds. | `config.siegeDead.thrower` |
 | 1055 | **The Hollow.** | About 45 seconds of rifle, or 13 of the alien quad's guns. It takes 2 seconds to pull a panel out, and any barricade with it. | `config.siegeDead.hollow` |
 | 1056 | **The Pile's numbers.** | About 85 rifle hits, and it falls with about seven bodies left. Ignore the ones it throws and it takes about four minutes. The last of the bodies get up once it's down. | `config.siegePile`, `src/ai/SiegePile.js` |
+| 1057 | **The Mothman at home.** | Raise the shield into his dive and he's stunned for 4 seconds, long enough to get to the dozer and hook him. Without it a dive takes nearly half your health. Dying puts you back just before the flares. Is 4 seconds enough? | `config.bugZapper` |
+| 1058 | **The Mothman in the cave.** | He leaps, rakes, blows out your torch, and drops off the roof. About a minute with most guns, half that with an automatic. If you back out to the passage he hides over its mouth and waits; his wings can push you out there too. | `config.bigfootCave.mothman` |
+| 1059 | **The fence fills itself once the big core's in.** | Empty to full over a day, nothing at night. The flares need it at half. | `config.station.power.cells.shipCore.refill` |
+| 1060 | **The torch is off in the dozer's cab.** | It glared back off the glass, and the dozer has its own lamps. | `Flashlight.stowed` |
 
 ## The mothership as a tower climb (Nov 26)
 

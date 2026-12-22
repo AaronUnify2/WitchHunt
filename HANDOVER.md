@@ -15,6 +15,8 @@ PLAYTEST round 137, OPEN_QUESTIONS #1040 on. **Waiting on:** his Part One notes.
 - **The band** (`combat/AlienShield.js`): 'player:kill' { zombie } feeds it; anything new that Tom can kill has to emit that (and get a worth in `config.alienShield.drink`).
 - **Aboard:** `Mothership.checkpoint('band' | 'core')`; loaded, `comeBack()` puts him up there. `comms:changed` has `ship: true` when it's the beam that did it.
 - **The siege dead** (`game.siegeDead.spawn('riot' | 'thrower' | 'hollow', x, z, { facing, mode })`): give a thrower or Hollow no mode near home, they run themselves.
+- **After the night:** she calls him at home (`zapper.flares`, `encounters/BugZapper.js`) and in the cave (`cave.lair`, `ai/lairMoth.js`, the fight, pure). The alien quad rides home behind
+  the army's dozer (`CordonDozer.tow`, `alienQuad.carried`). The fence refills by day with the big core in (`StationState.refill`).
 - **The valley's light** is `sky.valley` (ambient, fog, horizon), not a light. `config.megaNight.valley.night` x the fence's charge.
 - **Debug menu, Story:** a start for every beat; the mega night's next wave, from wave 5 or 8, end it. Enemies: each new kind to meet alone.
 - **There's one clock now**, under the map, inside and out (`ui/timeLeft.js`; `InteriorHud` is gone).
@@ -60,7 +62,7 @@ at the tunnel open for ammunition (`world/RoadNorth.js`, saved). **The night mus
 held (`wrapThumb`), every hold re-posed so no wrist bends past 60 degrees held or aimed (`gunInHand.test.js` keeps it so); a weapon can have its
 own elbows (`elbows`, `elbowsAim`).
 **Part One's text audit** (docs/TEXT_AUDIT.md): 34 cuts, shorter objectives, six things to show instead, six mechanics to change: built since, above.
-**Next numbers: OPEN_QUESTIONS #1060, PLAYTEST round 138.**
+**Next numbers: OPEN_QUESTIONS #1061, PLAYTEST round 138.**
 
 ## Before that: the first notes from Aaron's big play-test (Dec 22)
 
