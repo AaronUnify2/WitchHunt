@@ -103,6 +103,7 @@ export const config = {
         beamDust: 0, // motes of dust that show in the torch beam
         lightShafts: 0, // strength of the moonlight shafts in clearings (0 = off)
         torchBeam: 0, // strength of the torch's visible beam in the air (0 = off)
+        spentCases: 4, // Dec 22: how many spent cases of a kind can be about at once
       },
       medium: {
         renderScaleMin: 0.45,
@@ -121,6 +122,7 @@ export const config = {
         beamDust: 300,
         lightShafts: 0.8,
         torchBeam: 1,
+        spentCases: 12, // Dec 22: how many spent cases of a kind can be about at once
       },
       high: {
         renderScaleMin: 0.5,
@@ -139,6 +141,7 @@ export const config = {
         beamDust: 500,
         lightShafts: 1,
         torchBeam: 1,
+        spentCases: 12, // Dec 22: how many spent cases of a kind can be about at once
       },
     },
     frameCapSteps: [0, 30, 60], // debug menu cycles through these
@@ -1599,14 +1602,14 @@ export const config = {
       afterShot: 0.5, // seconds after a shot (or a swing) before it goes back down
       afterSwing: 0.7,
       long: { x: -0.08, y: 0.0, z: 0.0, pitch: -0.3, yaw: 0.72, roll: 0.25 },
-      short: { x: -0.05, y: -0.05, z: 0.03, pitch: -0.55, yaw: 0.45, roll: 0.1 }, // the pistol, the SMG, the detonator, dynamite
+      short: { x: -0.05, y: 0.005, z: -0.03, pitch: -0.32, yaw: 0.55, roll: 0.12 }, // the pistol, the SMG, the detonator, dynamite
       melee: { x: -0.05, y: -0.05, z: 0, pitch: -0.12, yaw: 0.25, roll: 0.2 },
       shortIds: ['pistol', 'smg', 'detonator', 'dynamite'],
     },
     // Dec 22 (audit W10): the gun trails the view as he turns and springs back.
     lag: {
-      drag: 0.16, // radians of trail per radian turned
-      maxYaw: 0.1, // most it can trail (radians)
+      drag: 0.22, // radians of trail per radian turned
+      maxYaw: 0.12, // most it can trail (radians)
       maxPitch: 0.075,
       spring: 110,
       damping: 15, // a little under critical: it settles with the hint of a swing
@@ -1655,14 +1658,15 @@ export const config = {
       skin: 0xa3785b, // weathered
       flush: 0x8a4e3a, // redder over the knuckles and in the creases
       nail: 0x9f7863,
-      crease: 0.33, // how dark the creases and the gun's contact go
+      crease: 0.28, // how dark the creases and the gun's contact go
       cords: 0.24, // and between the cords on the back of the hand
       light: { base: 0.7, top: 0.34, side: -0.13, back: 0.06 }, // baked, like the guns': from above, a little from the left and behind
       sleeve: { color: 0x4b513b, cuff: 0x434936, inside: 0x1a1c16, button: 0x77705a, bare: 0.0255, cuffAt: 0.038, wrist: 0.0345, elbow: 0.06, length: 0.36, fold: 0.0065 }, // metres: the bare wrist, where the cuff starts, the sleeve's radius at the cuff and the elbow, its folds' depth
       // Where his elbows are (camera space, metres), at the hip and aiming: off the bottom of the screen.
       elbow: { right: [0.4, -0.56, -0.08], left: [-0.3, -0.56, -0.2] },
       elbowAim: { right: [0.3, -0.44, 0.02], left: [-0.24, -0.46, -0.16] },
-      elbows: { pistol: { right: [0.36, -0.5, 0.02], left: [-0.12, -0.5, -0.02] } }, // a weapon's own, where the usual ones look wrong
+      elbows: { pistol: { right: [0.36, -0.5, 0.02], left: [-0.12, -0.5, -0.02] }, chainsaw: { right: [0.45, -0.5, 0.05], left: [-0.33, -0.52, -0.28] } }, // a weapon's own, where the usual ones look wrong
+      shaftTurn: 1.5, // radians a fist may turn round a shaft to follow his arm (holds with shaft: true)
       follow: 18, // how quickly the left hand moves about in a reload
       loading: { magazine: { size: [0.022, 0.075, 0.034], color: 0x2a2d30 }, shell: { color: 0x7e2219, brass: 0x9a7a38 } }, // what it brings up (metres)
       belt: [-0.1, -0.42, 0.12], // how far down it goes for the rounds (camera space)
@@ -1737,11 +1741,13 @@ export const config = {
         },
         shovel: {
           right: {
+            shaft: true,
             at: [0.0145, -0.0055, -0.26], palm: [-0.9, 0.35, 0], fingers: [-0.35, -0.9, 0],
             thumb: [[-0.35, -0.1, -0.93], [-0.85, -0.25, -0.45], [-0.6, -0.75, -0.25]], nail: [-0.3, 1, 0],
             held: [{ rod: [0, 0, 0.2, 0, 0, -0.7, 0.016] }],
           },
           left: {
+            shaft: true,
             at: [-0.0145, -0.0055, 0.0], palm: [0.9, 0.35, 0], fingers: [0.35, -0.9, 0],
             thumb: [[0.35, -0.1, -0.93], [0.85, -0.25, -0.45], [0.6, -0.75, -0.25]], nail: [0.3, 1, 0],
             held: [{ rod: [0, 0, 0.3, 0, 0, -0.5, 0.016] }],

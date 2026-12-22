@@ -1562,6 +1562,7 @@ export class Game {
     this.world.terrain.setTwoSizes(q.groundTwoSizes ?? true);
     this.world.forest.nearTrunks.setDistance(q.treeTrunks ?? 0);
     this.flashlight.setShadow(q.flashlightShadow, q.shadowMapSize);
+    this.combat.viewModel.setQuality(q); // Dec 22: spent cases
     this.setFrameCap(q.frameCap);
   }
 

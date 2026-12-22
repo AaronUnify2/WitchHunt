@@ -298,7 +298,9 @@ export class ViewModel {
     this.tilt = 0; // 1: held up to be reloaded
     this.boltNow = { hand: 0, lift: 0, back: 0 };
     this.pose = { zoom: 0, drop: 0, pump: 0, bolt: null, knob: new THREE.Vector3(), reload: null };
+    this.still = { zoom: 0, drop: 0, pump: 0, bolt: null, reload: null };
     this.reloadNow = { p: 0, style: '' };
+    this.shotId = null; // the gun that fired last: only it works its bolt or its pump
     this.models = {
       rifle: this.buildRifle(),
       shotgun: this.buildShotgun(),
@@ -776,8 +778,7 @@ export class ViewModel {
     // Session 15b (Aaron): digging up a sigil: the shovel, driven in and levered, whatever's in hand.
     if (this.digging) {
       this.updateDig(dt);
-      Object.assign(this.pose, { zoom: 0, drop: 0, pump: 0, bolt: null, reload: null });
-      this.arms.update(dt, 'shovel', this.models.shovel.group, this.pose);
+      this.arms.update(dt, 'shovel', this.models.shovel.group, this.still);
       this.cases.update(dt);
       return;
     }
@@ -830,10 +831,12 @@ export class ViewModel {
     if (melee && weapons.weapon.swing === 'smash') this.updateSmash(g, weapons);
     else if (melee) this.updateSwing(g, weapons);
     else this.slash.visible = false;
-    const pumped = model.pump ? pumpBack(weapons.shotTime, c.pump) * c.pump.travel : 0;
+    if (weapons.shotTime === 0) this.shotId = id;
+    const sinceShot = this.shotId === id ? weapons.shotTime : Infinity;
+    const pumped = model.pump ? pumpBack(sinceShot, c.pump) * c.pump.travel : 0;
     if (model.pump) model.pump.position.z = -0.3 + pumped;
     this.updateMotion(dt, weapons, player, g, id, melee);
-    this.updateWork(dt, weapons, player, model, id, pumped, drop);
+    this.updateWork(dt, weapons, player, model, id, sinceShot, pumped, drop);
 
     // Muzzle flash: a quick additive card at the barrel's end.
     const flashOn = !melee && Boolean(model.muzzle) && weapons.shotTime < c.muzzleFlashSeconds; // Session 27: not off a stick of dynamite
@@ -859,10 +862,11 @@ export class ViewModel {
       this.tilt = 0;
       return;
     }
-    this.lower = stepLower(this.lower, gunCanDrop(player, weapons, sp), dt, sp);
+    const busy = (id === 'chainsaw' && this.saw?.rev > 0.1) || (id === 'dynamite' && this.dyn?.lit);
+    this.lower = stepLower(this.lower, !busy && gunCanDrop(player, weapons, sp), dt, sp);
     if (this.lower > 0) {
       const k = smooth(this.lower);
-      const p = melee ? sp.melee : sp.shortIds.includes(id) ? sp.short : sp.long;
+      const p = melee || id === 'chainsaw' ? sp.melee : sp.shortIds.includes(id) ? sp.short : sp.long;
       g.position.x += p.x * k;
       g.position.y += p.y * k;
       g.position.z += p.z * k;
@@ -895,8 +899,13 @@ export class ViewModel {
     g.position.y += pitch * l.shift;
   }
 
-  // Dec 22 (audit G2, W11): the bolt, his hands, and the spent case.
-  updateWork(dt, weapons, player, model, id, pumped, drop) {
+  // The quality preset: how many spent cases can be about at once.
+  setQuality(q) {
+    this.cases.cap = Math.min(this.cfg.cases.pool, q.spentCases ?? this.cfg.cases.pool);
+  }
+
+  // Dec 22 (audit G2, W11): the bolt, his hands, and the spent case. sinceShot: seconds since this gun fired.
+  updateWork(dt, weapons, player, model, id, sinceShot, pumped, drop) {
     const c = this.cfg;
     const w = weapons.weapon;
     const s = weapons.state;
@@ -906,7 +915,7 @@ export class ViewModel {
     p.pump = pumped;
     p.bolt = null;
     if (model.bolt) {
-      p.bolt = boltPose(s.reloading ? Infinity : weapons.shotTime, w.fireInterval, c.bolt, this.boltNow);
+      p.bolt = boltPose(s.reloading ? Infinity : sinceShot, w.fireInterval, c.bolt, this.boltNow);
       model.bolt.rotation.z = p.bolt.lift * c.bolt.turn;
       model.bolt.position.z = p.bolt.back * c.bolt.travel;
       model.group.position.y += c.bolt.aim.y * p.bolt.hand * p.zoom;
