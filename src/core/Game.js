@@ -2355,6 +2355,15 @@ export class Game {
       this.input.swallowHeld?.();
     }
     if (!pageUp) pm.update(this.input, !wasPaused);
+    // Dec 22: what steps aside for the pause menu, its pages and the map (style.css).
+    const covered = `${pm.isOpen}|${pageUp || this.settingsPanel.isOpen || this.controlsPage.isOpen}|${this.mapUi.isOpen}`;
+    if (covered !== this.covered) {
+      this.covered = covered;
+      const cl = document.body.classList;
+      cl.toggle('paused', pm.isOpen);
+      cl.toggle('map-up', this.mapUi.isOpen);
+      pm.el?.classList.toggle('behind', this.settingsPanel.isOpen || this.controlsPage.isOpen);
+    }
     dp?.update(this.input, !wasPanel);
     // Session 25 (Aaron): the weapon cross: D-pad down (V / G on a keyboard) when there's nothing
     // waiting to watch (that comes first). It holds the world like the pause menu.

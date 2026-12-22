@@ -154,6 +154,16 @@ body {
   gap: 0.45rem;
   pointer-events: none;
 }
+/* Paused, the menu has the screen; on the map the column drops under its goal line, which says the banner's. */
+.paused .top-stack,
+.paused .objective-banner,
+.paused .subtitles,
+.map-up .objective-banner {
+  visibility: hidden;
+}
+.map-up .top-stack {
+  top: calc(var(--safe) + 3.4rem);
+}
 .toast {
   white-space: pre-line; /* Plan #11: the dawn toast's second line */
   padding: 0.5rem 1rem;
@@ -1380,6 +1390,7 @@ body.in-viewer .final-battle {
 
 /* Dec 22: with the HUD up they stand above the health and the pack, not over them. */
 .hud-up .subtitles {
+  width: min(50vw, 760px);
   bottom: calc(var(--safe) + clamp(4.6rem, 15vmin, 8rem));
 }
 
@@ -2897,7 +2908,7 @@ body.scrambled::after {
   position: absolute;
   top: var(--safe);
   left: var(--safe);
-  max-width: min(38vw, 26rem);
+  max-width: min(25vw, 26rem); /* (clear of the column in the middle) */
   padding: 0.5rem 0.9rem 0.6rem;
   background: var(--panel);
   border-left: 3px solid var(--accent);
@@ -2970,4 +2981,8 @@ body.in-viewer .objective-banner {
 }
 .start-choice.armed .start-note {
   color: #e8a080;
+}
+/* The pause menu, with its settings or controls page up over it. */
+.pause.behind {
+  visibility: hidden;
 }

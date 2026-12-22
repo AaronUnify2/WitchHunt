@@ -134,6 +134,7 @@ export class MapScreen {
     ctx.lineWidth = 2;
     ctx.strokeRect(ox, oy, mapW * scale, mapD * scale);
 
+    const inView = (o) => o.x >= geo.xMin && o.x <= geo.xMax && o.z >= geo.zMin && o.z <= geo.zMax;
     const marker = Math.max(4, Math.min(W, H) * 0.009);
     const font = Math.round(Math.max(11, Math.min(W, H) * 0.02));
     ctx.font = `${font}px ui-monospace, monospace`;
@@ -141,7 +142,7 @@ export class MapScreen {
     ctx.textBaseline = 'top';
     for (const c of this.map.clearings) {
       if (!this.showGraph && !this.fog.isRevealed(c.x, c.z)) continue;
-      if (c.x < geo.xMin || c.x > geo.xMax || c.z < geo.zMin || c.z > geo.zMax) continue;
+      if (!inView(c)) continue;
       const [sx, sy] = toScreen(c.x, c.z);
       drawClearingMarker(ctx, c, sx, sy, marker);
       if (c.kind === 'wild' && !this.showGraph) continue;
@@ -156,15 +157,16 @@ export class MapScreen {
       const vs = this.vehicleStyle;
       const length = vs.screenPixels * Math.max(1, Math.min(W, H) / 700);
       for (const v of this.vehicles) {
-        if (!vehicleShown(v)) continue;
+        if (!vehicleShown(v) || !inView(v)) continue;
         const [sx, sy] = toScreen(v.x, v.z);
         drawVehicleMarker(ctx, sx, sy, -v.yaw, length, vehicleColor(v, vs));
       }
     }
-    if (this.trailCams) drawTrailCams(ctx, this.trailCams, toScreen, this.trailCamStyle.screenPixels * Math.max(1, Math.min(W, H) / 700), this.trailCamStyle, this.trailCamTime());
+    if (this.trailCams) drawTrailCams(ctx, this.trailCams.filter(inView), toScreen, this.trailCamStyle.screenPixels * Math.max(1, Math.min(W, H) / 700), this.trailCamStyle, this.trailCamTime());
     ctx.fillStyle = MAP_COLORS.enemy;
     const dot = this.cfg.enemyDotPixels * Math.max(1, Math.min(W, H) / 700);
     for (const e of enemies) {
+      if (!inView(e)) continue;
       if (!this.showGraph && !tierColors && !this.fog.isRevealed(e.x, e.z)) continue;
       const [sx, sy] = toScreen(e.x, e.z);
       if (tierColors) ctx.fillStyle = tierColors[e.tier ?? 'active'];

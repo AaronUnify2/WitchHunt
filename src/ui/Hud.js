@@ -310,14 +310,14 @@ export class Hud {
     const pad = s.device === 'gamepad';
     const inv = s.inventory;
     this.set('kits', `${inv.healing}|${pad}|${inv.scrap}|${inv.batteries}|${inv.charges}|${s.chargesPlaced ?? 0}|${inv.flares}|${inv.dynamite ?? 0}`, () => {
-      const battery = inv.batteries > 0 ? `   Battery ×${inv.batteries}` : '';
+      const battery = inv.batteries > 0 ? ` · Battery ×${inv.batteries}` : '';
       const placed = s.chargesPlaced ? ` (${s.chargesPlaced} planted)` : '';
-      const charges = inv.charges > 0 || s.chargesPlaced ? `   Charges ×${inv.charges}${placed}` : '';
-      const flares = inv.flares > 0 ? `   Flares ×${inv.flares} (${pad ? 'Y' : 'F'})` : ''; // M9.1
-      const scrap = inv.scrap > 0 ? `   Scrap ${inv.scrap}` : '';
+      const charges = inv.charges > 0 || s.chargesPlaced ? ` · Charges ×${inv.charges}${placed}` : '';
+      const flares = inv.flares > 0 ? ` · Flares ×${inv.flares} (${pad ? 'Y' : 'F'})` : ''; // M9.1
+      const scrap = inv.scrap > 0 ? ` · Scrap ${inv.scrap}` : '';
       const healing = inv.healing > 0 ? `Healing ${inv.healing} (${pad ? 'D-pad →' : 'H'})` : ''; // Dec 22: nothing's said about what he has none of
-      const dynamite = inv.dynamite > 0 ? `   Dynamite ×${inv.dynamite}` : ''; // Session 27
-      this.kitsEl.textContent = `${healing}${scrap}${battery}${flares}${charges}${dynamite}`.trim();
+      const dynamite = inv.dynamite > 0 ? ` · Dynamite ×${inv.dynamite}` : ''; // Session 27
+      this.kitsEl.textContent = `${healing}${scrap}${battery}${flares}${charges}${dynamite}`.replace(/^ · /, '');
     });
 
     let prompt = '';
