@@ -19,7 +19,7 @@
 // Events: 'weapon:hit' (hit markers), 'weapon:impact' { x, y, z, damage, id: 'plasma' }.
 
 import * as THREE from 'three';
-import { rayEnemies, rayBlockers, partMultiplier } from './hitscan.js';
+import { rayEnemies, rayBlockers, partMultiplier, shieldStops } from './hitscan.js';
 
 const TRAIL = 7; // puffs behind each ball
 
@@ -247,13 +247,14 @@ export class Plasma {
     const orb = b.kind === 'orb';
     const power = orb ? 0.45 + 0.55 * b.power : 1;
     const at = { x, y, z };
-    const weapon = { id: 'plasma', stagger: k.stagger, knockback: k.knockback * power };
+    const weapon = { id: 'plasma', stagger: k.stagger, knockback: k.knockback * power, blast: orb }; // blast: an orb knocks a riot shield aside
     let direct = null;
     if (hit) {
       direct = hit.enemy;
       const dmg = k.damage * power * partMultiplier(direct, hit.part, this.headshot ?? 2);
+      const part = !orb && shieldStops(direct, at, at) ? 'shield' : hit.part;
       const killed = this.applyHit(direct, dmg, hit.part, weapon, at, at);
-      this.bus.emit('weapon:hit', { killed, part: hit.part, melee: false });
+      this.bus.emit('weapon:hit', { killed, part, melee: false });
     }
     // The burst.
     const r = k.splash * power * scale;

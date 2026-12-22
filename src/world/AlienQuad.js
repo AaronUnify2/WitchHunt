@@ -509,8 +509,8 @@ export class AlienQuad extends Quad {
       z.rammedUntil = now + 600;
       const mutant = z.kind === 'mutant';
       const killed = this.enemies.damage(z, r.damage * k * boost * (mutant ? r.mutantScale : 1), 'body', { id: 'alienQuad', stagger: r.stagger, knockback: r.knockback * k * boost }, { x: z.x, y: (z.y ?? 0) + 1, z: z.z }, { x: this.x, z: this.z });
-      this.speed *= this.boosting ? 0.95 : mutant ? r.mutantKeep : r.keep;
-      player.shake(r.shake);
+      this.speed *= z.unmoved ? -0.15 : this.boosting ? 0.95 : mutant ? r.mutantKeep : r.keep; // (Dec 22: the Hollow stops it dead)
+      player.shake(z.unmoved ? r.shake * 2.5 : r.shake);
       this.combat.sfx?.play('fenceHit', z);
       this.bus.emit('weapon:hit', { killed, part: 'body', melee: true });
       if (killed) this.bus.emit('player:kill', { zombie: z });

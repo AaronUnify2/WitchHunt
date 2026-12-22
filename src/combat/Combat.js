@@ -31,6 +31,8 @@ import lootData from '../data/loot.json';
 import { DEBUG, ENEMY_TABS } from '../debug/DebugMenu.js';
 import { surfaceAt } from '../player/footing.js';
 
+const SPARK = new THREE.Color(2.2, 1.7, 0.9); // Dec 22: off a riot shield
+
 export class Combat {
   constructor(cfg, rng, bus) {
     this.cfg = cfg;
@@ -183,10 +185,15 @@ export class Combat {
         this.kills++;
         this.dropLoot(zombie);
       }),
+      // Dec 22: a round off a riot shield (a dull knock and a spark; no blood), or the thing knocked away.
+      bus.on('enemy:shield', ({ what, x, y, z }) => {
+        this.fx.emit?.(x, y, z, what === 'stopped' ? 5 : 14, SPARK, 4);
+        this.sfx.play(what === 'stopped' ? 'shieldKnock' : 'helmetOff', { x, z });
+      }),
       bus.on('enemy:charge', ({ zombie }) => this.sfx.play('charge', zombie)),
       bus.on('enemy:helmetOff', ({ x, z }) => this.sfx.play('helmetOff', { x, z })), // Session 17
       bus.on('weapon:hit', ({ killed, part, melee, id, x, z, first }) => {
-        this.hud.hitMarker(killed, part === 'head' || part === 'weak', part === 'helmet');
+        this.hud.hitMarker(killed, part === 'head' || part === 'weak', part === 'helmet' || part === 'shield');
         // Session 27: the maul's own crunch (once per swing, however many it cleaves through).
         if (melee && id === 'spikeMaul') {
           if (first !== false) this.sfx.play(killed ? 'maulKill' : 'maulHit');
@@ -195,7 +202,7 @@ export class Combat {
           // Session 28: the chain in something (one sound per bite, however many it's in); blood off the bar.
           if (first !== false) this.sfx.play(killed ? 'chainsawKill' : 'chainsawBite');
           if (x !== undefined) this.fx.blood?.(x, this.player.position.y + 1.1, z);
-        } else if (melee) this.sfx.play('shovelHit');
+        } else if (melee && part !== 'shield') this.sfx.play('shovelHit');
       }),
       // Dec 22: the shovel into a trunk, a wall or the ground.
       bus.on('weapon:clank', ({ x, y, z, surface }) => {

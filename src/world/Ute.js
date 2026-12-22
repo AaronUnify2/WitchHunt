@@ -857,8 +857,9 @@ export class Ute extends Quad {
       z.rammedUntil = now + 700;
       const mutant = z.kind === 'mutant';
       const killed = this.enemies.damage(z, r.damage * k * (mutant ? r.mutantScale : 1), 'body', { id: 'ute', stagger: r.stagger, knockback: r.knockback * k }, { x: z.x, y: (z.y ?? 0) + 1, z: z.z }, { x: this.x, z: this.z });
-      this.vel.x *= mutant ? r.mutantKeep : r.keep;
-      this.vel.z *= mutant ? r.mutantKeep : r.keep;
+      const keep = z.unmoved ? -0.15 : mutant ? r.mutantKeep : r.keep; // (Dec 22: the Hollow stops it dead)
+      this.vel.x *= keep;
+      this.vel.z *= keep;
       player.shake(r.shake * (mutant ? 1.8 : 1));
       this.combat.sfx?.play('fenceHit', z);
       this.bus.emit('weapon:hit', { killed, part: 'body', melee: true });

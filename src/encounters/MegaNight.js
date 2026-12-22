@@ -261,7 +261,7 @@ export class MegaNight {
     };
     const kind = (name, spots) => {
       for (const s of spots) {
-        const z = this.siegeDead?.spawn?.(name, s.x, s.z, { facing: s.a + Math.PI });
+        const z = this.siegeDead?.spawn?.(name, s.x, s.z, { facing: s.a + Math.PI, mode: name === 'riot' ? 'siege' : null });
         if (z) count++;
       }
     };

@@ -9,7 +9,9 @@
 //       lay siege to the station (ai/marchRoutes.js);
 //     - 'linger' (M6): hang about a clearing (revisited encounters);
 //     - 'held' (M6): gathered outside the station's fence, attacking it
-//       while the player is away (NightWatch plays the attack out).
+//       while the player is away (NightWatch plays the attack out);
+//     - 'driven' (Dec 22): ai/SiegeDead.js says where it goes; nothing
+//       here changes its mind.
 // A chasing zombie that loses the player keeps after them for a few
 // seconds (memory), then 'search'es where it last saw them, then goes
 // back to its errand: a marcher marches on, the rest wander.
@@ -105,6 +107,7 @@ export class ZombieBrain {
 
   // Go for the player, remembering them for `memory` seconds.
   chase(z, x, zz, memory) {
+    if (z.mode === 'driven') return;
     if (z.mode !== 'chase') {
       if (ERRANDS.has(z.mode)) z.errand = z.mode; // Session 25: what to go back to (EnemyManager.forgetPlayer)
       this.setMode(z, 'chase');
@@ -148,7 +151,7 @@ export class ZombieBrain {
   think(z, senses, station, dt) {
     // Held at the fence (M6): NightWatch is playing its attack out while
     // you're away; it pays you no mind until the attack is released.
-    if (z.mode === 'held') return;
+    if (z.mode === 'held' || z.mode === 'driven') return;
     const pack = z.horde;
     const sees = notices(z, senses, this.cfg, z.mode === 'chase', this.ground);
     // A burning flare draws it instead of you (unless you're right there).
@@ -259,7 +262,7 @@ export class ZombieBrain {
 
   // Dec 22: a small noise at (x, zz), close by: an ordinary one turns round to see; the big ones come.
   startle(z, x, zz) {
-    if (z.mode === 'chase' || z.mode === 'held') return;
+    if (z.mode === 'chase' || z.mode === 'held' || z.mode === 'driven') return;
     if (!this.cfg.suspicion || !ordinary(z, this.stealth)) this.chase(z, x, zz, this.cfg.gunfireMemory);
     else if (z.mode === 'suspicious') {
       z.lastX = x;

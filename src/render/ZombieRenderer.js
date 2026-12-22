@@ -210,6 +210,7 @@ export class ZombieRenderer {
       uBloodDrip: { value: t.bodyBlood.splashes.drip },
       uFlashColor: { value: new THREE.Color(c.hitFlashColor) },
       uLitColor: { value: new THREE.Color(c.floodlit.color).multiplyScalar(c.floodlit.strength) },
+      uWitchColor: { value: new THREE.Color(c.witchLit.color).multiplyScalar(c.witchLit.strength) },
       uTintActive: { value: new THREE.Color(c.lod.tierColors.active) },
       uTintNearby: { value: new THREE.Color(c.lod.tierColors.nearby) },
       uThermal: { value: 0 }, // Session 10b: glowing white through the heat scope
@@ -268,17 +269,19 @@ export class ZombieRenderer {
         shader.fragmentShader = shader.fragmentShader
           .replace(
             '#include <common>',
-            `#include <common>\n${varyings}\nuniform sampler2D uMask;\nuniform vec2 uAtlasSize;\nuniform vec2 uFrameSize;\nuniform vec3 uPlaid;\nuniform vec3 uCamo;\nuniform vec3 uBloodColor;\nuniform vec4 uBloodDrops;\nuniform vec4 uBloodSplashes;\nuniform vec4 uBloodParts;\nuniform float uBloodFar;\nuniform float uBloodDrip;\n${BLOOD_FUNCTIONS}\nuniform vec3 uFlashColor;\nuniform vec3 uLitColor;\nuniform vec3 uTintActive;\nuniform vec3 uTintNearby;\nuniform float uThermal;\nuniform vec3 uThermalNear;`,
+            `#include <common>\n${varyings}\nuniform sampler2D uMask;\nuniform vec2 uAtlasSize;\nuniform vec2 uFrameSize;\nuniform vec3 uPlaid;\nuniform vec3 uCamo;\nuniform vec3 uBloodColor;\nuniform vec4 uBloodDrops;\nuniform vec4 uBloodSplashes;\nuniform vec4 uBloodParts;\nuniform float uBloodFar;\nuniform float uBloodDrip;\n${BLOOD_FUNCTIONS}\nuniform vec3 uFlashColor;\nuniform vec3 uLitColor;\nuniform vec3 uWitchColor;\nuniform vec3 uTintActive;\nuniform vec3 uTintNearby;\nuniform float uThermal;\nuniform vec3 uThermalNear;`,
           )
           .replace('#include <map_fragment>', MAP_FRAGMENT)
           .replace(
             '#include <emissivemap_fragment>',
-            '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uLitColor * vLit;\ndiffuseColor.rgb = mix(diffuseColor.rgb, uFlashColor, vFlash);\ntotalEmissiveRadiance += uFlashColor * vFlash;\nif (vTint > 0.5) totalEmissiveRadiance += (vTint < 1.5 ? uTintActive : uTintNearby) * 0.5;\ntotalEmissiveRadiance += vec3(uThermal * mix(uThermalNear.x, 1.0, smoothstep(uThermalNear.y, uThermalNear.z, length(vViewPosition))));',
-          );
+            '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uLitColor * max(vLit, 0.0) + uWitchColor * max(-vLit, 0.0));\ndiffuseColor.rgb = mix(diffuseColor.rgb, uFlashColor, vFlash);\ntotalEmissiveRadiance += uFlashColor * vFlash;\nif (vTint > 0.5) totalEmissiveRadiance += (vTint < 1.5 ? uTintActive : uTintNearby) * 0.5;\ntotalEmissiveRadiance += vec3(uThermal * mix(uThermalNear.x, 1.0, smoothstep(uThermalNear.y, uThermalNear.z, length(vViewPosition))));',
+          )
+          // Dec 22: what the green fire lights is seen through the night's fog, far off: it's how he finds a thrower.
+          .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb += diffuseColor.rgb * uWitchColor * (max(-vLit, 0.0) * 1.8 * smoothstep(8.0, 30.0, length(vViewPosition)));');
       }
       shader.vertexShader = vertex;
     };
-    material.customProgramCacheKey = () => (colour ? 'zombie-billboard-looks-blood-camo' : 'zombie-billboard-depth-mirror');
+    material.customProgramCacheKey = () => (colour ? 'zombie-billboard-looks-blood-camo-witch' : 'zombie-billboard-depth-mirror');
     return material;
   }
 
@@ -316,7 +319,7 @@ export class ZombieRenderer {
       this.states[i] = z.frame;
       this.states[i + 1] = z.facing;
       this.states[i + 2] = z.flash > 0 ? z.flash / c.hitFlashSeconds : 0;
-      this.states[i + 3] = z.lit ?? 0; // M5: standing in a station floodlight (0..1)
+      this.states[i + 3] = z.witchLit > 0 ? -z.witchLit : z.lit ?? 0; // M5: standing in a station floodlight (0..1); Dec 22: below 0, in the witch's green
       // Session 13: an army zombie that's lost its helmet (z.helmetOff, M9.4) is drawn bare-headed.
       this.styles[i] = z.helmetOff && look.bare >= 0 ? look.bare : look.block;
       this.styles[i + 1] = look.sleeves;

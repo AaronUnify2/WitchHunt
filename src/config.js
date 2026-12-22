@@ -2067,6 +2067,8 @@ export const config = {
       logger: { health: 1.25 }, // Session 28: the sawmill's crew: big men (render: the citizens' shapes in flannel)
       miner: { health: 1.3, helmet: 18 }, // Session 30: the Black Laurel's last shift (render: the army's shapes, hard hats for helmets, in pit black)
       moonshiner: { health: 1.15 }, // Session 29: the Rigsbys, turned round their still (render: the citizens' shapes in overalls)
+      riot: { health: 1.6, helmet: 25 }, // Dec 22: soldiers behind riot shields (ai/SiegeDead.js; config.siegeDead.riot): the army's health, once you're round the shield
+      thrower: { health: 0.75 }, // Dec 22: hurls the witch's fire from the treeline (config.siegeDead.thrower): two rifle rounds
       mib: { health: 1.6 }, // Session 13: a dead agent in its body armour (as tough as the army: the hunting rifle still kills it with a headshot)
     },
     // One spawn of 7-15 slow zombies in a tight cluster that wanders as a pack.
@@ -2150,10 +2152,10 @@ export const config = {
       // One block of 8 facing rows per variant and hairstyle, in this
       // order (the shader picks the block). A hairstyle changes the
       // outline, so each gets its own block; colours are free.
-      variantOrder: ['citizen', 'police', 'army', 'mib', 'earl', 'screamer'],
+      variantOrder: ['citizen', 'police', 'army', 'mib', 'earl', 'screamer', 'riot', 'thrower'],
       // Nov 25 (Aaron's concept art, 'Zombie 1'): 'bandaged': its head wrapped, a cloth over its mouth, red eyes in the
       // slit, its forearms and hands bound (bandage, bandageMask, bandageEyes below).
-      hairStyles: { citizen: ['short', 'long', 'balding', 'ponytail', 'trucker', 'bandaged'], police: ['short'], army: ['short'], mib: ['short'], earl: ['trucker'], screamer: ['hood'] },
+      hairStyles: { citizen: ['short', 'long', 'balding', 'ponytail', 'trucker', 'bandaged'], police: ['short'], army: ['short'], mib: ['short'], earl: ['trucker'], screamer: ['hood'], riot: ['short'], thrower: ['cowl'] },
       // The trucker cap (a hairstyle, Session 13): the crown and peak in
       // the hair's colour (so the caps vary), the foam front panel fixed.
       truckerFront: 0x4a4840,
@@ -2251,6 +2253,11 @@ export const config = {
         // Nov 25 (Aaron's concept art): the snake-woman: green-grey scales (her skin, her bare forearms), a cobra's hood
         // (the 'hood' hairstyle: hair is its colour), a dark fitted top, olive cargo trousers (was grey, black, long hair).
         screamer: { screamer: true, pit: 0x060405, shirt: [0x1a1c1a, 0x20221e], trousers: [0x2a2c22, 0x26281e], hair: [0x3a4434, 0x34402e], skin: [0x4e5a46, 0x56604c], longSleeves: 0, plaid: 0, build: { width: [0.82, 0.88], height: [1.24, 1.3] } },
+        // Dec 22: the riot dead: black-blue fatigues and hard black pads, a helmet with its visor down (the shield
+        // is its own thing: render/SiegeDeadRenderer.js).
+        riot: { shirt: [0x1e242c, 0x222830], trousers: [0x181c24, 0x1c2028], longSleeves: 1, plaid: 0, webbing: 0x14161a, bare: true, hat: 'helmet', hatColor: 0x20262e, visor: 0x0c1014, eyes: 0x5c5e4a, pads: 0x15181c, build: { width: [1.04, 1.12], height: [1, 1.04] } },
+        // Dec 22: the thrower: a thin thing in a hooded robe (robe: its cord), green eyes under the hood.
+        thrower: { robe: 0x4a3a20, eyes: 0x7ad838, shirt: [0x2a2620, 0x262a22], trousers: [0x14120e], skin: [0x4e5844, 0x58606a], longSleeves: 0, plaid: 0, build: { width: [0.9, 0.94], height: [1.12, 1.16] } },
         earl: {
           shirt: [0x3e3220],
           trousers: [0x1c2638],
@@ -2276,6 +2283,7 @@ export const config = {
     // M5: a zombie standing in a station floodlight's pool is lit up
     // (the floodlights are fake lights, so the sprite brightens itself).
     floodlit: { color: 0xfff0c8, strength: 2.2 },
+    witchLit: { color: 0x8cff4a, strength: 5 }, // Dec 22: lit by the green fire in its own hands (the thrower)
   },
 
   // Mutant zombie (DESIGN.md "Mutants"): a placeholder 3D giant (boxes;
@@ -3394,7 +3402,7 @@ export const config = {
       uiMove: 1, uiPick: 1, uiBack: 1, denied: 1,
     },
     // Dec 22: sounds a crowd would run together: at least this many seconds between them.
-    minGap: { zombieWonder: 1.6, zombieSwing: 0.3, mutantWindup: 0.2, pileHit: 0.06, uiMove: 0.05 },
+    minGap: { zombieWonder: 1.6, zombieSwing: 0.3, mutantWindup: 0.2, pileHit: 0.06, uiMove: 0.05, shieldKnock: 0.05 },
     // Dec 22 (A1): far sounds sound far. How high a sound's top end reaches (Hz): near by, at the end of its range,
     // through a building's walls, and down into an interior; behind: how much less from right behind him (0..1).
     distance: {
@@ -5539,6 +5547,82 @@ export const config = {
     endLeft: 3, // the Pile down and this few left: dawn
     last: 240, // seconds into the last wave: any stragglers out there come straight in
     holdBeforeDawn: 30, // the clock waits this far short of dawn
+  },
+
+  // Dec 22: the mega night's three new kinds of the dead (ai/SiegeDead.js; drawn by render/SiegeDeadRenderer.js and
+  // render/HollowRenderer.js). First guesses, for a Tom who has the alien shield, the alien quad and all his guns.
+  // body: its size and fighting numbers over config.zombies' (Zombie.applyBody); health, for the two that are zombies,
+  // is in zombies.variants. The level's multipliers go on top as ever.
+  siegeDead: {
+    homeWithin: 130, // metres from the fence's middle: closer than this, they're there for the station
+    // Soldiers behind riot shields.
+    riot: {
+      speed: 2, // m/s (Tom walks at 4.5)
+      body: {
+        turnRate: 3, turnMax: 0.7, // rad/s at most: he can get round one at a walk
+        attackReach: 1.75, attackWindup: 0.7, attackRecover: 1.1, attackDamage: 12, // the shove
+        blow: { push: 9, hop: 1.4, shake: 1.4, arcDegrees: 62 }, // m/s it throws him back, m/s up, the shake, how far off its front it lands
+      },
+      shield: {
+        coversDegrees: 58, // how far round from dead ahead it covers, either side
+        ahead: 0.5, bottom: 0.45, top: 1.9, // metres: how far in front it's held; what heights it covers (shins and over the top are open)
+        asideFor: 2.6, // seconds a blast knocks it aside
+        rockFor: 0.22, // seconds it rocks back when it stops a round
+        liesFor: 25, // seconds it lies there once it's been dropped
+        // The look: metres wide and tall, how deep it bows; colours; how much you see through it; shine: how
+        // brightly its rim catches the light by itself; glint: and the whole of it from far off (so it's seen at night).
+        look: { width: 0.72, height: 1.45, bow: 0.13, albedo: 0.4, glass: 0x4c6068, rim: 0xa8b4b6, scratch: 0xb8c4c4, grime: 0x2a1c12, opacity: 0.2, shine: 0.45, glint: 0.42 },
+      },
+    },
+    // It lobs the witch's green fire.
+    thrower: {
+      speed: 2.3, // m/s
+      body: { attackDamage: 7, attackWindup: 0.7, radius: 0.32 }, // up close it's a weak one
+      out: [28, 40], // metres out from the fence it stands (it keeps the distance it came in at, between these)
+      closeWithin: 7, farAgain: 14, // metres: Tom nearer than this and it comes at him; further than that, it goes back to throwing
+      range: [9, 82], // metres: the nearest and furthest it throws
+      first: 2, // seconds before the first throw, after a fresh start
+      gap: 4, // seconds between any two throws, however many of them are up (from one's release to the next's wind-up)
+      cooldown: 8, // seconds between one's own
+      windup: 1.7, // seconds the fire gathers in its raised hands
+      follow: 0.6, // seconds its arms stay out after it's let go
+      ember: 0.22, // how bright its hands are between throws (0..1): how he finds it in the dark
+      hands: 2.05, // metres up its raised hands are
+      flight: { base: 1.5, perMetre: 0.02, gravity: 13 }, // seconds in the air: base + perMetre x how far; gravity: how high it goes
+      lead: { walking: 0.55, most: 5, riding: 0.8, mostRiding: 26 }, // the share of where he'll be that it aims ahead, and at most how far (metres)
+      damage: 20, radius: 2.3, // as it lands, and how near (metres)
+      patch: { seconds: 5, radius: 1.8, every: 0.5, damage: 4 }, // what's left burning: how long, how wide, and what it does to him each `every` seconds
+      duckSeconds: 5, // Wyatt keeps his head down when the tower's hit
+      lookEvery: 0.5, tries: 8, stepMetres: 3.5, // seconds between looks for a clear line; places it tries along the trees; metres apart
+      walkFor: 14, // seconds it'll try to get to its post
+      heard: 90, // metres its fire's heard from
+      // core, fire, deep: its colours, hottest to dimmest (greener than a firefly); orb, hand: metres across it in the air, in its hands.
+      look: { core: 0xc4ffa0, fire: 0x4cff30, deep: 0x1c8a18, orb: 0.42, hand: 0.36 },
+    },
+    // Huge and slow: takes a whole fence panel out.
+    hollow: {
+      most: 3, // up at once
+      speed: 1.15, // m/s
+      body: {
+        health: 1200, height: 3.55, headBottom: 2.95, headRadius: 0.3, hitRadius: 0.62, radius: 0.62, headshotMultiplier: 2,
+        turnRate: 2.2, turnMax: 1.1,
+        attackReach: 3.3, attackWindup: 1.25, attackRecover: 1.5, attackDamage: 34, // the swing
+        blow: { push: 12, hop: 4, shake: 2.6, arcDegrees: 70 },
+        staggerScale: 0, knockbackScale: 0, deathSeconds: 2.8, unmoved: true, // nothing but a flit moves it
+      },
+      standOff: 2.6, // metres outside the wire it stands to tear at it (clear of a barricade)
+      tearSeconds: 2, // its wind-up at the wire
+      reelSeconds: 1.1, // a flit throws it off this long, and its wind-up's lost
+      swingWithin: 3.6, swingEvery: 4, // metres from Tom it swings at him on its way in; seconds between
+      notices: 45, // metres: with the panel down it comes for him from this far
+      stride: 1.5, // metres between its footfalls
+      landsAt: 0.8, // how far through its fall it hits the ground (0..1)
+      heard: 100, // metres the tearing and the fall are heard from
+      // The look: how tall the model is stood straight (it stoops); lit: how much a floodlight adds; moon: how pale it
+      // is by itself, near by and far off (from .. to metres), so it's seen coming across the dark; its colours, all x
+      // albedo (dark: the torch blows out anything light).
+      look: { height: 3.9, albedo: 0.42, poseRate: 9, lit: 1.5, moon: { near: 0.3, far: 2.4, from: 9, to: 32 }, colours: { skin: 0x5a5a50, skinDark: 0x34332c, raw: 0x4e1612, inside: 0x0c0605, bone: 0x8a8268, rag: 0x1d1b18, nail: 0x16120e } },
+    },
   },
 
   // Build queue item 3: the Bigfoot cave (encounters/BigfootCave.js, world/bigfootCaveShape.js,

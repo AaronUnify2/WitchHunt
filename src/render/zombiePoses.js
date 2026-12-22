@@ -20,6 +20,50 @@ const hangL = (y, z) => hand([17.5, y, z], [0.7, 0, -1], [-0.12, -1, 0.3], 0.55,
 const reachR = (y, z) => hand([-15, y, z], [-0.75, -1, -0.3], [0.05, -0.35, 1], 0.7, 0.7);
 const reachL = (y, z) => hand([15.5, y, z], [0.75, -1, -0.3], [-0.05, -0.35, 1], 0.7, 0.7);
 
+// Dec 22: the riot dead: braced behind a shield, low, both hands up to it (the shield's drawn over them:
+// render/SiegeDeadRenderer.js). push: how far out they're holding it.
+const grip = (push) => [hand([-8, 64, 19 + push], [-1, -0.7, -0.4], [0.35, 0.3, 1], 0.9, 0.3), hand([9.5, 79, 19 + push], [1, -0.6, -0.4], [-0.35, 0.2, 1], 0.9, 0.3)];
+
+function braced(col, p) {
+  const step = F.walk.indexOf(col);
+  const push = step >= 0 ? 0 : col === F.attackWindup ? -11 : 9;
+  if (step < 0) Object.assign(p, zombiePose(F.walk[1], 'hang'));
+  p.pelvis = [0, step >= 0 ? p.pelvis[1] - 3.4 : col === F.attackWindup ? 52 : 54, push > 0 ? 3 : -4];
+  p.lean = push > 0 ? 0.36 : push < 0 ? -0.02 : 0.16;
+  p.side = 0;
+  p.twist = push < 0 ? -0.35 : 0;
+  p.hunch = 2.4;
+  p.neck = 0.35;
+  p.head = { pitch: 0.12, yaw: 0, roll: 0.04 };
+  p.jaw = 0.2;
+  p.raise = [0, 0];
+  p.hands = grip(push);
+  if (step < 0) p.feet = [foot([-8, 5, -13], -0.4, 0.1), foot([7, 5, push > 0 ? 14 : 5], 0.15)];
+  return p;
+}
+
+// Dec 22: the thrower: drawn up tall and thin, its hands cupped in front of it as it walks; both arms thrown up to the
+// sky as the fire gathers (its wind-up), and flung out over its head.
+function casting(col, p) {
+  const step = F.walk.indexOf(col);
+  const open = (at, pole, dir, curl = 0.3) => hand(at, pole, dir, curl, 1.3);
+  if (step >= 0) {
+    p.lean = 0.1;
+    p.hunch = 3;
+    p.neck = 0.5;
+    p.hands = [open([-7, 74, 20], [-1, -0.8, 0], [0.4, 0.6, 0.6], 0.6), open([7.5, 75, 20], [1, -0.8, 0], [-0.4, 0.6, 0.6], 0.6)];
+  } else if (col === F.attackWindup) {
+    Object.assign(p, { pelvis: [0, 60, -2], back: 1, lean: -0.12, side: 0, twist: 0, hunch: -1.5, neck: -0.1, jaw: 0.9, raise: [5, 5] });
+    p.head = { pitch: -0.4, yaw: 0, roll: 0 };
+    p.hands = [open([-15, 115, 3], [-1, 0.1, -0.1], [0.15, 1, 0.1]), open([15, 115, 3], [1, 0.1, -0.1], [-0.15, 1, 0.1])];
+    p.feet = [foot([-6, 5, -5], -0.2), foot([6, 5, 4], 0.2)];
+  } else if (col === F.attackStrike) {
+    p.lean = 0.42;
+    p.hands = [open([-12, 92, 34], [-1, -0.3, 0], [0.1, 0.1, 1]), open([12, 95, 34], [1, -0.3, 0], [-0.1, 0.1, 1])];
+  }
+  return p;
+}
+
 // The walk: the left leg steps, the right one's dragged after it, stiff and turned out, the body lurching over
 // whichever is down. arms: how this one carries them ('left' up and reaching, 'both', or 'hang').
 function walk(i, arms) {
@@ -49,6 +93,8 @@ function walk(i, arms) {
 
 // The pose of one column (back: how far it stands behind the middle of its frame), for a zombie that carries its arms like so.
 export function zombiePose(col, arms = 'left') {
+  if (arms === 'brace') return F.walk.includes(col) || col === F.attackWindup || col === F.attackStrike ? braced(col, zombiePose(col, 'hang')) : zombiePose(col, 'both');
+  if (arms === 'cast') return casting(col, zombiePose(col, 'both'));
   const step = F.walk.indexOf(col);
   if (step >= 0) return walk(step, arms);
   if (col === F.attackWindup) {

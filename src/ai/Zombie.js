@@ -78,6 +78,10 @@ export class Zombie {
     this.attackRecover = s.attackRecover ?? c.attackRecover;
     this.attackDamage = s.attackDamage ?? c.attackDamage;
     this.turnRate = s.turnRate ?? c.turnRate;
+    this.turnMax = s.turnMax ?? null; // Dec 22: the most it can turn (rad/s): the riot dead, slow enough to get round
+    this.blow = s.blow ?? null; // { push, hop, shake, arcDegrees }: its swipe throws Tom, and only lands in front of it
+    this.deathSeconds = s.deathSeconds ?? c.deathSeconds;
+    this.unmoved = s.unmoved ?? false; // a vehicle stops dead against it (the Hollow)
     this.staggerScale = s.staggerScale ?? 1;
     this.headshotMultiplier = s.headshotMultiplier ?? null; // null: the weapons' default
     this.weakSpot = s.weakSpot ?? null; // { back, height, radius, multiplier }: the mutant's
@@ -122,6 +126,12 @@ export class Zombie {
     this.attackBarrier = null; // the defence it's clawing (M5), or null for the player
     this.screamT = 0;
     this.silenced = false; // Dec 22: put down without a sound (Weapons)
+    this.siege = null; // Dec 22: 'riot', 'thrower' or 'hollow' (ai/SiegeDead.js), and what that gives it:
+    this.shield = null; // the riot shield (combat/hitscan.js meetShield)
+    this.reel = null; // (seconds) => thrown off by a flit (AlienShield)
+    this.posed = null; // the atlas column to hold while it stands or walks (the thrower's arms up)
+    this.witchLit = 0; // 0..1, lit by the witch's green (ZombieRenderer)
+    this.square = 1;
     initMoves(this);
   }
 
@@ -216,7 +226,7 @@ export class Zombie {
         }
         if (!this.struck && this.timer >= this.attackWindup) {
           this.struck = true;
-          if (Math.hypot(dx, dz) <= this.attackReach) onStrike?.(this);
+          if (Math.hypot(dx, dz) <= this.attackReach && this.inFront(dx, dz)) onStrike?.(this);
         }
         if (this.timer >= this.attackWindup + this.attackRecover) this.state = 'walk';
         break;
@@ -230,7 +240,7 @@ export class Zombie {
         break;
       case 'dying':
         this.timer += dt;
-        if (this.timer >= c.deathSeconds) {
+        if (this.timer >= this.deathSeconds) {
           this.state = 'corpse';
           this.timer = 0;
         }
@@ -258,6 +268,7 @@ export class Zombie {
     // Nov 16: a mutant picks its attacks (from further off than its old swipe: ai/mutantMoves.js).
     if (this.moves && !this.via && maybeStartMove(this, this.moves, player, dt)) return;
     if (dist <= this.attackReach) {
+      if (!this.inFront(dx, dz)) return; // round behind it: it has to turn first
       this.state = 'attack';
       this.timer = 0;
       this.struck = false;
@@ -330,6 +341,7 @@ export class Zombie {
   }
 
   stepForward(step) {
+    step *= this.square;
     if (step <= 0) return;
     this.x += Math.sin(this.facing) * step;
     this.z += Math.cos(this.facing) * step;
@@ -419,7 +431,22 @@ export class Zombie {
     const want = Math.atan2(dx, dz);
     let diff = want - this.facing;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // wrap to -pi..pi
-    this.facing += diff * Math.min(1, this.turnRate * dt);
+    const turn = diff * Math.min(1, this.turnRate * dt);
+    if (this.turnMax === null) {
+      this.facing += turn;
+      return;
+    }
+    // A slow turner: capped, and it stands and turns rather than walking a wide circle round what it's after.
+    const most = this.turnMax * dt;
+    this.facing += Math.max(-most, Math.min(most, turn));
+    this.square = Math.max(0, Math.cos(diff));
+  }
+
+  // Can its blow land that way? (Only a siege one's `blow` has a front.)
+  inFront(dx, dz) {
+    if (!this.blow?.arcDegrees) return true;
+    const d = Math.hypot(dx, dz) || 1;
+    return (dx * Math.sin(this.facing) + dz * Math.cos(this.facing)) / d >= Math.cos((this.blow.arcDegrees * Math.PI) / 180);
   }
 
   // The atlas column to draw this frame.
@@ -431,6 +458,7 @@ export class Zombie {
         return f.walk[0];
       case 'walk':
         if (this.screamT > 0) return f.attackWindup; // Round 2: the Screamer, screaming (ai/Screamers.js)
+        if (this.posed !== null) return this.posed;
         return f.walk[Math.floor(this.walked * this.cfg.walkFrameRate * f.walk.length) % f.walk.length];
       case 'move':
         if (this.move?.kind === 'snake') return this.move.phase === 'rear' ? f.strikeRear : f.strikeLunge; // Nov 16: the Screamer's strike
@@ -440,7 +468,7 @@ export class Zombie {
       case 'stagger':
         return f.stagger;
       case 'dying':
-        return f.dying[Math.min(f.dying.length - 1, Math.floor((this.timer / this.cfg.deathSeconds) * f.dying.length))];
+        return f.dying[Math.min(f.dying.length - 1, Math.floor((this.timer / this.deathSeconds) * f.dying.length))];
       default:
         return f.corpse;
     }

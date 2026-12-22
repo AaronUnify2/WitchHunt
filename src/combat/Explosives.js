@@ -133,7 +133,7 @@ export class Explosives {
     for (const zb of [...enemies.living]) {
       const d = Math.hypot(zb.x - x, zb.z - z);
       if (d > e.radius) continue;
-      if (enemies.damage(zb, e.damage * falloff(d), 'body', { stagger: 1, knockback: e.knockback }, at, at)) this.bus?.emit('player:kill', { zombie: zb });
+      if (enemies.damage(zb, e.damage * falloff(d), 'body', { stagger: 1, knockback: e.knockback, blast: true }, at, at)) this.bus?.emit('player:kill', { zombie: zb });
     }
     // The witch.
     const w = this.witch;

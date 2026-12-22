@@ -75,6 +75,7 @@ import { BigfootCave } from '../encounters/BigfootCave.js';
 import { MegaNight } from '../encounters/MegaNight.js';
 import { NightTwo } from '../encounters/NightTwo.js';
 import { Screamers } from '../ai/Screamers.js';
+import { SiegeDead } from '../ai/SiegeDead.js';
 import { TowerSniper } from '../base/TowerSniper.js';
 import { Mothership } from '../encounters/Mothership.js';
 import { CrashedUfoSite } from '../world/CrashedUfoSite.js';
@@ -1131,6 +1132,9 @@ export class Game {
     this.screamers.init({ enemies: this.combat.enemies, world: this.world, station: this.station, player: this.player, sfx: this.combat.sfx, shake: (a) => this.player.shake?.(a), fx: this.combat.fx, colliders: this.colliders });
     this.sniper = new TowerSniper(this.cfg, this.bus);
     this.sniper.init({ station: this.station, enemies: this.combat.enemies, clock: this.clock, progress: this.progress, fx: this.combat.fx, sfx: this.combat.sfx, dialogue: this.dialogue, rng: this.rng.fork('wyatt'), ground: this.world.ground });
+    // Dec 22: the mega night's riot dead, throwers and Hollows (ai/SiegeDead.js).
+    this.siegeDead = new SiegeDead(this.cfg, this.bus);
+    this.siegeDead.init({ scene: this.scene, enemies: this.combat.enemies, player: this.player, combat: this.combat, station: this.station, sniper: this.sniper, colliders: this.colliders, ground: this.world.ground, sfx: this.combat.sfx, rng: this.rng.fork('siegeDead') });
     this.nightTwo = new NightTwo(this.cfg, this.bus);
     this.nightTwo.init({ director: this.director, lore: this.lore, station: this.station, enemies: this.combat.enemies, world: this.world, player: this.player, clock: this.clock, combat: this.combat, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, screamers: this.screamers, sniper: this.sniper, trailCams: this.trailCams, nightWatch: this.nightWatch, demo: this.demo, sfx: this.combat.sfx, notify, skipToPhase: (name) => this.skipToPhase(name) });
     // Part Two's end: the mega night (encounters/MegaNight.js).
@@ -1253,21 +1257,15 @@ export class Game {
       const z = E.spawnZombie(at.x, at.z, { kind: 'mutant', mode: 'chase' });
       this.toast.show(z ? `Debug: a mutant, ${Math.round(z.health)} health` : 'Debug: no room for it');
     });
-    // Nov 24 (Aaron: "make sure that I'm able to summon every enemy from the debug list"): the mega night's two
-    // stand-ins. The Hollow (a mutant's body for now) tears a fence panel down only in the mega night itself.
-    tab.addItem('Spawn a Hollow 16 m ahead (the mega night\'s; a mutant\'s body for now)', () => {
-      const at = ahead(16);
-      const p = this.player.position;
-      const z = E.spawnZombie(at.x, at.z, { kind: 'mutant', mode: 'chase', facing: Math.atan2(p.x - at.x, p.z - at.z), authored: 'hollow' });
-      this.toast.show(z ? `Debug: a Hollow, ${Math.round(z.health)} health` : 'Debug: no room for it');
-    });
+    this.siegeDead.addDebugItems(menu); // Dec 22: the riot dead, a thrower, a Hollow
+    // Nov 24 (Aaron: "make sure that I'm able to summon every enemy from the debug list"): the mega night's stand-in.
     tab.addItem('Drop a Hanged on me (the mega night\'s stand-in: it lands beside you)', () => {
       const p = this.player.position;
       const z = E.spawnZombie(p.x + 1.1, p.z + 0.6, { mode: 'chase', facing: 0, authored: 'hanged' });
       this.toast.show(z ? 'Debug: something drops out of the branches onto you' : 'Debug: no room for it');
     });
     for (const variant of Object.keys(this.cfg.zombies.variants)) {
-      if (variant === 'screamer') continue;
+      if (['screamer', 'riot', 'thrower'].includes(variant)) continue; // (these have their own items above)
       tab.addItem(`Spawn 3 ${variant} dead 10 m ahead`, () => {
         let n = 0;
         for (const side of [-2, 0, 2]) {
@@ -1349,6 +1347,7 @@ export class Game {
     this.overlay.addStat('combat', () => this.combat.overlayLine());
     this.overlay.addStat('zombies', () => this.combat.zombieOverlayLine());
     this.overlay.addStat('lod', () => this.combat.enemies.lodLine());
+    this.overlay.addStat('siege', () => this.siegeDead.overlayLine());
     this.overlay.addStat('sigils', () => this.director.overlayLines().sigils);
     this.overlay.addStat('witch', () => this.witch.overlayLine());
     this.overlay.addStat('final', () => this.finalBattle.overlayLine());
@@ -1739,6 +1738,7 @@ export class Game {
     this.renderer.postFX.setBloom(on ? t.bloom : this.cfg.quality.presets[this.qualityName].bloom);
     this.combat.zombieRenderer.setThermal(on, t);
     this.combat.mutantRenderer.setThermal(on, t);
+    this.siegeDead.setThermal(on, t);
     this.flyer.renderer.setThermal(on, t); // Session 24: the Mothman
     this.moths.renderer.setThermal(on, t); // Session 25
     this.viewer.setThermal(on, t);
@@ -2299,6 +2299,7 @@ export class Game {
     this.bigfootCave.reset();
     this.megaNight.reset();
     this.screamers.clear();
+    this.siegeDead.clear();
     this.sniper.reset();
     this.nightTwo.reset(); // Round 2
     this.farm.loadState(d.farm);
@@ -2705,6 +2706,7 @@ export class Game {
     if (first) this.tunnel.update(dt, playing && this.combat.alive); // Nov 25: Day 3's tunnel
     if (first) this.pile.update(dt, playing && this.combat.alive); // and its Pile
     if (first) this.siegePile.update(dt, playing && this.combat.alive); // the mega night's
+    this.siegeDead.update(dt, playing && this.combat.alive); // Dec 22: the mega night's dead
     if (first) this.stations.update(dt); // Round 2, step 5
     if (first && playing) this.funnel.update(dt); // Round 2, step 6
     if (first) this.comms.update(); // Session 26: the radio's reach
@@ -2781,6 +2783,7 @@ export class Game {
     this.farm.dispose();
     this.pile?.dispose();
     this.siegePile?.dispose();
+    this.siegeDead.dispose();
     this.tunnel?.dispose();
     this.familyPlot.dispose();
     this.stations.dispose();
