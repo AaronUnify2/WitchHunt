@@ -364,6 +364,31 @@ body.in-viewer .final-battle {
   filter: drop-shadow(0 0 3px rgba(120, 0, 0, 0.9));
 }
 
+/* Dec 22: the alien shield from inside: its lattice at the edges, the middle clear (ui/Hud.js updateShield) */
+.hud-shield,
+.hud-shield-hit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-shield {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27.71 48'%3E%3Cpath d='M0 8L13.86 0L27.71 8V24L13.86 32L0 24V8M13.86 32V48' fill='none' stroke='%236fe0ff' stroke-width='0.55'/%3E%3C/svg%3E") center / 62px 107px,
+    radial-gradient(ellipse at center, rgba(40, 150, 200, 0) 55%, rgba(40, 170, 215, 0.4) 100%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 58%, #000 112%);
+  mask-image: radial-gradient(ellipse at center, transparent 58%, #000 112%);
+}
+
+.hud-shield-hit {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27.71 48'%3E%3Cpath d='M0 8L13.86 0L27.71 8V24L13.86 32L0 24V8M13.86 32V48' fill='none' stroke='%23d6f8ff' stroke-width='1'/%3E%3C/svg%3E") center / 62px 107px,
+    rgba(90, 210, 255, 0.3);
+  -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 0%), #000 0, transparent 34vmin);
+  mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 0%), #000 0, transparent 34vmin);
+}
+
 .hud-crosshair {
   position: absolute;
   left: 50%;
@@ -505,6 +530,31 @@ body.in-viewer .final-battle {
   display: block;
   height: 100%;
   width: 0;
+}
+
+/* Dec 22: the alien shield's battery: a piece for each flit in it */
+.hud-battery {
+  display: flex;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.hud-battery i {
+  flex: 1;
+  height: 6px;
+  background: rgba(8, 26, 34, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+}
+
+.hud-battery span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #5fd8ff;
+}
+
+.hud-battery.low span {
+  background: #4a7f92;
 }
 
 /* Dec 22: his breath: there only while it isn't full */

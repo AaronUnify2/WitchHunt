@@ -132,6 +132,7 @@ import { SaveStore } from './SaveStore.js';
 import { checkpointLabel, checkpointFor, retrySave, retryAmmo } from './checkpoints.js';
 import { Music } from '../audio/Music.js';
 import { VehicleRadio } from '../world/VehicleRadio.js';
+import { AlienShield } from '../combat/AlienShield.js';
 import { Ambience, ambienceState } from '../audio/Ambience.js';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner.js';
 import { Rumble } from './Rumble.js';
@@ -807,6 +808,14 @@ export class Game {
     this.radio = new VehicleRadio(this.cfg, this.bus);
     this.radio.init({ player: this.player, sfx: this.combat.sfx, enemies: this.combat.enemies, vehicles: [this.quad, ...this.experimental] });
     this.quad.radioOn = () => this.radio.on && this.radio.at === this.quad;
+    // Dec 22 (Aaron): the greys' shield and flit, charged by driving the alien quad (debug menu: Player).
+    this.alienShield = new AlienShield(this.cfg, this.bus);
+    this.alienShield.init({ player: this.player, combat: this.combat, alienQuad: this.alienQuad });
+    this.player.dashFov = this.cfg.alienShield.flit.fov;
+    this.alienShield.releases.push(
+      () => this.witch.traps.snare && this.witch.traps.free(this.player),
+      () => this.holler?.traps?.held && this.holler.traps.letGo(true),
+    );
   }
 
   // Session 22 (M10.3): the spikes, debug only (the Spikes category).
@@ -1335,6 +1344,7 @@ export class Game {
     this.overlay.addStat('progress', () => `${this.progress.overlayLine()}  ${this.gates.overlayLine()}  ${this.interiors.overlayLine()}`);
     this.overlay.addStat('firstDay', () => `${this.firstDay.overlayLine()}  ${this.campsite.overlayLine()}  ${this.gasStation.overlayLine()}  ${this.shelter.overlayLine()}  ${this.quad.overlayLine()}`);
     this.overlay.addStat('radio', () => this.radio.overlayLine());
+    this.overlay.addStat('shield', () => this.alienShield.overlayLine());
     this.overlay.addStat('experimental', () => `${this.experimental.map((v) => v.overlayLine()).join('  ')}  ${this.roadNorth.overlayLine()}`);
     this.overlay.addStat('outpost', () => `${this.outpost.overlayLine()}  ${this.witchEscape.overlayLine()}  ${this.homeStop.overlayLine()}`);
     this.overlay.addStat('demo', () => `${this.demo.overlayLine()}  ${this.placeBeyond.overlayLine()}  ${this.flyer.overlayLine()}  ${this.moths.overlayLine()}  ${this.plane.overlayLine()}  ${this.junieTaken.overlayLine()}  ${this.comms.overlayLine()}  ${this.caller.overlayLine()}  ${this.church.overlayLine()}  ${this.stairs.overlayLine()}  ${this.milo.overlayLine()}  ${this.cutting.overlayLine()}  ${this.sawmill.overlayLine()}  ${this.holler.overlayLine()}`);
@@ -1410,6 +1420,7 @@ export class Game {
     this.outpost.addDebugItems(menu);
     this.quad.addDebugItems(menu);
     for (const v of this.experimental) v.addDebugItems(menu); // the ute with a turret, the alien quad
+    this.alienShield.addDebugItems(menu.category(DEBUG.player), (text) => this.toast.show(text)); // Dec 22
     this.roadNorth.addDebugItems(menu); // Session 21
     this.placeBeyond.addDebugItems(menu); // Session 22: the spikes
     this.flyer.addDebugItems(menu);
@@ -2601,6 +2612,10 @@ export class Game {
     const controls = locked ? this.lockedInput : this.input;
     // Session 25: A closes the night's forecast (before the player reads it as a jump).
     if (first && !locked && !this.demo.active) this.nightWatch.handleDismiss(controls);
+    if (first) {
+      if (this.cutscenes.active && this.alienShield.up) this.alienShield.lower(); // Dec 22
+      this.alienShield.update(dt, controls, { playing, free: !locked && !this.cutscenes.active });
+    }
     if (first && playing && this.combat.alive) this.player.update(dt, controls);
     // Session 15b: on the quad bike the gun's slung (no firing, no charges, no digging), and the witch is faster.
     const riding = Boolean(this.player.riding);
@@ -2710,6 +2725,7 @@ export class Game {
     this.quad.dispose();
     for (const v of this.experimental) v.dispose();
     this.radio.dispose();
+    this.alienShield.dispose();
     this.clearing.dispose();
     this.vehicleHud.dispose();
     this.gates.dispose();

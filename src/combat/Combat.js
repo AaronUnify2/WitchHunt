@@ -260,6 +260,12 @@ export class Combat {
     // Session 21 (Aaron: rode the quad into the shelter's horde as its sweep began, and died before it
     // ended): while a cutscene plays the world moves on, but nothing can hurt Tom (Game sets this).
     if (this.shielded) return;
+    // Dec 22: the alien shield takes it first (combat/AlienShield.js). It still breaks off whatever he was holding X at.
+    if (this.alienShield?.absorb(damage, from)) {
+      this.player.shake(this.cfg.alienShield.shield.hitShake * shake);
+      this.bus.emit('player:hurt', { damage, taken: 0 });
+      return;
+    }
     const before = this.health.value;
     const { taken, absorbed = 0 } = this.health.takeDamage(damage);
     const floor = this.healthFloor;
@@ -430,7 +436,7 @@ export class Combat {
     s.z = p.position.z;
     s.eyeY = p.camera.position.y;
     s.daylight = daylight;
-    s.torchOn = this.flashlight?.on ?? false;
+    s.torchOn = (this.flashlight?.on ?? false) || Boolean(this.alienShield?.up); // Dec 22: the alien shield glows
     s.crouched = p.crouched;
     s.sprinting = p.sprinting;
     s.speed = p.speed;
@@ -486,6 +492,7 @@ export class Combat {
       chargesPlaced: this.chargesPlaced ?? 0, // M7: set by Explosives
       saw: this.chainsaw?.gauges ?? null, // Session 28: set by Game (combat/Chainsaw.js)
       stamina: player.stamina,
+      shield: this.alienShield?.view ?? null, // Dec 22: the alien shield's battery, and the shield round him
       view: { x: player.position.x, z: player.position.z, yaw: player.yaw, fov: player.camera.fov, onFoot: !player.riding },
     });
   }

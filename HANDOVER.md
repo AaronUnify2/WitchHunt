@@ -1,11 +1,22 @@
 # Handover
 
-## Newest: stealth, the radio, the jump off the quad (Dec 22)
+## Newest: the alien shield and flit (Dec 22)
+
+Planned with Aaron, then built to his picks (LB for both; driving is free; he can shoot from inside it): DESIGN "The alien shield and flit",
+PLAYTEST round 130, OPEN_QUESTIONS #1000-1009. **Next numbers: OPEN_QUESTIONS #1010, PLAYTEST round 131.** Debug menu only (Player).
+**Waiting on:** his play. Next to talk over with him: how Tom comes by it in the story, and an enemy that makes it needed (one that shoots).
+
+- **Where it lives:** `combat/AlienShield.js` (the battery, the shield, what a flit hits), `Player.startDash` / `updateDash` (the movement, in 0.2 m
+  steps so nothing solid's gone through), `Combat.hurtPlayer` (asks the shield first), `Hud.updateShield`. Numbers: `config.alienShield`.
+- **A flit hits anything in `Weapons.targets()`.** Set `noRam: true` on a target it should pass by (dynamite, Milo), `ramAs` on one thing in
+  several pieces (the Pile). Anything that holds Tom by the leg should add its release to `alienShield.releases` (Game.initExperimental).
+- `Combat.shielded` is not this: it's the cutscenes' "nothing can hurt him".
+
+## Before that: stealth, the radio, the jump off the quad (Dec 22)
 
 Built to Aaron's picks after he asked for stealth and a vehicle radio: DESIGN "Movement, flashlight and stealth" and "Vehicles Tom
-drives", PLAYTEST round 129, OPEN_QUESTIONS #990-999. **Next numbers: OPEN_QUESTIONS #1000, PLAYTEST round 130.** **Waiting on:** his play.
-His two songs (`radio1.mp3`, `radio2.mp3`) and a full-length `night.mp3` are in. Next big thing he's asked about: an alien
-shield and flit ability in Part Two (talked over, not designed).
+drives", PLAYTEST round 129, OPEN_QUESTIONS #990-999. **Waiting on:** his play.
+His two songs (`radio1.mp3`, `radio2.mp3`) and a full-length `night.mp3` are in.
 
 - **Where it lives:** who a silent kill works on and the eye, `combat/stealth.js`; the kill itself, `Weapons.markTakeDowns` / `takeDown`; "What was
   that?" and staring at a radio, `ZombieBrain` (`wonders`, `startle`, `stare`); standing with their backs turned, `linger: { facing, unaware }`

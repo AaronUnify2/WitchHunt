@@ -188,6 +188,7 @@ The player is **Ranger Tom Hale**, a park ranger and a silent protagonist. First
 | B | R | Reload (designed, Nov 8: tap to reload, hold to choose the ammo type, e.g. normal or alien shells) |
 | RB / LB | 1–8 / scroll | Next / previous weapon (decided with Aaron in M2; LB instead of Y from M5; keys 5–8 for the Session 10b guns) |
 | LB or RB, driving | T | The vehicle's radio: on, the next song, off (Dec 22) |
+| LB, wearing the alien shield | Q | Pushing forward: a flit. Otherwise: the shield on or off (Dec 22; debug menu only so far; RB still goes through the weapons) |
 | Y | F | Fire flare (Y from M5; was LB) |
 | D-pad up | M | Full map |
 | D-pad left | L | Toggle flashlight |
@@ -305,6 +306,19 @@ The original design, kept for reference: the player starts each run with the **s
 - Healing stops at 100; leftovers are lost.
 
 **The health floor** *(Session 20)*: a general switch a set piece holds (`Combat.setHealthFloor(owner, fraction, onHit)`): health can't drop below that share of full, and each hit it stops raises `player:floorHit` and the owner's `onHit` (the crash site's 10% and its blackout, Session 25). Day 1's can't-fail 20% uses it too. The debug menu (Player) can hold a 10% floor to try.
+
+### The alien shield and flit *(Aaron, Dec 22; built, debug menu only: no place in the story yet)*
+
+The greys' own, in Tom's hands (`combat/AlienShield.js`, `config.alienShield`). Turn it on from the debug menu, Player.
+
+- **One battery for both** (100), its own, shown as five pieces under the armour bars: a piece is a flit. **Only driving the alien quad fills it**, about 40 s from empty; sitting parked doesn't count. Nothing on foot does. It costs the quad nothing (his pick): the noise of driving is the price.
+- **One button** (his pick): LB. Pushing forward, it's a flit; standing, backing up or sidestepping, it's the shield. LB stops being "previous weapon" while he has it.
+- **The shield** takes all damage before armour and health, a point of battery for each. Up, it also drains, 30 s from full. The hit that empties it is spent on it, and it bursts. **He can shoot from inside it** (his pick). A hit on it still breaks off whatever he's holding X at.
+- **The flit** throws him 9 m the way he's facing in a third of a second, shield up, for 20. The dead in his path take 150 each (a vehicle's ram); a mutant loses an eighth, is thrown back and stops him; the witch, a grey, a beetle and the like take 60, and the witch loses what she was casting and stands for 1.2 s. The shield drops 1.5 s after, unless it was already up.
+- Trunks, walls, fences and closed gates stop him. It tears him out of a snare or a bear trap, and goes over a snare in the way.
+- **Against stealth:** a flit is heard 45 m off, and the shield glows: with it up he can't hide, and he's seen as if his torch were on.
+- No flits up the lookout tower or in the mothership's tower: LB is just the shield there.
+- **Still to decide with Aaron:** how Tom comes by it (Part Two, after the grey), and enemies that make it needed (ones that shoot).
 
 ### Resources and inventory
 

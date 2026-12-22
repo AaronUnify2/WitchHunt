@@ -3297,6 +3297,7 @@ export const config = {
     hitMarkerSeconds: 0.18,
     hurtVignetteSeconds: 0.5,
     lowHealth: 30, // the health bar pulses at or below this
+    shield: { up: 0.55, flash: 0.45 }, // Dec 22: how strong the alien shield's lattice is at the edges: up, and as it's hit
     // Dec 22: a hit reddens the edges by its size (least + its share of full health x perShare, up to 1), and an arc
     // points where it came from for arcSeconds.
     hurt: { least: 0.35, perShare: 2.6, arcSeconds: 0.9 },
@@ -4151,6 +4152,22 @@ export const config = {
     // `far` its top at the edge of hearing; the hiss under a song, and with no song; the dip under talk; the last
     // seconds of its battery, sinking.
     speaker: { aboard: 1.05, left: 1.3, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
+  },
+
+  // Dec 22 (Aaron): the greys' shield and flit for Tom (combat/AlienShield.js). Debug menu only for now (Player).
+  // One battery for both; only driving the alien quad fills it.
+  alienShield: {
+    color: 0x5fd8ff, // the grey's own orb, a little greener
+    // fillSeconds: of driving (over minSpeed m/s), empty to full.
+    battery: { capacity: 100, fillSeconds: 40, minSpeed: 3 },
+    // lastsSeconds: up and untouched, full to empty. perDamage: battery for each point of damage it stops.
+    // least: battery it takes to put it up.
+    shield: { lastsSeconds: 30, perDamage: 1, least: 5, flashSeconds: 0.45, burstShake: 1.4, hitShake: 0.35 },
+    // cost: battery (five to a full one). stick: how far forward the stick must be. shieldFor: seconds the shield stays
+    // up after. noise: metres. damage: the dead (mutantScale of it to a mutant; other: the witch, a grey, a beetle and
+    // the rest). reach: metres round him, past the target's own radius; height: how far up it reaches. reel: seconds the
+    // witch is thrown off. stoppedBy: anything big at least this wide (m) stops him, if it lives.
+    flit: { cost: 20, metres: 9, seconds: 0.32, rest: 0.25, stick: 0.5, shieldFor: 1.5, noise: 45, damage: 150, mutantScale: 0.4, other: 60, reach: 0.75, height: 1.9, stagger: 0.8, knockback: 7, reel: 1.2, stoppedBy: 0.3, shake: 0.35, hitShake: 0.5, bumpShake: 0.9, puff: 18, fov: 1.14 },
   },
 
   // ---- Experimental vehicles (debug menu only: "Experimental vehicles") ----
@@ -7013,6 +7030,7 @@ export const config = {
       flare: ['Y'], // swapped with LB (Aaron, M5)
       map: ['DpadUp'],
       flashlight: ['DpadLeft'],
+      shield: ['LB'], // Dec 22 (Aaron): the alien shield, and forward, the flit (weaponPrev gives way while he has it)
       radio: ['LB', 'RB'], // Dec 22 (Aaron): the radio of whatever he's driving (the guns' buttons: they're slung then)
       headlamp: ['DpadRight'], // Session 16: the quad's headlamp (riding; first aid's off in the saddle)
       watch: ['DpadDown'], // Session 16 (Aaron): play a tape or a feed that's waiting (it was 'radio', unused)
@@ -7050,6 +7068,7 @@ export const config = {
       flare: ['KeyF'],
       map: ['KeyM'],
       flashlight: ['KeyL'],
+      shield: ['KeyQ'], // Dec 22: the alien shield, and with W, the flit
       radio: ['KeyT'], // Dec 22: the vehicle's radio (driving)
       headlamp: ['KeyH'], // Session 16: the quad's headlamp (riding; first aid's off in the saddle)
       watch: ['KeyV'], // Session 16: play a tape or a feed that's waiting (Session 25: else the weapon cross)

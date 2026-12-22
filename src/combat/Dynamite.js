@@ -185,7 +185,7 @@ export class Dynamite {
   addStick(o, v, fuse) {
     if (this.sticks.length >= MAX_STICKS) this.explodeStick(this.sticks[0]);
     const s = { x: o.x, y: o.y, z: o.z, vx: v.x, vy: v.y, vz: v.z, fuse, resting: false, bounces: 0 };
-    s.target = { x: s.x, y: s.y, z: s.z, hitRadius: this.dc.hitBox, headBottom: this.dc.hitBox, height: this.dc.hitBox + 0.01, headRadius: 0.01, targetable: true, noAssist: true, takeHit: () => this.explodeStick(s) };
+    s.target = { x: s.x, y: s.y, z: s.z, hitRadius: this.dc.hitBox, headBottom: this.dc.hitBox, height: this.dc.hitBox + 0.01, headRadius: 0.01, targetable: true, noAssist: true, noRam: true, takeHit: () => this.explodeStick(s) };
     this.sticks.push(s);
     return s;
   }
@@ -232,7 +232,7 @@ export class Dynamite {
   addHazard(h) {
     h.blown = false;
     h.chain = null;
-    h.target = { x: h.x, y: h.y, z: h.z, hitRadius: h.r, headBottom: h.h, height: h.h + 0.01, headRadius: 0.01, targetable: true, noAssist: true, takeHit: () => this.blowHazard(h) };
+    h.target = { x: h.x, y: h.y, z: h.z, hitRadius: h.r, headBottom: h.h, height: h.h + 0.01, headRadius: 0.01, targetable: true, noAssist: true, noRam: true, takeHit: () => this.blowHazard(h) };
     this.hazards.push(h);
     return h;
   }

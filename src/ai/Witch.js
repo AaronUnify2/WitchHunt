@@ -551,6 +551,7 @@ export class Witch {
   // to swipe until a shotgun blast (or enough damage) drives her back.
   // She summons the dead whenever she can.
   fight(dt) {
+    if (this.reeling(dt)) return;
     const a = this.attack;
     const p = this.player.position;
     const tx = this.lastSeen === 0 ? p.x : this.lastX;
@@ -784,6 +785,7 @@ export class Witch {
   // ---- fleeing ---------------------------------------------------------------------
 
   fleeStep(dt) {
+    if (this.reeling(dt)) return;
     const f = this.wc.flee;
     this.rethink -= dt;
     // Lost you, and far enough off: calm down.
@@ -846,6 +848,18 @@ export class Witch {
     if (this.state === 'attacking') this.hitInFight(amount, part, shotgun);
     if (!this.action) this.decide();
     return false;
+  }
+
+  // Dec 22: struck by the alien flit: whatever she was casting is lost, and she stands a moment.
+  reel(seconds) {
+    this.action = null;
+    this.reelFor = seconds;
+  }
+
+  reeling(dt) {
+    if (!(this.reelFor > 0)) return false;
+    this.reelFor -= dt;
+    return true;
   }
 
   // Aaron (Session 9): any hit but the shotgun's sends her in to swipe;

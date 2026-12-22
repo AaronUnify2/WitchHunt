@@ -102,7 +102,7 @@ export class MiloBarn {
     this.treeDonkey.init(this.scene);
     this.buildKnives();
     // Milo can't be hurt: a shot at him is knocked aside.
-    this.target = { x: 0, y: 0, z: 0, targetable: false, alive: true, hitRadius: 0.25, height: 1.4, headBottom: 1.1, headRadius: 0.16, headshotMultiplier: 1, takeHit: () => this.shotAt() };
+    this.target = { x: 0, y: 0, z: 0, targetable: false, noRam: true, alive: true, hitRadius: 0.25, height: 1.4, headBottom: 1.1, headRadius: 0.16, headshotMultiplier: 1, takeHit: () => this.shotAt() };
     this.combat.weapons.extraTargets.push(this.target);
     this.cutscenes?.namedAnchors?.set('milosBarn', () => frameAnchor(this.site.frame));
     this.cutscenes?.namedAnchors?.set('milo', () => ({ x: this.milo.x, z: this.milo.z, yaw: 0, dy: (this.milo.y - this.ground.heightAt(this.milo.x, this.milo.z)) - 0.25 }));

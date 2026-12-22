@@ -66,15 +66,16 @@ export class Pile {
       x: 0,
       y: 0,
       z: 0,
+      ramAs: this, // Dec 22: the alien flit strikes it once, eyes and all
       takeHit: (amount, part, weapon, at, from) => this.hitMass(amount, from),
     };
-    this.charge = { alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blast() };
-    this.bonusCharge = { alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blastBonus() };
+    this.charge = { noRam: true, alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blast() };
+    this.bonusCharge = { noRam: true, alive: true, targetable: true, hitRadius: cfg.charge.hitRadius, height: 0.7, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, takeHit: () => this.blastBonus() };
     // Its eyes (the weak spots once a blast has torn it open): Nov 25, Aaron's artist's rendition: a cluster on its face.
     this.seams = Array.from({ length: cfg.seams.count ?? 3 }, (_, i) => {
       const heart = cfg.seams.heart?.index === i;
       const hr = heart ? cfg.seams.heart.hitRadius : cfg.seams.hitRadius;
-      return { i, heart, alive: true, targetable: true, hitRadius: hr, height: hr * 2, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, weakSpot: null, takeHit: (amount) => this.hitSeam(amount, heart) };
+      return { i, heart, ramAs: this, alive: true, targetable: true, hitRadius: hr, height: hr * 2, headBottom: 99, headRadius: 0, facing: 0, x: 0, y: 0, z: 0, weakSpot: null, takeHit: (amount) => this.hitSeam(amount, heart) };
     });
     this.unsub = [
       this.bus?.on?.('explosion', (e) => this.onExplosion(e)),

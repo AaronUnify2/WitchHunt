@@ -1146,6 +1146,20 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
 - [ ] **Skip** at either scene: nothing missed, nobody out of place.
 
+## Round 130 (Dec 22: the alien shield and flit)
+
+Debug menu, **Player**: "Alien shield and flit" turns it on with a full battery. **Experimental vehicles**: "Alien quad: bring it here".
+
+- [ ] **LB while pushing forward** flits; **LB standing still** puts the shield up or down. Does it ever do the other one from the one you wanted?
+- [ ] **A flit into a crowd.** Does it hit as hard as a vehicle should? Is 9 m too far, too short?
+- [ ] **The view as you go:** good, or queasy?
+- [ ] **Five flits to a battery, 40 seconds of driving to fill it.** Too many? Too long?
+- [ ] **Shooting from inside the shield:** too strong?
+- [ ] **The shield's look** at the edges of the screen, and the flash where you're hit. In the way of anything?
+- [ ] **By ear** (nobody has heard them): the shield up, down, hit, bursting, and the flit.
+- [ ] **On the witch:** a flit catches her, takes a little off her and throws her off for a moment. Enough?
+- [ ] Miss LB as "previous weapon"?
+
 ## Round 129 (Dec 22: stealth, the radio, and jumping off the quad)
 
 Stealth:

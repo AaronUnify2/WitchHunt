@@ -46,6 +46,8 @@ export class Hud {
     this.el.innerHTML = `
       <div class="hud-hurt"></div>
       <svg class="hud-hurt-from" viewBox="-100 -100 200 200"><path d="M -32 -89 A 94.6 94.6 0 0 1 32 -89"/></svg>
+      <div class="hud-shield"></div>
+      <div class="hud-shield-hit"></div>
       <div class="hud-crosshair"></div>
       <div class="hud-hitmarker"></div>
       <div class="hud-prompt"></div>
@@ -65,6 +67,7 @@ export class Hud {
         <div class="hud-heal">+</div>
         <div class="hud-health">${segments}</div>
         ${armour}
+        <div class="hud-battery"></div>
         <div class="hud-stamina"><span></span></div>
       </div>
       <div class="hud-weapon">
@@ -85,6 +88,9 @@ export class Hud {
     const q = (sel) => this.el.querySelector(sel);
     this.hurtEl = q('.hud-hurt');
     this.hurtFromEl = q('.hud-hurt-from'); // Dec 22: a red arc toward whatever hit him
+    this.shieldEl = q('.hud-shield'); // Dec 22: the alien shield round him (combat/AlienShield.js)
+    this.shieldHitEl = q('.hud-shield-hit');
+    this.batteryEl = q('.hud-battery');
     this.staminaEl = q('.hud-stamina');
     this.staminaBarEl = q('.hud-stamina span');
     this.crosshairEl = q('.hud-crosshair');
@@ -149,6 +155,29 @@ export class Hud {
     this.hurtLevel = Math.min(1, h.least + share * h.perShare);
     this.set('hurtArmoured', armoured, (a) => this.hurtEl.classList.toggle('armoured', a));
     if (from) this.hurtFrom = { x: from.x, z: from.z, t: h.arcSeconds };
+  }
+
+  // Dec 22: the alien shield: its battery (a piece for each flit it holds, only while he has it), and the shield seen
+  // from inside: its lattice at the edges of the view, bright where something's just hit it.
+  // s: AlienShield.view, or null.
+  updateShield(s, view) {
+    this.set('battery', s ? s.flits : 0, (n) => {
+      this.batteryEl.innerHTML = '<i><span></span></i>'.repeat(n);
+      this.batteryEls = [...this.batteryEl.querySelectorAll('span')];
+      this.last.batteryAt = undefined;
+    });
+    if (s) {
+      this.set('batteryAt', Math.round(s.charge * 100), () => this.batteryEls.forEach((el, i) => (el.style.width = `${Math.round(Math.max(0, Math.min(1, s.charge * s.flits - i)) * 100)}%`)));
+      this.set('batteryLow', !s.ready, (low) => this.batteryEl.classList.toggle('low', low));
+    }
+    const flash = s?.flash ?? 0;
+    const o = this.cfg.shield;
+    this.set('shield', s ? ((s.up ? o.up : 0) + o.flash * flash).toFixed(2) : '0', (v) => (this.shieldEl.style.opacity = v));
+    this.set('shieldHit', s?.from ? flash.toFixed(2) : '0', (v) => (this.shieldHitEl.style.opacity = v));
+    if (!s?.from || flash <= 0 || !view) return;
+    const b = bearingFrom(view, s.from);
+    this.shieldHitEl.style.setProperty('--x', `${(50 + 46 * Math.sin(b)).toFixed(0)}%`);
+    this.shieldHitEl.style.setProperty('--y', `${(50 - 46 * Math.cos(b)).toFixed(0)}%`);
   }
 
   updateHurtFrom(dt, view) {
@@ -268,6 +297,7 @@ export class Hud {
     const lowPulse = s.health.value <= this.cfg.lowHealth ? 0.25 + 0.15 * Math.sin(performance.now() / 180) : 0;
     this.hurtEl.style.opacity = Math.max((this.hurtTimer / this.cfg.hurtVignetteSeconds) * this.hurtLevel, lowPulse).toFixed(2);
     this.updateHurtFrom(dt, s.view);
+    this.updateShield(s.shield ?? null, s.view);
     // Dec 22: his breath, only while it's not full.
     if (s.stamina) {
       const left = Math.round(s.stamina.fraction * 100);

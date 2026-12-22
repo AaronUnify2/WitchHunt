@@ -92,6 +92,7 @@ export class Player {
 
   // Jump straight to (x, z) on the ground, optionally facing yaw (radians).
   teleport(x, z, yaw = this.yaw) {
+    this.dashing = null;
     this.platform = null;
     if (this.riding) {
       // Session 15b: a teleport takes Tom off the quad bike (it stays where it was).
@@ -133,9 +134,55 @@ export class Player {
   // over seconds, eased, lifting him by hop metres at the middle. No
   // collision: the path is chosen clear.
   glideTo(x, z, seconds, hop = 0) {
+    this.dashing = null;
     this.glide = { x0: this.position.x, z0: this.position.z, x1: x, z1: z, t: 0, seconds: Math.max(0.05, seconds), hop };
     this.shoveV.x = 0;
     this.shoveV.z = 0;
+  }
+
+  // Dec 22 (the alien shield's flit): thrown along (x, z) (a unit vector) for `metres` at `speed`, in small steps, so
+  // nothing solid's gone through. It follows the ground; in the air it carries level. onStep(): each small step, false
+  // to stop there. onEnd(stopped): stopped short by something solid.
+  startDash({ x, z, speed, metres, onStep = null, onEnd = null }) {
+    this.dashing = { x, z, speed, left: metres, onStep, onEnd };
+    this.shoveV.x = 0;
+    this.shoveV.z = 0;
+    this.crouched = false;
+    this.verticalSpeed = Math.max(0, this.verticalSpeed);
+  }
+
+  updateDash(dt) {
+    const d = this.dashing;
+    const p = this.position;
+    let go = this.rooted ? 0 : Math.min(d.left, d.speed * dt); // (caught by the leg on the way: that's the end of it)
+    d.left -= go;
+    let stopped = false;
+    let halted = this.rooted;
+    while (go > 1e-6) {
+      const step = Math.min(go, 0.2);
+      go -= step;
+      const x = p.x;
+      const z = p.z;
+      p.x += d.x * step;
+      p.z += d.z * step;
+      if (this.platform?.room) keepInRoom(p, this.platform, this.cfg.radius);
+      else {
+        resolveCircles(p, this.cfg.radius, this.colliders.query(p.x, p.z, this.cfg.radius, this.nearby), true);
+        this.ground.clamp(p);
+      }
+      stopped = (p.x - x) * d.x + (p.z - z) * d.z < step * 0.35;
+      halted = d.onStep?.() === false || stopped;
+      if (halted) break;
+    }
+    if (halted) d.left = 0;
+    // Out of it at a run (at a standstill, if something stopped it).
+    const out = halted ? 0 : this.cfg.walkSpeed * this.cfg.sprintMultiplier;
+    this.velocity.x = d.x * out;
+    this.velocity.z = d.z * out;
+    this.verticalSpeed = Math.max(0, this.verticalSpeed);
+    if (d.left > 0) return;
+    this.dashing = null;
+    d.onEnd?.(stopped);
   }
 
   // Nov 16 (Aaron: the grey's mind scramble ray): for seconds, the move
@@ -153,6 +200,7 @@ export class Player {
   clearShoves() {
     this.shoveV = { x: 0, z: 0 };
     this.glide = null;
+    this.dashing = null; // Dec 22: a flit (startDash)
     this.scrambleT = 0;
     this.scrambleSeconds = 0;
   }
@@ -181,6 +229,7 @@ export class Player {
     if (this.platform?.tower && !this.glide) this.updateTower(dt, input); // Nov 26: the mothership's tower (floors at every height, low gravity)
     else {
       if (this.glide) this.updateGlide(dt);
+      else if (this.dashing) this.updateDash(dt);
       else this.updateMovement(dt, input);
       this.updateVertical(dt, input);
     }
@@ -224,8 +273,8 @@ export class Player {
     // Dec 22: the view opens a little at a sprint.
     const c = this.cfg;
     const flat = Math.hypot(this.velocity.x, this.velocity.z);
-    const wide = this.sprinting && !this.riding && flat > c.walkSpeed ? c.sprintFov ?? 1 : 1;
-    this.sprintFov += (wide - this.sprintFov) * Math.min(1, 5 * dt);
+    const wide = this.dashing ? this.dashFov ?? 1 : this.sprinting && !this.riding && flat > c.walkSpeed ? c.sprintFov ?? 1 : 1;
+    this.sprintFov += (wide - this.sprintFov) * Math.min(1, (this.dashing ? 16 : 5) * dt);
     const fov = this.renderCfg.fov * this.fovMultiplier * this.sprintFov;
     if (Math.abs(this.camera.fov - fov) > 1e-3) {
       this.camera.fov = fov;
@@ -333,6 +382,7 @@ export class Player {
   // M5: step onto a raised platform (the lookout tower), or back down to
   // (x, z) on the ground with platform null.
   setPlatform(platform, x, z) {
+    this.dashing = null;
     this.platform = platform;
     this.towerSafe = null;
     this.position.x = x;

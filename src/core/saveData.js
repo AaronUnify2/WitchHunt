@@ -78,11 +78,13 @@ export function savePlayer(player, combat) {
     rack: [...(w.rack ?? [])],
     belt: [...(w.belt ?? [])],
     kills: combat.kills,
+    alienShield: combat.alienShield?.save(), // Dec 22
   };
 }
 
 // Everything but the position (Game teleports the player).
 export function loadPlayer(combat, d) {
+  combat.alienShield?.load(d.alienShield); // Dec 22
   combat.health.value = d.health;
   combat.health.clearHealing?.();
   Object.assign(combat.armour.values, d.armour);

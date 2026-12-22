@@ -1649,6 +1649,34 @@ const RECIPES = {
     const o = s.out(pos?.x, pos?.z, 0.6);
     s.noiseBurst(o, { seconds: 0.7, type: 'bandpass', freq: 2000, endFreq: 300, q: 1, gain: 0.3 });
   },
+  // Dec 22: the alien shield and flit (combat/AlienShield.js): the grey's own, close to.
+  shieldUp(s) {
+    const o = s.out(undefined, undefined, 0.5);
+    s.tone(o, { seconds: 0.45, wave: 'sine', freq: 140, endFreq: 420, gain: 0.3, attack: 0.03, vibrato: 14 });
+    s.noiseBurst(o, { seconds: 0.35, type: 'bandpass', freq: 900, endFreq: 3200, q: 2, gain: 0.16, attack: 0.04 });
+  },
+  shieldDown(s) {
+    const o = s.out(undefined, undefined, 0.4);
+    s.tone(o, { seconds: 0.4, wave: 'sine', freq: 400, endFreq: 110, gain: 0.26, vibrato: 10 });
+  },
+  shieldHit(s) {
+    const o = s.out(undefined, undefined, 0.6);
+    s.tone(o, { seconds: 0.22, wave: 'sine', freq: 620, endFreq: 170, gain: 0.35 });
+    s.noiseBurst(o, { seconds: 0.18, type: 'highpass', freq: 2600, gain: 0.22 });
+    s.tone(o, { seconds: 0.12, wave: 'sine', freq: 90, endFreq: 45, gain: 0.5 });
+  },
+  shieldBurst(s) {
+    const o = s.out(undefined, undefined, 0.9);
+    s.noiseBurst(o, { seconds: 0.55, type: 'highpass', freq: 5200, endFreq: 1500, gain: 0.45 });
+    s.tone(o, { seconds: 0.6, wave: 'sawtooth', freq: 900, endFreq: 60, gain: 0.2 });
+    s.tone(o, { seconds: 0.3, wave: 'sine', freq: 80, endFreq: 30, gain: 0.7 });
+  },
+  flit(s) {
+    const o = s.out(undefined, undefined, 0.9);
+    s.noiseBurst(o, { seconds: 0.42, type: 'bandpass', freq: 500, endFreq: 3600, q: 1.1, gain: 0.55, attack: 0.02 });
+    s.tone(o, { seconds: 0.36, wave: 'sawtooth', freq: 130, endFreq: 760, gain: 0.16, attack: 0.02 });
+    s.tone(o, { seconds: 0.22, wave: 'sine', freq: 70, endFreq: 32, gain: 0.7 });
+  },
   boostReady(s) {
     const o = s.out(undefined, undefined, 0.3);
     s.tone(o, { seconds: 0.12, wave: 'sine', freq: 880, gain: 0.25 });

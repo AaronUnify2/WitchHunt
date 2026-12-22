@@ -1,5 +1,7 @@
 # Open questions
 
+**The alien shield and flit (Dec 22):** built to your picks (LB for both; driving is free; you can shoot from inside it). My calls are #1000-1009 below. Try it from PLAYTEST round 130.
+
 **Stealth, the radio and the jump off the quad (Dec 22):** built to your picks (one-hit silent kills; a quarter of the witch's health; the radio as a decoy; no tutorial). My calls are #990-999 below. Try it from PLAYTEST round 129.
 
 **The Part One pass (Dec 22):** all 84 on the list you approved. My calls are #972-989 below. Try it from PLAYTEST round 128.
@@ -164,6 +166,16 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 997 | **The radio covers a kill.** | Within 9 m of it, a kill turns heads only half as far off. | `config.vehicleRadio.hush` |
 | 998 | **The jump off the quad costs nothing.** | No damage, a shake, and you land crouched. | `config.quad.bail` |
 | 999 | **How far the quad rolls on.** | About 45 m from full speed on open ground; the brush, a tree or a wall stops it short. | `config.quad.bail.coast`, `brush` |
+| 1000 | **What a full battery holds.** | Five flits, or 30 seconds of shield, or 100 points of hits: any mix. More and he never needs the quad; less and it's gone in one fight. | `config.alienShield.battery`, `shield`, `flit.cost` |
+| 1001 | **How long it takes to fill.** | 40 seconds of driving, at any speed over a walk. The boost is no quicker. | `config.alienShield.battery.fillSeconds` |
+| 1002 | **How far a flit goes.** | 9 m, about four long strides, the way you're facing (not the way the stick leans). | `config.alienShield.flit.metres` |
+| 1003 | **How hard it hits.** | An ordinary one dies even on the last nights; a mutant loses an eighth (it takes 8, more than a battery). The witch and the others lose 60 (she has 1,000). | `config.alienShield.flit.damage`, `mutantScale`, `other` |
+| 1004 | **Too little left for a flit.** | LB while pushing forward puts the shield up instead, if there's anything in it, and never drops it by mistake. | `shieldButton` in `combat/AlienShield.js` |
+| 1005 | **The hit that breaks it.** | Is spent on it, however big, as the grey's shield is. So even a sliver of battery stops one hit. | `AlienShield.absorb` |
+| 1006 | **A shove still lands.** | The shield stops the damage, not the push: a mutant's backhand still throws you. | `Combat.onStrike` |
+| 1007 | **Holding X under the shield.** | A hit still breaks it off, so you can't dig up a sigil in a crowd behind the shield. | `Combat.hurtPlayer` |
+| 1008 | **What a flit won't hit.** | Dynamite (it would go off) and Milo. It breaks totems and charms. | `noRam` |
+| 1009 | **It's saved.** | With the run, battery and all. A new run or a respawn takes it off again (debug menu to put it back). | `AlienShield.save` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 

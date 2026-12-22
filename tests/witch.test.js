@@ -356,6 +356,23 @@ describe('the witch out for a night', () => {
     expect(env.witch.state).toBe('fleeing');
   });
 
+  it('Dec 22: struck by the alien flit, she loses what she was casting and stands a moment, then comes for you', () => {
+    const env = atRitual(11);
+    standBefore(env, 12);
+    env.witch.tier = 'active';
+    const w = env.witch;
+    hit(w, config.alienShield.flit.other);
+    w.reel(1);
+    expect(w.state).toBe('attacking');
+    expect(w.action).toBeNull();
+    const { x, z } = w;
+    for (let i = 0; i < 9; i++) w.update(0.1, true, null);
+    expect(Math.hypot(w.x - x, w.z - z)).toBeLessThan(0.01);
+    expect(w.action).toBeNull();
+    for (let i = 0; i < 20; i++) w.update(0.1, true, null);
+    expect(Math.hypot(w.x - x, w.z - z) > 0.5 || w.action !== null).toBe(true);
+  });
+
   it('she summons the dead when she first attacks, backs off to range, then hexes you', () => {
     const env = atRitual(11);
     standBefore(env, 12);

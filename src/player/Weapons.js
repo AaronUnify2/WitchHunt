@@ -66,6 +66,7 @@ export class Weapons {
     this.rayHits = []; // reused by rayEnemiesAll
     this.assistTargets = [];
     this.extraTargets = []; // M7: the witch
+    this.prevTaken = false; // Dec 22: LB's the alien shield (combat/AlienShield.js)
     this.spaceRays = new Map(); // Session 30: an interior's id -> (origin, dir, max) => how far a shot goes in it
     this.targetList = []; // reused: zombies plus targetable extras
     this.assistCfgAiming = { ...this.assistCfg, slowFactor: this.assistCfg.aimingSlowFactor };
@@ -279,7 +280,8 @@ export class Weapons {
     // Session 25 (Aaron): every gun's carried. RB / LB (and the wheel) rotate through the kinds
     // (config.weapons.rotation), each bringing out the one last held; the weapon cross picks which.
     if (input.wasPressed('weaponNext') || input.wasPressed('weaponCycle')) this.rotate(1);
-    if (input.wasPressed('weaponPrev')) this.rotate(-1);
+    // Dec 22: LB is the alien shield's while he has it (the wheel still rolls back).
+    if (input.wasPressed('weaponPrev') && !(this.prevTaken && input.activeDevice === 'gamepad')) this.rotate(-1);
     SLOT_ACTIONS.forEach((action, i) => {
       if (i < this.order.length && input.wasPressed(action)) this.select(i);
     });

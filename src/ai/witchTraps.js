@@ -169,7 +169,7 @@ export class Traps {
       if (!t.active) continue;
       const d = Math.hypot(t.x - p.x, t.z - p.z);
       t.targetable = t.type !== 'snare' && d <= tc.targetRange;
-      if (!combat.alive || player.platform) continue;
+      if (!combat.alive || player.platform || player.dashing) continue; // Dec 22: dashing: the alien flit goes over a snare, and through the rest
       if (t.type === 'snare' && !this.snare && d <= tc.snare.radius && player.onGround && player.riding) {
         // Session 16 (Aaron): ridden over on the quad, it wraps round the wheel, not Tom's leg.
         if (player.riding.snareWheel?.(t)) {
