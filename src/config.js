@@ -2031,7 +2031,7 @@ export const config = {
     groanIntervalMin: 3,
     groanIntervalMax: 9,
     glareRange: 6, // zombies this close are fed into the torch glare check
-    // The sprite atlas, drawn on a canvas at load (render/zombieSprite.js).
+    // The sprite atlas, painted texel by texel at load (render/zombieSprite.js).
     // Session 13 (#144, Aaron: keep the sprites, vary the citizens): a
     // palette swap. Shirts, trousers, hair and skin are painted grey and
     // each zombie is coloured in as it's drawn (render/zombieLook.js), so
@@ -2043,6 +2043,8 @@ export const config = {
       // Fixed colours (dark albedos: the torch blows out anything light).
       blood: 0x2e0404, // the mouth, and the blood on the body
       eyes: 0xc8c090, // the pale eyes are meant to catch the torch
+      flesh: 0x3a0d0a, // Dec 22 (the redraw): torn right through
+      boots: 0x1c1712, soles: 0x33302a, // ...its boots, and the line of the sole
       // The blood on the body (Aaron: different on each zombie): spots
       // drawn by the shader in a grid of cells over each frame, in atlas
       // pixels. amount: how bloody a zombie is (skew > 1: most lightly);
@@ -2057,9 +2059,6 @@ export const config = {
         parts: { shirt: 1, trousers: 0.5, hair: 0.25, skin: 0.7 },
         far: 0.18,
       },
-      // Grey the coloured-in parts are painted with (1 = the palette colour
-      // as it is): the arm behind the body, the torn hem.
-      tones: { behind: 0.58, hem: 0.62 },
       // One block of 8 facing rows per variant and hairstyle, in this
       // order (the shader picks the block). A hairstyle changes the
       // outline, so each gets its own block; colours are free.
@@ -2184,7 +2183,7 @@ export const config = {
     },
     alphaTest: 0.5,
     normalUpBias: 0.4,
-    albedoScale: 0.45, // sprites face the torch head-on, so they need darker colours than the art suggests
+    albedoScale: 0.5, // (Dec 22: 0.45 before the redraw: they're shaded now, not flat white) sprites face the torch head-on, so they need darker colours than the art suggests
     hitFlashColor: 0x8a1010,
     // M5: a zombie standing in a station floodlight's pool is lit up
     // (the floodlights are fake lights, so the sprite brightens itself).
