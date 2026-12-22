@@ -16,6 +16,32 @@ function foot(s) {
 }
 
 export const PART_ONE_RECIPES = {
+  // The crickets starting up again once a sigil's out of the ground (Dec 22, the text audit): one, then another, then
+  // a third further off; each its own pitch and pace, dying away into the background's.
+  crickets(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.7);
+    const ctx = s.ctx;
+    const t0 = ctx.currentTime;
+    for (const [from, hz, gap, level] of [[1.3, 4350, 0.62, 0.1], [2.7, 4720, 0.71, 0.075], [4.4, 4080, 0.83, 0.05]]) {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.frequency.value = hz * jitter(0.02);
+      env.gain.setValueAtTime(0, t0);
+      const end = 11;
+      for (let at = from; at < end - 0.3; at += gap * jitter(0.06)) {
+        const loud = level * Math.min(1, (end - at) / 3.5);
+        for (let i = 0; i < 3; i++) { // three quick strokes to a chirp
+          const p = t0 + at + i * 0.052;
+          env.gain.setValueAtTime(0, p);
+          env.gain.linearRampToValueAtTime(loud * (0.6 + i * 0.2), p + 0.014);
+          env.gain.linearRampToValueAtTime(0, p + 0.038);
+        }
+      }
+      osc.connect(env).connect(o);
+      osc.start(t0 + from - 0.05);
+      osc.stop(t0 + end);
+    }
+  },
   // ---- guns (B4). In the rifle's and the shotgun's manner: a body of falling noise, a crack, a thump. ----
   // The hunting rifle: a harder crack, its report rolling back off the hills, then the bolt worked.
   sniper(s) {

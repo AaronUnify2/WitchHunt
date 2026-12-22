@@ -33,6 +33,7 @@
 // 'gasStation:mutantDown', 'gasStation:note', 'gasStation:scanner',
 // 'gasStation:witch', 'gasStation:searched' { id }.
 
+import { SearchLids, lidPlace, nearLids } from '../render/SearchLids.js';
 import gasData from '../data/gasStation.json';
 import { frameToWorld, frameYaw, frameAnchor } from '../world/clearingFrame.js';
 import { nearestRoadIndex } from '../world/road.js';
@@ -95,6 +96,11 @@ export class GasStation {
     this.floorY = this.levelFloor();
     this.props = new GasStationProps(this.gc.look, this.data, this.cfg.props?.weather);
     this.props.init(scene, this.frame, this.ground, this.floorY);
+    if (scene?.add) {
+      scene.add(this.props.scannerTray.group);
+      this.lids = new SearchLids();
+      this.lids.init(scene, this.data.searches, lidPlace(this.frame, () => this.floorY));
+    }
     if (ctx.colliders) this.buildColliders(ctx.colliders);
     const at = (s) => ({ ...s, ...frameToWorld(this.frame, s.x, s.z) });
     this.points = this.data.searches.map(at);
@@ -333,6 +339,8 @@ export class GasStation {
   update(dt, input, playing, canInteract) {
     this.props?.update(dt);
     if (!this.frame) return;
+    this.lids?.update(dt, (id) => this.searched.has(id), nearLids(this.player.position, this.frame));
+    this.props?.scannerTray?.setFitted(this.done.has('scanner'));
     if (!playing) {
       this.hud.prompt = '';
       return;
@@ -350,6 +358,7 @@ export class GasStation {
     if (this.mutantState === 'dormant') this.updateDormant(l);
     if (this.mutantState === 'awake') this.updateAwake();
     this.updateWitch(dt, l);
+    this.updateLure(dt);
     this.updateBackDoor(dt, l);
     this.updateShelterTalk(l);
     if (canInteract && input) this.updateInteraction(dt, input);
@@ -825,6 +834,19 @@ export class GasStation {
     this.showWitch();
   }
 
+  // Dec 22 (the text audit; Aaron's 4f): everything's done in here and he's not been out front: no words for it, her
+  // song drifts in from the forecourt.
+  updateLure(dt) {
+    const due = !this.witchSeen && this.mutantState === 'down' && !this.progress?.has('shelterCall') && ['phone', 'scanner', 'note'].every((id) => this.done.has(id));
+    if (!due || this.cutscenes?.active || this.broadcast?.length || this.dialogue?.subtitles?.busy) return;
+    this.lureIn = (this.lureIn ?? 1.5) - dt;
+    if (this.lureIn > 0) return;
+    const l = this.gc.witch.lure;
+    this.lureIn = l.every;
+    const at = frameToWorld(this.frame, this.data.witch.x, this.data.witch.z);
+    this.combat?.sfx?.play('witchSong', { x: at.x, z: at.z, range: l.range });
+  }
+
   showWitch() {
     this.witchSeen = true;
     this.witchIn = -1;
@@ -915,6 +937,8 @@ export class GasStation {
     for (const s of this.spots) {
       if (this.done.has(s.id) && s.id !== 'safe') continue; // Session 18 (Aaron): the note's taken (read it again from the ledger)
       if (s.id === 'safe' && this.safeOpen) continue;
+      // Dec 22 (the text audit): tried once and dead, it's offered again when he's a battery for it (its clamps hang open).
+      if (s.id === 'scanner' && this.done.has('scannerTried') && (this.combat?.inventory?.batteries ?? 0) <= 0) continue;
       const d = Math.hypot(s.x - p.x, s.z - p.z);
       if (d < bestD) {
         best = { ...s, interaction: true, label: this.labelFor(s) };
@@ -926,7 +950,7 @@ export class GasStation {
 
   labelFor(s) {
     if (s.id === 'safe' && this.progress?.has('earlCombination')) return "open the safe (Earl's combination)";
-    if (s.id === 'scanner' && this.done.has('scannerTried')) return (this.combat?.inventory?.batteries ?? 0) > 0 ? "wire a battery into Earl's scanner" : "try Earl's scanner (it needs a battery)";
+    if (s.id === 'scanner' && this.done.has('scannerTried')) return "wire a battery into Earl's scanner";
     return s.label;
   }
 
@@ -954,7 +978,6 @@ export class GasStation {
     switch (s.id) {
       case 'phone':
         this.combat?.sfx.play('denied');
-        this.notify?.('Dead. Not even a dial tone.');
         if (first) {
           this.dialogue?.play('gas.phone');
           // Session 16 (Aaron): then Earl's radio in the office (unless it's already been tried).
@@ -982,8 +1005,6 @@ export class GasStation {
     if (!this.combat?.inventory?.useBattery?.()) {
       this.done.delete('scanner');
       this.combat?.sfx.play('denied');
-      // Nov 15: the toast only from the second try: the first time, Wyatt says it.
-      if (this.done.has('scannerTried')) this.notify?.("Earl's scanner: dead. He ran it off a car battery.");
       if (!this.done.has('scannerTried')) {
         this.done.add('scannerTried');
         this.dialogue?.play('gas.scanner.dead');
@@ -993,7 +1014,6 @@ export class GasStation {
     this.done.add('scanner');
     this.combat?.sfx.play('battery');
     this.combat?.sfx.play('radioStatic');
-    this.combat?.hud?.pickup?.('A battery wired into the scanner');
     // Nov 15 (the gas station's dialogue plan): the chatter as overheard radio, a few seconds of static between
     // the bits, and Ellen's word only after it ends (updateBroadcast); not four subtitles in a row.
     this.broadcast = [...this.gc.scannerLines];

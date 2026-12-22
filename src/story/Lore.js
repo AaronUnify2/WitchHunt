@@ -2,7 +2,7 @@
 // "Cutscenes": clips seen in the comms room can be rewatched on its
 // monitors).
 //  - Items (src/data/lore.json) are picked up out in the world (give())
-//    and handed in at the comms room: the ledger's Monitors page. Each
+//    and handed in as he walks into the comms room (update()). Each
 //    sets a flag lines can ask for ('lore.<id>'), and one with a clip
 //    puts it on the monitors.
 //  - The monitors keep every clip seen: trail cam sightings, and
@@ -22,7 +22,7 @@ export class Lore {
     this.items = data.items;
   }
 
-  // ctx: { dialogue, cutscenes, ledger, notify(text) }.
+  // ctx: { dialogue, cutscenes, ledger, notify(text), sfx, atDesk() (is Tom in the comms room) }.
   init(ctx) {
     Object.assign(this, ctx);
     this.byId = new Map(this.items.map((i) => [i.id, i]));
@@ -64,7 +64,7 @@ export class Lore {
     // (Nov 15: a gift's card says who it's for: no toast.)
     if (item.kind === 'gift') {
       if (!item.card) this.notify?.(`Picked up: ${item.name}. It's for ${item.for}`);
-    } else this.notify?.(item.kind === 'tape' ? `Picked up: ${item.name}. Hand it in at the comms room to keep it on the monitors` : `Picked up: ${item.name}. Hand it in at the comms room`);
+    } else if (!item.card) this.notify?.(`Picked up: ${item.name}`); // (Dec 22, the text audit: its card has just named it)
     this.bus.emit('lore:picked', { id });
     return true;
   }
@@ -78,16 +78,26 @@ export class Lore {
     return true;
   }
 
+  // Dec 22 (the text audit): walking into the comms room puts what he's found on the desk (it was a row in the ledger,
+  // and a toast to say so).
+  update() {
+    if (!this.carrying.length || !this.atDesk?.()) return;
+    const found = this.carrying.filter((id) => this.byId.get(id).kind !== 'gift');
+    if (!found.length) return;
+    for (const id of found) this.handIn(id);
+    this.sfx?.play('paper');
+  }
+
   // At the comms room: its flag is set (lines can follow up), its clip goes on the monitors.
   handIn(id) {
     const item = this.byId.get(id);
-    if (!item || !this.carrying.includes(id)) return '';
+    if (!item || !this.carrying.includes(id)) return false;
     this.carrying = this.carrying.filter((c) => c !== id);
     this.handedIn.push(id);
     this.dialogue.milestone(`lore.${id}`);
     if (item.clip) this.addClip({ cutscene: item.clip });
     this.bus.emit('lore:handedIn', { id });
-    return `Handed in: ${item.name}${item.clip ? ". It's on the monitors" : item.paper ? '. Read it again here any time' : ''}`;
+    return true;
   }
 
   // On the monitors (once each: a sighting is its own clip).
@@ -110,14 +120,12 @@ export class Lore {
     return '';
   }
 
-  // The ledger's Monitors page: hand in what you carry, rewatch the clips.
+  // The ledger's Monitors page: rewatch the clips, read the papers again.
   ledgerPage() {
     const rows = [];
-    if (this.carrying.length === 0) rows.push({ label: 'Nothing to hand in', value: 'lore items you find come here', action: null });
     for (const id of this.carrying) {
       const item = this.byId.get(id);
       if (item.kind === 'gift') rows.push({ label: `Carrying: ${item.name}`, value: `for ${item.for}`, action: null });
-      else rows.push({ label: `Hand in: ${item.name}`, value: item.kind, action: () => this.handIn(id) });
     }
     rows.push({ label: 'THE MONITORS', value: this.clips.length ? `${this.clips.length} clip${this.clips.length === 1 ? '' : 's'}` : 'nothing recorded yet', action: null });
     // Newest first.
@@ -128,7 +136,7 @@ export class Lore {
     // Session 17 (Aaron): every paper handed in, to read again.
     const papers = this.handedIn.map((id) => this.byId.get(id)).filter((it) => it?.paper);
     if (papers.length) {
-      rows.push({ label: 'THE PAPERS', value: `${papers.length} handed in`, action: null });
+      rows.push({ label: 'THE PAPERS', value: `${papers.length} found`, action: null });
       for (let i = papers.length - 1; i >= 0; i--) {
         const it = papers[i];
         rows.push({ label: `   Read: ${it.name}`, value: '', action: () => this.read(it) });

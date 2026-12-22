@@ -648,8 +648,7 @@ export class CrashedPlane {
     this.progress?.setFlag('planeGreyDown');
     this.bus.emit('plane:greyDown', { quick });
     this.sfx?.play('mothDie', g);
-    // Session 33 (Aaron): said the moment it goes down, so he searches it the first time.
-    this.notify?.(quick ? 'Quick draw!' : 'The grey is down.'); // Nov 15: short; Wyatt points at what it dropped
+    if (quick) this.notify?.('Quick draw!'); // (Dec 22, the text audit: that it's down is plain; Wyatt points at what it dropped)
     this.dialogue?.play(quick ? 'plane.quick.wyatt' : 'plane.down.wyatt');
   }
 
@@ -672,7 +671,7 @@ export class CrashedPlane {
     const dist = (q) => Math.hypot(p.x - q.x, p.z - q.z);
     if (this.state === 'down' || this.state === 'done') {
       const g = this.grey;
-      if (!this.has('planeLooted') && Math.min(dist(g), dist(this.dropSpot ?? g)) < r + 0.4) return { key: 'loot', prompt: `Hold ${X}: search the creature (it dropped something)`, busy: 'Searching…', seconds: 1.4, act: () => this.loot() };
+      if (!this.has('planeLooted') && Math.min(dist(g), dist(this.dropSpot ?? g)) < r + 0.4) return { key: 'loot', prompt: `Hold ${X}: search the creature`, busy: 'Searching…', seconds: 1.4, act: () => this.loot() };
       if (!this.has('planeLogRead') && dist(this.spot('log')) < r) return { key: 'log', prompt: `Hold ${X}: pick up the pilot's knee-board`, busy: 'Picking it up…', seconds: 0.8, act: () => this.readLog() };
       if (this.state === 'down' && this.has('planeLooted') && !this.mothmanOn && dist(this.spot('kit')) < r) return { key: 'flare', prompt: `Hold ${X}: fire the pilot's signal flare`, busy: 'Loading the flare pistol…', seconds: 1.2, act: () => this.fireFlare() };
       if (this.state === 'down' && !this.has('planeLooted') && dist(this.spot('kit')) < r) return { key: 'kit', prompt: "The pilot's survival kit: a flare pistol and three flares", act: null };

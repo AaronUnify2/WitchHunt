@@ -26,6 +26,7 @@
 //
 // Events: 'farm:call', 'farm:arrived', 'farm:moths' { killed, fled }, 'farm:mothman', 'farm:journal', 'farm:shotgun'.
 
+import { SearchLids, lidPlace, nearLids } from '../render/SearchLids.js';
 import * as THREE from 'three';
 import farmData from '../data/pruittFarm.json';
 import { clearingFrame, frameToWorld, frameAnchor } from '../world/clearingFrame.js';
@@ -137,6 +138,10 @@ export class PruittFarm {
       this.model = buildPruittFarm(this.fc, { weather: weatherFor(this.cfg.props.weather, this.fc.look.weather) });
       this.model.group.position.set(f.x, this.y, f.z);
       this.model.group.rotation.y = f.yaw;
+      if (scene?.add) {
+        this.lids = new SearchLids();
+        this.lids.init(scene, this.data.searches, lidPlace(f, () => this.y));
+      }
       // Nov 24 (Aaron: the creepiest scarecrow possible, in the kitchen garden): render/scarecrowModel.js.
       const sc = this.fc.scarecrow;
       if (sc) {
@@ -319,6 +324,7 @@ export class PruittFarm {
 
   update(dt, input, playing, canInteract) {
     if (!this.ready || this.demo?.active) return;
+    this.lids?.update(dt, (id) => this.searched.has(id), nearLids(this.player.position, this.frame));
     if (this.model) {
       const p = this.player.position;
       this.model.group.visible = Math.hypot(p.x - this.frame.x, p.z - this.frame.z) < (this.drawDistance?.() ?? 400) + this.fc.radius;
@@ -349,6 +355,7 @@ export class PruittFarm {
     }
     this.updateMoths(l);
     this.updateGlimpse(dt, l, d);
+    this.updateLure(dt, d);
     this.updatePlot();
     if (canInteract && input) this.updateInteraction(dt, input);
     else {
@@ -498,6 +505,18 @@ export class PruittFarm {
     if (!this.cutscenes?.play('farm.mothman', { onDone: () => this.glimpseDone() })) this.glimpseDone();
   }
 
+  // Dec 22 (the text audit; Aaron's 4f): the moths done and him still indoors: no words to send him out, something heavy
+  // shifts in the dead oak.
+  updateLure(dt, d) {
+    if (this.glimpse || !this.has('farmMothsDone') || this.has('mothmanGlimpsed') || d > this.fc.glimpse.within * 2) return;
+    if (this.sinceMoths != null && this.sinceMoths < (this.fc.glimpse.after ?? 0)) return;
+    if (this.cutscenes?.active || this.subtitles?.busy) return;
+    this.lureIn = (this.lureIn ?? 2) - dt;
+    if (this.lureIn > 0) return;
+    this.lureIn = this.fc.glimpse.lureEvery;
+    this.combat?.sfx?.play('frameCreak', this.spot('oakTop'));
+  }
+
   // Its wings thrown wide, the scream (the cutscene's emit).
   mantle() {
     if (!this.glimpse) return;
@@ -540,7 +559,6 @@ export class PruittFarm {
     this.generatorOn = !this.generatorOn;
     this.applyGenerator();
     this.combat?.sfx?.play(this.generatorOn ? 'battery' : 'denied', this.spot('generator'));
-    this.notify?.(this.generatorOn ? "Earl's generator coughs and catches. The lights come up" : 'The generator dies. The porch light goes out');
   }
 
   // ---- interactions ----------------------------------------------------------------------------

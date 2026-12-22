@@ -2571,7 +2571,7 @@ export const config = {
       dropSlowSeconds: 0.5, // ...for this long
       maxDropped: 20, // the oldest dropped trap goes past this
       targetRange: 60, // metres: totems and charms nearer than this can be shot
-      snare: { radius: 0.75, damage: 5, presses: 6, decay: 0.15 }, // Aaron: mash A about 2 seconds to tear free
+      snare: { radius: 0.75, damage: 5, pull: 2, minPush: 0.35, creakEvery: 0.7, decay: 0.15 }, // pull: seconds of pushing the stick to tear free (Dec 22, the text audit: it was mashing A, which had to be said); minPush: how far over it has to be
       totem: { zone: 3.5, damagePerSecond: 8, tick: 4 },
       charm: { trip: 1.6, alert: 80, witchHears: 250 }, // metres: zombies this close come; the witch hears it this far
       shapes: { totem: { radius: 0.3, height: 0.6 }, charm: { radius: 0.25, height: 1.5 } }, // hit shapes
@@ -2863,6 +2863,7 @@ export const config = {
       beepEvery: 0.55, // seconds between wails
       flashEvery: 0.4, // seconds per lamp flash
     },
+    ajar: 0.13, // Dec 22 (the text audit): a door or boot nobody's been through stands this far open (0 to 1)
     lidSeconds: 0.45, // a door, boot or bonnet swings open in this long
     colliderPiece: 1.2, // metres: each body is split into pieces this long along its length (keeps the collision grid's reach small)
     seenDistance: 40, // metres: a vehicle goes on the map once you've been this close
@@ -2943,6 +2944,9 @@ export const config = {
       // onto the yard. offsetX / offsetZ: its centre from the fence's centre. Bay 0 is the east one (nearest
       // the cabin): the quad's. Bay 1: the workbench along its back wall, the shovel leaning beside it.
       // Bay 2: empty (the ute's, one day; Sheriff's bench).
+      // Dec 22 (the text audit): on Day 1 Tom's quad stands out in the yard with its headlight on, in view from the foot of
+      // the tower (heading: degrees, the player's yaw: ahead is (-sin, -cos)), instead of words for where it is.
+      quadOut: { offsetX: 6.5, offsetZ: 11.5, heading: -35 },
       garage: { offsetX: -17, offsetZ: -5.2, bays: 3, bayWidth: 4.2, depth: 6.4, frontHeight: 3.3, backHeight: 2.6, bench: { w: 2.4, d: 0.7, h: 0.92 } },
       turretPad: { offsetX: 3, offsetZ: 17 }, // south of the cabin, east of the gate path: it sees every fence panel (at -4, 10 the cabin hid the east end; Aaron, M5)
       fenceBox: { gateOffset: 3.2, inside: 2.2 }, // metres along the fence from the gate's edge, and inside it
@@ -3415,6 +3419,7 @@ export const config = {
     bedVolume: 0.45,
     fadeSeconds: 2.5, // a bed's crossfade (day to night, in and out of the shop)
     muffledBed: 0.35, // the outside beds' level heard from inside an interior
+    sigilHush: { range: 28, level: 0.25 }, // Dec 22 (the text audit): this near a sigil standing (metres) the beds drop to this share; dug up, they come back
     cabinMuffled: 0.4, // Aaron: inside the station's cabin, outdoors comes through the walls (0.4 x muffledBed: about 14%); no calls or gusts
     // Nov 23 (Aaron, playing: the night's screams far too often): seconds between calls, by day and by night.
     calls: { day: 'dayCall', night: 'nightCall', every: [60, 150], everyNight: [150, 360], distance: [25, 60], volume: [0.35, 0.7] },
@@ -3657,7 +3662,7 @@ export const config = {
     // (outside) to the cutscene; bodyLookHeight: where the view rests on the body (m off the ground);
     // her spot (data witch.spots): one in clear sight, minDistance-maxDistance from Tom, margin round
     // what's in the way.
-    witch: { delay: 1.2, afterKill: 1.0, bodyLookHeight: 0.35, minDistance: 10, maxDistance: 34, margin: 0.3, lookHeight: 1.5, quietAfter: 6 }, // seconds after Tom's back on the forecourt; where the camera looks on her. Plan #5: quietAfter: seconds of quiet after she runs before Ellen speaks
+    witch: { lure: { every: 7, range: 60 }, delay: 1.2, afterKill: 1.0, bodyLookHeight: 0.35, minDistance: 10, maxDistance: 34, margin: 0.3, lookHeight: 1.5, quietAfter: 6 }, // seconds after Tom's back on the forecourt; where the camera looks on her. Plan #5: quietAfter: seconds of quiet after she runs before Ellen speaks
     scannerLines: ['gas.scanner.1', 'gas.scanner.1b', 'gas.scanner.1c', 'gas.scanner.2'], // Session 18: more of it, now it takes a battery (then Wyatt's gas.scanner.wyatt on its own)
     scannerGap: 2.5, scannerAfter: 4, scannerHear: 25, scannerReactWithin: 60, // (scannerHear: metres from the scanner the chatter carries) // Nov 15: seconds of static between the scanner's bits of chatter; before Ellen's word after them
     lineGap: 12, // Session 17 (Aaron: one idea at a time over the radio): seconds before a follow-up on another subject
@@ -3809,7 +3814,7 @@ export const config = {
     hintKey: 'The ledger (comms room): repair and upgrade the fence · a battery tops up the fence box',
     hintSeconds: 9,
   },
-  witchEscape: { text: 'ESCAPE THE WITCH', range: 45, goneAfter: 6, cooldown: 90, quadRange: 70, outpostRange: 180 },
+  witchEscape: { range: 45, goneAfter: 6, cooldown: 90, quadRange: 70, outpostRange: 180 },
 
   // The overrun military outpost (Session 17, M9.4; encounters/Outpost.js,
   // data/outpost.json, render/OutpostProps.js; DESIGN.md "Overrun military
@@ -4124,7 +4129,7 @@ export const config = {
     mountSeconds: 0.6,
     dismountSeconds: 0.5,
     dismountSpeed: 1.5, // m/s: slow down to get off
-    tellControls: 2, // Dec 22: the controls are spelled out the first times he gets on, then not
+    tellControls: 1, // Dec 22: the controls are spelled out the first time he gets on (till he's moving), then not
     // Dec 22: at full speed the view opens to fov x its own and leans `lean` radians into a full turn; a puff of dirt
     // off a back wheel every dustEvery seconds (oftener the faster) from dustFrom m/s.
     feel: { fov: 1.12, lean: 0.045, ease: 4, dustFrom: 4.5, dustEvery: 0.09 },
@@ -4186,15 +4191,16 @@ export const config = {
   alienShield: {
     color: 0x5fd8ff, // the grey's own orb, a little greener
     // fillSeconds: of driving (over minSpeed m/s), empty to full.
-    battery: { capacity: 100, fillSeconds: 40, minSpeed: 3 },
+    // cells: how many the gauge shows it as. (Aaron, Dec 22: "triple the usage": everything below takes a third of what it did.)
+    battery: { capacity: 100, cells: 5, fillSeconds: 40, minSpeed: 3 },
     // lastsSeconds: up and untouched, full to empty. perDamage: battery for each point of damage it stops.
     // least: battery it takes to put it up.
-    shield: { lastsSeconds: 30, perDamage: 1, least: 5, flashSeconds: 0.45, burstShake: 1.4, hitShake: 0.35 },
-    // cost: battery (five to a full one). stick: how far forward the stick must be. shieldFor: seconds the shield stays
+    shield: { lastsSeconds: 90, perDamage: 1 / 3, least: 2, flashSeconds: 0.45, burstShake: 1.4, hitShake: 0.35 },
+    // cost: battery (fifteen to a full one). stick: how far forward the stick must be. shieldFor: seconds the shield stays
     // up after. noise: metres. damage: the dead (mutantScale of it to a mutant; other: the witch, a grey, a beetle and
     // the rest). reach: metres round him, past the target's own radius; height: how far up it reaches. reel: seconds the
     // witch is thrown off. stoppedBy: anything big at least this wide (m) stops him, if it lives.
-    flit: { cost: 20, metres: 9, seconds: 0.32, rest: 0.25, stick: 0.5, shieldFor: 1.5, noise: 45, damage: 150, mutantScale: 0.4, other: 60, reach: 0.75, height: 1.9, stagger: 0.8, knockback: 7, reel: 1.2, stoppedBy: 0.3, shake: 0.35, hitShake: 0.5, bumpShake: 0.9, puff: 18, fov: 1.14 },
+    flit: { cost: 6.6, metres: 9, seconds: 0.32, rest: 0.25, stick: 0.5, shieldFor: 1.5, noise: 45, damage: 150, mutantScale: 0.4, other: 60, reach: 0.75, height: 1.9, stagger: 0.8, knockback: 7, reel: 1.2, stoppedBy: 0.3, shake: 0.35, hitShake: 0.5, bumpShake: 0.9, puff: 18, fov: 1.14 },
   },
 
   // ---- Experimental vehicles (debug menu only: "Experimental vehicles") ----
@@ -4849,6 +4855,7 @@ export const config = {
   cutscenes: {
     fov: 60, // a cutscene camera's field of view unless a key sets one
     skipAfter: 0.5, // seconds before A / Enter can skip (so a held button doesn't)
+    skipShows: 3, // seconds the words for it stay up (and again when a button's touched)
     lineGrace: 6, // seconds a cutscene waits past its end for its lines to finish
     dateText: 'OCT 2003', // the date on the camera feeds (#151: 2003)
     // Session 19 (style pass 2): the sweeps' grade eases in and out over this many seconds; a reveal's jolt
@@ -6729,7 +6736,7 @@ export const config = {
     // dayLeft seconds before dusk (where the call used to come), so he reaches the farm near dusk as before.
     clock: { dayLeft: 70, holdBeforeDusk: 14, holdMax: 300, afterPile: 20, raceRate: 10 },
     moths: { count: 14, wakeAt: 8, scatterBeyond: 17 },
-    glimpse: { within: 40, after: 0.5, max: 8, light: 14, lightIn: 0.7, lightColor: 0x9db4e0, lightReach: 22 }, // light: the cold light that comes up on him for it (Aaron, Nov 14: hard to see in the dark)
+    glimpse: { within: 40, after: 0.5, lureEvery: 6, max: 8, light: 14, lightIn: 0.7, lightColor: 0x9db4e0, lightReach: 22 }, // light: the cold light that comes up on him for it (Aaron, Nov 14: hard to see in the dark)
     plot: { near: 30, moths: 0 }, // Aaron (Nov 14): three fewer (it was 8); Nov 25: none (the Hanged are the plot's fight: "the moths make the hanged scene feel a bit busy")
     // Nov 24 (Aaron: "there's a veggie garden in the backyard. I will award you points for decorating with the creepiest
     // scarecrow possible"): render/scarecrowModel.js. at / yaw: in the farm model's own (mirrored) coordinates, at

@@ -352,7 +352,7 @@ The greys' own, in Tom's hands (`combat/AlienShield.js`, `config.alienShield`). 
 
 ### Vehicles Tom drives
 
-**The quad bike** (built, Session 15b; Aaron: "too much walking and running"). **Round 2: it's Tom's own, in the station's garage from the start** (it was Earl's, behind the gas station by the stockroom's back door, pointed out by Wyatt after the witch sighting).
+**The quad bike** (built, Session 15b; Aaron: "too much walking and running"). **It's Tom's own, out in the station's yard between the tower and the gate, its headlight on through Day 1 till he rides it (Dec 22; Round 2 had it in the garage)** (it was Earl's, behind the gas station by the stockroom's back door, pointed out by Wyatt after the witch sighting).
 
 - Hold X to get on (and, slowed right down, off). Left stick: gas, brake then reverse, steer (tighter slow). About 47 km/h on pathways, a third of that in the brush; trunks and walls stop it with a jolt; ridden into the dead at speed it knocks them down.
 - **No shooting from the saddle** (the gun's slung). Its engine draws the dead every 1.5 s, and **the witch is 1.6x faster while Tom rides**.
@@ -866,7 +866,7 @@ A fully 3D, agile folk-horror witch. She roams at night planting sigils, and fle
 
 In the early game Tom can run from her: she gives up a fight once he's 50 m from where it started (140 m once he's crossed the cordon; never in the final battle), then leaves him be for 40 s unless he hits her (`config.witch.pursuit`).
 
-**Escape the witch** (Session 17, `story/WitchEscape.js`): until the cordon's crossed, while she attacks Tom close by, ESCAPE THE WITCH stands on the screen, Ellen tells him to get away (at the outpost: leave the checkpoint and come back), Wyatt says to take the quad if it's near, and Wyatt says when she's gone. The outpost holds its beats meanwhile. You can't fight her properly this early.
+**Escape the witch** (Session 17, `story/WitchEscape.js`): until the cordon's crossed, while she attacks Tom close by, Ellen tells him to get away (at the outpost: leave the checkpoint and come back), Wyatt says to take the quad if it's near, and Wyatt says when she's gone. The outpost holds its beats meanwhile. You can't fight her this early: **since Dec 22 (the text audit) nothing Tom has harms her before the cordon's crossed**: no health bar, no flinch, and any hit brings her straight at him (a shot still breaks a ritual). It says run without a word on screen.
 
 ### Wounds and recovery
 
@@ -876,7 +876,7 @@ In the early game Tom can run from her: she gives up a fight once he's 50 m from
 ### Traps
 
 - Dropped while fleeing and placed around the hut approach. Denser closer to the hut, so they act as breadcrumbs.
-- Snare (roots the player: mash A for about 2 seconds to break free, Aaron M7), hex totem (damage zone), alarm charm (calls nearby zombies).
+- Snare (roots the player: push the stick, any way, for about 2 seconds to tear free: Dec 22, it was mash A), hex totem (damage zone), alarm charm (calls nearby zombies).
 
 ### Two ways to fight her
 
@@ -1970,7 +1970,7 @@ The family run the station's radio and trail-camera network, so they stay part o
 - Each item is handed in at the comms room and unlocks family lines.
 - **Papers in close-up** (Session 16, `ui/PaperNote.js`, `data/papers.json`): a note, a ruled diary, a typed report or a manifest read over a darkened view (the world and the clock wait), pages turned on the D-pad, taken with A on the last page. Handed in, they're listed under THE PAPERS on the ledger's Monitors page to read again.
 - **Tapes and feeds** (Session 16, `story/WatchQueue.js`): the campers' camcorder, camera six's feed and Earl's tapes wait under the hint slot ("D-pad down: play the camcorder") and play when Tom presses it.
-- **As built (M8):** `src/data/lore.json` lists each item by name and where it's found (the texts are written with Aaron in each encounter's session, which also places the pickup). Items are handed in on the ledger's **Monitors** page. Each sets the flag `lore.<id>`, and one with a clip puts it on the monitors. The monitors keep every clip seen (trail cam sightings, and cutscenes marked `rewatch`) to watch again.
+- **As built (M8):** `src/data/lore.json` lists each item by name and where it's found (the texts are written with Aaron in each encounter's session, which also places the pickup). Items are handed in **by walking into the comms room** (Dec 22; it was a row on the ledger's Monitors page). Each sets the flag `lore.<id>`, and one with a clip puts it on the monitors. The monitors keep every clip seen (trail cam sightings, and cutscenes marked `rewatch`) to watch again.
 
 ### The classified documents
 
@@ -2189,7 +2189,7 @@ Console style (mockup: the "Witch Hunt HUD" design canvas). Nothing in boxed pan
 - Prompts always show the controller glyph (A green, B red, X blue, Y yellow), or the key when keyboard is in use.
 - The pause screen shows the three-prize checklist, documents found and the full map.
 
-**As built (a placeholder until Session 49):** bottom left, health (10 segments), three armour bars, the HIDDEN eye; bottom right, the weapon's name, ammo, the reload bar, kits, scrap, batteries, flares and charges in text; centre, the crosshair, the hit marker and interaction prompts with a hold bar (the button named in text); the round minimap top right with the objective star; the station-under-attack banner and the witch's boss bar when they apply; a pickup feed; **three message slots** (toasts, control hints under them, and the red alert slot: ESCAPE THE WITCH); subtitles at the bottom centre; the dusk forecast panel. **Nov 23, 2026 (Aaron):** **a new objective pops up top left** (`ui/ObjectiveBanner.js`, `config.objectiveBanner`): NEW OBJECTIVE and the text (the map's NEXT line), sliding in, up as long as it takes to read (3-9 s), then collapsing away; it waits out cutscenes, papers, cards and menus, and a newer one replaces it. **Not built:** the clock and zombie-level pips, the pixel font, glyphs, the D-pad legend, the pause screen. **While riding an experimental vehicle** its own HUD takes over (the ute's gear plate or the gun's heat ring, the alien quad's neon reticle, cells and boost, the dozer's blade, trail and winch), and the crosshair and gun panel hide.
+**As built (a placeholder until Session 49):** bottom left, health (10 segments), three armour bars, the eye; bottom right, the weapon's name (for two seconds when he changes guns, Dec 22), ammo, the reload bar, kits, scrap, batteries, flares and charges in text; centre, the crosshair, the hit marker and interaction prompts with a hold bar (the button named in text); the round minimap top right with the objective star; the station-under-attack banner and the witch's boss bar when they apply; a pickup feed; **two message slots** (toasts, and control hints under them, each gone the moment he's done what it says); subtitles at the bottom centre; the dusk forecast panel. **Nov 23, 2026 (Aaron):** **a new objective pops up top left** (`ui/ObjectiveBanner.js`, `config.objectiveBanner`): NEW OBJECTIVE and the text (the map's NEXT line), sliding in, up as long as it takes to read (3-9 s), then collapsing away; it waits out cutscenes, papers, cards and menus, and a newer one replaces it. **Not built:** the clock and zombie-level pips, the pixel font, glyphs, the D-pad legend, the pause screen. **While riding an experimental vehicle** its own HUD takes over (the ute's gear plate or the gun's heat ring, the alien quad's neon reticle, cells and boost, the dozer's blade, trail and winch), and the crosshair and gun panel hide.
 
 ## Art style and rendering
 

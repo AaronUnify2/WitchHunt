@@ -656,7 +656,7 @@ export class CampsiteProps {
 
   update(dt, coolerOpen) {
     if (this.lid) {
-      const want = coolerOpen ? -1.9 : 0;
+      const want = coolerOpen ? -1.9 : -0.3; // Dec 22 (the text audit): a little open till it's been searched
       this.lid.rotation.x += (want - this.lid.rotation.x) * Math.min(1, dt * 6);
     }
     if (!this.smokeGroup.visible) return;

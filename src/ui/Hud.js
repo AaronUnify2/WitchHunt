@@ -5,7 +5,7 @@
 // M4: the dig prompt and its progress bar under the crosshair, and a short
 // feed of what you just picked up.
 // M6: the station-under-attack banner top centre, with an arrow home, and
-// a placeholder stealth eye ("HIDDEN") over the health bar.
+// the stealth eye over the health bar.
 
 const ARMOUR_TYPES = ['ballistic', 'energy', 'nature'];
 
@@ -31,6 +31,11 @@ export function crosshairGap(weapon, fov, height, cfg) {
   if (weapon.kind !== 'hitscan') return cfg.gap;
   const half = Math.tan((weapon.spreadDegrees * Math.PI) / 180) / Math.tan((fov * Math.PI) / 360);
   return Math.round(Math.max(cfg.gap, Math.min(cfg.maxGap, (half * height) / 2)));
+}
+
+// 'Searching…': a prompt for something he's already doing (pure).
+export function underWay(prompt) {
+  return prompt.endsWith('…');
 }
 
 export class Hud {
@@ -62,7 +67,6 @@ export class Hud {
           <svg class="hud-eye-hidden" viewBox="0 0 32 18" aria-hidden="true"><path d="M3 7 Q16 17 29 7"/><path d="M8 11.5 L6 15 M16 13 L16 17 M24 11.5 L26 15"/></svg>
           <svg class="hud-eye-wary" viewBox="0 0 32 18" aria-hidden="true"><path d="M3 9 Q16 4 29 9 Q16 16 3 9 Z"/><circle cx="16" cy="9.6" r="2.6"/></svg>
           <svg class="hud-eye-seen" viewBox="0 0 32 18" aria-hidden="true"><path d="M2 9 Q16 -5 30 9 Q16 23 2 9 Z"/><circle cx="16" cy="9" r="4.6"/></svg>
-          <span>HIDDEN</span>
         </div>
         <div class="hud-heal">+</div>
         <div class="hud-health">${segments}</div>
@@ -157,17 +161,17 @@ export class Hud {
     if (from) this.hurtFrom = { x: from.x, z: from.z, t: h.arcSeconds };
   }
 
-  // Dec 22: the alien shield: its battery (a piece for each flit it holds, only while he has it), and the shield seen
+  // Dec 22: the alien shield: its battery (in cells, only while he has it), and the shield seen
   // from inside: its lattice at the edges of the view, bright where something's just hit it.
   // s: AlienShield.view, or null.
   updateShield(s, view) {
-    this.set('battery', s ? s.flits : 0, (n) => {
+    this.set('battery', s ? s.cells : 0, (n) => {
       this.batteryEl.innerHTML = '<i><span></span></i>'.repeat(n);
       this.batteryEls = [...this.batteryEl.querySelectorAll('span')];
       this.last.batteryAt = undefined;
     });
     if (s) {
-      this.set('batteryAt', Math.round(s.charge * 100), () => this.batteryEls.forEach((el, i) => (el.style.width = `${Math.round(Math.max(0, Math.min(1, s.charge * s.flits - i)) * 100)}%`)));
+      this.set('batteryAt', Math.round(s.charge * 100), () => this.batteryEls.forEach((el, i) => (el.style.width = `${Math.round(Math.max(0, Math.min(1, s.charge * s.cells - i)) * 100)}%`)));
       this.set('batteryLow', !s.ready, (low) => this.batteryEl.classList.toggle('low', low));
     }
     const flash = s?.flash ?? 0;
@@ -319,7 +323,13 @@ export class Hud {
 
     const w = s.weapons;
     const st = w.state;
-    this.set('weapon', w.weapon.name, (name) => (this.weaponNameEl.textContent = name));
+    // Dec 22 (the text audit): what he's just brought to hand, then it fades (style.css): the gun's in his hands.
+    this.set('weapon', w.weapon.name, (name) => {
+      this.weaponNameEl.textContent = name;
+      this.weaponNameEl.classList.remove('told');
+      void this.weaponNameEl.offsetWidth; // start it over
+      this.weaponNameEl.classList.add('told');
+    });
     // Session 20: the ammo type, when it's not the gun's own (a purple shell for alien).
     const typeDef = st.usesAmmo ? w.cfg.ammoTypes?.[st.loaded] : null;
     const chosenDef = st.usesAmmo && st.chosen !== st.loaded ? w.cfg.ammoTypes?.[st.chosen] : null;
@@ -361,7 +371,8 @@ export class Hud {
     if (w.choosing) prompt = `Release ${pad ? 'B' : 'R'}: load ${w.ammoName(w.choosing) ?? 'normal rounds'}`; // Session 20
     // Dec 22: hurt and carrying something for it.
     if (!prompt && s.health.value <= this.cfg.lowHealth && !s.health.healing && inv.healing > 0 && s.health.value > 0) prompt = `${pad ? 'D-pad →' : 'H'}: heal`;
-    if (s.dig?.prompt) prompt = s.dig.prompt;
+    // Dec 22 (the text audit): a hold under way (its words end in …): the bar says it.
+    if (s.dig?.prompt) prompt = underWay(s.dig.prompt) ? '' : s.dig.prompt;
     this.set('prompt', prompt, (text) => (this.promptEl.textContent = text));
     const dig = s.dig?.prompt ? s.dig.progress : 0;
     this.set('digging', dig > 0, (on) => this.digEl.classList.toggle('on', on));

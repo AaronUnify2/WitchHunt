@@ -123,8 +123,7 @@ describe('round 3: the generator at the tower, the outpost on the map', async ()
     const s = objectivesFor(fake());
     expect(s.id).toBe('outpostFight');
     expect(s.ats.length).toBe(4);
-    expect(s.text).toMatch(/floodlights/);
-    expect(s.text).toMatch(/machine gun/);
+    expect(s.text).toBe('Clear the outpost.'); // Dec 22 (the text audit): the rest is stars on the map
   });
   it('done jobs drop off the list', () => {
     const s = objectivesFor(fake({ op: { floodsOn: true, turret: { state: 'live' }, roundsTaken: true } }));

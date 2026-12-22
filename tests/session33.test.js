@@ -363,7 +363,7 @@ describe('what the grey dropped', () => {
     r.player.position.z = r.pl.dropSpot.z + 1.2;
     const pick = r.pl.pick('X');
     expect(pick.key).toBe('loot');
-    expect(pick.prompt).toBe('Hold X: search the creature (it dropped something)');
+    expect(pick.prompt).toBe('Hold X: search the creature');
     pick.act();
     expect(r.set.has('planeCellTaken')).toBe(true);
     r.tick(0.1);
@@ -466,7 +466,7 @@ describe('Ellen asks for the power cell after the reunion (#659)', () => {
   it('at the plane the goal is to search the creature until it’s done', () => {
     const g = goal(['gasStationVisited', 'crossedCordon', 'planeGreyDown']);
     expect(g.id).toBe('planeLoot');
-    expect(g.text).toBe('Search the creature. It dropped something.');
+    expect(g.text).toBe('Search the creature.');
   });
 });
 

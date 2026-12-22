@@ -155,6 +155,7 @@ export class VehicleRenderer {
     const data = this.data;
     const looks = this.cfg.looks;
     this.colours = Object.fromEntries(Object.entries(data.colours).map(([k, v]) => [k, new THREE.Color(v)]));
+    this.colours.alarm ??= new THREE.Color(0xff5a18);
     // Each type's lids, with the passenger door made from the driver's.
     this.lids = {};
     for (const [id, t] of Object.entries(data.types)) this.lids[id] = { ...t.lids, door2: mirrorLid(t.lids.door) };
@@ -210,7 +211,7 @@ export class VehicleRenderer {
         solids += (model ? 0 : 1 + (lid.extra?.length ?? 0)) + (lid.hollow ? 1 : 0);
       }
       solids += 2 + 1; // the battery (body and top), the engine bay
-      lamps += t.lamps.length;
+      lamps += t.lamps.length + 1; // and the alarm's light, under the hood
     }
     this.box = new THREE.BoxGeometry(1, 1, 1);
     this.wedgeGeometry = makeWedge();
@@ -327,6 +328,9 @@ export class VehicleRenderer {
         this.lamp.setColorAt(li++, this.colours[lamp[6]]);
         look.lampKeys.push(lamp[6]);
       }
+      look.hoodLamp = li;
+      this.lamp.setMatrixAt(li, this.hidden);
+      this.lamp.setColorAt(li++, this.colours.alarm);
       look.lampsOn = false;
       look.to = { si, di, wi, li }; // its instances run from look.from to here, in each mesh (move())
       this.refresh(v);
@@ -546,6 +550,12 @@ export class VehicleRenderer {
     look.lampsOn = on;
     look.lampKeys.forEach((key, k) => this.lamp.setColorAt(look.lampAt + k, this.colours[on ? `${key}On` : key] ?? this.colours[key]));
     this.lamp.instanceColor.needsUpdate = true;
+    // Dec 22 (the text audit): the alarm's: by the battery, under the open hood.
+    if (on && v.hasBattery) {
+      const [x, y, z] = this.data.types[v.type].batteryAt;
+      this.setBox(this.lamp, look.hoodLamp, look.base, [0.16, 0.1, 0.16, x - Math.sign(x) * 0.3, y + 0.16, z]);
+    } else this.lamp.setMatrixAt(look.hoodLamp, this.hidden);
+    this.lamp.instanceMatrix.needsUpdate = true;
   }
 
   dispose() {

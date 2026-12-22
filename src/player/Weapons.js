@@ -380,7 +380,7 @@ export class Weapons {
     for (const [zombie, e] of this.pelletHits) {
       const scaled = { id: this.id, stagger: w.stagger, knockback: w.knockback * e.pellets, helmetPierce: Boolean(w.helmetPierce) }; // id: the witch backs off from the shotgun
       const killed = this.applyHit(zombie, e.damage, e.part, scaled, e, eye);
-      this.bus.emit('weapon:hit', { killed, part: e.part, melee: false });
+      if (!zombie.shrugs) this.bus.emit('weapon:hit', { killed, part: e.part, melee: false });
     }
   }
 
@@ -437,7 +437,7 @@ export class Weapons {
       const quiet = this.takeDowns.has(target) && canTakeDown(this.eye, target, { ...this.stealth, behindDegrees: 110 }); // (it may have shifted since the swing began)
       const part = quiet || meleeFromBehind(this.eye, target) ? 'weak' : 'body';
       const killed = quiet ? this.takeDown(target, w, at) : this.applyHit(target, w.damage * scale * partMultiplier(target, part, 1), part, w, at, this.eye);
-      this.bus.emit('weapon:hit', { killed, part, melee: true, id: this.id, x: target.x, z: target.z, first: scale === 1 });
+      if (!target.shrugs) this.bus.emit('weapon:hit', { killed, part, melee: true, id: this.id, x: target.x, z: target.z, first: scale === 1 });
       scale *= w.cleaveKeep ?? 1;
     }
     this.takeDowns.clear();
@@ -628,21 +628,29 @@ export class Weapons {
 
   // The weapon a kind brings out: the one last held of it, else the first
   // of it Tom carries (null: none of that kind).
-  pickOf(kind) {
+  // able(id): only the ones it says yes to.
+  pickOf(kind, able = () => true) {
     const k = this.cfg.rotation.find((x) => x.id === kind);
     const last = this.picks[kind];
-    if (last && this.order.includes(last)) return last;
-    return k.weapons.find((id) => this.order.includes(id)) ?? null;
+    if (last && this.order.includes(last) && able(last)) return last;
+    return k.weapons.find((id) => this.order.includes(id) && able(id)) ?? null;
   }
 
-  // RB / LB: on to the next (dir 1) or previous (-1) kind Tom carries anything of.
+  // Dec 22 (the text audit): anything left to fire in it? (Yes, for what doesn't take ammo.)
+  hasRounds(id) {
+    const s = this.states[id];
+    return !s?.usesAmmo || s.mag > 0 || Object.values(s.typePools).some((p) => p.rounds > 0);
+  }
+
+  // RB / LB: on to the next (dir 1) or previous (-1) kind Tom carries anything of. Dec 22 (the text audit): a gun
+  // with nothing to fire is passed over (the weapon cross still has it).
   rotate(dir) {
     const kinds = this.cfg.rotation ?? [];
     if (!kinds.length) return this.select(this.index + dir);
     const here = kinds.findIndex((k) => k.id === this.kindOf(this.id));
     for (let step = 1; step <= kinds.length; step++) {
       const i = (((here < 0 ? (dir > 0 ? -1 : 0) : here) + dir * step) % kinds.length + kinds.length) % kinds.length;
-      const id = this.pickOf(kinds[i].id);
+      const id = this.pickOf(kinds[i].id, (w) => this.hasRounds(w));
       if (id && id !== this.id) return this.selectId(id);
     }
     return false;

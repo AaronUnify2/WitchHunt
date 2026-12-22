@@ -1146,6 +1146,23 @@ The 23 Day 1 lines are yours from DESIGN.md. Six **draft nudge lines** are mine,
 - [ ] **Taking over:** no fade: she stays in her chair, the kids by the wall, the alert on the monitors. Any jolt?
 - [ ] **Skip** at either scene: nothing missed, nobody out of place.
 
+## Round 134 (Dec 22: the text audit's picks, and the shield; New Run)
+
+All five of your picks from docs/TEXT_AUDIT.md, and three times the shield and flit.
+
+**Say what's missing.** Any moment you didn't know what to do is worth more to me than anything on this list.
+- [ ] **The first ten minutes:** down from the tower, is the quad with its headlight on enough to find it?
+- [ ] **Drawers, boxes and car doors a little open:** do you see what can be searched? They're left wide open after.
+- [ ] **The battery trays** (Earl's scanner, the outpost's gun and floodlights): do the red and black clamps say "battery" without a word?
+- [ ] **Stakes and two post holes** outside the fence: do you see a barricade could go there?
+- [ ] **A car alarm:** the hood jumps open. Do you know to pull the battery?
+- [ ] **The witch before the checkpoint:** shoot her. She takes no harm and comes straight at you. Do you run?
+- [ ] **Her snare:** push the stick, any way, about two seconds.
+- [ ] **A sigil:** it's quieter near one; dig it up and the crickets start. (Nobody has heard them yet.)
+- [ ] **What you found** goes on the desk as you walk into the comms room.
+- [ ] **RB** passes a gun with no ammunition; the weapon cross still has it.
+- [ ] **The shield and flit:** 90 seconds of shield, or 15 flits, from a full battery. Enough now? Too much?
+
 ## Round 133 (Dec 22: Tom's hands)
 
 - [ ] **Every gun, the shovel, the maul and the saw:** do his hands look the right size and sit right? Say which weapon if not, and which hand.

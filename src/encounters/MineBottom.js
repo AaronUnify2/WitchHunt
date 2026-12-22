@@ -267,7 +267,7 @@ export class MineBottom {
     this.lore?.give('foremanLog');
     const device = this.ride.device;
     const read = () => this.paper?.open('foremanLog', { device, take: true });
-    if (!this.card?.show('foremanLog', { read, keep: () => this.ride.notify?.('Hand it in at home and read it from the ledger') }, device)) read();
+    if (!this.card?.show('foremanLog', { read, keep: () => {} }, device)) read();
   }
 
   takeSticks() {

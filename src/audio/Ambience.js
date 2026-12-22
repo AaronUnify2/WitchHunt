@@ -32,13 +32,13 @@ export class Ambience {
   }
 
   // Each frame. state: { running, night (0..1), inShop, muffled (0..1), quiet (a footage cutscene),
-  // listener: { x, z, yaw } }.
+  // hushed (by a sigil), listener: { x, z, yaw } }.
   update(dt, state) {
     if (!this.cfg.enabled || !this.sfx.ready) return;
     const live = state.running && !state.quiet;
     const outside = live && !state.inShop ? state.muffled ?? 1 : 0;
     const outsideLevel = outside < 1 ? outside * this.cfg.muffledBed : 1;
-    const level = live ? this.cfg.bedVolume : 0;
+    const level = live ? this.cfg.bedVolume * (state.hushed && !state.inShop ? this.cfg.sigilHush.level : 1) : 0;
     this.setBed('day', level * (state.inShop ? 0 : outsideLevel) * (1 - state.night));
     this.setBed('night', level * (state.inShop ? 0 : outsideLevel) * state.night);
     this.setBed('shop', level * (state.inShop && live ? 1 : 0));
@@ -105,13 +105,14 @@ export class Ambience {
 }
 
 // The state from the game, each frame (kept apart from the class for the tests).
-export function ambienceState({ running, clock, inShop, muffled, cutscene, quietStyles, listener, radio }) {
+export function ambienceState({ running, clock, inShop, muffled, cutscene, quietStyles, listener, radio, hushed }) {
   return {
     running,
     night: clock ? nightness(clock.phase, clock.phaseProgress) : 0,
     inShop: Boolean(inShop),
     muffled: muffled ?? 1,
     radio: Boolean(radio),
+    hushed: Boolean(hushed), // Dec 22: by a sigil: nothing sings
     quiet: Boolean(cutscene && quietStyles.includes(cutscene.data?.style)),
     listener,
   };

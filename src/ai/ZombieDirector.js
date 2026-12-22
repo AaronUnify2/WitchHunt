@@ -302,13 +302,12 @@ export class ZombieDirector {
   // Dig a sigil up: it's gone, the level drops at once, and its zombies
   // carry on as strays.
   dig(sigil) {
-    const before = this.effectiveLevel;
     this.remove(sigil);
     this.combat.sfx.play('cleanse');
+    // Dec 22 (the text audit): no words: the glow goes out of the ground, and the crickets start up again
+    // (near a sigil standing the background's hushed: config.ambience.sigilHush).
+    this.combat.sfx.play('crickets', sigil);
     this.bus.emit('sigil:dug', { sigil });
-    const after = this.effectiveLevel;
-    const change = this.levelOverride !== null ? ' (level fixed by debug)' : before !== after ? `: zombie level ${before} → ${after}` : '';
-    this.notify(`Sigil dug up. The land is cleansed${change}`);
   }
 
   remove(sigil) {

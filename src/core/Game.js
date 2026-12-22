@@ -563,7 +563,7 @@ export class Game {
     });
     // Lore hand-ins and the monitors: the ledger's Monitors page.
     this.lore = new Lore(this.cfg, this.bus);
-    this.lore.init({ dialogue: this.dialogue, cutscenes: this.cutscenes, ledger: this.station.ledger, notify: (text) => this.toast.show(text) });
+    this.lore.init({ dialogue: this.dialogue, cutscenes: this.cutscenes, ledger: this.station.ledger, notify: (text) => this.toast.show(text), sfx: this.combat.sfx, atDesk: () => !this.player.platform && zoneOf(this.station.layout, this.player.position.x, this.player.position.z) === 3 });
     this.station.pageSources.push(() => [this.lore.ledgerPage()]);
   }
 
@@ -596,6 +596,7 @@ export class Game {
       player: this.player,
       progress: this.progress,
       notify: (text) => this.toast.show(text),
+      sfx: this.combat.sfx,
     });
   }
 
@@ -642,7 +643,8 @@ export class Game {
     // Session 15b (M9.3 pass 3): Earl's quad bike, behind the gas station.
     this.quad = new Quad(this.cfg, this.bus);
     // Round 2 (Aaron): Tom's own quad, in the station's garage from the start (bay 0).
-    this.quad.init({ scene: this.scene, ground: this.world.ground, colliders: this.colliders, player: this.player, combat: this.combat, frame: this.gasStation.frame, homeSpot: this.station.layout.garage?.bays[0] ?? null, progress: this.progress, notify: (text) => this.toast.show(text) });
+    this.quad.init({ scene: this.scene, ground: this.world.ground, colliders: this.colliders, player: this.player, combat: this.combat, frame: this.gasStation.frame, homeSpot: this.station.layout.quadOut ?? this.station.layout.garage?.bays[0] ?? null, progress: this.progress, notify: (text) => this.toast.show(text), hint: (pad, key, done) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds, done) });
+    this.quad.waits = () => !this.demo.active && this.clock.day === 1 && this.clock.phase === 'day'; // its headlight on till he's ridden it
     this.combat.hud.hold = () => this.messagesHeld(); // Nov 15: pickup lines wait under a card, a paper or a cutscene
     this.combat.promptSources.push(this.quad.hud);
     // Nov 15 (Aaron: he kept forgetting the shovel): it rides on the quad's rear rack, and getting on the quad
@@ -682,7 +684,7 @@ export class Game {
     // Session 17 (M9.4): the overrun military outpost.
     this.outpost = new Outpost(this.cfg, this.bus);
     this.outpost.init(this.scene, {
-      hint: (pad, key) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds), // Session 17: the scope's hint
+      hint: (pad, key, done) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds, done), // Session 17: the scope's hint
       world: this.world,
       player: this.player,
       combat: this.combat,
@@ -703,7 +705,8 @@ export class Game {
     this.station.blockers.push(this.outpost.hud);
     // Session 17 (Aaron): you can't fight the witch yet: escape her (and the outpost waits while she's on you).
     this.witchEscape = new WitchEscape(this.cfg, this.bus);
-    this.witchEscape.init({ witch: this.witch, player: this.player, progress: this.progress, dialogue: this.dialogue, alert: this.alert, quad: this.quad, outpost: this.outpost });
+    this.witchEscape.init({ witch: this.witch, player: this.player, progress: this.progress, dialogue: this.dialogue, quad: this.quad, outpost: this.outpost });
+    this.witch.unhurt = () => !this.demo.active && this.witchEscape.early; // Dec 22 (the text audit): bullets don't stop her before the checkpoint
     this.outpost.witchBusy = () => this.witchEscape.engaged;
     this.outpost.mothsAbout = () => Boolean(this.moths?.active && !this.moths.leaving); // Nov 15: the call waits out a fight with them
     this.outpost.witch = this.witch; // Plan #18: her pass through the cleared outpost at nightfall
@@ -743,7 +746,7 @@ export class Game {
       drawDistance: () => this.drawDistance,
       notify: (text) => this.toast.show(text),
       // Session 15b: a control prompt in the device's own buttons.
-      hint: (pad, key) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds),
+      hint: (pad, key, done) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds, done),
       flashlight: this.flashlight,
       save: () => this.autosave(),
     });
@@ -1284,7 +1287,7 @@ export class Game {
     this.bus.on('map:refused', ({ text }) => this.toast.show(text)); // Session 33: no map in the place beyond or the mine
     const words = (text) => buttonWords(text, this.input.activeDevice); // Dec 22: button names in what's in his hands
     this.mapUi.screen.words = words;
-    // Dec 22: one column at the top for the alarm, the news, hints and the alert: they stood on each other.
+    // Dec 22: one column at the top for the alarm, the news and hints: they stood on each other.
     this.topStack = document.createElement('div');
     this.topStack.className = 'top-stack';
     root.appendChild(this.topStack);
@@ -1298,10 +1301,6 @@ export class Game {
     this.hints = new Toast(cfg.ui);
     this.hints.init(this.topStack);
     this.hints.el.className = 'toast hint hidden';
-    // Session 17 (Aaron): ESCAPE THE WITCH, early in the run (story/WitchEscape.js).
-    this.alert = new Toast(cfg.ui);
-    this.alert.init(this.topStack);
-    this.alert.el.className = 'toast alert hidden';
     this.overlay = new DebugOverlay(cfg.debug, this);
     this.overlay.init(root);
     this.debugMenu = new DebugMenu(cfg.debug.menu, this.input, this.bus);
@@ -2565,7 +2564,6 @@ export class Game {
     this.toast.update(dt, this.messagesHeld()); // Nov 15: not under a card, a paper or a cutscene
     const onMap = this.mapUi.isOpen; // (they're out of sight under it: they wait)
     if (!this.cutscenes.active && !held && !onMap) this.hints.update(dt);
-    if (!held && !onMap) this.alert.update(dt);
     this.demo.update(dt, running && !held && !this.debugMenu.isOpen && !this.mapUi.isOpen && this.combat.alive);
     if (this.state === 'running' && this.demo.active) this.mapUi.setObjective(null); // Session 22: no story to point at
     else if (this.state === 'running') {
@@ -2598,6 +2596,7 @@ export class Game {
       cutscene: this.cutscenes.current,
       quietStyles: this.cfg.ambience.quietStyles,
       listener: this.combat.sfx.listener,
+      hushed: Boolean(this.director.sigils?.nearest(this.player.position.x, this.player.position.z, this.cfg.ambience.sigilHush.range)),
       // Dec 22: the night music steps aside for the radio, and doesn't start up again under END OF PART ONE.
       radio: (this.radio.on && this.radio.level > 0.02) || this.runEnd.isOpen,
     }));
@@ -2671,6 +2670,7 @@ export class Game {
     // reaches ~250 m from it), so inside one they hold still.
     const outdoors = playing && this.combat.alive && !this.interiors.inside;
     if (story) this.witchEscape.update(dt, playing && this.combat.alive);
+    if (story && playing) this.lore.update();
     if (story) this.homeStop.update(dt, playing && this.combat.alive);
     if (first) this.roadNorth.update(dt, playing && this.combat.alive, controls, !locked && !busy && !this.player.riding);
     if (first) this.flyer.update(dt, playing && this.combat.alive); // Session 22: the flyer spike

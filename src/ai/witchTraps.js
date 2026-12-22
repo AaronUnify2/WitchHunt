@@ -150,17 +150,26 @@ export class Traps {
     return true;
   }
 
-  // Each step. player: Player. input: for mashing free. combat: hurtPlayer,
+  // Each step. player: Player. input: for pulling free. combat: hurtPlayer,
   // enemies (alert), alive. onCharm(x, z): the witch hears an alarm charm.
   update(dt, player, input, combat, onCharm) {
     const tc = this.cfg;
     const p = player.position;
-    // Held in a snare: mash A to tear free; the effort drains if you stop.
+    // Held in a snare: pushing the stick (any way) tears him free; the effort drains if he stops. (Dec 22, the text
+    // audit: it was mashing A, which had to be explained; pulling away is what anyone does first.)
     if (this.snare) {
       if (!combat.alive) this.free(player);
       else {
-        if (input.wasPressed('jump')) this.mash += 1 / tc.snare.presses;
-        this.mash = Math.max(0, this.mash - tc.snare.decay * dt);
+        const m = input.getMove?.();
+        const push = m ? Math.hypot(m.x, m.y) : 0;
+        if (push >= tc.snare.minPush) {
+          this.mash += (Math.min(1, push) * dt) / tc.snare.pull;
+          this.creak = (this.creak ?? 0) - dt;
+          if (this.creak <= 0) {
+            this.creak = tc.snare.creakEvery;
+            combat.sfx?.play?.('ropeCreak', this.snare);
+          }
+        } else this.mash = Math.max(0, this.mash - tc.snare.decay * dt);
         if (this.mash >= 1) this.free(player);
       }
     }
@@ -206,8 +215,7 @@ export class Traps {
       this.burn = 0;
     }
     this.list = this.list.filter((t) => t.active || t === this.snare || t.held); // held: round the quad's wheel
-    const pad = input.activeDevice === 'gamepad';
-    this.hud.prompt = this.snare ? `Snared! Mash ${pad ? 'A' : 'Space'} to tear free` : '';
+    this.hud.prompt = this.snare ? '…' : ''; // no words, just the bar (ui/Hud.js underWay)
     this.hud.progress = this.snare ? this.mash : 0;
   }
 

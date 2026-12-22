@@ -286,7 +286,7 @@ export class CarArmory {
     this.set('armoryDocs');
     for (const id of ARMORY_DOCS) this.lore?.give?.(id);
     this.sfx?.play('pickup');
-    this.combat.hud?.pickup?.('Five classified files: funding, site selection, the specimens, the shutdown order, the cover story. Hand them in at the ledger');
+    this.combat.hud?.pickup?.('Five classified files: funding, site selection, the specimens, the shutdown order, the cover story');
     this.dialogue?.play('armory.docs.ellen');
   }
 

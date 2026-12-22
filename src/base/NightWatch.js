@@ -551,7 +551,6 @@ export class NightWatch {
     this.alarmDone = true;
     this.alarmOn = true;
     this.dialogue.say('nights.alarm');
-    this.notify('Station security below half');
     this.bus.emit('night:alarm');
   }
 

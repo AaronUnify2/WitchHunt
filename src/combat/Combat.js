@@ -174,6 +174,11 @@ export class Combat {
         if (part !== 'helmet') this.sfx.play(critical ? 'headshot' : 'flesh', { x, z });
         if (killed) this.sfx.play('kill', { x, z });
       }),
+      // Dec 22 (the text audit): a hit on the witch that does nothing: dust and a dull knock, no blood, no hit marker.
+      bus.on('witch:shrugged', ({ x, y, z }) => {
+        this.fx.dust(x, y, z);
+        this.sfx.play('shovelClank', { x, z }, { surface: 'wood' });
+      }),
       bus.on('enemy:killed', ({ zombie }) => {
         this.kills++;
         this.dropLoot(zombie);

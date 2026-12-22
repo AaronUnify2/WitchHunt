@@ -342,7 +342,12 @@ export class Cutscenes {
   update(dt, input, canSkip = true) {
     const cur = this.current;
     if (!cur) return;
-    if (cur.t > this.cc.skipAfter && cur.opts.skippable !== false) this.skipEl.classList.remove('hidden');
+    // Dec 22 (the text audit): how to skip shows for a few seconds, and again when any button's touched.
+    const touched = (input.activeActions?.length ?? 0) > 0;
+    if (touched && !this.touched) cur.skipShownAt = cur.t;
+    this.touched = touched;
+    const shownFor = cur.t - Math.max(this.cc.skipAfter, cur.skipShownAt ?? 0);
+    this.skipEl.classList.toggle('hidden', cur.opts.skippable === false || shownFor <= 0 || shownFor > this.cc.skipShows);
     if (canSkip && cur.opts.skippable !== false && cur.t > this.cc.skipAfter && input.wasPressed('menuConfirm')) {
       input.swallowHeld?.(); // Session 15b: the skip press doesn't also jump
       this.stop(true);

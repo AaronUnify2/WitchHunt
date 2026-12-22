@@ -1,5 +1,7 @@
 # Open questions
 
+**The text audit, built (Dec 22):** all five of your picks, and three times the shield. My calls are #1027-1034 below. Try it from PLAYTEST round 134.
+
 **Your big play-test, more notes (Dec 22):** the news you missed, the bushes, the army's crates, the night music under the Western. My calls are #1014-1022 below. Try it from PLAYTEST round 132. **Tom's hands** rebuilt: #1023-1025, round 133.
 
 **Your big play-test, the first notes (Dec 22):** six fixes. My calls are #1010-1013 below. Try it from PLAYTEST round 131.
@@ -196,7 +198,15 @@ Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try i
 | 1023 | **What was wrong with his hands.** | Mostly the wrists: some bent 60 to 100 degrees (the saw's left hand looked back to front), and the hand ran on past its own wrist. Now 30 to 55 on every weapon, held or aimed. Fingers a touch shorter and thicker, less spread; the thumb closes on what he holds; slimmer cuffs. | `src/player/hands.js`; `config.viewModel.hands` |
 | 1024 | **The bolt.** | He takes the knob between finger and thumb, the rest of his hand curled. It was an open palm. | `holds.rifle.bolt` |
 | 1025 | **The weapons themselves haven't moved.** | Only the hands and arms changed, so the sights, the recoil and where each gun sits are as you tuned them. | `config.viewModel` |
-| 1026 | **Open: Part One's text, against your two rules.** | Five picks at the bottom of docs/TEXT_AUDIT.md: the cuts, the shorter objectives, what to show instead, the witch before the checkpoint, five smaller mechanics. Nothing built. | docs/TEXT_AUDIT.md |
+| 1026 | **Resolved (Dec 22). Part One's text, against your two rules.** | All five of your picks (1A to 5A), built. | docs/TEXT_AUDIT.md |
+| 1027 | **The shield and flit, three times over.** | A full battery: 90 seconds of shield, 300 points of hits, or 15 flits (they were 30, 100 and 5). It still fills in 40 seconds of driving. | `config.alienShield` |
+| 1028 | **The witch before the checkpoint takes no harm at all.** | That includes the shovel from behind mid-ritual (a quarter of her health): before the checkpoint it only breaks the ritual. After it, everything as it was. | `Witch.shrugs`, `unhurt` in Game.js |
+| 1029 | **She comes at you when you shoot her.** | Any hit turns her into a rush. She used to back off first to hex you, which looked as if the bullet had worked. | `Witch.shrug` |
+| 1030 | **Where the quad waits.** | Out in the yard between the tower and the gate, nose to the tower's ladder. Its lamp is on through Day 1 till you first ride it. (Its headlamps never looked lit from in front: they were buried in its nose. Fixed.) Lost for good, it still comes back there. | `config.station.layout.quadOut` |
+| 1031 | **Near a sigil it goes quiet.** | Within 28 m the background drops to a quarter, so the crickets have something to come back from. | `config.ambience.sigilHush` |
+| 1032 | **What stands open.** | Unsearched car doors and boots, and 18 drawers, boxes and cupboards at the campsite, gas station, farm and outpost. The cars' hoods don't: every car has one. | `ajar` in each place's data; `config.vehicles.ajar` |
+| 1033 | **Left in, as they weren't on your list.** | "West fence repaired (-3 scrap)" and the like when you spend scrap, and the debug menu's own messages. | `src/base/Station.js` |
+| 1034 | **The tape's card doesn't say D-pad down.** | It works from the card, but only the prompt that waits on screen says so. | `cardActions` in `src/ui/InspectCard.js` |
 
 ## The news rebuilt to Aaron's take (Dec 21, later)
 

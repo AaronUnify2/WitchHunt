@@ -58,6 +58,7 @@ export class StationRenderer {
     this.buildGate();
     this.buildDoors();
     this.buildBarricades();
+    this.buildStakes();
     this.buildSpikes();
     this.buildFloodlights();
     this.buildTurret();
@@ -578,7 +579,48 @@ export class StationRenderer {
     this.group.add(this.barricades);
   }
 
+  // Dec 22 (the text audit; Aaron's "show it instead"): where a barricade could go: outside each length of fence
+  // without one, two post holes with the dirt still by them, and its stakes stacked between. One draw call.
+  buildStakes() {
+    const k = this.look;
+    const b = k.barricade ?? {};
+    const parts = [];
+    const put = (g, color, x, y, z) => parts.push(paint(g.translate(x, y, z), color));
+    for (const s of [-1, 1]) {
+      put(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 9), 0x060504, s * 1.15, 0.045, 0);
+      put(new THREE.TorusGeometry(0.21, 0.055, 4, 10).rotateX(Math.PI / 2).scale(1, 0.8, 1), k.dirt ?? 0x2a2118, s * 1.15, 0.025, 0);
+      put(new THREE.ConeGeometry(0.26, 0.17, 7), k.dirt ?? 0x2a2118, s * 1.55, 0.06, 0.12);
+    }
+    // Four stakes, three and one, their points at the same end.
+    const stake = (y, z, turn, color) => {
+      put(new THREE.CylinderGeometry(0.055, 0.06, 1.35, 6).rotateZ(Math.PI / 2).rotateY(turn), color, 0, y, z);
+      put(new THREE.ConeGeometry(0.055, 0.2, 6).rotateZ(-Math.PI / 2).translate(0.77, 0, 0).rotateY(turn), b.plankDark ?? k.woodDark, 0, y, z);
+    };
+    stake(0.07, -0.13, 0.03, k.woodDark);
+    stake(0.07, 0, -0.04, b.plank ?? k.woodDark);
+    stake(0.07, 0.13, 0.02, k.woodDark);
+    stake(0.17, -0.04, 0.09, b.plank ?? k.woodDark);
+    const plain = parts.map((g) => {
+      const n = g.index ? g.toNonIndexed() : g;
+      if (n !== g) g.dispose();
+      if (n.getAttribute('uv')) n.deleteAttribute('uv');
+      return n;
+    });
+    const geometry = this.keep(mergeGeometries(plain));
+    plain.forEach((g) => g.dispose());
+    this.stakes = new THREE.InstancedMesh(geometry, this.lambert, this.layout.segments.length);
+    this.stakesAt = this.layout.segments.map((s) => {
+      const m = s.barricade.mid;
+      const c = this.layout.centre;
+      const yaw = Math.atan2(m.x - c.x, m.z - c.z);
+      return new THREE.Matrix4().makeRotationY(yaw).setPosition(m.x, this.ground.heightAt(m.x, m.z), m.z);
+    });
+    this.group.add(this.stakes);
+  }
+
   updateBarricades() {
+    this.layout.segments.forEach((_, i) => this.stakes.setMatrixAt(i, this.state.segments[i].barricade.built ? this.zero : this.stakesAt[i]));
+    this.stakes.instanceMatrix.needsUpdate = true;
     this.barPieces.forEach(({ si, piece }, i) => {
       const b = this.state.segments[si].barricade;
       if (!b.built) this.barricades.setMatrixAt(i, this.zero);

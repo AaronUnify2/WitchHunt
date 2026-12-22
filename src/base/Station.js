@@ -419,7 +419,7 @@ export class Station {
   benchOffer(X) {
     const wb = this.sc.workbench;
     const saw = this.chainsaw ?? this.combat.chainsaw; // combat/Chainsaw.js (Game hands it to Combat)
-    if (!saw?.owned) return { key: 'workbench', prompt: 'The workbench: a vise, files, an oil can. Nothing of yours needs an edge yet', act: null };
+    if (!saw?.owned) return null; // Dec 22 (the text audit): no prompt till there's something to do at it
     const offer = sharpenOffer(wb, saw.state.sharp, this.combat.inventory.scrap);
     const edge = edgeWord(saw.state.sharp);
     if (!offer.needed) return { key: 'workbench', prompt: `The workbench: the chainsaw's chain is sharp`, act: null };
@@ -499,13 +499,12 @@ export class Station {
     this.syncColliders();
     const where = this.barrierPosition(b);
     this.combat.sfx.play('breach', { ...where, range: this.sc.siege.heard.breach });
+    // (The fence and the gate: NightWatch's alarm says which, with the way to it.)
     const text = {
-      fence: `The ${plainName(b.name)} is down!`,
-      gate: 'The gate is down!',
       barricade: `The ${plainName(b.name)} is smashed!`,
       door: b.id === 'comms' ? "They've broken the comms room door!" : 'The front door is broken!',
     }[b.kind];
-    this.notify(text);
+    if (text) this.notify(text);
     this.bus.emit('station:breached', { barrier: b });
   }
 
@@ -782,10 +781,11 @@ export class Station {
       else offer(dist(this.aidBoxSpot()), { key: 'aid-box', prompt: `First aid box: ${what}. Your healing is full`, act: null });
     }
     const bench = this.benchSpot(); // Session 28
-    if (bench) offer(dist(bench), this.benchOffer(X));
+    const benchOffer = bench && this.benchOffer(X);
+    if (benchOffer) offer(dist(bench), benchOffer);
     // Nov 15 (Aaron: Ellen's board and the poster could be used through the comms room's wall): the room you're in.
     const room = zoneOf(L, p.x, p.z); // 2: the main room, 3: the comms room
-    if (c.poster && room === 2) offer(dist(c.poster.spot), { key: 'poster', prompt: `Hold ${X}: the station plan (repair the fence, fit a battery, reinforce the doors)`, seconds: h.ledger, act: () => this.ledger.open('fence') });
+    if (c.poster && room === 2) offer(dist(c.poster.spot), { key: 'poster', prompt: `Hold ${X}: the station plan`, seconds: h.ledger, act: () => this.ledger.open('fence') });
     if (room === 3) offer(dist(c.desk), { key: 'ledger', prompt: `Hold ${X}: open the ledger`, seconds: h.ledger, act: () => this.ledger.open() });
     // Round 2, step 5: things other systems offer here (Ellen's board: story/FamilyStations.js):
     // { at: { x, z }, range, offer(X) -> an entry or null }.
@@ -796,8 +796,7 @@ export class Station {
       const entry = s.offer(X);
       if (entry) offer(dd, entry);
     }
-    const found = this.combat.weapons.found.length; // Session 25: just to look at
-    offer(dist(this.rackSpot()), { key: 'gun-rack', prompt: `The gun rack: ${found === 0 ? 'no guns found yet' : `the ${found === 1 ? 'gun' : `${found} guns`} you've found`}. ${X === 'X' ? 'D-pad down' : 'G'}: the weapon cross`, act: null });
+    // (Dec 22, the text audit: the gun rack's just to look at: no prompt.)
     offer(dist(L.tower.ladder), { key: 'tower-up', prompt: `Hold ${X}: climb the lookout tower`, busy: 'Climbing…', seconds: h.climb, act: () => this.climbUp() });
 
     const box = L.fenceBox;
@@ -811,7 +810,7 @@ export class Station {
       offer(dist(box), { key: 'core', prompt: `Hold ${X}: fit the ship's core to the fence box`, busy: 'Fitting the core…', seconds: h.battery, act: () => this.fitShipCore() }, -1);
     }
     if (inv.batteries > 0 && !s.chargeFull) {
-      offer(dist(box), { key: 'battery', prompt: `Hold ${X}: fit a battery in the fence box (${chargeText})`, busy: 'Fitting the battery…', seconds: h.battery, act: () => this.fitBattery() });
+      offer(dist(box), { key: 'battery', prompt: `Hold ${X}: fit a battery in the fence box (${chargeText})`, busy: 'Fitting the battery…', seconds: h.battery, act: () => void this.fitBattery() }); // (what it added is on the strip and the wire)
     } else {
       offer(dist(box), { key: 'box', prompt: `Fence box: ${chargeText}${inv.batteries > 0 ? ' (full)' : '. Bring a battery'}`, act: null });
     }
@@ -824,8 +823,6 @@ export class Station {
       // Aaron (M5): load it from a menu, choosing what goes in.
       const status = `${Math.floor(t.rounds)} rounds, ${t.mode}${s.powered ? '' : ', no power'}`;
       offer(dist(pad), { key: 'turret-menu', prompt: `Hold ${X}: turret (load ammo, fire mode). ${status}`, seconds: h.load, act: () => this.ledger.open('turret') });
-    } else {
-      offer(dist(pad), { key: 'pad', prompt: 'Turret pad: empty. A turret would go here, if there were one to be had', act: null });
     }
 
     for (const door of [s.doors.front, s.doors.comms]) {
@@ -1033,7 +1030,7 @@ export class Station {
     this.mapUi.fog.reveal(t.x, t.z, t.revealRadius);
     this.combat.sfx.play('climb');
     this.bus.emit('station:climbed'); // M9.2: Day 1's view from the top
-    return 'From the lookout you can see for miles: the map round the station is revealed';
+    return null; // (Dec 22, the text audit: he can see that for himself)
   }
 
   climbDown() {
@@ -1077,7 +1074,7 @@ export class Station {
     const turret = [];
     const t = s.turret;
     if (!t.available) {
-      turret.push({ label: 'Locked', value: "there isn't one here", action: null });
+      // Dec 22 (the text audit): no page for it till there is one.
     } else if (!t.installed) {
       turret.push({ label: 'Install the turret on its pad', value: 'by the front door', action: () => this.installTurret() });
     } else {
@@ -1137,7 +1134,7 @@ export class Station {
     return [
       // Nov 15 (Aaron): the fence is managed from the station plan poster only (own: not a tab in the desk's book).
       { id: 'fence', title: 'Fence', own: true, rows: fence, plan: buildFencePlan(this) },
-      { id: 'turret', title: t.available ? 'Turret' : 'Turret \u{1F512}', rows: turret },
+      ...(t.available ? [{ id: 'turret', title: 'Turret', rows: turret }] : []),
       { id: 'upgrades', title: 'Upgrades', rows: upgrades },
       { id: 'security', title: 'Security', rows: security },
       ...this.pageSources.flatMap((pages) => pages()), // M6: NightWatch's forecast; M8: the comms room's monitors
@@ -1225,7 +1222,7 @@ export class Station {
   }
 
   // The HUD strip under the minimap, while you're near the station: its
-  // security and charge, a pip per fence segment (west to east, the gate in
+  // charge (Dec 22, the text audit: its security number's in the ledger), a pip per fence segment (west to east, the gate in
   // the middle) and door, flashing while it's being clawed, and the turret.
   stripHtml() {
     const p = this.player.position;
@@ -1241,11 +1238,10 @@ export class Station {
     const segs = s.segments;
     const half = segs.length / 2;
     const fence = segs.slice(0, half).map((b) => pip(b)).join('') + pip(s.gate, ' gate') + segs.slice(half).map((b) => pip(b)).join('');
-    const sec = s.security(this.nightSeconds).total.toFixed(0);
     const charge = s.powered ? `<span class="charged">charge ${Math.round(s.charge)}</span>` : 'no charge';
     const t = s.turret;
     const turret = t.installed ? `<br>turret ${this.turret.status}, ${Math.floor(t.rounds)} rounds` : '';
-    return `STATION ${sec} &middot; ${charge}<br><span class="pips">fence ${fence}</span><br><span class="pips">doors ${pip(s.doors.front)}${pip(s.doors.comms)}</span>${turret}`;
+    return `STATION &middot; ${charge}<br><span class="pips">fence ${fence}</span><br><span class="pips">doors ${pip(s.doors.front)}${pip(s.doors.comms)}</span>${turret}`;
   }
 
   // ---- debug and overlay ----------------------------------------------------------------

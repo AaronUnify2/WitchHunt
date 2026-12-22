@@ -45,7 +45,7 @@ describe("the station's workbench", () => {
   });
 
   it('has nothing to offer until Tom has the chainsaw, or while its chain is sharp', () => {
-    expect(rig({ owned: false }).st.benchOffer('X').act).toBe(null);
+    expect(rig({ owned: false }).st.benchOffer('X')).toBe(null); // Dec 22: no prompt for what he can't do
     const sharp = rig({ sharp: 1 }).st.benchOffer('X');
     expect(sharp.act).toBe(null);
     expect(sharp.prompt).toMatch(/sharp/);

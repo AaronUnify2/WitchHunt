@@ -111,7 +111,7 @@ export class MapUi {
     }
     if (!dark) this.fog.update(player.position.x, player.position.z);
     this.minimap.update(dt, player, enemies, sigils, tierColors, witch);
-    this.screen.update(dt, player, enemies, `seen ${Math.round(this.fog.revealedFraction * 100)}%`, sigils, tierColors, witch);
+    this.screen.update(dt, player, enemies, sigils, tierColors, witch);
   }
 
   // ---- debug tools ----------------------------------------------------------

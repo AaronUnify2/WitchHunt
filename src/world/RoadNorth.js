@@ -74,7 +74,7 @@ export class RoadNorth {
     const near = this.rc.bumpDistance;
     // Walking into the barrier, or the brush.
     const bar = this.colliders.find((c) => c.what === 'barrier');
-    if (bar && distanceToSegment(bar, pos.x, pos.z) < bar.t + near) this.bump('barrier', 'ROAD CLOSED. Behind the barrier the tunnel has fallen in: rock to the roof.');
+    if (bar && distanceToSegment(bar, pos.x, pos.z) < bar.t + near) this.bump('barrier'); // (its own sign says ROAD CLOSED)
     if (!this.brushCleared && this.nearBrush(pos.x, pos.z, near)) this.bump('brush', 'Briars and deadfall, packed solid against the rock. Too thick to push through. It would take a machine to shift this.');
     // At the cave's mouth, once it shows.
     if (this.brushCleared) {
@@ -167,7 +167,8 @@ export class RoadNorth {
   bump(key, text) {
     if (this.bumpTimers[key] > 0) return;
     this.bumpTimers[key] = this.rc.bumpCooldown;
-    this.notify?.(text);
+    if (text) this.notify?.(text);
+    else this.sfx?.play('fenceHit', this.player.position);
   }
 
   // The brush gone: the mouth shows, the flag's set, bare earth where it was.

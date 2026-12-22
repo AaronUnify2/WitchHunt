@@ -37,10 +37,11 @@
 // calls than the old one per colour. The textured boards (signs, the
 // photos, the note) are a few meshes of their own.
 
+import { BatteryTray } from './batteryTray.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bigfootStatueGeometry, bigfootStatueMaterial } from './bigfootStatue.js';
-import { frameToWorld } from '../world/clearingFrame.js';
+import { frameToWorld, frameYaw } from '../world/clearingFrame.js';
 import { makeCanvas, toTexture } from './proceduralTextures.js';
 import { bakeParts, noise3, weatherFor } from './propKit.js';
 
@@ -796,6 +797,9 @@ export class GasStationProps {
     const on = fy + (sc.on ?? 0.79);
     this.box(0.38, 0.12, 0.26, sc.x, sc.z, on, k.radio);
     this.box(0.02, 0.35, 0.02, sc.x, sc.z, on + 0.12, k.metal, 0, { ox: 0.15, oz: -0.1 });
+    // Dec 22 (the text audit): what it ran off: a battery tray, open, its clamps hanging (render/batteryTray.js).
+    const at = frameToWorld(this.frame, sc.x - 0.31, sc.z);
+    this.scannerTray = new BatteryTray({ x: at.x, y: on, z: at.z, yaw: frameYaw(this.frame, -90) });
   }
 
   // ---- the stockroom -----------------------------------------------------------------------------------

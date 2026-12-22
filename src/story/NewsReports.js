@@ -60,7 +60,7 @@ export const REPORTS = [
     gone: ['tunnelSeen', 'farmCall', 'crossedCordon'],
     call: 'news1.call',
     cutscene: 'news.report1',
-    goal: "The TV's working. Watch the news with the family, in the comms room.",
+    goal: 'Watch the news in the comms room.',
     late: { 'news1.ellen.3': 'news1.ellen.3b' }, // "Gas station first."
   },
   {
@@ -72,7 +72,7 @@ export const REPORTS = [
     call: 'news2.call',
     callAfter: 1.5,
     cutscene: 'news.report2',
-    goal: 'Head home. Watch the news with the family, in the comms room.',
+    goal: 'Watch the news in the comms room.',
     after: { line: 'news2.ellen.radio', flag: 'news2Told' },
   },
 ];

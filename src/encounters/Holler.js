@@ -446,7 +446,7 @@ export class Holler {
     this.sfx?.play('paper');
     this.lore?.give('trapMap');
     const read = () => this.paper?.open('hollerTrapMap', { device: this.device, take: true });
-    if (!this.card?.show('trapMap', { read, keep: () => this.notify?.('Hand it in at home and read it from the ledger') }, this.device)) read();
+    if (!this.card?.show('trapMap', { read, keep: () => {} }, this.device)) read();
   }
 
   readBoard() {

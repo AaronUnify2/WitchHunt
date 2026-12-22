@@ -220,7 +220,7 @@ export class OldChurch {
     this.refreshCapsule();
     this.lore?.give('timeCapsule');
     const read = () => this.paper?.open('capsuleAccount', { device: this.device, take: true });
-    if (!this.card?.show('timeCapsule', { read, keep: () => this.notify?.('The 1903 account: hand it in at home and read it from the ledger') }, this.device)) read();
+    if (!this.card?.show('timeCapsule', { read, keep: () => {} }, this.device)) read();
   }
 
   // The account's been read (here, or later from the ledger): the stairs go on the map.

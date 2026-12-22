@@ -490,7 +490,6 @@ export class StormShelter {
   digHatch() {
     this.combat?.sfx?.play('dig');
     this.setHatch('clear');
-    this.notify?.('The hatch is clear. Rusted, but the padlock hangs open.');
   }
 
   openHatch() {

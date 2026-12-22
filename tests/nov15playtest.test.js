@@ -25,7 +25,7 @@ import dialogueData from '../src/data/dialogue.json';
 describe("Night 2's dialogue and its prep step (Nov 15, Aaron)", () => {
   it("asks only for the rifle up the tower, and ends the night on Wyatt's payoff then Ellen's hook", () => {
     const obj = readFileSync(new URL('../src/story/Objectives.js', import.meta.url), 'utf8');
-    expect(obj).toContain("step('night2Prep', \"Take Earl's lever-action up the lookout tower to Wyatt. Night falls when you do.\", L.tower.ladder)");
+    expect(obj).toContain("step('night2Prep', \"Take Earl's rifle up the tower to Wyatt.\", L.tower.ladder)");
     expect(obj).not.toMatch(/night2Prep', "Night's nearly here\. Fit the battery/);
     const by = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l]));
     expect(by['night2.after.wyatt'].text).toBe("I didn't miss this time, Dad.");
@@ -73,6 +73,24 @@ describe('the toasts and cards pass (Nov 15, Aaron approved)', () => {
     expect(t.el.textContent).toBe('Dawn, after night 1');
     t.show('Dawn, after night 1'); // the same again isn't queued
     expect(t.queue).toHaveLength(0);
+  });
+
+  it("shows a hint once and drops it the moment he's done what it says (Dec 22, the text audit)", () => {
+    const t = new Toast(config.ui);
+    t.el = fakeEl();
+    t.remaining = 0;
+    let ran = false;
+    t.show('Hold L3: sprint', 8, () => ran);
+    t.show('RT: go', 8, () => ran); // behind it: done before its turn, it never shows
+    t.show('Dawn');
+    t.update(0.1, false);
+    expect(t.el.textContent).toMatch(/sprint/);
+    ran = true;
+    t.update(0.1, false);
+    expect(t.el.textContent).toBe('Dawn');
+    t.show('Hold L3: sprint', 8, () => ran); // he knows
+    expect(t.queue).toHaveLength(0);
+    expect(t.el.textContent).toBe('Dawn');
   });
 
   it("gives Earl's keys a card, and cuts the doubled messages", () => {

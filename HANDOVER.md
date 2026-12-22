@@ -3,7 +3,20 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Newest: more notes from Aaron's big play-test (Dec 22)
+## Newest: the text audit's picks, built (Dec 22)
+
+All five of Aaron's picks from docs/TEXT_AUDIT.md (1A to 5A), and the shield and flit x3. PLAYTEST round 134, OPEN_QUESTIONS #1026-1034.
+**On main** with everything below. **Waiting on:** his play.
+
+- **Before adding a word, look here first:** `render/SearchLids.js` (a search's `ajar` in its place's data: a box, drawer or door a little open, wide once
+  searched), `render/batteryTray.js` (the one look for "this wants a car battery"), `config.vehicles.ajar`, `StationRenderer.buildStakes` (where a barricade could go).
+- **A hint takes a `done()`** (`Toast.show(text, seconds, done)`): it goes the moment he does it and never shows if he has. `FirstDay.did` keeps what he's done.
+- **A prompt of '…'** is a hold bar with no words (`underWay` in `ui/Hud.js`). **An objective of ''** is a star with no banner.
+- **The witch before the checkpoint** (`Witch.shrugs`, `unhurt` set in Game): no harm, no health bar, 'witch:shrugged', she rushes.
+- **Hand-ins happen by themselves** (`Lore.update`, `atDesk`). **The snare** takes the stick, not A. **RB** skips empty guns (`hasRounds`).
+- **Near a sigil** the background's hushed (`config.ambience.sigilHush`); dug up, `crickets`.
+
+## Before that: more notes from Aaron's big play-test (Dec 22)
 
 PLAYTEST round 132, OPEN_QUESTIONS #1014-1022. **The news** (`story/NewsReports.js`): a report called is the objective (`step()`, read by
 `Objectives`), stays on past its turn (`until`) to its `gone` flags, is called again coming home, shows on the monitors
@@ -14,8 +27,8 @@ at the tunnel open for ammunition (`world/RoadNorth.js`, saved). **The night mus
 **Tom's hands** (round 133, #1023-1025; `player/hands.js`, `Arms.js`, `config.viewModel.hands`): new proportions, the thumb closes on what's
 held (`wrapThumb`), every hold re-posed so no wrist bends past 60 degrees held or aimed (`gunInHand.test.js` keeps it so); a weapon can have its
 own elbows (`elbows`, `elbowsAim`).
-**Part One's text audit** (docs/TEXT_AUDIT.md): 34 cuts, shorter objectives, six things to show instead, six mechanics to change. **Nothing built: his five picks are open.**
-**Next numbers: OPEN_QUESTIONS #1027, PLAYTEST round 134.** Main is still at the build before these notes: Aaron asked to wait before pushing.
+**Part One's text audit** (docs/TEXT_AUDIT.md): 34 cuts, shorter objectives, six things to show instead, six mechanics to change: built since, above.
+**Next numbers: OPEN_QUESTIONS #1035, PLAYTEST round 135.**
 
 ## Before that: the first notes from Aaron's big play-test (Dec 22)
 

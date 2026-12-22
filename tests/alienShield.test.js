@@ -102,7 +102,7 @@ describe('the shield', () => {
     combat.hurtPlayer(30, 1, { x: 0, z: -3 });
     expect(health.value).toBe(config.health.max);
     expect(combat.reddened).toBeUndefined();
-    expect(before - shield.charge).toBeCloseTo(30);
+    expect(before - shield.charge).toBeCloseTo(10);
     expect(broke).toBe(1);
     expect(shield.view).toMatchObject({ up: true, flash: 1, from: { x: 0, z: -3 } });
     step(1 / 60, input(undefined, 'shield'));
@@ -113,7 +113,7 @@ describe('the shield', () => {
   it('bursts on the hit that empties it, and that hit goes no further', () => {
     const { shield, combat, step, health, played } = setup();
     step(1 / 60, input(undefined, 'shield'));
-    combat.hurtPlayer(250);
+    combat.hurtPlayer(310);
     expect(shield.up).toBe(false);
     expect(shield.charge).toBe(0);
     expect(health.value).toBe(config.health.max);
@@ -190,9 +190,9 @@ describe('the battery', () => {
 
 describe('the flit', () => {
   for (const fps of [20, 60]) {
-    it(`throws him forward about ${F.metres} m with the shield up, five to a battery (${fps} frames a second)`, () => {
+    it(`throws him forward about ${F.metres} m with the shield up, fifteen to a battery (${fps} frames a second)`, () => {
       const { shield, player, step, heard } = setup();
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= 15; i++) {
         const z = player.position.z;
         step(1 / fps, input(AHEAD, 'shield'), 1 / fps);
         expect(shield.up).toBe(true);
@@ -202,7 +202,7 @@ describe('the flit', () => {
         expect(shield.charge).toBeCloseTo(100 - i * F.cost);
         step(F.rest + F.seconds, IDLE, 1 / fps);
       }
-      expect(heard).toEqual(Array(5).fill(F.noise));
+      expect(heard).toEqual(Array(15).fill(F.noise));
       const z = player.position.z;
       step(1 / fps, input(AHEAD, 'shield'), 1 / fps);
       expect(player.dashing).toBeNull();

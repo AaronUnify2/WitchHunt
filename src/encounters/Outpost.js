@@ -50,6 +50,7 @@
 // 'outpost:climbed', 'outpost:rounds', 'outpost:dogfight', 'outpost:crate' { index },
 // 'outpost:c7', 'outpost:searched' { id }.
 
+import { SearchLids, lidPlace, nearLids } from '../render/SearchLids.js';
 import { Vector3 } from 'three';
 import outpostData from '../data/outpost.json';
 import { frameToWorld, frameYaw, frameAnchor } from '../world/clearingFrame.js';
@@ -102,6 +103,11 @@ export class Outpost {
     if (scene) {
       this.props = new OutpostProps(this.oc.look, this.data, this.cfg.aliens?.grey, this.cfg.props?.weather);
       this.props.init(scene, this.frame, this.ground);
+      if (scene.add) {
+        for (const t of this.props.trays ?? []) scene.add(t.group);
+        this.lids = new SearchLids();
+        this.lids.init(scene, this.data.searches, lidPlace(this.frame, (x, z) => this.ground.heightAt(x, z)));
+      }
     }
     if (ctx.colliders) this.buildColliders(ctx.colliders);
     const at = (s) => ({ ...s, ...frameToWorld(this.frame, s.x, s.z) });
@@ -376,6 +382,7 @@ export class Outpost {
   update(dt, input, playing, canInteract) {
     this.props?.update(dt);
     if (!this.frame) return;
+    this.lids?.update(dt, (id) => this.searched.has(id), nearLids(this.player.position, this.frame));
     this.updateFloods();
     if (!playing) {
       this.hud.prompt = '';
@@ -887,7 +894,7 @@ export class Outpost {
     }
     if (!this.scopeHinted && this.combat?.weapons?.order?.includes('sniper')) {
       this.scopeHinted = true;
-      this.hint?.(w?.id === 'sniper' ? 'LT: look through the scope' : 'RB: the hunting rifle, then LT: look through its scope', w?.id === 'sniper' ? 'Right click: look through the scope' : 'Switch to the hunting rifle, then right click: look through its scope');
+      this.hint?.(w?.id === 'sniper' ? 'LT: look through the scope' : 'RB: the hunting rifle, then LT: look through its scope', w?.id === 'sniper' ? 'Right click: look through the scope' : 'Switch to the hunting rifle, then right click: look through its scope', () => w?.id === 'sniper' && w.scoped > 0.7);
     }
   }
 
@@ -1199,7 +1206,7 @@ export class Outpost {
     const n = this.oc.tower.rounds;
     if (this.combat) {
       if (!this.combat.weapons.addAmmo('sniper', n)) this.combat.inventory.addAmmo('sniper', n);
-      if (!this.card) this.combat.hud.pickup(`+${n} hunting rifle rounds`); // (Nov 15: the comms hut's card says it)
+      this.combat.hud.pickup(`+${n} hunting rifle rounds`); // (Dec 22, the text audit: no card of its own; Wyatt says what they fit)
       this.combat.sfx.play('pickup');
     }
     this.bus.emit('outpost:rounds');
@@ -1284,14 +1291,14 @@ export class Outpost {
         const gp = this.points.find((pt) => pt.id === 'gunPit');
         if (gp && dist(gp) < this.oc.interactRange) return { key: gp.id, prompt: `Hold ${X}: ${gp.label}`, busy: 'Searching…', seconds: h.search, act: () => this.search(gp) };
       }
-      return { key: 'turret-info', prompt: "A machine gun on its mount, its battery dead. It'd take a car battery", act: null };
+      return null; // Dec 22 (the text audit): its tray stands open, its clamps hanging: no prompt till he's a battery for it
     }
     // Session 19 (Aaron): the generator by the barricade's floodlights.
     const ga = this.generatorAt();
     const fl = this.oc.look.floods;
     if (ga && !this.floodsOn && fl && dist(ga) < fl.fitRange) {
       if ((this.combat?.inventory?.batteries ?? 0) > 0) return { key: 'generator', prompt: `Hold ${X}: hook a battery up to the generator`, busy: 'Wiring it in…', seconds: fl.fitSeconds, act: () => this.fitGenerator() };
-      return { key: 'generator-info', prompt: "A generator for the floodlights, its battery dead. It'd take a car battery", act: null };
+      return null;
     }
     let best = null;
     let bestD = this.oc.interactRange;
@@ -1341,10 +1348,7 @@ export class Outpost {
             if (!this.paper?.open('fieldReport', { device: this.device, take: true, onClose: after })) after();
           };
           const carded = this.card?.show('fieldReport', { read, keep: after }, this.device); // Session 20: its inspect card
-          if (!this.roundsTaken) {
-            this.takeRounds();
-            this.card?.show('outpostRounds', { ok: () => {} }, this.device);
-          }
+          if (!this.roundsTaken) this.takeRounds();
           if (!this.searched.has('armoury')) {
             this.searched.add('armoury');
             if (this.takeCharge()) this.card?.show('outpostCharge', { ok: () => {} }, this.device);

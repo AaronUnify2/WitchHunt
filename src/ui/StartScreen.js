@@ -6,8 +6,8 @@
 // map needs. Also shows whether a controller has been detected.
 //
 // Choices: Continue (a saved run), New Run, Skip intro (once the opening
-// has been seen on this device), Settings and Controls (Dec 22), and Modifiers, greyed out
-// until its session (M12). No Quit: it's a browser tab.
+// has been seen on this device), Settings and Controls (Dec 22). (Modifiers comes
+// back when it does something: M12.) No Quit: it's a browser tab.
 // Tap or click a choice; on the controller the d-pad moves and A picks;
 // on the keyboard the arrows and Enter (or N for New Run).
 //
@@ -149,7 +149,6 @@ export class StartScreen {
     if (skipIntro) this.items.push({ choice: 'skip', label: 'Skip intro', note: 'start at dawn after night 1', erases });
     this.items.push({ erases, choice: partTwo ? 'partTwo' : null, label: 'Part Two', note: partTwo ? 'start at dawn after the crashed plane' : TEXT.later });
     this.items.push({ choice: 'demo', label: 'Demo', note: 'will it run on this device? try it here' });
-    this.items.push({ choice: null, label: 'Modifiers', note: TEXT.later });
     this.items.push({ choice: 'settings', label: 'Settings' });
     this.items.push({ choice: 'controls', label: 'Controls' });
     this.choicesEl.innerHTML = this.items

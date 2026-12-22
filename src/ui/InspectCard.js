@@ -27,10 +27,11 @@ export function cardActions({ watch, read, take, ok }, pad = true) {
   // Nov 15 (Aaron: the pickup text is gone before you can read it): a pickup's card has just the one button.
   if (ok) return [{ id: 'ok', label: `${pad ? 'A' : 'Enter'}: got it` }];
   const out = [];
-  if (watch) out.push({ id: 'watch', label: `${pad ? 'D-pad ▼' : 'V'}: watch it` });
+  // Dec 22 (the text audit): D-pad down still plays a tape from here, but only the prompt that waits on screen says so.
+  if (watch) out.push({ id: 'watch', label: '' });
   if (read) out.push({ id: 'read', label: `${pad ? 'A' : 'Enter'}: read it` });
   else if (take) out.push({ id: 'take', label: `${pad ? 'A' : 'Enter'}: take it` });
-  out.push({ id: 'keep', label: `${pad ? 'B' : 'Esc'}: keep it for later` });
+  out.push({ id: 'keep', label: watch && !read && !take ? `${pad ? 'B' : 'Esc'}: keep it` : `${pad ? 'B' : 'Esc'}: keep it for later` });
   return out;
 }
 
@@ -117,7 +118,7 @@ export class InspectCard {
     const c = this.item?.card ?? {};
     if (this.lineEl) this.lineEl.textContent = this.handlers?.line ?? (pad ? c.linePad : c.lineKeys) ?? c.line ?? '';
     this.actionsEl.replaceChildren(
-      ...cardActions(this.handlers, pad).map((a) => {
+      ...cardActions(this.handlers, pad).filter((a) => a.label).map((a) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.dataset.choice = a.id;

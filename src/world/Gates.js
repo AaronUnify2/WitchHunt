@@ -14,12 +14,13 @@ export class Gates {
     this.bus = bus;
   }
 
-  // ctx: { world, colliders, player, progress (StoryProgress), notify(text) }.
+  // ctx: { world, colliders, player, progress (StoryProgress), notify(text), sfx }.
   init(scene, ctx) {
     this.world = ctx.world;
     this.player = ctx.player;
     this.progress = ctx.progress;
     this.notify = ctx.notify;
+    this.sfx = ctx.sfx;
     const ground = this.world.ground;
     this.list = this.world.gates.map((g) => {
       const collider = g.kind === 'checkpoint' ? this.world.cordon.gateCollider : gateCollider(g, this.gc, (x, z) => ground.heightAt(x, z));
@@ -59,7 +60,9 @@ export class Gates {
       if (Math.hypot(p.x - g.x, p.z - g.z) > g.half + 10) continue;
       if (distanceToSegment(g.collider, p.x, p.z) > this.gc.bumpDistance) continue;
       g.told = this.gc.bumpCooldown;
-      this.notify(g.locked);
+      // Dec 22 (the text audit): one with a sign on it has said so: its chain rattles.
+      if (g.rattles) this.sfx?.play('fenceHit', g);
+      else this.notify(g.locked);
     }
   }
 

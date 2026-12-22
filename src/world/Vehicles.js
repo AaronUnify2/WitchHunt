@@ -215,9 +215,11 @@ export class Vehicles {
   // Doors, boots and bonnets swing to where they should be.
   animateLids(v, dt) {
     const want = { door: v.opened.door, door2: v.opened.door2, boot: v.opened.boot, bonnet: v.bonnetUp };
+    // Dec 22 (the text audit): what's worth searching stands a little open; what's been searched is left wide.
+    const rest = { door: v.searched.door || v.wrecked ? 0 : this.vc.ajar, boot: v.searched.boot || v.wrecked ? 0 : this.vc.ajar };
     let moved = false;
     for (const name of SPOTS) {
-      const target = want[name] ? 1 : 0;
+      const target = want[name] ? 1 : (rest[name] ?? 0);
       if (v.open[name] === target) continue;
       const step = dt / this.vc.lidSeconds;
       v.open[name] = target > v.open[name] ? Math.min(target, v.open[name] + step) : Math.max(target, v.open[name] - step);
@@ -459,13 +461,14 @@ export class Vehicles {
     return null;
   }
 
-  // An armed alarm goes off (once): a toast, then it wails until the battery's pulled.
+  // An armed alarm goes off (once): its hood springs open and it wails until the battery's pulled.
   tripAlarm(v) {
     if (!v.alarmArmed || !v.hasBattery) return;
     v.alarmArmed = false;
     v.ringing = true;
     v.ringTime = 0;
-    this.notify(`A car alarm! Pull the ${v.def.name}'s battery to shut it up`);
+    // Dec 22 (the text audit): its hood springs open, a light flashing under it, instead of words for how to stop it.
+    if (!v.bonnetUp) this.liftBonnet(v);
     this.bus.emit('vehicle:alarm', { vehicle: v });
   }
 
@@ -510,7 +513,6 @@ export class Vehicles {
     if (v.ringing) {
       v.ringing = false;
       this.renderer.setLamps(v, false);
-      this.notify('The alarm dies');
     }
     this.renderer.refresh(v);
     this.bus.emit('vehicle:battery', { vehicle: v });

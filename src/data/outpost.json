@@ -51,11 +51,11 @@
     "manifest": { "x": -16.2, "z": 13.6 }
   },
   "searches": [
-    { "id": "pack", "label": "search the pack", "x": 6.4, "z": -12.2, "loot": [{ "item": "rifleAmmo", "chance": 0.7, "min": 3, "max": 6 }, { "item": "flare", "chance": 0.3 }] },
-    { "id": "gunPit", "label": "search the gun pit", "x": -8.5, "z": -10.5, "loot": [{ "item": "rifleAmmo", "chance": 0.6, "min": 2, "max": 5 }, { "item": "scrap", "chance": 0.5, "min": 2, "max": 4 }] },
-    { "id": "tentA", "label": "search the tent", "x": 18.7, "z": 9.2, "gives": [{ "item": "firstAid", "amount": 1 }], "loot": [{ "item": "rifleAmmo", "chance": 0.6, "min": 3, "max": 6 }, { "item": "scrap", "chance": 0.6, "min": 2, "max": 5 }] },
-    { "id": "tentB", "label": "search the tent", "x": 20.3, "z": 16.8, "loot": [{ "item": "rifleAmmo", "chance": 0.6, "min": 3, "max": 6 }, { "item": "helmet", "chance": 0.5 }, { "item": "flare", "chance": 0.4 }] },
-    { "id": "footlocker", "label": "search the footlocker", "x": 18.6, "z": 13, "loot": [{ "item": "scrap", "chance": 1, "min": 3, "max": 6 }, { "item": "firstAid", "chance": 0.4 }] },
+    { "id": "pack", "ajar": {"kind": "box", "x": 6.75, "y": 0, "z": -11.75, "yaw": 180, "w": 0.4, "h": 0.22, "d": 0.28, "color": 2830368}, "label": "search the pack", "x": 6.4, "z": -12.2, "loot": [{ "item": "rifleAmmo", "chance": 0.7, "min": 3, "max": 6 }, { "item": "flare", "chance": 0.3 }] },
+    { "id": "gunPit", "ajar": {"kind": "box", "x": -7.75, "y": 0, "z": -9.95, "yaw": 60, "w": 0.42, "h": 0.24, "d": 0.24, "color": 2764572}, "label": "search the gun pit", "x": -8.5, "z": -10.5, "loot": [{ "item": "rifleAmmo", "chance": 0.6, "min": 2, "max": 5 }, { "item": "scrap", "chance": 0.5, "min": 2, "max": 4 }] },
+    { "id": "tentA", "ajar": {"kind": "box", "x": 18.9, "y": 0, "z": 9.9, "yaw": -90, "w": 0.55, "h": 0.28, "d": 0.36, "color": 2830368}, "label": "search the tent", "x": 18.7, "z": 9.2, "gives": [{ "item": "firstAid", "amount": 1 }], "loot": [{ "item": "rifleAmmo", "chance": 0.6, "min": 3, "max": 6 }, { "item": "scrap", "chance": 0.6, "min": 2, "max": 5 }] },
+    { "id": "tentB", "ajar": {"kind": "box", "x": 20.5, "y": 0, "z": 17.5, "yaw": -90, "w": 0.55, "h": 0.28, "d": 0.36, "color": 2830368}, "label": "search the tent", "x": 20.3, "z": 16.8, "loot": [{ "item": "rifleAmmo", "chance": 0.6, "min": 3, "max": 6 }, { "item": "helmet", "chance": 0.5 }, { "item": "flare", "chance": 0.4 }] },
+    { "id": "footlocker", "ajar": {"kind": "box", "x": 19.2, "y": 0, "z": 13, "yaw": -90, "w": 0.8, "h": 0.42, "d": 0.45, "color": 2501404}, "label": "search the footlocker", "x": 18.6, "z": 13, "loot": [{ "item": "scrap", "chance": 1, "min": 3, "max": 6 }, { "item": "firstAid", "chance": 0.4 }] },
     { "id": "report", "label": "search the comms hut", "x": 10.1, "z": 10.2 },
     { "id": "manifest", "label": "read the clipboard", "x": -15.4, "z": 13.6 }
   ],

@@ -600,7 +600,7 @@ describe('her traps', async () => {
     const alerts = [];
     const combat = { alive: true, hurtPlayer: (d) => hurt.push(d), enemies: { alert: (x, z, r) => alerts.push(r) } };
     let presses = 0;
-    const input = { wasPressed: (a) => a === 'jump' && presses-- > 0, activeDevice: 'gamepad' };
+    const input = { wasPressed: (a) => a === 'jump' && presses-- > 0, activeDevice: 'gamepad', stick: 0, getMove: () => ({ x: 0, y: input.stick }) };
     const press = (n) => (presses = n);
     return { bus, traps, player, hurt, alerts, combat, input, press };
   };
@@ -646,25 +646,26 @@ describe('her traps', async () => {
     });
   }
 
-  it('a snare holds you until you mash free (the effort drains if you stop)', () => {
+  it('a snare holds you until you have pulled free, by pushing the stick (Dec 22; the effort drains if you stop)', () => {
     const env = makeEnv();
     env.traps.add('snare', 0.3, 0, flat);
     env.traps.update(0.1, env.player, env.input, env.combat);
     expect(env.player.rooted).toBe(true);
     expect(env.hurt).toEqual([tc.snare.damage]);
-    expect(env.traps.hud.prompt).toContain('Mash A');
-    // A few presses, then a rest: still held.
+    expect(env.traps.hud.prompt).toBe('…'); // a bar and no words
+    // A short pull, then a rest: still held.
+    env.input.stick = 1;
     for (let i = 0; i < 3; i++) {
-      env.press(1);
       env.traps.update(0.25, env.player, env.input, env.combat);
     }
+    env.input.stick = 0;
     for (let i = 0; i < 20; i++) env.traps.update(0.25, env.player, env.input, env.combat);
     expect(env.player.rooted).toBe(true);
     expect(env.traps.mash).toBe(0);
-    // Mashing for about two seconds.
+    // Pulling for about two seconds.
+    env.input.stick = 1;
     let t = 0;
     while (env.player.rooted && t < 5) {
-      env.press(1);
       env.traps.update(0.25, env.player, env.input, env.combat);
       t += 0.25;
     }

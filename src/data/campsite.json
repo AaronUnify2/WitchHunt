@@ -60,6 +60,7 @@
     },
     {
       "id": "tent1",
+      "ajar": {"kind": "box", "x": 2.35, "y": 0, "z": 2.35, "yaw": -120, "w": 0.52, "h": 0.26, "d": 0.34, "color": 2303770},
       "label": "search the shelter",
       "range": 3.2,
       "x": 3.12,
@@ -96,6 +97,7 @@
     },
     {
       "id": "pack1",
+      "ajar": {"kind": "box", "x": -2.35, "y": 0, "z": -1.95, "yaw": 150, "w": 0.34, "h": 0.2, "d": 0.24, "color": 3814180},
       "label": "search the backpack",
       "x": -2.8,
       "z": -2.2,
@@ -117,6 +119,7 @@
     },
     {
       "id": "tent2",
+      "ajar": {"kind": "box", "x": -3.6, "y": 0, "z": 2.7, "yaw": 120, "w": 0.52, "h": 0.26, "d": 0.34, "color": 2761239},
       "label": "search the shelter",
       "range": 3.2,
       "x": -3.12,
@@ -136,6 +139,7 @@
     },
     {
       "id": "tent3",
+      "ajar": {"kind": "box", "x": 0.75, "y": 0, "z": 4.15, "yaw": 180, "w": 0.52, "h": 0.26, "d": 0.34, "color": 2764595},
       "label": "search the slashed shelter",
       "range": 3.2,
       "x": 0.0,

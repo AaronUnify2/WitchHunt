@@ -182,11 +182,9 @@ describe('the station plan poster', () => {
     expect(svg).toContain('.down .shape');
   });
 
-  it('is held X at to open the fence plan on its own, and the hints point to it', () => {
+  it('is held X at to open the fence plan on its own', () => {
     const src = readFileSync(new URL('../src/base/Station.js', import.meta.url), 'utf8');
     expect(src).toMatch(/key: 'poster'[^\n]*this\.ledger\.open\('fence'\)/);
-    const obj = readFileSync(new URL('../src/story/Objectives.js', import.meta.url), 'utf8');
-    expect(obj).toContain('station plan on the cabin wall');
   });
 });
 

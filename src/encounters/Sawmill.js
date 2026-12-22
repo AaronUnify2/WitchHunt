@@ -380,7 +380,7 @@ export class Sawmill {
       this.site.show('diary', false);
       this.lore?.give(s.lore);
       const read = () => this.paper?.open(s.paper, { device: this.device, take: true });
-      if (!this.card?.show(s.lore, { read, keep: () => this.notify?.('Hand it in at home and read it from the ledger') }, this.device)) read();
+      if (!this.card?.show(s.lore, { read, keep: () => {} }, this.device)) read();
       return;
     }
     if (s.text) this.notify?.(s.text);

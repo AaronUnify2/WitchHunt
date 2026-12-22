@@ -245,7 +245,7 @@ export class NightTwo {
   handOver(byHand) {
     if (this.state !== 'prep' || this.fading) return;
     this.set('wyattArmed');
-    if (this.lore?.pass?.('leverRifle')) this.combat?.hud?.pickup?.("Wyatt has Earl's lever-action");
+    this.lore?.pass?.('leverRifle');
     this.combat?.sfx?.play('loaded', this.player.position);
     this.dialogue?.play(byHand ? 'night2.hand.wyatt' : 'night2.hand.late');
     this.dialogue?.play('night2.hand.ellen');
@@ -268,7 +268,6 @@ export class NightTwo {
     this.set('night2Started');
     if (this.clock.phase !== 'night') this.skipToPhase?.('night');
     this.nightWatch?.closeForecast?.();
-    this.notify?.('Night. They are coming');
     this.bus.emit('night2:started');
   }
 

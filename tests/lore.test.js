@@ -30,18 +30,34 @@ describe('lore items and the monitors', () => {
     expect(loreData.items.filter((i) => i.id.startsWith('doc')).length).toBe(8);
   });
 
-  it('pick up, hand in: the flag is set and the clip goes on the monitors', () => {
+  it('walking into the comms room hands in what he has found (Dec 22): the flag is set and the clip goes on the monitors', () => {
     const { lore, dialogue } = makeLore();
     expect(lore.give('camcorder')).toBe(true);
     expect(lore.give('camcorder')).toBe(false); // already carried
-    const page = lore.ledgerPage();
-    const row = page.rows.find((r) => r.label.includes("campers' camcorder"));
-    expect(row.action).toBeTruthy();
-    expect(row.action()).toContain('Handed in');
+    lore.sfx = { play: vi.fn() };
+    let atDesk = false;
+    lore.atDesk = () => atDesk;
+    lore.update();
+    expect(lore.carrying).toEqual(['camcorder']); // not till he's in there
+    atDesk = true;
+    lore.update();
+    lore.update();
+    expect(lore.sfx.play.mock.calls).toEqual([['paper']]); // once
     expect(dialogue.milestone).toHaveBeenCalledWith('lore.camcorder');
     expect(lore.carrying).toEqual([]);
     expect(lore.clips.map((c) => c.cutscene)).toEqual(['clip.camcorder']);
     expect(lore.give('camcorder')).toBe(false); // already handed in
+  });
+
+  it("keeps a thing he's carrying for someone else out of it", () => {
+    const { lore } = makeLore();
+    const gift = loreData.items.find((i) => i.kind === 'gift');
+    lore.give(gift.id);
+    lore.give('doc2');
+    lore.atDesk = () => true;
+    lore.update();
+    expect(lore.carrying).toEqual([gift.id]);
+    expect(lore.handedIn).toEqual(['doc2']);
   });
 
   it('watching a clip closes the ledger and plays it', () => {

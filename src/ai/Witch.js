@@ -62,7 +62,7 @@
 // Events: 'witch:setOut' { night, planned }, 'witch:ritualStarted'
 // { spot }, 'witch:planted' { sigil }, 'witch:interrupted' { spot },
 // 'witch:home', 'witch:noticed', 'witch:attacking', 'witch:fleeing',
-// 'witch:hurt' { health, damage }, 'witch:killed', 'witch:summoned' { count }.
+// 'witch:hurt' { health, damage }, 'witch:shrugged' { x, y, z } (a hit that did nothing), 'witch:killed', 'witch:summoned' { count }.
 
 import { GraphRoutes, routeLength, advanceAlong } from './witchRoutes.js';
 import { tierFor } from './simTiers.js';
@@ -414,7 +414,7 @@ export class Witch {
       if (input) this.traps.update(dt, this.player, input, this.combat, (x, z) => this.heardCharm(x, z));
     }
     if (this.state === 'attacking') this.bossTimer = this.wc.bossBarSeconds;
-    this.combat.hud.boss(this.bossTimer > 0 && this.alive ? this.share : null);
+    this.combat.hud.boss(this.bossTimer > 0 && this.alive && !this.shrugs ? this.share : null);
     this.renderer.update(this, dt, cameraPosition, this.drawDistance);
     this.trapRenderer.update(this.traps.list, this.traps.snare, dt, cameraPosition, this.drawDistance);
   }
@@ -494,7 +494,7 @@ export class Witch {
       return;
     }
     const toHut = Math.hypot(this.x - this.hut.x, this.z - this.hut.z);
-    if (fightScore(this.share, toHut, this.wc) >= this.wc.fleeBelow) this.startAttack();
+    if (this.shrugs || fightScore(this.share, toHut, this.wc) >= this.wc.fleeBelow) this.startAttack();
     else this.startFlee();
   }
 
@@ -823,6 +823,7 @@ export class Witch {
   // Called by the player's weapons. Returns true if it killed her.
   takeHit(amount, part, weapon, at, from) {
     if (!this.targetable) return false;
+    if (this.shrugs) return this.shrug(at, from);
     const dealt = Math.min(amount, this.health); // overkill doesn't count (the run summary)
     this.health = Math.max(0, this.health - amount);
     this.flinch = this.wc.flinchSeconds;
@@ -847,6 +848,24 @@ export class Witch {
     }
     if (this.state === 'attacking') this.hitInFight(amount, part, shotgun);
     if (!this.action) this.decide();
+    return false;
+  }
+
+  // Dec 22 (the text audit; Aaron, Session 17: "you're not really equipped to fight the witch at this point"): before
+  // the checkpoint nothing he has hurts her (unhurt: set by Game), and she says so by not flinching: no blood, no
+  // health bar, and she keeps coming. A hit still breaks a ritual, and tells her where he is.
+  get shrugs() {
+    return !this.final && Boolean(this.unhurt?.());
+  }
+
+  shrug(at, from) {
+    this.bus.emit('witch:shrugged', { x: at?.x ?? this.x, y: at?.y ?? this.y + 1.2, z: at?.z ?? this.z });
+    this.calm = 0;
+    this.lastSeen = 0;
+    this.lastX = from?.x ?? this.player.position.x;
+    this.lastZ = from?.z ?? this.player.position.z;
+    if (this.state !== 'attacking') this.react();
+    if (this.state === 'attacking' && this.mode !== 'rush') this.setMode('rush'); // (what she's casting is finished first)
     return false;
   }
 

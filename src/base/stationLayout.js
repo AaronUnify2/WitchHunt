@@ -77,7 +77,9 @@ export function stationLayout(home, ground, cfg) {
   fenceBox.angle = boxAngle;
 
   const garage = cfg.garage ? garageLayout(centre, cfg.garage) : null;
-  const layout = { centre, radius: R, west, east, gateHalf, segments, gate, floods, cabin, tower, turretPad, fenceBox, garage, at };
+  const q = cfg.quadOut;
+  const quadOut = q ? { x: centre.x + q.offsetX, z: centre.z + q.offsetZ, heading: (q.heading * Math.PI) / 180 } : null;
+  const layout = { centre, radius: R, west, east, gateHalf, segments, gate, floods, cabin, tower, turretPad, fenceBox, garage, quadOut, at };
   layout.walls = cabin.walls;
   return layout;
 }

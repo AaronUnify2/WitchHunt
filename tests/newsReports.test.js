@@ -409,7 +409,7 @@ describe('NewsReports: report 2 (the game side)', () => {
     run(n, 2);
     expect(playedLines).toEqual(['news1.call', 'news2.call']);
     expect(n.step()).toMatchObject({ id: 'news2' });
-    expect(n.step().text).toMatch(/Head home/);
+    expect(n.step().text).toBe('Watch the news in the comms room.');
   });
 
   it("holds the farm call till it's watched and Ellen's had her word, a while at most", () => {

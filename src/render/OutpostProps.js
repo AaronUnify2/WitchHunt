@@ -33,9 +33,10 @@
 // changes (the rounds, the report, the charge, each crate whole or
 // broken) is its own.
 
+import { BatteryTray } from './batteryTray.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { frameToWorld } from '../world/clearingFrame.js';
+import { frameToWorld, frameYaw } from '../world/clearingFrame.js';
 import { css, makeCanvas, toTexture } from './proceduralTextures.js';
 import { buildFigure } from './figureKit.js';
 import { bakeParts, pillowGeometry, weatherFor } from './propKit.js';
@@ -585,9 +586,7 @@ export class OutpostProps {
       this.box(0.04, 1.7, 1.2, ex, t.z, y, k.void);
       this.box(0.06, 1.6, 0.5, ex - 0.05, t.z - 0.75, y, k.canvas, 0, { rotZ: 0.1 });
     }
-    // A footlocker by the second tent.
-    const f = this.data.searches.find((s) => s.id === 'footlocker');
-    if (f) this.box(0.8, 0.45, 0.45, f.x + 0.6, f.z, this.groundAt(f.x + 0.6, f.z), k.oliveDark, 90);
+    // (The footlocker by the second tent: render/SearchLids.js, its lid off the latch.)
   }
 
   // The comms hut: plank walls on three sides, open toward the road; a desk, a radio, a chair over.
@@ -785,6 +784,15 @@ export class OutpostProps {
     }
   }
 
+  // yaw: the way its clamps hang (degrees, the frame's).
+  tray(x, z, y, yaw) {
+    const w = frameToWorld(this.frame, x, z);
+    const t = new BatteryTray({ x: w.x, y, z: w.z, yaw: frameYaw(this.frame, yaw) });
+    this.keep.push(t);
+    (this.trays ??= []).push(t);
+    return t;
+  }
+
   // The field generator (Session 19, Aaron: out in the open, a battery
   // lights the floodlights; round 3: at the foot of the watchtower): its
   // cables snake off to the nearest of the barricade's lamps.
@@ -802,7 +810,9 @@ export class OutpostProps {
     this.box(0.04, 0.04, 0.5, x, z, y + 0.5, k.steel, yaw, { ox: 0.5, oy: 0.2 }); // the frame's handle
     this.cyl(0.035, 0.4, x, z, y + 0.6, k.steelDark, 6, { ox: 0.35 }); // the exhaust stack
     this.box(0.5, 0.36, 0.02, x, z, y + 0.25, k.oliveDark, yaw, { oz: 0.32 }); // the panel
-    this.box(0.36, 0.2, 0.3, x, z, y + 0.12, k.steelDark, yaw, { ox: 0.75 }); // the empty battery tray
+    // Its battery tray, open (Dec 22, the text audit: render/batteryTray.js, the same on everything that wants one).
+    const ty = (yaw * Math.PI) / 180;
+    this.floodTray = this.tray(x + Math.cos(ty) * 0.8, z - Math.sin(ty) * 0.8, y + 0.12, yaw + 90);
     // To the nearest of the floodlights it powers.
     const near = [...this.data.barricade.lights].sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z));
     for (const [lx, lz] of near.slice(0, gc?.cables ?? 2)) {
@@ -1129,6 +1139,8 @@ export class OutpostProps {
     this.box(0.08, 0.08, 0.8, g.x - 0.4, g.z - 0.5, this.groundAt(g.x, g.z) + 0.04, k.rifle, -60);
     this.turretWreck = this.ownGroup('turretWreck');
     this.turretWreck.visible = false;
+    // Its battery tray, strapped to the mount on the road's side, over the top of the sandbags.
+    this.gunTray = this.tray(g.x + 0.21, g.z, this.groundAt(g.x, g.z) + 0.46, 90);
   }
 
   // state: dead | live | hot | spent; yaw: world radians (its barrel's way); kick 0..1 (recoil); blink: the warning on.
@@ -1136,6 +1148,8 @@ export class OutpostProps {
     const t = this.turret;
     if (!t) return;
     t.pivot.visible = state !== 'spent';
+    this.gunTray.setFitted(state === 'live' || state === 'hot');
+    this.gunTray.group.visible = state !== 'spent';
     this.turretWreck.visible = state === 'spent';
     if (yaw !== null) t.pivot.rotation.y = yaw;
     t.gun.position.z = -0.06 * kick;

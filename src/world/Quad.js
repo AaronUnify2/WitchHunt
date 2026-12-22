@@ -64,8 +64,9 @@ export class Quad {
     ];
   }
 
-  // Round 2 (Aaron: "as a forest ranger, Tom should have it from the very beginning"): in its bay in the
-  // station's garage (homeSpot: { x, z, heading }), nose out. (Before: behind the gas station.)
+  // Round 2 (Aaron: "as a forest ranger, Tom should have it from the very beginning"): at the
+  // station (homeSpot: { x, z, heading }): Dec 22 (the text audit), out in the yard by the way to the gate, its
+  // headlight on till he's ridden it (it was in the garage, and a line of text said so).
   parkedSpot() {
     if (this.homeSpot) return { x: this.homeSpot.x, z: this.homeSpot.z, heading: this.homeSpot.heading };
     const s = this.qc.parked;
@@ -81,6 +82,7 @@ export class Quad {
     this.riding = false;
     this.ghost = null; // Dec 22: { speed } while it rolls on by itself, Tom having jumped off (bail)
     this.setLamp(false);
+    this.lampWaiting = false;
     if (this.player?.riding === this) this.player.riding = null;
     this.speed = 0;
     this.place(this.home.x, this.home.z, this.home.heading);
@@ -245,10 +247,11 @@ export class Quad {
     }
     tube([-0.24, 0.52, -1.08], [0.24, 0.52, -1.08], 0.02, k.rack);
     tube([-0.24, 0.76, -1.06], [0.24, 0.76, -1.06], 0.02, k.rack);
-    // The headlamps: two lenses in the cowl's nose (they glow while the lamp's on), their surrounds.
+    // The headlamps: two lenses on the cowl's nose, between the bull bar's bars (they glow while the lamp's on),
+    // their surrounds. (Dec 22: they were buried just inside the nose, so nobody saw them lit.)
     for (const sx of [-1, 1]) {
-      box(0.15, 0.1, 0.03, sx * 0.11, 0.74, -1.035, k.lamp, 0.45);
-      box(0.17, 0.12, 0.02, sx * 0.11, 0.74, -1.02, body2, 0.45);
+      box(0.17, 0.12, 0.08, sx * 0.11, 0.68, -1.065, body2, 0.08);
+      box(0.14, 0.09, 0.02, sx * 0.11, 0.68, -1.11, k.lamp, 0.08);
     }
     // The bars: the column up through the cowl, a riser, the bar, grips, a lever ahead of each, the thumb
     // throttle on the right, a gauge with its face, the key.
@@ -379,6 +382,11 @@ export class Quad {
       this.hud.progress = 0;
       return;
     }
+    const waiting = Boolean(!this.riding && !this.ghost && !this.mounts && this.waits?.());
+    if (waiting !== this.lampWaiting) {
+      this.lampWaiting = waiting;
+      if (!this.riding) this.setLamp(waiting);
+    }
     if (!playing) {
       this.hud.prompt = '';
       this.combat.sfx?.engine?.(false); // Dec 22: riding too: it droned on behind the pause menu (updateNoise starts it again)
@@ -489,8 +497,6 @@ export class Quad {
     this.speed = 0;
     this.player.shake(this.qc.snare.shake);
     this.combat.sfx?.play('impact', this);
-    const pad = this.device !== 'keyboardMouse';
-    this.combat.hud?.pickup?.(`A snare's wrapped round the front wheel! Get off and tap ${pad ? 'X' : 'E'} to free it.`);
     this.bus.emit('quad:wheelSnared', { trap });
     return true;
   }
@@ -523,12 +529,9 @@ export class Quad {
     // The headlamp: on in the dark, off by day; the button toggles it.
     this.lampTouched = false;
     this.setLamp(this.daylight < this.qc.headlamp.autoBelow);
-    const pad = this.device !== 'keyboardMouse';
-    // Dec 22: the controls, the first couple of times only.
+    // Dec 22: the controls, the first time only, and gone once he's moving.
     this.mounts = (this.mounts ?? 0) + 1;
-    if (this.mounts <= this.qc.tellControls) {
-      this.combat.hud?.pickup?.(pad ? 'On the quad: RT gas, LT brake, left stick to steer. D-pad right: headlight. Hold X (slow) to get off. No shooting from the saddle.' : 'On the quad: WASD to ride, H: headlight, hold E (slow) to get off. No shooting from the saddle.');
-    }
+    if (this.mounts <= this.qc.tellControls) this.hint?.('RT: go  ·  LT: brake', 'W: go  ·  S: brake', () => !this.riding || Math.abs(this.speed) > 3);
     this.bus.emit('quad:mounted');
   }
 
@@ -915,7 +918,7 @@ export class Quad {
     cat.addItem('Quad bike: back behind the gas station', () => {
       if (this.riding) this.dismount();
       this.place(this.home.x, this.home.z, this.home.heading);
-      this.notify?.(this.homeSpot ? 'The quad bike is back in the garage' : 'The quad bike is back behind the gas station');
+      this.notify?.(this.homeSpot ? 'The quad bike is back in the yard' : 'The quad bike is back behind the gas station');
     });
   }
 

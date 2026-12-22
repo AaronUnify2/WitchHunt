@@ -71,6 +71,8 @@ export class FirstDay {
     const flag = (id) => this.progress.has(id);
     this.unsubscribers = [
       this.bus.on('station:climbed', () => this.onTower()),
+      this.bus.on('weapon:fired', () => this.did.add('shoot')),
+      this.bus.on('map:opened', () => this.did.add('map')),
       // Round 2 (Aaron): the rifle taken off the tower on Day 1: Wyatt owns up to the turkey.
       this.bus.on('station:rifle', () => {
         if (this.isDay1()) this.dialogue.play('day1.rifle.turkey');
@@ -117,6 +119,7 @@ export class FirstDay {
     this.lastStep = '';
     this.gateCall = 0; // seconds until Ellen will call Tom back from the locked gate again
     this.prompts = null; // Session 15b: which control prompts have been shown this run
+    this.did = new Set(); // Dec 22: what he's done already (it needs no prompt)
   }
 
   isDay1() {
@@ -334,39 +337,29 @@ export class FirstDay {
   updatePrompts(dt) {
     const p = this.player.position;
     const zone = zoneOf(this.station.layout, p.x, p.z);
+    const hp = this.combat.health;
     const pr = (this.prompts ??= { walk: 0, shown: new Set() });
+    // Dec 22 (the text audit): each shows once, goes the moment he does it, and never shows if he already has.
+    const did = (this.did ??= new Set());
+    if (this.player.sprinting) did.add('sprint');
+    if (hp?.healing) did.add('heal');
+    if (this.flashlight?.on) did.add('torch');
     const once = (id, line, pad, key) => {
       if (pr.shown.has(id)) return;
       pr.shown.add(id);
+      if (did.has(id)) return;
       if (line) this.dialogue.play(line);
-      this.hint?.(pad, key);
+      this.hint?.(pad, key, () => did.has(id));
     };
     const day1 = this.clock.day === 1 && this.clock.phase === 'day';
-    // Session 16 (Aaron): the torn fence and the shovel on screen too (the family's lines are easy to miss).
-    const calm = !this.cutscenes.active && !this.subtitles?.busy;
-    const step = day1 ? this.currentStep() : null;
-    if ((step === 'fit' || step === 'repair') && zone >= 1 && !this.fenceWhole() && calm) {
-      once('fence', null, 'The torn fence: hold X at it, or at the station plan on the cabin wall', 'The torn fence: hold E at it, or at the station plan on the cabin wall');
-    }
-    // (Round 2: the shovel's in the garage from Day 1, and Earl's spade stands at his shelter: no 'fetch it' hint.)
-    // Round 2 (Aaron: "you should get a prompt to ride the quad bike at the beginning of the game"): once
-    // the tower's done and the campsite's the job, in the yard and on foot.
-    // Nov 14 (Aaron: someone says "quad bike" as soon as possible after the tower, before he leaves the compound):
-    // Wyatt says it in the chain straight after the tower view (day1.03 -> day1.map -> day1.prompt.quad), and the
-    // button shows as soon as the tower's done, wherever he is; the line again only if he somehow didn't hear it.
+    // (Dec 22, the text audit: the torn fence shows itself, and the prompt's at it. The quad bike stands out in the yard
+    // with its headlight on (config.station.layout.quadOut), Wyatt says to take it, and the prompt's at the bike.)
     const quadStep = this.currentStep();
-    // Nov 15 (the opening's dialogue plan, Aaron approved): the campers' car and the quad bike come as Tom's feet
-    // touch the ground off the tower (the first moment he can act on them, still inside the compound), not
-    // in a burst on the platform: Wyatt's line, then Ellen's map line (day1.03 -> day1.map).
-    const offTower = day1 && (quadStep === 'towerRifle' || quadStep === 'campsite') && !this.player.platform && this.progress?.has?.('towerClimbed') !== false;
     // Nov 15 (Aaron, after playing it: "a fast 'take the quad bike to check on the campers'"): the quad bike is the
     // first thing said after the tower's view (the cutscene's line); the UFO's exchange waits for the ride out.
     if (day1 && quadStep === 'campsite' && zone === 0 && !this.cutscenes.active && !pr.shown.has('ufoTalk')) {
       pr.shown.add('ufoTalk');
       this.dialogue.play('tower.light.wyatt');
-    }
-    if (offTower && !this.player.riding && this.quad && !this.cutscenes.active) {
-      once('quad', null, 'Your quad bike is in the garage, west of the cabin: hold X beside it to ride', 'Your quad bike is in the garage, west of the cabin: hold E beside it to ride');
     }
     if (day1 && this.currentStep() === 'campsite' && zone === 0 && !this.player.riding && !this.cutscenes.active) {
       // Walking (not running) a while outside the fence on the way.
@@ -395,7 +388,6 @@ export class FirstDay {
     if (this.clock.day === 1 && this.combat.weapons?.has?.(this.cfg.station.towerRifle.weapon) && !this.player.platform && !this.cutscenes.active) {
       once('shoot', null, 'RT: fire  ·  LT: aim  ·  B: reload', 'Left click: fire  ·  Right click: aim  ·  R: reload');
     }
-    const hp = this.combat.health;
     if (hp && hp.value < this.fc.prompts.healBelow && (this.combat.inventory?.healing ?? 0) > 0 && !this.cutscenes.active) {
       once('heal', null, 'D-pad right: heal', 'H: heal');
     }
@@ -410,7 +402,7 @@ export class FirstDay {
     const pr = (this.prompts ??= { walk: 0, shown: new Set() });
     if (pr.shown.has(`map:${what}`)) return;
     pr.shown.add(`map:${what}`);
-    this.hint?.('D-pad up: map', 'M: map');
+    this.hint?.('D-pad up: map', 'M: map', () => this.did.has('map'));
   }
 
   gateLocked() {

@@ -1,8 +1,8 @@
 // Escaping the witch, early in the run (Session 17, Aaron: "you're not
 // really equipped to fight the witch at this point"). Until Tom has crossed
 // the cordon, whenever she's attacking him close by:
-//  - ESCAPE THE WITCH stands on the screen (the alert slot) for as long as
-//    she is;
+//  - nothing Tom has hurts her (Witch.shrugs), so he runs (Dec 22, the text
+//    audit: ESCAPE THE WITCH stood on the screen for as long as she was);
 //  - the family say to get away (Ellen), or, by the outpost before it's
 //    cleared, to leave the checkpoint and come back once she's gone; then,
 //    if Earl's quad is near and he isn't on it, Wyatt says to take it;
@@ -21,7 +21,7 @@ export class WitchEscape {
     this.bus = bus;
   }
 
-  // ctx: { witch, player, progress, dialogue, alert (a Toast), quad, outpost }.
+  // ctx: { witch, player, progress, dialogue, quad, outpost }.
   init(ctx) {
     Object.assign(this, ctx);
     this.engaged = false;
@@ -49,7 +49,6 @@ export class WitchEscape {
     const on = this.early && this.onHim();
     if (on) {
       this.calm = 0;
-      this.alert?.show(this.ec.text, 0.5);
       if (!this.engaged) this.start();
       return;
     }

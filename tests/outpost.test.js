@@ -324,7 +324,7 @@ describe('the military outpost: the beats', () => {
     expect(r.o.wavesCleared).toBe(2);
   });
 
-  it('keeps the rounds in the comms hut with the report and the charge, a card for each (Nov 15), and the tower is just for climbing', () => {
+  it('keeps the rounds in the comms hut with the report and the charge, a card for those two (Dec 22: the rounds are a line in the feed), and the tower is just for climbing', () => {
     const r = rig();
     const cards = [];
     r.o.card = { show: (id, h) => (cards.push(id), true) };
@@ -339,7 +339,7 @@ describe('the military outpost: the beats', () => {
     expect(r.ammo.sniper).toBe(oc.tower.rounds);
     expect(r.o.roundsTaken).toBe(true);
     expect(r.charges.n).toBe(1);
-    expect(cards).toEqual(['fieldReport', 'outpostRounds', 'outpostCharge']);
+    expect(cards).toEqual(['fieldReport', 'outpostCharge']);
     expect(r.o.pick('X')?.key).not.toBe('report');
     // Nothing to take at the gun pit's ammo box any more.
     const at = r.o.roundsAt();
@@ -633,12 +633,12 @@ describe("Aaron's second round of notes (the outpost)", () => {
 describe("the gun pit's machine gun (Session 17, Aaron)", () => {
   const tc = config.outpost.turret;
 
-  it('is dead without a battery; with one, Tom fits it', () => {
+  it('is dead without a battery, and offers nothing (Dec 22: its empty tray shows it); with one, Tom fits it', () => {
     const r = rig();
     const g = outpost.staging.gunPit;
     r.o.roundsTaken = true; // Session 18: the rifle's rounds are in the pit too; taken first
     r.at(g.x + 1.5, g.z);
-    expect(r.o.pick('X').key).toBe('turret-info');
+    expect(r.o.pick('X')?.key ?? '').not.toMatch(/turret/);
     r.o.combat.inventory.batteries = 1;
     const p = r.o.pick('X');
     expect(p.key).toBe('turret');

@@ -24,14 +24,14 @@ function escapeRig({ crossed = false, outpost = null, quad = null } = {}) {
 }
 
 describe('escaping the witch early in the run (Aaron)', () => {
-  it('says so on screen and over the radio while she attacks, and that she has gone once she gives up', () => {
+  it('says so over the radio while she attacks (Dec 22: nothing on screen), and that she has gone once she gives up', () => {
     const r = escapeRig({ quad: { x: 30, z: 0 } });
     r.e.update(0.1, true);
     expect(r.e.engaged).toBe(false);
     r.witch.state = 'attacking';
     r.e.update(0.1, true);
     expect(r.e.engaged).toBe(true);
-    expect(r.alerts).toContain('ESCAPE THE WITCH');
+    expect(r.alerts).toEqual([]);
     expect(r.played).toEqual(['witch.escape', 'witch.escape.quad']);
     r.witch.state = 'roaming';
     r.e.update(config.witchEscape.goneAfter + 0.5, true);

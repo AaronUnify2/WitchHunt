@@ -454,7 +454,6 @@ export class Moths {
       this.sfx?.play('mothDie', m);
       const left = this.living;
       this.bus?.emit('moths:killed', { left });
-      if (left === 0 && !this.habitat) this.notify?.('The last of them drops');
       return true;
     }
     m.state = 'flinch';

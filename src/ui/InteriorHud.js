@@ -1,6 +1,6 @@
 // Inside an interior (Session 21, M10.2; world/Interiors.js): there's no sky
-// to read, so the HUD shows where Tom is, the day and the time, and how
-// long until dusk or dawn. Hidden outside.
+// to read, so the HUD shows the day and the time, and how long until dusk or
+// dawn (not where he is: Dec 22, the text audit: he walked in). Hidden outside.
 
 import { timeUntilTurn } from '../world/Interiors.js';
 
@@ -14,11 +14,9 @@ export class InteriorHud {
   init(root) {
     this.el = document.createElement('div');
     this.el.className = 'interior-hud hidden';
-    this.nameEl = document.createElement('div');
-    this.nameEl.className = 'interior-hud-name';
     this.timeEl = document.createElement('div');
     this.timeEl.className = 'interior-hud-time';
-    this.el.append(this.nameEl, this.timeEl);
+    this.el.append(this.timeEl);
     root.appendChild(this.el);
   }
 
@@ -26,7 +24,6 @@ export class InteriorHud {
   show(name) {
     if (!this.el) return;
     this.el.classList.toggle('hidden', !name);
-    if (name) this.nameEl.textContent = name.toUpperCase();
     this.lastText = '';
   }
 

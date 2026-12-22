@@ -186,7 +186,7 @@ describe('the brush and the cave (in play)', () => {
   const map = maps[0];
   const l = map.roadNorth;
 
-  it('says the brush is too thick when Tom walks into it, and the barrier is closed', () => {
+  it('says the brush is too thick when Tom walks into it; the barrier only rattles (Dec 22: its board says it)', () => {
     const { rn, notes, player } = makeRoadNorth(map);
     player.position.x = l.brush.x;
     player.position.z = l.brush.z + l.brush.hz + 0.5;
@@ -195,7 +195,7 @@ describe('the brush and the cave (in play)', () => {
     player.position.x = l.barrier.x;
     player.position.z = l.barrier.z + 0.6;
     rn.update(0.1, true);
-    expect(notes.some((n) => n.includes('ROAD CLOSED'))).toBe(true);
+    expect(notes.some((n) => n.includes('ROAD CLOSED'))).toBe(false);
     expect(rn.brushCleared).toBe(false);
     expect(rn.hud.prompt).toBe('');
   });

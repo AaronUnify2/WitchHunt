@@ -41,7 +41,7 @@ describe('the gas station: the goal follows the gate (plan #4)', () => {
     expect(gasGoal({ done: ['phone', 'scanner'] }).id).toBe('note');
     const look = gasGoal({ done: ['phone', 'scanner', 'note'] });
     expect(look.id).toBe('gasLook');
-    expect(look.text).toMatch(/forecourt/);
+    expect(look.text).toBe(''); // Dec 22 (the text audit): the star alone: she's to be found, not announced
     expect(ids.has('hint.gasLook')).toBe(true);
   });
 

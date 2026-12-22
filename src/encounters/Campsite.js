@@ -30,6 +30,7 @@
 // 'campsite:shotgun', 'campsite:wave' { count }, 'campsite:cleared',
 // 'campsite:battery'.
 
+import { SearchLids, lidPlace, nearLids } from '../render/SearchLids.js';
 import campsiteData from '../data/campsite.json';
 import { clearingFrame, frameToWorld, frameEdge, frameYaw, frameAnchor } from '../world/clearingFrame.js';
 import { segmentCollider } from '../world/collision.js';
@@ -106,6 +107,10 @@ export class Campsite {
     this.car = this.findCar();
     this.props = new CampsiteProps(this.cc.look, this.data, this.cfg.props?.weather);
     this.props.init(scene, this.frame, this.ground);
+    if (scene?.add) {
+      this.lids = new SearchLids();
+      this.lids.init(scene, this.data.searches, lidPlace(this.frame, (x, z) => this.ground.heightAt(x, z)));
+    }
     this.buildColliders(ctx.colliders);
     // Its loot is rolled from the cluster's seed (the same every run), like its cars.
     this.lootRng = new Rng(`${this.cfg.map.cluster.seed}:campsite-loot`);
@@ -249,6 +254,7 @@ export class Campsite {
   // playing: the world runs. canInteract: the controls are Tom's (no ledger, no other prompt first).
   update(dt, input, playing, canInteract) {
     this.props.update(dt, this.searched.has('cooler'));
+    this.lids?.update(dt, (id) => this.searched.has(id), nearLids(this.player.position, this.frame));
     if (!playing) {
       this.hud.prompt = '';
       return;

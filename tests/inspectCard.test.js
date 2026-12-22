@@ -15,7 +15,7 @@ describe('inspect cards (Session 20)', () => {
 
   it('offers watch for a tape, read for a paper, and always keep for later', () => {
     const f = () => {};
-    expect(cardActions({ watch: f, keep: f }).map((a) => a.label)).toEqual(['D-pad ▼: watch it', 'B: keep it for later']);
+    expect(cardActions({ watch: f, keep: f }).map((a) => a.label)).toEqual(['', 'B: keep it']) /* Dec 22: D-pad down works, unsaid: the prompt on screen says it */;
     expect(cardActions({ read: f, keep: f }, false).map((a) => a.label)).toEqual(['Enter: read it', 'Esc: keep it for later']);
   });
 
@@ -58,9 +58,10 @@ describe('pickup cards, one after another (Nov 15)', () => {
     return card;
   };
 
-  it('has a card for the hunting rifle, the power cell, the rounds and the charge, with one button', () => {
+  it('has a card for the hunting rifle, the power cell and the charge, with one button (Dec 22: none for the rounds)', () => {
     const card = new InspectCard(null);
-    for (const id of ['huntingRifle', 'planeCell', 'outpostRounds', 'outpostCharge']) expect(card.has(id), id).toBe(true);
+    for (const id of ['huntingRifle', 'planeCell', 'outpostCharge']) expect(card.has(id), id).toBe(true);
+    expect(card.has('outpostRounds')).toBe(false);
     expect(cardActions({ ok: () => {} }).map((a) => a.id)).toEqual(['ok']);
     expect(pickupCards.items.every((i) => i.card.line.length > 20)).toBe(true);
   });

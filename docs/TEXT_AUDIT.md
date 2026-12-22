@@ -1,6 +1,6 @@
 # Part One's on-screen text, against your two rules
 
-Dec 22, 2026. **Nothing here is built.** Pick at the bottom.
+Dec 22, 2026. **Built: Aaron picked 1A, 2A, 3A, 4A and 5A.** What's below is as it was put to him. My calls in building it: OPEN_QUESTIONS #1027-1034.
 
 1. **Every piece of on-screen text must fight for its existence.**
 2. **If a mechanic cannot be explained through an affordance, consider revising the mechanic before adding explanatory text.**

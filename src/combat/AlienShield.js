@@ -4,8 +4,8 @@
 //    alien quad does (cfg.battery.fillSeconds of driving; sitting parked doesn't count).
 //  - One button (LB / Q; LB stops being "previous weapon" while he has it). Pushing forward, it's a flit; standing,
 //    backing up or sidestepping, it's the shield, on or off.
-//  - The shield takes everything that would have hurt him (Combat.hurtPlayer), a point of battery for a point of
-//    damage, and drains slowly while it's up. The hit that empties it is spent on it (as the grey's is), and it bursts.
+//  - The shield takes everything that would have hurt him (Combat.hurtPlayer), a third of a point of
+//    battery for a point of damage, and drains slowly while it's up. The hit that empties it is spent on it (as the grey's is), and it bursts.
 //    He can shoot from inside it. It glows: up, he can't hide, and he's seen as if his torch were on.
 //  - The flit: the shield comes up and he's thrown forward the way he's facing, through whatever's in the way
 //    ("doing damage like a vehicle collision"). A big one, a trunk or a wall stops him. It's loud. It tears him out of
@@ -75,7 +75,7 @@ export class AlienShield {
 
   // For the HUD.
   get view() {
-    return this.has ? { charge: this.fraction, up: this.up, flash: this.flash, from: this.hitFrom, flits: Math.round(this.cfg.battery.capacity / this.cfg.flit.cost), ready: this.charge >= this.cfg.flit.cost } : null;
+    return this.has ? { charge: this.fraction, up: this.up, flash: this.flash, from: this.hitFrom, cells: this.cfg.battery.cells, ready: this.charge >= this.cfg.flit.cost } : null;
   }
 
   // Each frame, before Tom moves. free: the controls are his (no cutscene, menu or ledger).
