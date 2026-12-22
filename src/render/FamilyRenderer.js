@@ -635,8 +635,9 @@ export class FamilyRenderer {
         if (on) {
           holdRabbit(set);
         } else {
-          set('shoulderL', -0.5, 0.2, 0.7);
-          set('elbowL', -0.95);
+          set('shoulderL', 0.05, 0.16, 0.96); // (Dec 22: worked out from where she sits: behind her, the hand on her shoulder)
+          set('elbowL', -1.22, 0.06, 0.0);
+          set('wristL', 0.3, 0.23, 0.41);
           set('shoulderR', -0.35, 0.2, -0.15);
           set('elbowR', -1.0);
         }
