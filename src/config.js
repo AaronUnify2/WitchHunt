@@ -245,6 +245,23 @@ export const config = {
     moonSize: 0.07, // fraction of the dome radius
     moonColor: 0xe4ebff,
     moonTextureSize: 128,
+    // Dec 22: thin moving cloud in the dome's shader, low in contrast by day, lit at its edges
+    // round a low sun and the moon, putting out the stars behind it. Its colours are the hour's sky
+    // and horizon (sky.keys), so it's never brighter than they are.
+    clouds: {
+      noiseSize: 256, // pixels
+      scale: 0.085, // bigger = smaller clouds
+      drift: 0.0011, // how fast they cross (the texture's widths a second)
+      cover: { day: 0.54, night: 0.52 }, // how much of the sky there's cloud in
+      softness: 0.1, // of its edges
+      cloud: { day: 0.85, night: 0.9 }, // how far it hides the sky behind it
+      thick: { day: 0.68, night: 0.45 }, // how bright its thickest parts are against its thin ones
+      glow: { day: 0.05, low: 0.5, moon: 0.1 }, // the light in its edges: a high sun, one at the horizon, the moon
+      spread: { sun: 5, moon: 26 }, // how close round the light that keeps (higher = closer)
+      lowSun: 0.45, // the sun's low below this height (the sine of its angle)
+      hideStars: 0.95, // of a star, behind the thick of it
+      hideMoon: 0.75,
+    },
     sunriseHour: 6,
     sunsetHour: 19,
     sunMaxElevation: 55, // degrees at midday
