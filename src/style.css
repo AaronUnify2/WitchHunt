@@ -2907,6 +2907,7 @@ body.scrambled::after {
   position: absolute;
   top: var(--safe);
   left: var(--safe);
+  box-sizing: border-box;
   max-width: min(25vw, 26rem); /* (clear of the column in the middle) */
   padding: 0.5rem 0.9rem 0.6rem;
   background: var(--panel);
