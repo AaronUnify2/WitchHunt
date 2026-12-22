@@ -271,11 +271,19 @@ export class BugZapper {
       tune: this.ec.tune,
       story: true,
       unbeatable: true,
-      at: { x: h.x, y: this.heightAt(h.x, h.z) + 24, z: h.z },
+      at: this.fromPast(h),
       first: 'flyover',
       canDive: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) < 2,
       settle: (at) => this.settle(at),
     });
+  }
+
+  // Out of the dark behind where she stood, over the trees, coming down at him.
+  fromPast(h) {
+    const c = this.ec.comes;
+    const t = this.player.position;
+    const d = Math.hypot(h.x - t.x, h.z - t.z) || 1;
+    return { x: h.x + ((h.x - t.x) / d) * c.past, y: this.heightAt(h.x, h.z) + c.up, z: h.z + ((h.z - t.z) / d) * c.past };
   }
 
   arrive() {
@@ -356,17 +364,30 @@ export class BugZapper {
     const f = this.flyer;
     const at = { x: f.p.x, y: f.p.y, z: f.p.z };
     f.stop();
-    if (this.player.riding === this.dozer) this.dozer?.dismount?.(); // on his feet for it: there's a roof over the seat
     if (this.dozer) this.dozer.winch = null;
     const L = this.station.layout;
-    // The fence nearest where he was: he falls there, and the scene looks there.
-    const a = Math.atan2(at.x - L.centre.x, at.z - L.centre.z);
-    const wire = { x: L.centre.x + Math.sin(a) * (L.radius - 0.35), z: L.centre.z + Math.cos(a) * (L.radius - 0.35) };
+    // The fence nearest where he was, that Tom can see: he falls there, and the scene looks there. Tom's on his feet
+    // for it (there's a roof over the seat), on that side of the machine.
+    if (this.dozer && this.player.riding === this.dozer) this.dozer.dismount?.(at);
+    const { a, wire } = this.wireNear(at);
     this.fall = { t: 0, spark: 0, from: at, to: { ...wire, y: this.heightAt(wire.x, wire.z) + 0.7 }, facing: a };
     f.perch?.({ ...at, facing: a }, 'flinch');
     this.cutscenes?.namedAnchors?.set('zapperFence', () => ({ x: wire.x, z: wire.z, yaw: 0, dy: 0.6 }));
     const after = () => this.zapped();
     if (!this.cutscenes?.play('zapper.fence', { onDone: after })) after();
+  }
+
+  wireNear(at) {
+    const L = this.station.layout;
+    const a0 = Math.atan2(at.x - L.centre.x, at.z - L.centre.z);
+    let best = null;
+    for (let i = 0; i < 24; i++) {
+      const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.13;
+      const wire = { x: L.centre.x + Math.sin(a) * (L.radius - 0.35), z: L.centre.z + Math.cos(a) * (L.radius - 0.35) };
+      best ??= { a, wire };
+      if (this.seesAll(wire)) return { a, wire };
+    }
+    return best;
   }
 
   // Off the cable, onto the wire; it holds him there, every volt of it; he tears off it and goes north.
@@ -406,8 +427,8 @@ export class BugZapper {
     k.flap = F.t * 19;
     const g = F.t - 3;
     k.x = to.x + Math.sin(F.t * 2) * 1.5;
-    k.y = to.y + 1.4 + g * 7;
-    k.z = to.z - g * g * 5 - g * 4;
+    k.y = to.y + 1.4 + g * 3.4 + g * g * 0.8; // low over the yard, in the flares' light, and away
+    k.z = to.z - g * g * 3 - g * 6;
     if (g < 5) return;
     this.flyer.unperch?.();
     this.fall = null;

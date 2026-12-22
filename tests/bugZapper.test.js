@@ -144,6 +144,27 @@ describe('the night, start to end', () => {
     expect(r.dozer.winchExtras[0].active).toBe(false);
   });
 
+  it("down, he's on a stretch of the fence Tom can see, Tom out of the seat for it", () => {
+    const r = rig();
+    r.z.start();
+    r.dozer.winchExtras[0].onHook();
+    let out = null;
+    r.player.riding = r.dozer;
+    r.dozer.dismount = (toward) => ((out = toward), (r.player.riding = null));
+    r.flyer.p = { x: 12, y: 8, z: 22 };
+    // A shed between Tom and the near stretch.
+    r.z.combat.weapons = { colliders: { query: () => [{ x: 6, z: 11, r: 3.5, top: 6 }] } };
+    r.flyer.look = { x: 0, y: 0, z: 0 };
+    r.z.cutscenes.play = () => true; // still playing
+    r.z.down();
+    expect(out).toMatchObject({ x: 12, z: 22 });
+    const { x, z } = r.z.fall.to;
+    expect(Math.hypot(x - 0, z - 10)).toBeCloseTo(28 - 0.35);
+    // clear of the shed on the way
+    const k = Math.max(0, Math.min(1, ((6 - 1) * (x - 1) + 11 * z) / ((x - 1) ** 2 + z * z)));
+    expect(Math.hypot(1 + (x - 1) * k - 6, z * k - 11)).toBeGreaterThan(3.5);
+  });
+
   it('what Tom did to him before the hook counts, down to a point', () => {
     const r = rig();
     r.z.start();

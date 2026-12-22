@@ -2480,6 +2480,7 @@ export class Game {
       this.flashlight.brighten(this.sweepTorch.bright);
     } else if (playing) {
       this.flashlight.platform = this.player.platform;
+      this.flashlight.stowed = this.player.riding === this.dozer; // (its own lamps are lit)
       const glare = this.station.familyGlare(this.player.position, this.combat.glareExtras(this.player.position)); // Dec 22: and the family's faces
       if (this.stairs.glareCircle) glare.push(this.stairs.glareCircle); // Session 33: Junie close in the beam dims it, as the dead do
       this.flashlight.update(dt, controls, this.player.camera, glare);

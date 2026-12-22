@@ -304,10 +304,12 @@ export class Dozer extends Quad {
     this.bus.emit('dozer:mounted');
   }
 
-  dismount() {
+  // toward: { x, z } he gets down on the side of (else the left).
+  dismount(toward = null) {
     if (!this.riding) return;
     let spot = null;
-    for (const [lx, lz] of [[-this.qc.stepOff, 0.6], [this.qc.stepOff, 0.6], [0, 3.2]]) {
+    const right = toward && this.toLocal(toward.x, toward.z).lx > 0 ? -1 : 1;
+    for (const [lx, lz] of [[-this.qc.stepOff * right, 0.6], [this.qc.stepOff * right, 0.6], [0, 3.2]]) {
       const c = this.toWorld(lx, lz);
       const before = { ...c };
       resolveCircles(c, this.cfg.player.radius, this.colliders.query(c.x, c.z, this.cfg.player.radius, this.nearby), true);

@@ -117,7 +117,7 @@ describe('the last chamber', () => {
   it('a checkpoint at the mouth on the way in, till he is dead', () => {
     const r = rig();
     r.cave.enter();
-    expect(r.seen.checkpoints).toEqual([{ label: 'the cave', x: 100, z: 200, yaw: Math.PI }]);
+    expect(r.seen.checkpoints).toEqual([{ label: 'the cave', x: 100, z: 200, yaw: 0 }]);
     r.cave.leave();
     r.set.add('mothmanDead');
     r.cave.enter();

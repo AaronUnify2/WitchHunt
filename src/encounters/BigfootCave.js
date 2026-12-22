@@ -253,7 +253,7 @@ export class BigfootCave {
     if (!this.ready || this.inside) return false;
     this.player.riding?.dismount?.();
     // Out here, before he goes in: a death in there tries again from the mouth.
-    if (!this.has('mothmanDead')) this.bus.emit('checkpoint:here', { label: 'the cave', x: this.player.position.x, z: this.player.position.z, yaw: Math.PI });
+    if (!this.has('mothmanDead')) this.bus.emit('checkpoint:here', { label: 'the cave', x: this.player.position.x, z: this.player.position.z, yaw: this.player.yaw ?? 0 });
     return this.interiors.enter(ID);
   }
 
@@ -517,7 +517,7 @@ export class BigfootCave {
     this.stage = 'dead';
     Object.assign(m, { y: this.floorY, state: 'dying', timer: 0, pitch: 0, roll: 0, look: 0, eyes: 1 });
     this.gaze.off();
-    this.fire?.burn(0); // it goes out with him
+    this.fire?.burn(0, undefined, 0, 0, 0.22); // it dies down with him
     this.target.targetable = false;
     this.set('mothmanDead');
     this.sfx?.play('screech', m);

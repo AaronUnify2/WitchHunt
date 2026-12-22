@@ -281,13 +281,16 @@ describe('the alien quad comes home behind it', () => {
     expect(r.q.carried).toBe(false);
   });
 
-  it('home some other way than the gate: it is stood beside the gate all the same', () => {
+  it('home some other way than the gate: it stays on till he gets to the gate, or gets off', () => {
     const r = towed({ x: 488, z: 490 });
     r.mount();
     r.drive(200, 0);
     r.drive(35, 0);
     expect(r.set.has('dozerHome')).toBe(true);
-    expect(Math.hypot(r.q.x, r.q.z - 30)).toBeLessThan(10);
+    expect(r.q.carried).toBe(true);
+    r.drive(3, 36);
+    expect(r.q.carried).toBe(false);
+    expect(Math.hypot(r.q.x, r.q.z - 30)).toBeLessThan(T.gate);
   });
 
   it('left somewhere else, or never had, it is left alone', () => {

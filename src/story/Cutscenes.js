@@ -597,10 +597,10 @@ export class Cutscenes {
           p.pitch = l.fromPitch + (pitch - l.fromPitch) * k;
         } else if (l.seconds > 0) {
           p.yaw = want; // arrived: it holds on the target (a moving one too)
-          p.pitch += (pitch - p.pitch) * Math.min(1, dt * 3);
+          p.pitch += (pitch - p.pitch) * Math.min(1, dt * l.tilt);
         } else {
           p.yaw = turnToward(p.yaw, want, l.rate * dt);
-          p.pitch += (pitch - p.pitch) * Math.min(1, dt * 3);
+          p.pitch += (pitch - p.pitch) * Math.min(1, dt * l.tilt);
         }
       }
     }
@@ -790,6 +790,7 @@ export class Cutscenes {
           t: 0,
           fromYaw: this.player?.yaw ?? 0,
           fromPitch: this.player?.pitch ?? 0,
+          tilt: e.tilt ?? 3, // how fast it follows up and down (a second)
         };
         break;
       case 'fov': {

@@ -7585,9 +7585,9 @@
         {"at": 7.0, "do": "sfx", "sfx": "witchRush"},
         {"at": 7.5, "do": "emit", "event": "zapper:comes"},
         {"at": 7.5, "do": "sfx", "sfx": "screech"},
-        {"at": 7.5, "do": "fov", "to": 42, "seconds": 0.3},
+        {"at": 7.5, "do": "fov", "to": 26, "seconds": 0.3},
         {"at": 8.5, "do": "fov", "seconds": 0.35},
-        {"at": 7.5, "do": "lookAt", "target": "zapperMoth", "rate": 9}
+        {"at": 7.5, "do": "lookAt", "target": "zapperMoth", "rate": 9, "tilt": 14}
       ],
       "duration": 8.9
     },

@@ -5539,7 +5539,7 @@ export const config = {
       strikePush: 14, strikeHop: 4.5, // ...and carries him off his feet (m/s along the line; up). On a machine: out of the seat
       shieldStrike: 84, // meets the shield instead: charged as this much (a third of it off the battery)
       thrownBack: 7, thrownUp: 5, fall: 20, // stopped dead on the shield and thrown off it (m/s; how fast it comes down, m/s a second)
-      stunSeconds: 3.4, // down on the ground, shaking its head: time to get up on the dozer and put the hook in it
+      stunSeconds: 4.2, // down on the ground, shaking its head: time to run to the dozer, get up on it and put the hook in it
       climbSpeed: 24, climbDistance: 26, steer: 4.2,
       eyes: 7, // its eyes' glow at the end of a wind-up (1: as ever)
       glint: 0.14, // the halo at its eyes the rest of the time (of a wind-up's): he can be followed across a dark sky
@@ -5551,6 +5551,7 @@ export const config = {
     hookedLeast: 170, // ...but never under this
     // Her, at the treeline in the flares' light (cutscene zapper.flares).
     her: { past: 12, level: 5, clear: 0.13 }, // metres outside the fence she stands; the ground there within this many metres of his; radians either side of her that have to be clear too
+    comes: { past: 14, up: 21 }, // metres behind where she stood, and up, he comes in from
     // The lure flares: three, hung over the yard while the fight's on. light: the flares' own one light, lent to them
     // (never one more), `up` metres over the yard.
     flares: { up: 34, spread: 9, sink: 0.35, burn: 150, size: 5, color: 0xff3a24, light: { intensity: 1700, distance: 85, decay: 1.5, up: 17, her: 0.8 } }, // metres up; apart; sinking (m/s); seconds they burn; her: x the light, close behind her
@@ -5575,8 +5576,8 @@ export const config = {
       homeMargin: 16, // metres outside the fence's ring that still counts as the dozer home
       // The alien quad, left at the camp, comes home behind it: nose up on the back of the machine. within: metres from
       // the dozer it's taken along from; hitch: metres behind the dozer's middle it hangs from; reach: from there to its
-      // own middle; lift: radians its nose is up; swing: radians either side; gate: set down where it is, this near the
-      // gate (else beside it).
+      // own middle; lift: radians its nose is up; swing: radians either side; gate: home, it's set down once it's this
+      // near the gate.
       tow: { within: 45, hitch: 2.05, reach: 1.15, lift: 0.34, swing: 0.9, gate: 20 },
     },
     look: {

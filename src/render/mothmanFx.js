@@ -262,6 +262,7 @@ export class WitchFire {
     this.t = 0;
     this.k = 0; // how high it's burning, eased to:
     this.to = 0;
+    this.sink = 3;
     this.at = { x: 0, y: 0, z: 0 };
   }
 
@@ -270,8 +271,10 @@ export class WitchFire {
   }
 
   // Burning at (x, y, z), k high (0: out).
-  burn(k, x, y, z) {
+  // sink: how fast it dies down (share a second).
+  burn(k, x, y, z, sink = 3) {
     this.to = k;
+    this.sink = sink;
     if (x === undefined) return;
     this.at.x = x;
     this.at.y = y;
@@ -290,7 +293,7 @@ export class WitchFire {
 
   update(dt) {
     this.t += dt;
-    this.k += Math.max(-dt * 3, Math.min(dt * 1.6, this.to - this.k));
+    this.k += Math.max(-dt * this.sink, Math.min(dt * 1.6, this.to - this.k));
     for (let i = 0; i < this.tongues.length; i++) {
       const s = this.tongues[i];
       s.visible = this.k > 0.02;

@@ -58,7 +58,7 @@ export class Flashlight {
 
   // extraCircles: moving things (close zombies) to include in the glare check.
   update(dt, input, camera, extraCircles) {
-    if (input.wasPressed('flashlight')) this.setOn(!this.on);
+    if (input.wasPressed('flashlight') && !this.stowed) this.setOn(!this.on);
     if (!this.on) return;
 
     this.light.position.copy(this.offset).applyQuaternion(camera.quaternion).add(camera.position);
@@ -78,6 +78,8 @@ export class Flashlight {
       this.light.intensity *= k;
       this.spill.intensity *= k;
     }
+    // stowed (Game sets it): he's in the dozer's cab, where its own roof and grille threw the beam back in his face.
+    if (this.stowed) this.light.intensity = this.spill.intensity = 0;
   }
 
   // Dec 22 (the Mothman's wings, in the cave): knocked out for this long, still switched on.

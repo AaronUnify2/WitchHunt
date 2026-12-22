@@ -186,8 +186,8 @@ export class CordonDozer {
     }
   }
 
-  // The alien quad, left here when he climbed up into the dozer: it's behind the machine while he drives it home. Off
-  // the machine, or home, it's stood where it's got to. Left anywhere else, it stays there.
+  // The alien quad, left here when he climbed up into the dozer: it's behind the machine while he drives it home. At
+  // the gate, or when he gets off, it's stood where it's got to. Left anywhere else, it stays there.
   hitch() {
     const q = this.alienQuad;
     const T = this.ec.tow;
@@ -205,8 +205,9 @@ export class CordonDozer {
     if (!q?.carried) return;
     const T = this.ec.tow;
     const d = this.dozer;
-    if (!d.riding || this.has('dozerHome')) {
-      this.setDown();
+    const g = this.station?.layout?.gate?.mid;
+    if (!d.riding || (this.has('dozerHome') && g && Math.hypot(q.x - g.x, q.z - g.z) < T.gate)) {
+      q.place(q.x, q.z, q.heading);
       return;
     }
     q.spin -= towStep(q, (this.hitchAt = d.toWorld(0, T.hitch, this.hitchAt)), d.heading, T.reach, T.swing) / q.qc.wheel.radius;
@@ -215,14 +216,6 @@ export class CordonDozer {
     q.mesh.rotateX(T.lift);
     q.mesh.position.y += Math.sin(T.lift) * 0.62;
     q.glow();
-  }
-
-  setDown() {
-    const q = this.alienQuad;
-    let at = q;
-    const g = this.has('dozerHome') ? this.station?.layout?.gate?.mid : null;
-    if (g && Math.hypot(q.x - g.x, q.z - g.z) > this.ec.tow.gate) at = { x: g.x + 5.5, z: g.z + 4, heading: 0 }; // (it came in another way)
-    q.place(at.x, at.z, at.heading);
   }
 
   // The clearing crew: engineers in fatigues, standing about the camp where they were left. Once per reset.
