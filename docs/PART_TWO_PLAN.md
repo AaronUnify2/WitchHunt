@@ -4,6 +4,10 @@ Planned with Aaron, Dec 22. **Being built** (Dec 22, his go-ahead: "Once the pla
 order in DESIGN.md "The story spine after the outpost", beats 6 to 10.
 Marked **(his)** where it's Aaron's decision, **(mine)** where it's Claude's proposal and he can change it.
 
+> **This is a tentative plan (Aaron, Dec 22).** The exact structure is still being worked out, and he expects to change some of it once he's had a fresh go at it.
+> It's good enough to build Part Two to the point where it can be play-tested, and that play-test is where his next ideas will come from. So: build to it, but don't
+> treat the order, the parts or the numbers as settled, and don't polish anything here much further until his notes are in.
+
 ## Five ideas added (Dec 22)
 
 His ideas, and what putting them in changed. **(his)** for the idea, **(mine)** for how it works.
@@ -160,6 +164,16 @@ First guesses. With nothing dragged back, that's about 85 rifle hits (it's about
 7. **Kills paying for flits could turn into never stopping.** That's fun against a crowd and mustn't be an answer to everything: riot dead, throwers, Hollows and the Pile are all
    worth less than they cost to flit. If he never runs out, the first fix is what a kill's worth.
 8. **She's in three scenes in a row.** Same arms, same look, a few seconds each. Any longer and she's a tour guide.
+
+## Filled in while building (mine, all open to change)
+
+Things the plan didn't say that had to be something. The full list is OPEN_QUESTIONS #1040 on.
+
+- **Dying aboard** puts him back on the first deck with the band on, or at the core before he pulls it (so the elite comes again).
+- **The elite** can't be worn down from outside its rooms, takes about 75 seconds, and is THE MARSHAL on its bar, after the aliens' own Western.
+- **Dusk waits** for him to get home and fit the core. The night starts about ten seconds after it's in.
+- **The wire burns charge four times as fast** that night, so the valley's light goes down with the fence.
+- **The parts' cards** are only their names: PART TWO, PART THREE, PART FOUR.
 
 ## The order to build it in
 

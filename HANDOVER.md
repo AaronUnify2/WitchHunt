@@ -3,15 +3,11 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Next: Part Two, all of it playable (Dec 22)
+## Now: Part Two, being built so all of it can be played (Dec 22)
 
-His order: the trail cam scenes (done, on main), then he play-tests Part One; meanwhile Part Two is built so all of it can be played end to end, and he
-takes notes on the whole thing. His five ideas are in the plan (docs/PART_TWO_PLAN.md "Five ideas added"). **Waiting on:** his Part One notes.
-
-## Now: Part Two's new order, being built (Dec 22)
-
-**docs/PART_TWO_PLAN.md** has all of it: the fence, then the alien ship, then the mega night (far harder; three new dead and the Pile with no charges), then
-Bigfoot, then the Car Armory. His decisions and Claude's proposals are marked. He wanted it planned deeper first; since then: build it once the trail cams are done, so the whole of Part Two can be played. The Pile (his): no weak spot; the bodies on it are its armour.
+**docs/PART_TWO_PLAN.md** has all of it, his five ideas included. **It's tentative (Aaron):** good enough to build to the point where Part Two can be play-tested, which is where
+his next ideas will come from; he expects to change some of the structure after. Don't treat the order, the parts or the numbers as settled.
+PLAYTEST round 137, OPEN_QUESTIONS #1040 on. **Waiting on:** his Part One notes.
 
 ## Newest: the trail cam scenes rebuilt (Dec 22)
 

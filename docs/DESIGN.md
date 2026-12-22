@@ -933,7 +933,7 @@ Hand-built set pieces placed by the map generator. The campsite, gas station, st
 
 ### The story spine after the outpost (Aaron, Nov 8)
 
-*Dec 22: beats 6 to 10 are in a new order, planned with Aaron and built (the plan and the reasons: docs/PART_TWO_PLAN.md). **The game is in four parts; it plays straight on, with a title card as each begins:** One, to the end of beat 2 and the aliens' Western; Two, beats 3 to 7; Three, beats 8 and 9; Four, from beat 10.*
+*Dec 22: beats 6 to 10 are in a new order, planned with Aaron and built (the plan and the reasons: docs/PART_TWO_PLAN.md). **Tentative (Aaron): the exact structure's still being worked out, and he expects to change some of it after play-testing Part Two.** **The game is in four parts; it plays straight on, with a title card as each begins:** One, to the end of beat 2 and the aliens' Western; Two, beats 3 to 7; Three, beats 8 and 9; Four, from beat 10.*
 
 The main story encounters, in order. They become **fixed** places on the map as the story settles (for now only the crashed plane is fixed; see Map: Structure). The optional, seeded encounters fill the map around them.
 
