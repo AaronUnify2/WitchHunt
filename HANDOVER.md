@@ -7,7 +7,8 @@ in). **Waiting on:** his one Suno take, `opening1.mp3` (no music; no timestamps 
 plays it straight. PLAYTEST round 127; OPEN_QUESTIONS #968-971. **Next numbers: OPEN_QUESTIONS #972, PLAYTEST round 128.**
 
 **Next job (Aaron, Dec 21):** a big evaluation of Part One, broken down by category, listing low-hanging improvements he needn't be
-asked about; he confirms the list, then it's all coded.
+asked about; he confirms the list, then it's all coded. **Done: `docs/PART_ONE_AUDIT.md`, 84 items in
+11 categories, waiting on his go.** Build in its order (bugs first); tick them off there. The new lines at its end are his to approve first.
 
 ## Before that: the aliens' Western, Part One's last scene (Dec 21)
 
