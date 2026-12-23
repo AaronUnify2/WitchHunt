@@ -1387,3 +1387,14 @@ A New Run is best: most of it is Day 1.
 - [ ] **The news:** "Tom, the news is on. Come inside, you have to see this. Don't worry, the fence will hold for a moment."
 - [ ] **Earl's note:** to Marcy, about the shelter and the tunnel. Does it sound like him?
 - [ ] **The Hanged:** about a fifth of the health they had. One hit parts a rope, and one good shot on the ground finishes one. Too easy now?
+
+## Round 146: the Hanged, made again (Dec 23)
+
+At the Pruitts' family plot (Day 3; debug menu, Story, "Family plot: take me there"), and on the camcorder's tape at the campground (Day 1).
+- [ ] **Do you know them?** Dan (red checked shirt, green cap), Jess (blue jacket, fair hair), Marcus (olive jacket) and Kyle (tan coat): alive on the tape, then hanging in the tree in the same clothes.
+- [ ] **Their eyes:** shut as they hang dead; open with a faint green light once they wake; out when you cut the rope. Does that tell you when they can be hurt?
+- [ ] **Right amount of wrong?** The neck and the arms are too long, the fingers dark and hooked; the rest is just people.
+- [ ] **Can you pick them out against the tree** from the track, by day?
+- [ ] **On the ropes:** the knot's under one ear, the head falls the other way, and a hand holds on while they swing at you. Anything floating, or going through something?
+- [ ] **Finishing one on the ground:** a shot at its chest or head used to miss (only its hips and legs counted). Fixed. With a fifth of the health as well, is it too easy now?
+- [ ] **The tablet:** does the fight run as smoothly as before with all four down at once?

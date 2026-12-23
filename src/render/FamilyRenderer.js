@@ -16,8 +16,12 @@ import * as THREE from 'three';
 import { buildFigure, buildBones } from './figureKit.js';
 import { familySpec } from './familyLooks.js';
 import { buildPerson } from './people.js';
+import { softTorch } from './torchSoft.js';
 
 const tmp = new THREE.Vector3();
+const tmp2 = new THREE.Vector3();
+const grip = { knot: new THREE.Vector3(), way: new THREE.Vector3(), from: new THREE.Vector3(), hand: new THREE.Vector3(), to: new THREE.Vector3(), turn: new THREE.Quaternion(), up: new THREE.Quaternion() };
+const GRIPS = { haul: 'LR', perch: 'L', swing: 'L', dangle: 'L' }; // Dec 23 (the Hanged): the hands on the rope, as posed (the knot's side)
 
 // Each person's body is built once and shared (the station, the viewer,
 // cutscenes): { geometry, joints } by id. Kept for the page's life.
@@ -37,11 +41,14 @@ function bodyOf(id, person) {
 // (0 open, 1 closed), skin with the lashes along its edge: they blink, and they sleep with their eyes closed.
 // Dec 23: and their mouth (mouth: render/people.js, or null): the jaw drops as far as open.value says (0 shut, 1 as wide
 // as they talk: drop, metres), and it's dark between the lips.
-function lampLit(material, lamp, lids = null, mouth = null, drop = 0) {
+// Dec 23 (the Hanged, docs/HANGED_PLAN.md): hung (config people.<id>.hung, or null): a point of the witch's green in each
+// eye as far as lit.value says (0..1), and the torch held soft on their pale skin.
+function lampLit(material, lamp, lids = null, mouth = null, drop = 0, hung = null) {
   const own = { value: 1 };
   const shut = { value: 0 };
   const open = { value: 0 };
-  if (lids) material.customProgramCacheKey = () => (mouth ? 'lids, mouth' : 'lids');
+  const lit = { value: hung && lids ? 1 : 0 };
+  if (lids || hung) material.customProgramCacheKey = () => ['people', lids && 'lids', mouth && 'mouth', hung && 'hung'].filter(Boolean).join();
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uOwn = own;
     if (lids) {
@@ -94,6 +101,21 @@ function lampLit(material, lamp, lids = null, mouth = null, drop = 0) {
         #include <emissivemap_fragment>`,
       );
     }
+    if (hung) softTorch(shader, hung.torch);
+    if (hung && lids) {
+      shader.uniforms.uLit = lit;
+      shader.uniforms.uLitTone = { value: new THREE.Color(hung.glow).multiplyScalar(hung.bright) };
+      shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uLit;\nuniform vec3 uLitTone;\nvoid main() {').replace(
+        '#include <lights_fragment_begin>',
+        `if (uLit > 0.0 && vSculpt.z > 0.03) {
+          vec4 eye = vSculpt.x < 0.0 ? uEyeAt[0] : uEyeAt[1];
+          vec2 lid = vSculpt.x < 0.0 ? uEyeLids[0] : uEyeLids[1];
+          float r = length(vSculpt.xy - eye.xy - vec2(0.0, (lid.x - lid.y) * 0.5)) / eye.z;
+          totalEmissiveRadiance += uLitTone * uLit * (1.0 - uShut) * (exp(-r * r * 18.0) + 0.02 * exp(-r * r * 0.8));
+        }
+        #include <lights_fragment_begin>`,
+      );
+    }
     shader.uniforms.uLamp = { value: new THREE.Vector3(lamp.grey, lamp.own, lamp.edge) };
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uOwn;\nuniform vec3 uLamp;\nvoid main() {').replace(
       '#include <emissivemap_fragment>',
@@ -102,7 +124,7 @@ function lampLit(material, lamp, lids = null, mouth = null, drop = 0) {
       totalEmissiveRadiance *= mix(vec3(1.0), lampOwn, uOwn);`,
     );
   };
-  return { own, shut, open };
+  return { own, shut, open, lit };
 }
 
 // Junie's rabbit, held to her chest: one arm under him, the other hand on his back (Nov 26), so he shows. Dec 22: worked
@@ -114,6 +136,23 @@ function holdRabbit(set) {
   set('shoulderL', -0.02, -0.61, 0.19);
   set('elbowL', -1.71, 0.19, -0.09);
   set('wristL', 0.07, 0.09, -0.64); // on its back
+}
+
+// A pose the other way about: left for right.
+function mirrored(pose, names) {
+  names.forEach((name, j) => {
+    const at = j * 3;
+    if (name.endsWith('R')) return;
+    const other = name.endsWith('L') ? names.indexOf(`${name.slice(0, -1)}R`) * 3 : at;
+    const [x, y, z] = [pose[at], pose[at + 1], pose[at + 2]];
+    pose[at] = pose[other];
+    pose[at + 1] = -pose[other + 1];
+    pose[at + 2] = -pose[other + 2];
+    if (other === at) return;
+    pose[other] = x;
+    pose[other + 1] = -y;
+    pose[other + 2] = -z;
+  });
 }
 
 export class FamilyRenderer {
@@ -140,11 +179,12 @@ export class FamilyRenderer {
 
   makeOne(id, i) {
     const person = this.cfg.people[id];
-    const { geometry, joints, inverses, map, lids, mouth } = bodyOf(id, person);
+    const { geometry, joints, inverses, map, lids, mouth, header } = bodyOf(id, person);
     const { root, bones, list } = buildBones(joints);
     const material = map ? new THREE.MeshLambertMaterial({ map }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.setScalar(this.cfg.albedo);
-    const { own, shut, open } = lampLit(material, this.cfg.lamp, lids, mouth, this.cfg.talk?.drop);
+    if (person.hung && map) material.color.multiplyScalar(this.cfg.hung.light);
+    const { own, shut, open, lit } = lampLit(material, this.cfg.lamp, lids, mouth, this.cfg.talk?.drop, person.hung ? this.cfg.hung : null);
     const mesh = new THREE.SkinnedMesh(geometry, material);
     mesh.name = id;
     mesh.add(root);
@@ -154,7 +194,10 @@ export class FamilyRenderer {
     mesh.receiveShadow = true;
     mesh.frustumCulled = false; // posed every frame; three of them
     const names = list.map((b) => b.name);
-    return { id, idle: person.idle, mesh, material, own, shut, open, talking: false, talk: 0, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: i * 2.3, headYaw: 0, headPitch: 0 };
+    // Dec 23 (the Hanged): no two hang alike: each its own time, and the head falls away from the ear the knot's under.
+    const eyes = person.hung ? { shut: 0, lit: 1 } : null;
+    const knot = header?.knot ?? null; // where the rope's tied on: x, y, z (kit metres), the neck's share, the head's
+    return { id, idle: person.idle, mesh, material, own, shut, open, lit, talking: false, talk: 0, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: person.hung ? id.charCodeAt(id.length - 1) * 1.7 : i * 2.3, eyes, knot, mirror: Boolean(knot && knot[0] < 0), headYaw: 0, headPitch: 0 };
   }
 
   // A pose for one of them (cutscenes, the viewer): 'stand', 'walk',
@@ -183,8 +226,10 @@ export class FamilyRenderer {
       const t = p.target;
       t.fill(0);
       this.targetPose(p, t);
+      if (p.mirror) mirrored(t, p.names);
       this.speak(p, t, dt);
-      p.shut.value = this.lids(p);
+      if (p.eyes) this.stare(p, dt);
+      else p.shut.value = this.lids(p);
       this.lookToward(p, lookAt, dt, t);
       if (!p.cur) p.cur = Float32Array.from(t);
       const k = Math.min(1, dt * (p.rate ?? this.cfg.poseRate));
@@ -193,6 +238,7 @@ export class FamilyRenderer {
       const n = p.list.length * 3;
       p.root.position.y = p.cur[n];
       p.root.position.z = p.cur[n + 1];
+      if (p.knot && GRIPS[p.pose]) this.holdRope(p);
     }
   }
 
@@ -239,6 +285,79 @@ export class FamilyRenderer {
       add('wristR', beat * c.hands * 0.8);
       add('chest', 0, wave(0.8, 1.3) * c.turn * 0.6);
     }
+  }
+
+  // Dec 23 (the Hanged): their eyes shut so far (0..1), and her green in them (0..1); eased, or at once (now). They don't blink.
+  setEyes(i, shut, lit, now = false) {
+    const p = this.people[i];
+    if (!p?.eyes) return;
+    p.eyes.shut = shut;
+    p.eyes.lit = lit;
+    if (now) this.stare(p, 10);
+  }
+
+  stare(p, dt) {
+    const k = Math.min(1, dt * 9);
+    p.shut.value += (p.eyes.shut - p.shut.value) * k;
+    p.lit.value += (p.eyes.lit - p.lit.value) * k;
+  }
+
+  // Where the rope's tied on round one's neck, in the world, as it's posed now (null: no rope sculpted on this one).
+  knotOf(i, out) {
+    const p = this.people[i];
+    if (!p?.knot) return null;
+    const k = this.heightOf(p);
+    const [x, y, z, neck, head] = p.knot;
+    p.mesh.updateWorldMatrix(true, true);
+    out.set(0, 0, 0);
+    for (const [name, w] of [['neck', neck], ['head', head], ['chest', 1 - neck - head]]) {
+      const j = p.names.indexOf(name);
+      out.addScaledVector(tmp2.set(x * k, y * k, z * k).applyMatrix4(p.mesh.skeleton.boneInverses[j]).applyMatrix4(p.list[j].matrixWorld), w);
+    }
+    return out;
+  }
+
+  // Its hands on its rope: each arm that's up turned at the shoulder till the hand's on the line from the knot at its neck
+  // to where the rope's tied (p.ropeTo, a world point; else straight up).
+  holdRope(p) {
+    const g = grip;
+    this.knotOf(this.people.indexOf(p), g.knot);
+    if (p.ropeTo) g.way.copy(p.ropeTo).sub(g.knot).normalize();
+    else g.way.set(0, 1, 0);
+    const ease = Math.min(1, p.poseTime / 0.25);
+    for (const side of GRIPS[p.pose]) {
+      const s = p.mirror ? (side === 'L' ? 'R' : 'L') : side;
+      const arm = p.bones[`shoulder${s}`];
+      arm.getWorldPosition(g.from);
+      p.bones[`wrist${s}`].localToWorld(g.hand.set(0, -0.09 * this.heightOf(p), 0)).sub(g.from); // (its palm)
+      const long = g.hand.length();
+      // The point on the rope as far from the shoulder as the hand is.
+      g.to.copy(g.knot).sub(g.from);
+      const b = g.to.dot(g.way);
+      const c = g.to.lengthSq() - long * long;
+      if (b * b < c) continue;
+      g.to.addScaledVector(g.way, -b + Math.sqrt(b * b - c)).normalize();
+      g.turn.setFromUnitVectors(g.hand.normalize(), g.to);
+      arm.parent.getWorldQuaternion(g.up);
+      g.turn.premultiply(g.up.clone().invert()).multiply(g.up).multiply(arm.quaternion);
+      arm.quaternion.slerp(g.turn, ease);
+    }
+  }
+
+  // Off with the noose (the camcorder's tape: nobody's hung them yet).
+  untie(i) {
+    const p = this.people[i];
+    const part = this.partOf(p, 'noose');
+    if (!part) return;
+    const all = p.mesh.geometry;
+    p.mesh.geometry = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(all.attributes)) p.mesh.geometry.setAttribute(name, a);
+    p.mesh.geometry.setIndex(all.index);
+    p.mesh.geometry.setDrawRange(0, part[0]); // (it's the last of the pieces)
+  }
+
+  partOf(p, name) {
+    return p && buildPerson(p.id, this.cfg.people[p.id])?.header.parts[name];
   }
 
   // How far their eyes are shut (0..1): asleep; or a blink now and then, sometimes two together.
@@ -413,8 +532,9 @@ export class FamilyRenderer {
       case 'hang': {
         // Limp on the rope: the head over hard to one side, chin pulled up by the knot; arms dead, a little out;
         // legs hanging together, toes down. (The body's turned on the rope by the caller.)
-        set('neck', -0.25, 0, 0.7);
-        set('head', -0.2, 0.2, 0.55);
+        const own = Math.sin(p.seed * 5); // (no two alike: how far over it's fallen, and to the front or the back)
+        set('neck', -0.1 + own * 0.2, 0, 0.62 + own * 0.1);
+        set('head', -0.05 + own * 0.3, 0.2, 0.55 - own * 0.12);
         set('spine', 0.05);
         set('shoulderR', 0.05, 0, -0.12);
         set('shoulderL', 0.05, 0, 0.14);
@@ -563,10 +683,11 @@ export class FamilyRenderer {
         // Up among the fronds: balled up on its rope like an ape, one hand up the rope, the other hanging loose,
         // knees to its chest, the head cocked and twitching as it watches.
         const tw = Math.sin(t * 2.1 + p.seed) > 0.9 ? 0.25 : 0;
-        set('shoulderR', -3.0, 0, -0.1);
-        set('elbowR', -0.7);
-        set('shoulderL', -0.6 + Math.sin(t * 1.3 + p.seed) * 0.15, 0.2, 0.45);
-        set('elbowL', -1.2);
+        const [on, off, g] = p.knot ? ['L', 'R', -1] : ['R', 'L', 1]; // (Dec 23: the hand on the rope: the knot's side)
+        set(`shoulder${on}`, -3.0, 0, -0.1 * g);
+        set(`elbow${on}`, -0.7);
+        set(`shoulder${off}`, -0.6 + Math.sin(t * 1.3 + p.seed) * 0.15, 0.2 * g, 0.45 * g);
+        set(`elbow${off}`, -1.2);
         set('spine', 0.55);
         set('chest', 0.15);
         set('neck', -0.5 + tw, 0, 0.65);
@@ -622,10 +743,11 @@ export class FamilyRenderer {
       case 'swing': {
         // Swooping down at you: one hand high on the rope, the other flung out ahead to rake, legs swept back.
         const k = Math.min(1, p.poseTime / 0.25);
-        set('shoulderR', -3.0, 0, -0.1);
-        set('elbowR', -0.2);
-        set('shoulderL', -1.6 * k, 0, 0.35);
-        set('elbowL', -0.2);
+        const [on, off, g] = p.knot ? ['L', 'R', -1] : ['R', 'L', 1];
+        set(`shoulder${on}`, -3.0, 0, -0.1 * g);
+        set(`elbow${on}`, -0.2);
+        set(`shoulder${off}`, -1.6 * k, 0, 0.35 * g);
+        set(`elbow${off}`, -0.2);
         set('spine', -0.2 * k);
         set('chest', -0.1, 0.25 * k);
         set('neck', -0.3, 0, 0.5);

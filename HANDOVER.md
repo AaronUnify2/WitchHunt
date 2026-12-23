@@ -3,9 +3,15 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Next: the Hanged's models (Dec 23)
+## The Hanged's models (Dec 23)
 
-**docs/HANGED_PLAN.md**: planned, not built; his three picks first.
+**docs/HANGED_PLAN.md**, "As built". His picks: all A. **On the branch, not on main yet: ask him.** PLAYTEST round 146, OPEN_QUESTIONS #1104-1110, `tests/campers.test.js`.
+- The bodies: `tools/people/campers.py` (`four()` says who's who; one `make` for alive and dead). About 50 seconds each. The noose must stay the last piece (`FamilyRenderer.untie`).
+- They come after the start (`people.js` `LATER`); the old figures stand in, and `FamilyPlot` hangs them again once all four have come, if he hasn't woken them.
+- `person.hung` (config `people.hangedA`...) turns on the eyes (`setEyes`), the soft torch and the hold on the rope (`holdRope`). Numbers: `config.family.hung`.
+- Lying or crawling, its head and shoulders are their own hit shape a metre off (`ground.headAt`, as the prickle zombie's `headAt`).
+- An actor in a cutscene can have `fire` (how strong): campfire light on them (`Cutscenes.personModel`).
+- The rope's drawn to the sculpted knot (`knotOf`: `knot` in the file's header). `Hanged` takes each body's own height and where its noose is (`body.height`, `body.neck`).
 
 ## Aaron's notes from replaying Part One (Dec 23)
 

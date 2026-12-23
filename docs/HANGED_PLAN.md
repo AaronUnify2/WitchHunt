@@ -1,7 +1,7 @@
 # The Hanged: the plan
 
 *Dec 23. Aaron: "Could you take a look at the model for the hanged now. I think it's our weakest model at this point."*
-There's no concept art of them. How they are now: `docs/concept-art/before-hanged.png`. **Not built: waiting on his picks.**
+There's no concept art of them. How they are now: `docs/concept-art/before-hanged.png`. **Built Dec 23; his picks: all A.**
 
 ## What's wrong with them now
 
@@ -38,3 +38,17 @@ There's no concept art of them. How they are now: `docs/concept-art/before-hange
 1. **Who are they?** A (recommended): the four campers off the tape, in the same clothes. B: strangers, long dead, in old burial clothes. C: sacks over their heads, tied in by the noose: no faces at all.
 2. **How far gone?** A (recommended): human, with the neck, the arms and the fingers stretched wrong. B: just dead people, nothing stretched. C: all the way to monsters.
 3. **The tape as well?** The campers on it are the old figures too. A (recommended): make them alive from the same four, so he knows them when he finds them. B: the Hanged only.
+
+## As built (Dec 23)
+
+*"go with all your picks and build the hanged".*
+
+- **The four** (`tools/people/campers.py`): Dan in his red checked shirt, jeans, boots and green cap; Jess in her blue fleece, one shoe gone, her fair hair in rats' tails; Marcus in his olive field jacket; Kyle in his tan coat. Alive: Dan, Jess and Marcus, for the tape (Kyle holds the camera).
+- **What the rope's done:** the neck 11 cm longer, thin in the middle, its cords standing out; the forearms a third longer; hooked fingers half as long again, dark to the wrist; the jaw slack; the skin raw under the noose. About 18,000 triangles each, one mesh, one picture.
+- **The rope:** a hangman's knot under one ear (Dan and Marcus the left, Jess and Kyle the right), its tail down past the collar; the game's rope is twisted now, and tied on at the knot wherever the head's fallen.
+- **The eyes:** shut as they hang; open and faintly green on the rope (and for the moment one jerks its head up as he arrives); out with the rope cut; green again in the new noose; half shut, killed.
+- **Changed as it was built:** they hold on to the rope with a hand as they swing and perch, and both as they climb (the old ones held air beside it). On the tape they've no nooses: nobody's hung them yet.
+- **The fight:** the same numbers. **One fix:** lying down or crawling, only the hips and legs could be hit (the chest and head are a metre further on); now the whole body can.
+- **On the tape** the campfire lights their faces, so you'd know them again.
+- After: `docs/concept-art/after-hanged.png`.
+

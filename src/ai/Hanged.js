@@ -37,13 +37,13 @@
 // 'hanged:throw' { body }, 'hanged:killed' { body }, 'hanged:allDead'.
 
 const GRAVITY = 14;
-const NECK = 0.865; // the neck's height up a body (where the rope's tied), as a fraction of its height
+const NECK = 0.865; // the neck's height up a body (where the rope's tied), as a fraction of its height; Dec 23: or the body's own (body.neck)
 const GROUNDED = new Set(['stun', 'crawl', 'tie']); // where it can be hurt
 const ROPELESS = new Set(['drop', 'stun', 'crawl', 'tie', 'dead']); // its rope cut (a new one coming down, or none)
 
 export class Hanged {
   // cfg: config.familyPlot.hanged. ctx: { player, combat, colliders, ground, bus, rng, makeBody(look) => { mesh,
-  // pose(name, rate), update(dt), dispose() } | null, sfx(name, at) }.
+  // pose(name, rate), update(dt), dispose(), and, Dec 23, neck, eyes(shut, lit, now), tieTo(knot) } | null, sfx(name, at) }.
   constructor(cfg, ctx) {
     this.cfg = cfg;
     Object.assign(this, ctx);
@@ -84,7 +84,8 @@ export class Hanged {
         x: k.x,
         z: k.z,
         y: feet,
-        end: { x: k.x, y: feet + height * NECK, z: k.z }, // the rope's end (its neck)
+        neck: height * (body?.neck ?? NECK), // metres up it to where the rope's tied
+        end: { x: k.x, y: feet + height * (body?.neck ?? NECK), z: k.z }, // the rope's end (its neck)
         noose: 0, // the new rope, coming down for it: 0 (none) .. 1 (down to its reach)
         pulse: -1, // her green running up the rope (seconds since it was shot; -1: none)
         facing: (i * 2.1) % (Math.PI * 2),
@@ -119,6 +120,8 @@ export class Hanged {
       this.list.push(h);
       this.ropes.push(...h.rope);
       body?.pose('hang');
+      body?.eyes?.(1, 0, true);
+      body?.tieTo?.(k);
     });
     this.placePieces();
     this.place();
@@ -148,7 +151,7 @@ export class Hanged {
   // How far out across the ground h's rope reaches from under its limb, for a body hanging by its neck at the
   // ground: the rope's length against the drop from the knot to the neck.
   reachOf(h) {
-    const neck = this.ground.heightAt(h.knot.x, h.knot.z) + h.fullHeight * NECK;
+    const neck = this.ground.heightAt(h.knot.x, h.knot.z) + h.neck;
     const drop = Math.max(0, h.knot.y - neck);
     return Math.sqrt(Math.max(0, this.cfg.rope.max ** 2 - drop ** 2));
   }
@@ -275,7 +278,7 @@ export class Hanged {
             h.twitchT -= dt;
             if (h.twitchT <= 0) h.body?.pose('hang', 4);
           }
-          h.sway += dt * c.sway.rate;
+          h.sway += dt * c.sway.rate * (0.7 + 0.22 * h.i); // (each turns at its own pace)
           h.facing += Math.sin(h.sway) * c.sway.amount * dt * 4;
           if (h.wakeIn >= 0) {
             h.wakeIn -= dt;
@@ -357,10 +360,10 @@ export class Hanged {
           h.end.z += h.vz * dt;
           this.clearOfTree(h.end);
           const g = this.ground.heightAt(h.end.x, h.end.z);
-          if (h.end.y - h.fullHeight * NECK <= g) {
+          if (h.end.y - h.neck <= g) {
             h.state = 'stun';
             h.t = 0;
-            h.end.y = g + h.fullHeight * NECK;
+            h.end.y = g + h.neck;
             h.body?.pose('down', 20);
             this.sfx?.('bodyThud', h);
             this.bus?.emit('hanged:landed', { body: h });
@@ -403,7 +406,7 @@ export class Hanged {
           h.end.x += (dx / d) * step;
           h.end.z += (dz / d) * step;
           this.clearOfTree(h.end);
-          h.end.y = this.ground.heightAt(h.end.x, h.end.z) + h.fullHeight * NECK;
+          h.end.y = this.ground.heightAt(h.end.x, h.end.z) + h.neck;
           break;
         }
         case 'tie':
@@ -422,19 +425,23 @@ export class Hanged {
       if (h.state !== 'hang' && h.state !== 'wake') {
         h.x = h.end.x;
         h.z = h.end.z;
-        h.y = grounded ? this.ground.heightAt(h.x, h.z) : h.end.y - h.fullHeight * NECK;
+        h.y = grounded ? this.ground.heightAt(h.x, h.z) : h.end.y - h.neck;
       }
       h.shrugs = !GROUNDED.has(h.state);
       const low = h.state === 'dead' ? 0.4 : h.state === 'stun' ? c.ground.lying[0] : h.state === 'crawl' ? c.ground.lying[1] : h.fullHeight * (h.state === 'dangle' ? 0.85 : 1);
       h.height = low;
       h.headBottom = Math.max(low * 0.6, low - 0.3);
       h.hitRadius = h.state === 'stun' || h.state === 'crawl' ? c.ground.wide : 0.28;
-      h.headRadius = h.state === 'stun' || h.state === 'crawl' ? c.ground.wide * 0.6 : 0.13;
+      h.headAt = c.ground.headAt[h.state] ?? null;
+      h.headRadius = h.headAt ? c.ground.headWide : 0.13;
     }
     this.placePieces();
     this.updateDebris(dt);
     this.place();
-    for (const h of this.list) h.body?.update(dt);
+    for (const h of this.list) {
+      h.body?.eyes?.(...this.eyesOf(h));
+      h.body?.update(dt);
+    }
   }
 
   // The rope's pieces to be shot: strung from its knot down to its neck (or off, with no rope on it).
@@ -501,7 +508,7 @@ export class Hanged {
     }
     const x = p.x - Math.sin(a) * back;
     const z = p.z - Math.cos(a) * back;
-    return { x, y: this.ground.heightAt(x, z) + 0.25 + h.fullHeight * NECK, z };
+    return { x, y: this.ground.heightAt(x, z) + 0.25 + h.neck, z };
   }
 
   // A point pulled back onto the rope's reach if it's past it.
@@ -583,6 +590,14 @@ export class Hanged {
     h.facing = turnToward(h.facing, Math.atan2(p.x - h.end.x, p.z - h.end.z), this.cfg.turnRate * dt);
   }
 
+  // Dec 23 (docs/HANGED_PLAN.md): its eyes, [how far shut, how much of her green's in them]: shut as it hangs dead; open and
+  // lit while a rope has it (nothing hurts it then); open and out with its rope cut (now it can be hurt); half shut, killed.
+  eyesOf(h) {
+    if (!h.alive) return [0.55, 0];
+    if (h.state === 'hang' && !(h.twitchT > 0)) return [1, 0];
+    return [0, this.onRope(h) ? 1 : 0];
+  }
+
   // How far it leans (radians, forward toward Tom) as it hangs from its neck: into its swoop, swaying as it dangles
   // (pass 2).
   leanOf(h) {
@@ -606,7 +621,7 @@ export class Hanged {
         m.position.set(h.knot.x + swing, h.y, h.knot.z + Math.cos(h.sway) * 0.03);
       } else if (h.alive && !GROUNDED.has(h.state)) {
         const a = this.leanOf(h);
-        const neck = h.fullHeight * NECK;
+        const neck = h.neck;
         m.rotation.x = a;
         m.position.set(h.end.x - Math.sin(h.facing) * Math.sin(a) * neck, h.end.y - Math.cos(a) * neck, h.end.z - Math.cos(h.facing) * Math.sin(a) * neck);
       } else m.position.set(h.x, h.y, h.z);

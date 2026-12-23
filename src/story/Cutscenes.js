@@ -1124,7 +1124,7 @@ export class Cutscenes {
     const look = spec.look;
     if (look === 'witch') return this.witchModel(spec);
     if (look === 'zombie') return this.zombieModel(spec);
-    if (this.peopleCfg.people[look]) return this.personModel(look);
+    if (this.peopleCfg.people[look]) return this.personModel(look, spec);
     return null;
   }
 
@@ -1231,11 +1231,14 @@ export class Cutscenes {
 
   // One of the family, or a Man in Black: the figure kit's model, walking
   // while it moves, kneeling or down when put so.
-  personModel(id) {
+  personModel(id, spec = {}) {
     const mesh = new THREE.Group();
     const r = new FamilyRenderer(this.peopleCfg, [id]);
     r.init(mesh, [{ x: 0, z: 0 }], 0, 0);
+    if (spec.noose === false) r.untie(0); // Dec 23 (the camcorder's tape: nobody's hung them yet)
     const material = r.people[0].material;
+    let lamp = 0;
+    let time = mesh.id; // (no two flicker together)
     return {
       mesh,
       animate: (dt, a) => {
@@ -1246,10 +1249,16 @@ export class Cutscenes {
         r.people[0].facing = mesh.rotation.y;
         r.setTalking(0, this.subtitles?.talking === id && !this.subtitles.current?.radio); // Dec 23
         r.update(dt, this.gazePoint(a));
+        if (!spec.fire) return;
+        // Dec 23 (the camcorder's tape): the campfire on them (an actor's `fire`: how strong), warm, never still.
+        time += dt;
+        const f = spec.fire * (0.84 + 0.16 * Math.sin(time * 11) * Math.sin(time * 7.3 + 1));
+        material.emissive.setRGB(lamp + f, lamp + f * 0.52, lamp + f * 0.24);
       },
       // The camera's lamp on them: a grey glow (their colours are in the vertices).
       light: (k) => {
-        material.emissive.setScalar(k * (this.peopleCfg.albedo + this.cc.actorLightGrey));
+        lamp = k * (this.peopleCfg.albedo + this.cc.actorLightGrey);
+        material.emissive.setScalar(lamp);
         // Dec 22: a trail cam's infrared lights them for real, so they're held back from burning out to white.
         material.color.setScalar(this.peopleCfg.albedo * (this.cfg.postFX.looks[this.postFX.lookName]?.ir ? this.cc.infrared.people : 1));
       },

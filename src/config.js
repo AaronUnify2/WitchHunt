@@ -5019,6 +5019,10 @@ export const config = {
   // albedo (the torch blows out anything light).
   family: {
     albedo: 0.62,
+      // Dec 23 (docs/HANGED_PLAN.md): the Hanged: her green in their eyes while they're on a rope (glow, x bright), their
+      // paint against everyone's (light), and what's lent them in the shade (fill), so they show against the tree; the
+      // torch on their pale skin (render/torchSoft.js).
+      hung: { glow: 0x58ff60, bright: 0.9, light: 1.35, fill: 0.09, torch: { knee: 0.16, top: 0.5, spread: 1.4 } },
     lamp: { grey: 0.14, own: 2.6, edge: 0.3 }, // Dec 22: a scene's camera lamp on them: this much grey on everything, this x their own colours, and this much of it where they turn from it
     poseRate: 8, // how fast they blend into a new pose (per second)
     blink: { every: 4.4, vary: 1.7, seconds: 0.17 }, // Dec 22: about this often (seconds), give or take, and this long shut to open
@@ -6717,11 +6721,12 @@ export const config = {
       colours: { skin: 0xd0a88c, top: 0x6a3a4a, sleeve: 0x6a3a4a, forearm: 0x6a3a4a, trousers: 0x2a2a34, shoes: 0x6a5a5a, hair: 0x8a6034, eyes: 0x141010, brows: 0x5a3a24 },
     },
     // Nov 24: the Hanged at the Pruitts' family plot (ai/Hanged.js): grey-green skin, rags gone the colour of the
-    // dirt, a rope noose; pale dead eyes.
-    hangedA: { height: 1.84, head: 1.02, colours: { mouth: 0x080606, skin: 0x50564a, top: 0x3a3630, sleeve: 0x3a3630, forearm: 0x50564a, trousers: 0x2a2824, shoes: 0x4e5244, hair: 0x2a2620, rope: 0x4a4230, eyes: 0x050404, brows: 0x2a2620 } },
-    hangedB: { height: 1.7, head: 1.04, colours: { mouth: 0x080606, skin: 0x565a4c, top: 0x403830, sleeve: 0x403830, forearm: 0x565a4c, trousers: 0x302c26, shoes: 0x505444, hair: 0x4a4434, rope: 0x4a4230, eyes: 0x050404, brows: 0x4a4434 } },
-    hangedD: { height: 1.78, head: 1.03, colours: { mouth: 0x080606, skin: 0x525848, top: 0x2e3230, sleeve: 0x2e3230, forearm: 0x525848, trousers: 0x2c2a24, shoes: 0x4a4e42, hair: 0x3a3226, rope: 0x4a4230, eyes: 0x050404, brows: 0x3a3226 } }, // Nov 25: the fourth (Kyle, who held the camera)
-    hangedC: { height: 1.9, head: 1.0, colours: { mouth: 0x080606, skin: 0x4a5044, top: 0x34322e, sleeve: 0x34322e, forearm: 0x4a5044, trousers: 0x26261f, shoes: 0x484c40, hair: 0x1e1c18, rope: 0x4a4230, eyes: 0x050404, brows: 0x1e1c18 } },
+    // dirt, a rope noose; pale dead eyes. (Dec 23: the four campers, made ahead of time: tools/people/campers.py; these colours
+    // are the old figures', which stand in till the files come. hung: family.hung.)
+    hangedA: { hung: true, height: 1.84, head: 1.02, colours: { mouth: 0x080606, skin: 0x50564a, top: 0x3a3630, sleeve: 0x3a3630, forearm: 0x50564a, trousers: 0x2a2824, shoes: 0x4e5244, hair: 0x2a2620, rope: 0x4a4230, eyes: 0x050404, brows: 0x2a2620 } },
+    hangedB: { hung: true, height: 1.7, head: 1.04, colours: { mouth: 0x080606, skin: 0x565a4c, top: 0x403830, sleeve: 0x403830, forearm: 0x565a4c, trousers: 0x302c26, shoes: 0x505444, hair: 0x4a4434, rope: 0x4a4230, eyes: 0x050404, brows: 0x4a4434 } },
+    hangedD: { hung: true, height: 1.78, head: 1.03, colours: { mouth: 0x080606, skin: 0x525848, top: 0x2e3230, sleeve: 0x2e3230, forearm: 0x525848, trousers: 0x2c2a24, shoes: 0x4a4e42, hair: 0x3a3226, rope: 0x4a4230, eyes: 0x050404, brows: 0x3a3226 } }, // Nov 25: the fourth (Kyle, who held the camera)
+    hangedC: { hung: true, height: 1.9, head: 1.0, colours: { mouth: 0x080606, skin: 0x4a5044, top: 0x34322e, sleeve: 0x34322e, forearm: 0x4a5044, trousers: 0x26261f, shoes: 0x484c40, hair: 0x1e1c18, rope: 0x4a4230, eyes: 0x050404, brows: 0x1e1c18 } },
     // Nov 24: the campers on their camcorder's tape (clip.camcorder): three at the fire, and the one holding the
     // camera (only his hand is seen). Four: the four dead Tom finds standing round the fire on Day 1.
     camperDan: {
@@ -7077,14 +7082,19 @@ export const config = {
       perch: [1.0, 2.2],
       swoop: { seconds: 0.95, sag: 1.6, stopShort: 0.9, hitRange: 1.3, damage: 6 },
       dangle: { seconds: 2.6, follow: 2.5, snap: 1.5 },
-      ground: { hp: 22, stun: 2.2, crawl: 2.1, lower: 1.6, tie: 1.1, rake: 1.15, carry: 0.45, lying: [0.5, 0.75], wide: 0.5, trunk: 1.7 },
+      // headAt (Dec 23): its head and shoulders, a metre from where it stands: behind it on its back, ahead as it crawls
+      // (combat/hitscan.js); headWide: how wide. A shot at its chest used to miss.
+      ground: {
+        hp: 22, stun: 2.2, crawl: 2.1, lower: 1.6, tie: 1.1, rake: 1.15, carry: 0.45, lying: [0.5, 0.75], wide: 0.5, trunk: 1.7, headWide: 0.48,
+        headAt: { stun: { ahead: -1.05, bottom: 0, top: 0.6, hump: 0.5 }, crawl: { ahead: 1.0, bottom: 0, top: 1.0, hump: 0.75 } },
+      },
       debris: { every: [2.4, 3.8], flight: 1.1, reach: 1.4, damage: 8, lead: 0.5 },
       sway: { amount: 0.06, rate: 0.5 },
     },
     look: {
       weather: { maxLuma: 0.38, grime: 0.6 },
       colors: {
-        bark: 0x2a2620, barkDark: 0x1a1814, barkPale: 0x302c26, knot: 0x0c0a08, rope: 0x4a4230, ropeDark: 0x2e281c,
+        bark: 0x2a2620, barkDark: 0x1a1814, barkPale: 0x302c26, knot: 0x0c0a08, rope: 0x7a6b4a, ropeDark: 0x2e281c,
         ropeGlow: 0x58ff60, hollow: 0x040303, debris: 0x2a2218,
         stone: 0x5a5a56, stoneDark: 0x3e3e3a, moss: 0x2e3a22, lichen: 0x5a5a3e, letters: 0x1e1e1c, mound: 0x2a2218, moundGrass: 0x26301c,
         fresh: 0x3a2a1c, flowersDead: 0x2a2010,

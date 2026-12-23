@@ -22,6 +22,7 @@ The game only loads them (`src/render/people.js`); nothing here runs in it. With
 - `ellen.py`, `wyatt.py`, `junie.py`: their measurements, colours, clothes. A new person is a file like these.
 - `agents.py`: the three Men in Black. There's no art of them: their faces are mixed from the family's and reshaped (`head.Blend`, `man`).
 - `townsfolk.py`: the six small people on the Pile (`pile1`..`pile6`, about 2,500 triangles each); their tops are painted pale and dyed in the game.
+- `campers.py`: the four campers, alive (the camcorder's tape) and as the Hanged: the same face, hair and clothes both ways. `Coat` makes a checked shirt, a fleece, a field jacket or a work coat; `ripped` ages any cloth; `Noose` ties a rope round a neck and writes where the game's rope goes on (`knot`).
 - `pileheap.py`: the Pile's heap, its wound, its eyes' sockets and the thirty places its people go. Its `EYES` must match `config.pile.seams.at`. `SIZE=1024` makes it quicker.
 - `prickle.py`: the prickle zombie, on the mutant's skeleton (`JOINTS` must match `src/render/mutantModel.js`). It writes where each prickle grows, its sore and its eyes; the prickles themselves are drawn by the game.
 - `grey.py`: the aliens: one body and everything any of them wears or holds, in one file (`JOINTS` must match `ALIEN_JOINTS` in `src/render/alienModel.js`). `COVERS` says which clothes hide which skin. Its guns are the game's own, at the size of the ones in Tom's hands. About 90 seconds and a bit at `SIZE=2048`, the size it's shipped at.

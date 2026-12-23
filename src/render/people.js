@@ -13,7 +13,9 @@ import * as THREE from 'three';
 
 export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3'];
 export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
-export const LATER = () => ['grey', 'elite', ...PILE_FILES, 'prickle']; // fetched while he plays: the greys (render/greyBody.js) and their elite, the Pile's, and the prickle zombie (render/MutantRenderer.js)
+export const LATER = () => [...CAMPERS, ...HANGED, 'grey', 'elite', ...PILE_FILES, 'prickle']; // fetched while he plays: the campers, the greys (render/greyBody.js) and their elite, the Pile's, and the prickle zombie (render/MutantRenderer.js)
+export const CAMPERS = ['camperDan', 'camperJess', 'camperMarcus']; // on the camcorder's tape
+export const HANGED = ['hangedA', 'hangedB', 'hangedC', 'hangedD']; // and what she made of them, and of Kyle who held it (encounters/FamilyPlot.js)
 export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
 
 const HEIGHT = 1.7; // metres, as sculpted

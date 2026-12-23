@@ -11,6 +11,8 @@
 
 import { buildFamilyCemetery } from '../render/familyCemeteryModel.js';
 import { FamilyRenderer } from '../render/FamilyRenderer.js';
+import { buildPerson, HANGED, hasPerson, whenPerson } from '../render/people.js';
+import { ropeTexture } from '../render/ropeTexture.js';
 import { weatherFor } from '../render/propKit.js';
 import { Hanged } from '../ai/Hanged.js';
 import { DEBUG } from '../debug/DebugMenu.js';
@@ -18,7 +20,9 @@ import { clearingFrame, frameAnchor } from '../world/clearingFrame.js';
 import * as THREE from 'three';
 
 const DOWN = new THREE.Vector3(0, -1, 0);
-const LOOKS = ['hangedA', 'hangedB', 'hangedC', 'hangedD']; // Nov 25: the four campers (Dan, Jess, Marcus, Kyle)
+const LOOKS = HANGED; // Nov 25: the four campers (Dan, Jess, Marcus, Kyle)
+const at = new THREE.Vector3();
+const ROPE_TURN = 0.16; // metres of rope to one turn of its strands
 
 export class FamilyPlot {
   constructor(cfg, bus) {
@@ -53,9 +57,18 @@ export class FamilyPlot {
           const r = new FamilyRenderer(peopleCfg, [look]);
           r.init(mesh, [{ x: 0, z: 0 }], 0, 0);
           scene.add(mesh);
+          r.people[0].material.emissive.setScalar(this.cfg.family.hung.fill);
+          // Dec 23: as tall as it's made, the rope tied where its noose is (they've been stretched).
+          const made = buildPerson(look, this.cfg.people[look]);
+          const k = this.cfg.people[look].height / 1.7;
+          const height = made ? made.header.tall * k : this.cfg.people[look].height;
           return {
             mesh,
-            height: this.cfg.people[look].height,
+            height,
+            neck: made ? (made.header.noose * k) / height : undefined,
+            knot: () => r.knotOf(0, at),
+            tieTo: (k) => (r.people[0].ropeTo = new THREE.Vector3(k.x, k.y, k.z)),
+            eyes: (shut, lit, now) => r.setEyes(0, shut, lit, now),
             pose: (name, rate = null) => r.setPose(0, name, rate),
             update: (dt) => r.update(dt, null),
             dispose: () => {
@@ -79,8 +92,10 @@ export class FamilyPlot {
     // where to look, and what to shoot).
     if (scene) {
       const k = this.pc.look.colors;
-      this.ropeGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 6, 1, true).translate(0, -0.5, 0);
-      this.ropeMat = new THREE.MeshLambertMaterial({ color: k.rope });
+      this.ropeGeo = new THREE.CylinderGeometry(0.026, 0.026, 1, 8, 1, true).translate(0, -0.5, 0);
+      this.ropeMap = ropeTexture();
+      this.ropeMat = new THREE.MeshLambertMaterial({ color: k.rope, map: this.ropeMap });
+      this.nooseMat = new THREE.MeshLambertMaterial({ color: k.rope, map: ropeTexture(9) });
       this.nooseGeo = new THREE.TorusGeometry(0.17, 0.028, 6, 14).scale(0.8, 1.25, 1).translate(0, -0.2, 0);
       this.beadGeo = new THREE.SphereGeometry(0.075, 6, 5);
       this.beadMat = new THREE.MeshLambertMaterial({ color: k.ropeGlow, emissive: k.ropeGlow, emissiveIntensity: 1.4 });
@@ -91,9 +106,10 @@ export class FamilyPlot {
         return m;
       });
       this.beadMeshes = put(this.beadGeo, () => this.beadMat);
-      this.nooseMeshes = put(this.nooseGeo, () => this.ropeMat);
+      this.nooseMeshes = put(this.nooseGeo, () => this.nooseMat);
       this.ropeMeshes = put(this.ropeGeo, () => {
         const m = this.ropeMat.clone();
+        m.map = this.ropeMap.clone(); // (its own, to run on down its own length: strung)
         m.emissive.setHex(k.ropeGlow);
         m.emissiveIntensity = 0;
         return m;
@@ -104,6 +120,9 @@ export class FamilyPlot {
       this.debrisMeshes = [];
     }
     this.hangThem();
+    // Dec 23: the four as they're made now, once they've all come (hung again, if he's not woken them yet).
+    let coming = scene ? LOOKS.length : 0;
+    if (coming && !LOOKS.every(hasPerson)) for (const id of LOOKS) whenPerson(id, () => !--coming && !this.hanged.woken && this.hangThem());
     this.bus?.on?.('hanged:killed', ({ body }) => this.dead.add(body.i));
     // What a shot does to them, shown: a body on its rope only sheds dust; the rope's fibres fly; on the ground they bleed.
     const fx = this.combat?.fx;
@@ -172,7 +191,7 @@ export class FamilyPlot {
         const down = r.y - (this.ground.heightAt(r.x, r.z) + 1.75);
         const len = 0.9 + (down - 0.9) * k;
         const swing = Math.sin(performance.now() / 700 + i) * 0.05;
-        m.scale.set(1, len, 1);
+        this.strung(m, len);
         m.quaternion.setFromUnitVectors(DOWN, new THREE.Vector3(swing, -1, 0).normalize());
         if (k > 0) {
           m.material.emissiveIntensity = 0.12;
@@ -184,12 +203,13 @@ export class FamilyPlot {
       }
       // Down to the neck: swinging with the body as it hangs (Hanged.place); to its rope's end once it's awake.
       const pos = h.body?.mesh.position ?? { x: h.x, y: h.y, z: h.z };
-      const neck = h.state === 'hang' || h.state === 'wake' ? { x: pos.x, y: h.y + h.fullHeight * 0.865, z: pos.z } : h.end;
+      // (Dec 23: to the knot under its ear, wherever its head's fallen.)
+      const neck = h.body?.knot() ?? (h.state === 'hang' || h.state === 'wake' ? { x: pos.x, y: h.y + h.neck, z: pos.z } : h.end);
       const dx = neck.x - r.x;
       const dy = neck.y - r.y;
       const dz = neck.z - r.z;
       const len = Math.max(0.05, Math.hypot(dx, dy, dz));
-      m.scale.set(1, len, 1);
+      this.strung(m, len);
       // The cylinder hangs down -y from the knot: turn -y onto the way to the neck.
       m.quaternion.setFromUnitVectors(DOWN, new THREE.Vector3(dx / len, dy / len, dz / len));
       if (h.pulse < 0 || !near) return;
@@ -198,6 +218,12 @@ export class FamilyPlot {
       bead.visible = true;
       bead.position.set(r.x + dx * climb, r.y + dy * climb, r.z + dz * climb);
     });
+  }
+
+  // A rope `len` metres long, its strands the same size however long it is.
+  strung(m, len) {
+    m.scale.set(1, len, 1);
+    m.material.map.repeat.y = len / ROPE_TURN;
   }
 
   placeDebris(near) {
@@ -249,8 +275,12 @@ export class FamilyPlot {
     this.hanged?.dispose();
     for (const m of this.ropeMeshes ?? []) {
       m.removeFromParent();
+      m.material.map.dispose();
       m.material.dispose();
     }
+    this.nooseMat?.map.dispose();
+    this.nooseMat?.dispose();
+    this.ropeMap?.dispose();
     this.beadGeo?.dispose();
     this.beadMat?.dispose();
     this.ropeGeo?.dispose();

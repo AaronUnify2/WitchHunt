@@ -140,6 +140,13 @@
 | 1101 | **Does the flashlight come back on when he stands up?** No: it stays as it is until Y. | You said "to turn the flashlight back on, you have to press Y". | `Flashlight.sneak` |
 | 1102 | **The Hanged's ropes were cut to a fifth as well as their bodies** (30 to 6, 110 to 22). | The ropes are most of what you shoot at. | `config.familyPlot.hanged` |
 | 1103 | **Ellen's Day 3 line about the tunnel** now sets Earl's note against the news. | His note says to stay away from it, and that's where she sends Tom. | `tunnel.call.ellen.news` |
+| 1104 | **The tape's campers have no nooses on** once she's raised them (the Hanged's bodies, the ropes left off). | Nobody has hung them yet at that point. | `noose: false` in `clip.camcorder` |
+| 1105 | **The green in their eyes** is on only while a rope has them; out from the moment it's cut until they're back in a noose. | It says when they can be hurt, with no words. | `Hanged.eyesOf`, `config.family.hung` |
+| 1106 | **Dan keeps his cap on**, dead and swinging. | It's the quickest way to know him from far off. | `tools/people/campers.py` |
+| 1107 | **Two of them hang the other way about** (Jess and Kyle: the knot under the right ear, clawing with the left hand). | So the four don't move alike. | `FamilyRenderer` `mirrored` |
+| 1108 | **Kyle's never seen alive** (he holds the camera), so he's only been made dead. | There's nowhere to see him. | `tools/people/campers.py` |
+| 1109 | **A shot at the chest or head of one lying down lands now.** Only its hips and legs could be hit before: the rest lay a metre outside its hit circle. Its chest counts as its head. | Found measuring the new bodies; the old ones had it too, so it was part of why they were hard to finish. | `config.familyPlot.hanged.ground.headAt` |
+| 1110 | **The campfire lights the campers' faces on the tape.** | They were nearly black; you're meant to know them again on Day 3. | `fire` on the actors of `clip.camcorder` |
 
 ## The mothership as a tower climb (Nov 26)
 
