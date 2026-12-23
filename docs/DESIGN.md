@@ -809,7 +809,7 @@ The witch raises only zombies. Speeds are multiples of the player's full sprint 
 
 ### Aliens
 
-*Designed, not built (the model and its kit stages are; the AI is M11's and M13's).*
+*Their look (Aaron, Dec 23; built): his second picture, `docs/concept-art/grey-alien-2.jpg`: small, thin, freckled and creased, ribs showing, heavy lids, wet dark eyes with a little blue in them. Small and curious and wrong, holding a gun it doesn't understand; nothing's played for a laugh, the hats least of all: cut to fit their heads and worn dead straight. Each a little different. Same size, same moves. `docs/ALIEN_PLAN.md`.*
 
 - Martians. They hide behind crates and cover, wait until the player is close, then jump out.
 - **Cowboy drift (running gag):** they've started adopting Americana. Near the ship's entrance they just carry shotguns; deeper in they add hats, bandanas and holsters; the deepest is a full saloon gunslinger. The costume doubles as a threat gauge.

@@ -1358,3 +1358,18 @@ Quickest way to him: debug menu, First day, "Nov 16 start: the gas station, its 
 - [ ] **Headshots:** he stoops now, so his head's lower and further forward. Do shots at his face count?
 - [ ] **Junie:** "The prickle one has a soft spot on its back. It glows."
 - [ ] **On the tablet:** smooth with two of them (Night 2)?
+
+## Round 144: the aliens (Dec 23)
+
+Quickest look at them all: debug menu, Model viewer, *Grey alien* (Y changes what it's wearing), then *The Marshal*. In the game: the crashed plane, the ship, Sheriff's cell at the Car Armory.
+
+- [ ] **The look:** is it your second picture? The skin, the ribs, the eyes.
+- [ ] **The eyes:** do you notice the glint move, and the blink?
+- [ ] **The hats:** cut to fit, worn dead straight. Do they look right, or do they look like a joke?
+- [ ] **The crashed plane:** the standoff and the fight. Does the pistol look held, and do your shots land where you'd think?
+- [ ] **In the torch:** still any glare, close up or far off?
+- [ ] **The ship:** can you tell them apart as you climb? Are they light enough out of the torch?
+- [ ] **The lounge:** they sit on their sofas now. (They were inside them.)
+- [ ] **The Marshal** (the armoured one at the top): dark plate, seams that go out when his shield does.
+- [ ] **The one in the resin**, at the outpost, and **Sheriff** in his cell with his white hat.
+- [ ] **On the tablet:** smooth on the ship?

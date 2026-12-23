@@ -24,7 +24,7 @@ import * as THREE from 'three';
 import { buildFigure, buildBones } from './figureKit.js';
 import { alienSpec, ALIEN_JOINTS, KIT_STAGES } from './alienModel.js';
 import { softTorch } from './torchSoft.js';
-import { blink, blinkAt, greyBody, greyMaterial, hasGrey, holds, HOLDS, oneOf } from './greyBody.js';
+import { blink, blinkAt, greyBody, greyMaterial, hasGrey, holds, HOLDS, oneOf, WEAR } from './greyBody.js';
 
 const NAMES = ALIEN_JOINTS.map(([name]) => name);
 const B = Object.fromEntries(NAMES.map((n, i) => [n, i]));
@@ -79,6 +79,7 @@ export class AlienRenderer {
   // What this one's in: its kit stage's outfit (one at a console or on a sofa has its hands free of its pistol).
   outfitOf(a) {
     const id = KIT_STAGES[Math.max(0, Math.min(KIT_STAGES.length - 1, (a.stage ?? 0) | 0))].id;
+    if (a.unarmed && WEAR[`${id}Off`]) return `${id}Off`;
     return id === 'crew' && (a.state === 'work' || a.state === 'sit') ? 'crewOff' : id;
   }
 
@@ -374,7 +375,7 @@ export class AlienRenderer {
         set('wristR', 1.2);
         if (this.held === 'shotgun') this.hold(set, 'shotgunSit');
         else if (this.sculpted) set('wristR', 0); // (its hands in its lap)
-        p[ROOT_Y] = -0.4 * h;
+        p[ROOT_Y] = -0.33 * h; // (on a seat 0.39 up: render/mothershipModel.js drawSofa)
         break;
       }
       // Running (a mechanic for the alarm): a long stride, leaning in, its arms pumping.

@@ -1052,8 +1052,8 @@ export class OutpostProps {
       // Dec 23: the greys as sculpted, once their file's come: hung in it, curled up, its eyes shut.
       whenPerson('grey', () => {
         const still = stillGrey('none', this.alienCfg.height, IN_RESIN);
-        const skin = this.hold(greyMaterial(still, { albedo: 0.55 }));
-        skin.color.setScalar(0.55);
+        const skin = this.hold(greyMaterial(still, { top: 0.9, albedo: 0.9 }));
+        skin.emissive.setHex(0x8a5a2c).multiplyScalar(0.35); // (the amber's own light, on its bones)
         blink(skin, 1);
         body.geometry = this.hold(still.geometry);
         body.material = skin;

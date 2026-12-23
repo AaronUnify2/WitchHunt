@@ -860,13 +860,15 @@ function drawWindow(b, glass, s, c) {
   b.box(W, 0.3, 0.4, c.hullPale, s.x, s.y0 + H * 0.45, s.z - 0.2);
 }
 
+// Dec 23: cut to the greys' own size (their knees come up to 0.4 m), so the ones on them sit on them: its seat's top at
+// 0.39, its front 0.35 ahead of its middle (AlienRenderer's 'sit' goes by these).
 function drawSofa(b, s, c) {
   b.push(s.x, s.y0, s.z, s.a ?? 0);
   const L = s.hx * 2;
-  b.box(L, 0.45, 0.9, c.sofa, 0, 0.225, 0.05);
-  b.box(L, 0.5, 0.25, c.sofa, 0, 0.6, -0.38);
-  for (const side of [-1, 1]) b.box(0.22, 0.65, 1.0, c.sofaPale, side * (L / 2 - 0.11), 0.32, 0);
-  b.box(L - 0.5, 0.12, 0.7, c.sofaPale, 0, 0.5, 0.12);
+  b.box(L, 0.28, 0.75, c.sofa, 0, 0.14, -0.025);
+  b.box(L, 0.58, 0.25, c.sofa, 0, 0.56, -0.38);
+  for (const side of [-1, 1]) b.box(0.22, 0.52, 0.86, c.sofaPale, side * (L / 2 - 0.11), 0.26, -0.07);
+  b.box(L - 0.5, 0.12, 0.58, c.sofaPale, 0, 0.33, 0.03);
   b.pop();
 }
 

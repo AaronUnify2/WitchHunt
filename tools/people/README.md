@@ -24,6 +24,9 @@ The game only loads them (`src/render/people.js`); nothing here runs in it. With
 - `townsfolk.py`: the six small people on the Pile (`pile1`..`pile6`, about 2,500 triangles each); their tops are painted pale and dyed in the game.
 - `pileheap.py`: the Pile's heap, its wound, its eyes' sockets and the thirty places its people go. Its `EYES` must match `config.pile.seams.at`. `SIZE=1024` makes it quicker.
 - `prickle.py`: the prickle zombie, on the mutant's skeleton (`JOINTS` must match `src/render/mutantModel.js`). It writes where each prickle grows, its sore and its eyes; the prickles themselves are drawn by the game.
+- `grey.py`: the aliens: one body and everything any of them wears or holds, in one file (`JOINTS` must match `ALIEN_JOINTS` in `src/render/alienModel.js`). `COVERS` says which clothes hide which skin. Its guns are the game's own, at the size of the ones in Tom's hands. About 90 seconds and a bit at `SIZE=2048`, the size it's shipped at.
+- `elite.py`: their armoured one, on `ELITE_JOINTS`. Anything painted `LIT` glows in the game.
+- How they hold a gun (`HOLDS` in `src/render/greyBody.js`, `LEVELLED` and `PORTED` in `eliteModel.js`) was worked out so both hands land on it. Change a gun's size or its `LEAN` and those need doing again.
 - `faces.json`: 478 points on each face in `docs/concept-art/<id>-2.jpg` (measured once with MediaPipe's face mesh).
 
 ## A new person

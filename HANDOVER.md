@@ -3,9 +3,16 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The aliens' models (Dec 23)
+
+**docs/ALIEN_PLAN.md**, "As built". His picks: all A. **On the branch; main waits for his yes.** PLAYTEST round 144.
+- The bodies: `tools/people/grey.py`, `elite.py` (skeletons must match `ALIEN_JOINTS`, `ELITE_JOINTS`). Outfits, eyes, material, how they hold guns: `render/greyBody.js`. They come after the start (`people.js` `LATER`), the old models standing in: `AlienRenderer.sculpt`, `EliteRenderer.wearElite`, `whenPerson` for what's built once.
+- A new outfit: pieces in `grey.py`, a line in `WEAR`, a stage in `KIT_STAGES` (add at the end: the ship's posts go by number). `<id>Off` is the same one with its hands empty (`a.unarmed`).
+- `westernFilm.js` keeps the old `alienSpec` on purpose.
+
 ## The prickle zombie (the mutant; Dec 23)
 
-**docs/PRICKLE_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 23); his playtest notes are next (PLAYTEST round 143). Next: the aliens' models (he asked for them after this).
+**docs/PRICKLE_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 23); his playtest notes are next (PLAYTEST round 143).
 - The body: `tools/people/prickle.py`. The prickles: `ai/prickles.js` (what they do), `combat/FlyingPrickles.js` (off it), `render/prickles.js` (drawn). Numbers: `config.mutant.prickles`, `.moves.throw`, `.headAt`.
 - `z.noThrow`: set it for one somewhere with no way out of the fan (the gas station does).
 - The Hollow is `kind: 'mutant'` too but has no `moves`, so no prickles.

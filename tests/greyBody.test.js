@@ -103,6 +103,11 @@ describe('the sculpted greys', () => {
     expect(WEAR.sheriff).toContain('star');
     expect(WEAR.sheriff).toContain('white');
     expect(WEAR.sheriff).not.toContain('hat');
+    Object.assign(a, { stage: 6, state: 'idle', unarmed: true }); // (in his cell: no guns)
+    expect(drawn()).toBe(greyBody('sheriffOff', gc.height).geometry);
+    expect(holds('sheriffOff')).toBe(null);
+    a.unarmed = false;
+    expect(drawn()).toBe(greyBody('sheriff', gc.height).geometry);
   });
 
   it('puts both hands on what it aims', () => {

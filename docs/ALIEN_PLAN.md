@@ -1,7 +1,7 @@
 # The aliens: the plan
 
 *Dec 23. Aaron: "And after that, do you want to redo the 3D models for... the alien? The aliens are also a little bit off."*
-The art is `docs/concept-art/grey-alien-2.jpg` (the target), `grey-alien.jpg`, and the two in `mothership-workshop.jpg`. **His picks (Dec 23): all A. Being built.**
+The art is `docs/concept-art/grey-alien-2.jpg` (the target), `grey-alien.jpg`, and the two in `mothership-workshop.jpg`. **His picks (Dec 23): all A. Built ("As built", at the end); on the branch, waiting for his yes for main.**
 
 ## What's off
 
@@ -51,3 +51,16 @@ The art is `docs/concept-art/grey-alien-2.jpg` (the target), `grey-alien.jpg`, a
 1. **The skin.** A (recommended): his second picture: warm, freckled, creased, wet dark eyes. B: his workshop picture: smoother and a cold blue-grey.
 2. **The hats.** A (recommended): cut to fit their great heads, worn dead straight. B: human hats, too small, perched on top as now.
 3. **Who.** A (recommended): all of them, the elite and Sheriff too. B: all but the elite, who stays as he is.
+
+## As built (Dec 23)
+
+- **One file for all of them** (`tools/people/grey.py` -> `public/people/grey.*`, 1 MB): the body, everything any of them wears, and the game's own pistol, pump shotgun and wrench in its fist. `src/render/greyBody.js` picks the pieces for each outfit (`WEAR`) and never draws the skin a coat hides. 9,000 to 14,300 triangles (they were 16,700), one draw call each.
+- **Eyes:** wet, a glint that slides as the head turns; a slow blink, seldom and never together; narrowed along a barrel; screwed shut when it's hit; half shut when it's dead.
+- **No two alike:** skin and head shape by each one's `seed` (`oneOf`). The one at the plane and Sheriff are the plain one.
+- **In the torch** the light's held down instead of the paint (`torchSoft.js` `skin`), so ribs and freckles stay in the beam. The watch's green and the heat scope go by the picture too.
+- **The elite** (`tools/people/elite.py`, 14,000 triangles): dark gunmetal plate with worn edges over a ribbed suit, seams of light that go out with its shield, lit eyes, the carbine in both hands, the one old leather gun belt.
+- **The one in the resin** hangs curled, its arms drawn up, its eyes shut, and the amber lights it faintly.
+- **Sheriff:** the white hat, the tin star, and no guns while he's locked up.
+- **Put right on the way:** the ones off duty sat *inside* their sofas; the sofas are cut to their size now, and they get up a step clear of them. The old gun arm bent backwards when it aimed.
+- The Western still has the old ones, as picked.
+- The debug menu's Model viewer has *Grey alien* (Y: what it's wearing) and *The Marshal* (Y: its shield up or down).

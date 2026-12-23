@@ -129,6 +129,10 @@
 | 1090 | **He throws at where you are,** not where you're going. | So stepping aside always works, one-handed or not. | `config.mutant.moves.throw.lead` |
 | 1091 | **His prickles are a third longer than the picture's,** and longer again when they stand up. | At the picture's size you couldn't see them across a clearing. | `config.mutant.prickles.look` |
 | 1092 | **Prickles shot off don't grow back.** The ones he throws do, in 11 seconds. | So he looks more and more beaten, and throws fewer. | `config.mutant.prickles.snap`, `moves.throw.regrow` |
+| 1093 | **Sheriff has no guns in his cell.** An empty-handed prisoner with a cartridge belt on. | The army took them. Before, he stood locked up with a shotgun in his hand. | `CarArmory` `unarmed`, `WEAR.sheriffOff` |
+| 1094 | **The greys' sofas are cut to their size,** seats at 0.39 m. | They're 1.4 m tall, and were sunk to the waist in ours. | `render/mothershipModel.js` `drawSofa` |
+| 1095 | **The one at the plane and Sheriff are the plain body;** the crew each differ a little in skin and head. | The two you see closest are exactly the picture. | `greyBody.js` `oneOf` |
+| 1096 | **The mechanics wear a padded vest and nothing under it,** as before, with bare legs. | It's how your workshop picture has them. | `WEAR.mechanic` |
 
 ## The mothership as a tower climb (Nov 26)
 

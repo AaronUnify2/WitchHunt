@@ -26,6 +26,7 @@ export const WEAR = {
   crew: ['suit', 'gripR', 'pistol'],
   crewOff: ['suit', 'handR'], // hands free
   sheriff: ['white', 'star', ...SLINGER],
+  sheriffOff: ['white', 'star', 'bandana', 'vest', 'belt', 'trousers', 'boots', 'handR'], // locked up: they took his guns
 };
 
 export const holds = (id) => ['pistol', 'shotgun', 'wrench'].find((w) => WEAR[id]?.includes(w)) ?? null;
@@ -117,6 +118,8 @@ export function greyMaterial(body, { top = 0.5, glow = { value: 0.9 }, albedo = 
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
+        // (What's laid on it, its watch's glow or the heat scope's, goes by the picture: its bones and hollows stay.)
+        totalEmissiveRadiance *= 0.2 + 2.6 * dot(sampledDiffuseColor.rgb, vec3(0.333));
         totalEmissiveRadiance += sampledDiffuseColor.rgb * greyLit * uGlow;
         ${eyes}`,
       );

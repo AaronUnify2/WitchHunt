@@ -5547,13 +5547,13 @@ export const config = {
     curioRange: 1.4,
     sparkHear: 11, // metres: a junction box's crackle is heard within this (the second pass)
     greyFar: 30, // metres: a grey further off gets its pose every fourth frame
-    greyAlbedo: 0.6, // the greys' colours x this aboard (outdoors 0.3: the torch blows them white; here the light is dim and blue)
+    greyAlbedo: 1.1, // the greys' colours x this aboard (outdoors 0.3: the torch is strong; here the light's dim and blue)
     // The soldier at the top (encounters/shipElite.js; Part Two plan, "The elite"): it drops in between Tom and the
     // quad once he has the core. Metres and seconds; its colour is alienShield.color, the same tech as Tom's band.
     elite: {
       name: 'THE MARSHAL', // its bar
       height: 1.85, // a head and a half over the others (1.4)
-      albedo: 0.4, // its colours x this (dark plate, even in Tom's torch)
+      albedo: 0.55, // its colours x this (dark plate, even in Tom's torch)
       health: 620, // with its shield: about 60 to 90 seconds' worth of a decent player's rounds (tests/shipElite.test.js)
       hit: { hitRadius: 0.36, headBottom: 1.5, headRadius: 0.2, headshotMultiplier: 2 },
       // Its shield: hits wear it down first (no head bonus through it); left alone `delay` it refills over `refill`.

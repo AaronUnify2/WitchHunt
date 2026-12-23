@@ -953,7 +953,11 @@ export class Mothership {
         }
         break;
       }
-      case 'rise':
+      case 'rise': // up off its sofa, a step clear of it
+        g.post.x += Math.sin(g.facing) * (Math.min(dt, g.t) / 0.8) * 0.65;
+        g.post.z += Math.cos(g.facing) * (Math.min(dt, g.t) / 0.8) * 0.65;
+        g.x = g.post.x;
+        g.z = g.post.z;
         g.t -= dt;
         k.state = 'rise';
         k.facing = Math.atan2(tom.x - g.x, tom.z - g.z);
