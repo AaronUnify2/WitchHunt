@@ -259,7 +259,7 @@ export class Game {
     this.card.init(root, this.combat.sfx);
     // Session 25 (Aaron): Tom carries every gun; D-pad down (nothing to watch) brings up the weapon cross.
     this.weaponCross = new WeaponCross(cfg.weapons);
-    this.weaponCross.init(root, { weapons: this.combat.weapons, inventory: this.combat.inventory, notify: (text) => this.toast.show(text), sfx: this.combat.sfx });
+    this.weaponCross.init(root, { weapons: this.combat.weapons, inventory: this.combat.inventory, sfx: this.combat.sfx });
     // Session 20 (Aaron): the pause menu: Resume, Save and quit, Settings (greyed).
     this.pauseMenu = new PauseMenu({
       resume: () => this.resumeFromPause(),
@@ -529,6 +529,7 @@ export class Game {
       subtitles: this.subtitles,
       player: this.player,
       figures: this.station.renderer.family,
+      setTalking: (i, on) => this.station.renderer.familyRenderer.setTalking(i, on),
       inRoom: () => zoneOf(this.station.layout, this.player.position.x, this.player.position.z) === 3,
     });
     // Its prompt comes first, and the station's wait while it shows.
@@ -2510,6 +2511,8 @@ export class Game {
     } else if (playing) {
       this.flashlight.platform = this.player.platform;
       this.flashlight.stowed = this.player.riding === this.dozer; // (its own lamps are lit)
+      this.flashlight.yTaken = Boolean(this.player.riding) && this.player.riding === this.ute; // Dec 23: Y's the other seat there
+      this.flashlight.sneak(this.player.crouched && !this.player.riding);
       const glare = this.station.familyGlare(this.player.position, this.combat.glareExtras(this.player.position)); // Dec 22: and the family's faces
       this.familyPlot.hanged?.glareCircles(this.player.position, this.cfg.zombies.glareRange, glare); // Dec 22
       this.carArmory?.glareCircles(this.player.position, this.cfg.zombies.glareRange, glare); // Dec 22: the men in black

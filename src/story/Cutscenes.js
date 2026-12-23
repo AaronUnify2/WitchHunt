@@ -1244,6 +1244,7 @@ export class Cutscenes {
         r.setPose(0, a.move && !a.move.slide && !OWN_GAIT.has(a.pose) ? 'walk' : a.pose ?? 'stand', a.poseRate);
         // Dec 21 (the news): their head turned to a point ('gaze' events), measured from the way the actor faces.
         r.people[0].facing = mesh.rotation.y;
+        r.setTalking(0, this.subtitles?.talking === id && !this.subtitles.current?.radio); // Dec 23
         r.update(dt, this.gazePoint(a));
       },
       // The camera's lamp on them: a grey glow (their colours are in the vertices).

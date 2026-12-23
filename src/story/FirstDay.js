@@ -304,8 +304,13 @@ export class FirstDay {
     // Session 16 (Aaron): no digging the shelter's sigil up on Night 1 (the night ends with the talk).
     this.director.digLocked = this.clock.day === 1 && this.clock.phase === 'night';
     // Session 15b (Aaron): no searching cars or pulling batteries on Day 1 until the tape's been seen.
-    // (Or once the campsite's wave is down. Nov 16: the battery brings the wave now, so the tape comes first.)
-    if (this.vehicles) this.vehicles.locked = this.clock.day === 1 && !this.campsite.tapeSeen && !this.progress.has('campsiteCleared');
+    // (Or once the campsite's wave is down.)
+    const early = this.clock.day === 1 && !this.hordeDown;
+    if (this.vehicles) {
+      this.vehicles.locked = early && !this.campsite.tapeSeen;
+      // Dec 23 (Aaron): hoods, any car's, only from when Ellen asks for the campers' battery (the horde down).
+      this.vehicles.bonnetsShut = early && !this.progress.has('campsiteBattery') && !this.progress.has('day1Battery');
+    }
     if (!playing) return;
     this.updateSkip(dt);
     this.updateGate(dt);
@@ -398,7 +403,7 @@ export class FirstDay {
       once('heal', null, 'D-pad right: heal', 'H: heal');
     }
     if (this.clock.day === 1 && this.clock.phase === 'night' && zone <= 1 && this.flashlight && !this.flashlight.on && !this.cutscenes.active) {
-      once('torch', 'day1.prompt.torch', 'D-pad left: flashlight', 'L: flashlight');
+      once('torch', 'day1.prompt.torch', 'Y: flashlight', 'F: flashlight');
     }
   }
 
@@ -547,12 +552,18 @@ export class FirstDay {
     return this.station.state.segments.every((s) => s.health > 0);
   }
 
+  // The campground's horde put down (a run saved in the middle of it comes back with it over).
+  get hordeDown() {
+    return this.progress.has('campsiteCleared') || Boolean(this.campsite?.waveCleared);
+  }
+
   // Where Day 1 has got to.
   currentStep() {
     const has = (id) => this.progress.has(id);
     if (has('day1Battery')) return this.fenceWhole() ? 'done' : 'repair';
     if (has('campsiteBattery') || this.combat.inventory.batteries > 0) return 'fit';
-    if (has('campsiteCleared') || this.campsite?.tapeSeen) return 'battery'; // Nov 16: the battery's asked for off the tape
+    if (this.hordeDown) return 'battery'; // Dec 23: it's asked for with the horde down
+    if (this.campsite?.tapeSeen) return 'car';
     if (has('campsiteVisited')) return 'search';
     if (has('towerClimbed')) return 'campsite';
     return 'tower';

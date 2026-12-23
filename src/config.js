@@ -1294,7 +1294,7 @@ export const config = {
     damageOrder: ['ballistic', 'energy', 'nature'], // then health
   },
 
-  // The flare gun (M9.1; DESIGN.md "Flares"): Y fires a flare along the
+  // The flare gun (M9.1; DESIGN.md "Flares"; weapons.flareGun is the gun): RT fires a flare along the
   // crosshair like any gun (a fast, glowing projectile that drops a little).
   // A direct hit conks a zombie (damage and a stagger; Aaron) and the flare
   // falls where it struck. It burns red where it lands. The newest burning
@@ -1303,12 +1303,12 @@ export const config = {
   // its burn. Older flares just glow out. Never the witch.
   flares: {
     // How many you start with and can carry: config.inventory (startFlares, maxFlares).
-    fireInterval: 0.8, // seconds between shots
+    lowerAfter: 0.9, // seconds after the last flare's fired before the gun he held before comes back up
     speed: 55, // metres a second out of the barrel
     gravity: 9.8, // metres a second squared
     drag: 0.35, // air drag (per second): fired straight up it climbs about 60 m, slows, arcs over and comes down in about 7 s (Aaron: no snapping to the ground)
     maxFlight: 20, // seconds: a safety net only (it always comes down before this)
-    muzzleOffset: { right: 0.22, down: 0.18, forward: 0.6 }, // metres from the eye
+    muzzleOffset: { right: 0.17, down: 0.17, aimed: 0.05, forward: 0.6 }, // metres from the eye (aimed: how far down with the sights up)
     hitDamage: 18, // a conk: 3x on the head (headshotMultiplier), so it can drop a citizen
     stagger: 0.9,
     knockback: 1.2,
@@ -1366,7 +1366,7 @@ export const config = {
       alienShells: { name: 'alien shells', base: 'shotgun', damageScale: 1.5, flash: 0xb070ff, hudColor: '#b98aff' },
     },
     // Session 20 (Aaron, Nov 8): the loadout (player/loadout.js). Two long
-    // guns, a sidearm, one melee weapon; the flare gun is always to hand.
+    // guns, a sidearm, one melee weapon.
     // The rest wait on the comms room's gun rack (a gun found with its slot
     // full goes there by itself). Tools never take a slot: the shovel digs
     // from the belt once something better is in the melee slot.
@@ -1387,11 +1387,12 @@ export const config = {
       { id: 'rifle', weapons: ['rifle', 'sniper', 'thermal'] },
       { id: 'shotgun', weapons: ['shotgun', 'autoShotgun'] },
       { id: 'melee', weapons: ['shovel', 'spikeMaul', 'chainsaw'] }, // the maul (Session 27), the chainsaw (Session 28)
+      { id: 'flare', weapons: ['flareGun'] }, // Dec 23 (Aaron): while he has flares
       { id: 'explosive', weapons: ['dynamite', 'detonator'] }, // while there are sticks (Session 27), while charges are out or in hand
     ],
     // Session 25 (Aaron): Tom carries every gun; the weapon cross (ui/WeaponCross.js, D-pad down
     // with nothing to watch) lays them out, nearest the middle first. flareGun, dynamite and charges
-    // are its specials (always to hand on Y; not built yet; the detonator).
+    // are its specials (while he has any of them).
     cross: {
       up: ['shotgun', 'autoShotgun'],
       left: ['pistol', 'smg'],
@@ -1449,6 +1450,9 @@ export const config = {
     chainsaw: { name: 'Chainsaw', kind: 'saw', magSize: 0, fireInterval: 0.1, recoilDegrees: 0, noise: 0 },
     // Session 27: a stick of dynamite in hand (combat/Dynamite.js does the lighting and throwing; the
     // slot's there while there are sticks: config.dynamite).
+    // Dec 23 (Aaron): the flare gun, a gun like the rest: one flare in the barrel, broken open for the next.
+    // The flares are in the pack (inventory.flares); what one does: config.flares, combat/Flares.js.
+    flareGun: { name: 'Flare gun', kind: 'flare', magSize: 0, fireInterval: 1.1, recoilDegrees: 0, noise: 0, aimFovMultiplier: 0.9, flash: 0xff5a30 },
     dynamite: { name: 'Dynamite', kind: 'thrown', magSize: 0, fireInterval: 0.5, recoilDegrees: 0, noise: 0 },
     // M7: the remote for planted charges (combat/Explosives.js). A slot only
     // while charges are out or in hand; RT sets them all off.
@@ -1794,6 +1798,7 @@ export const config = {
     offsets: {
       pistol: { hip: { x: 0.17, y: -0.2, z: -0.38 }, aim: { x: 0, y: -0.075, z: -0.32 } },
       smg: { hip: { x: 0.19, y: -0.225, z: -0.42 }, aim: { x: 0, y: -0.098, z: -0.34 } },
+      flareGun: { hip: { x: 0.17, y: -0.2, z: -0.38 }, aim: { x: 0, y: -0.078, z: -0.34 } },
       chainsaw: { hip: { x: 0.2, y: -0.27, z: -0.4 }, aim: { x: 0.2, y: -0.27, z: -0.4 } }, // Session 28: held low across the body, both hands
     },
     // Dec 22 (audit M4): running, the gun's lowered and turned across his body (added to its hip pose:
@@ -1807,7 +1812,7 @@ export const config = {
       long: { x: -0.08, y: 0.0, z: 0.0, pitch: -0.3, yaw: 0.72, roll: 0.25 },
       short: { x: -0.05, y: 0.005, z: -0.03, pitch: -0.32, yaw: 0.55, roll: 0.12 }, // the pistol, the SMG, the detonator, dynamite
       melee: { x: -0.05, y: -0.05, z: 0, pitch: -0.12, yaw: 0.25, roll: 0.2 },
-      shortIds: ['pistol', 'smg', 'detonator', 'dynamite'],
+      shortIds: ['pistol', 'smg', 'flareGun', 'detonator', 'dynamite'],
     },
     // Dec 22 (audit W10): the gun trails the view as he turns and springs back.
     lag: {
@@ -1828,6 +1833,8 @@ export const config = {
       travel: 0.075, // metres it slides
       aim: { y: -0.075, z: -0.07 }, // aiming, the gun comes down off his eye while he works it, so his hand never hides what he's shooting at
     },
+    // Dec 23: the flare gun broken open for the next flare: seconds after the shot, and how far (radians).
+    flareBreak: { from: 0.2, open: 0.2, hold: 0.35, shut: 0.12, angle: 0.75 },
     pump: { start: 0.09, back: 0.22, push: 0.27, home: 0.43, travel: 0.085 },
     // Dec 22 (audit W11): spent cases (player/SpentCases.js). ports: where they leave the gun, and what sets
     // them off: 'bolt', 'pump', or the shot.
@@ -1868,8 +1875,8 @@ export const config = {
       // Where his elbows are (camera space, metres), at the hip and aiming: off the bottom of the screen.
       elbow: { right: [0.42, -0.47, 0.1], left: [-0.3, -0.56, -0.2] },
       elbowAim: { right: [0.2, -0.45, 0.1], left: [-0.24, -0.46, -0.16] },
-      elbowsAim: { pistol: { right: [0.14, -0.46, 0.12], left: [-0.16, -0.48, 0.12] }, chainsaw: { right: [0.46, -0.32, 0.25], left: [-0.26, -0.54, -0.04] } }, // the saw isn't aimed: the same as at the hip
-      elbows: { pistol: { right: [0.26, -0.48, 0.14], left: [-0.05, -0.48, 0.1] }, chainsaw: { right: [0.46, -0.32, 0.25], left: [-0.26, -0.54, -0.04] } }, // a weapon's own, where the usual ones look wrong
+      elbowsAim: { pistol: { right: [0.14, -0.46, 0.12], left: [-0.16, -0.48, 0.12] }, flareGun: { right: [0.14, -0.46, 0.12], left: [-0.16, -0.48, 0.12] }, chainsaw: { right: [0.46, -0.32, 0.25], left: [-0.26, -0.54, -0.04] } }, // the saw isn't aimed: the same as at the hip
+      elbows: { pistol: { right: [0.26, -0.48, 0.14], left: [-0.05, -0.48, 0.1] }, flareGun: { right: [0.26, -0.48, 0.14], left: [-0.05, -0.48, 0.1] }, chainsaw: { right: [0.46, -0.32, 0.25], left: [-0.26, -0.54, -0.04] } }, // a weapon's own, where the usual ones look wrong
       shaftTurn: 1.5, // radians a fist may turn round a shaft to follow his arm (holds with shaft: true)
       follow: 18, // how quickly the left hand moves about in a reload
       loading: { magazine: { size: [0.022, 0.075, 0.034], color: 0x2a2d30 }, shell: { color: 0x7e2219, brass: 0x9a7a38 } }, // what it brings up (metres)
@@ -1877,7 +1884,7 @@ export const config = {
       load: [0, -0.01, 0.12], // from the fore-end to the loading place (weapon space)
       loads: { // a weapon's own loading place
         rifle: [0, -0.015, 0.17], sniper: [0, -0.015, 0.16], thermal: [0, -0.06, 0.17], shotgun: [0, -0.012, 0.2],
-        pistol: [0.028, -0.075, 0.03], smg: [0, -0.1, 0.16], autoShotgun: [0, -0.135, 0.13],
+        pistol: [0.028, -0.075, 0.03], flareGun: [0.03, 0.1, -0.03], smg: [0, -0.1, 0.16], autoShotgun: [0, -0.135, 0.13],
       },
       // The holds, in each weapon's own axes (x right, y up, -z forward, metres). at: the middle of his palm;
       // palm: the way it faces; fingers: the way they'd point, open (they curl round `held` by themselves:
@@ -1928,6 +1935,7 @@ export const config = {
             held: [{ box: [0.002, -0.07, -0.032, 0.029, 0.045, 0.045] }],
           },
         },
+        flareGun: { right: ['pistol', [0, 0, 0]], left: ['pistol', [0, 0, 0]] },
         smg: {
           right: ['pistol', [0, -0.004, -0.018]],
           left: {
@@ -5014,6 +5022,9 @@ export const config = {
     lamp: { grey: 0.14, own: 2.6, edge: 0.3 }, // Dec 22: a scene's camera lamp on them: this much grey on everything, this x their own colours, and this much of it where they turn from it
     poseRate: 8, // how fast they blend into a new pose (per second)
     blink: { every: 4.4, vary: 1.7, seconds: 0.17 }, // Dec 22: about this often (seconds), give or take, and this long shut to open
+    // Dec 23 (was a bounce up and down): how they talk (FamilyRenderer.speak): eased in and out (per second); the head's nods,
+    // tilts and turns, a breath in the chest, a lean in (radians), how much their hands do, and how far the jaw drops (m).
+    talk: { ease: 5, nod: 0.05, tilt: 0.045, turn: 0.07, breath: 0.03, lean: 0.035, hands: 0.2, drop: 0.0055 },
     walkRate: 7, // radians of stride per second (cutscenes)
     thermalGlow: 1, // x the heat scope's glow
     // Their heads turn to you when you're this near (metres), up to these angles (radians).
@@ -6851,8 +6862,6 @@ export const config = {
     range: 2.4, // metres
     lookAngle: 28, // degrees either side of the view
     holdSeconds: 0.35,
-    bobHeight: 0.05, // metres, while their line types on
-    bobRate: 11, // radians per second
     // The new-line marker: a small diamond over a family member with
     // something new to say.
     marker: { color: 0xf0d070, size: 0.06, above: 0.3, bob: 0.04, checkEvery: 1 },
@@ -7054,8 +7063,9 @@ export const config = {
       turnRate: 7, radius: 0.38,
       reach: 1.35, windup: 0.32, damage: 6, recover: 1.1, // the claw as it dangles by him (Nov 25: 6, was 8)
       // Dec 22 (Aaron's pick; ai/Hanged.js): shoot the rope and it drops; finish it on the ground before it climbs back up.
-      // rope: max length m, perch (reeled up short under its limb), reel m/s; hp: the damage that parts it (one rifle
-      // round, or a few pellets); bodyShare: how much of a shot to a body on its rope goes into the rope; pieces and
+      // Dec 23 (Aaron: "a little too hard ... about 1/5 of the amount of health"): rope.hp was 30 and ground.hp 110.
+      // rope: max length m, perch (reeled up short under its limb), reel m/s; hp: the damage that parts it (any one hit
+      // on it, or two rifle rounds to the body on it); bodyShare: how much of a shot to a body on its rope goes into the rope; pieces and
       // hitRadius: what's shot at down it; kick: how hard a shot swings it; pulse: seconds the green takes to run up it.
       // perch: [min, max] s between its swoops. swoop: seconds out to him (on an arc dipping sag m), stopping stopShort m
       // short, hitting within hitRange for damage. dangle: seconds by him, following at follow m/s; snap: past the rope's
@@ -7063,11 +7073,11 @@ export const config = {
       // m/s back to under its limb; lower: seconds the new noose takes; tie: seconds to get it on; rake: how near it
       // claws him as it crawls; carry: how much of its swing it keeps, falling; lying: how tall it is [down, crawling];
       // wide: and how wide; trunk: kept this far from the tree's middle. debris: thrown at him while he's out of reach.
-      rope: { max: 12.5, perch: 1.8, reel: 7, hp: 30, bodyShare: 0.15, pieces: 12, hitRadius: 0.22, kick: 2.2, pulse: 0.6 },
+      rope: { max: 12.5, perch: 1.8, reel: 7, hp: 6, bodyShare: 0.15, pieces: 12, hitRadius: 0.22, kick: 2.2, pulse: 0.6 },
       perch: [1.0, 2.2],
       swoop: { seconds: 0.95, sag: 1.6, stopShort: 0.9, hitRange: 1.3, damage: 6 },
       dangle: { seconds: 2.6, follow: 2.5, snap: 1.5 },
-      ground: { hp: 110, stun: 2.2, crawl: 2.1, lower: 1.6, tie: 1.1, rake: 1.15, carry: 0.45, lying: [0.5, 0.75], wide: 0.5, trunk: 1.7 },
+      ground: { hp: 22, stun: 2.2, crawl: 2.1, lower: 1.6, tie: 1.1, rake: 1.15, carry: 0.45, lying: [0.5, 0.75], wide: 0.5, trunk: 1.7 },
       debris: { every: [2.4, 3.8], flight: 1.1, reach: 1.4, damage: 8, lead: 0.5 },
       sway: { amount: 0.06, rate: 0.5 },
     },
@@ -7426,9 +7436,9 @@ export const config = {
       weaponNext: ['RB'],
       weaponPrev: ['LB'], // Aaron, M5: RB / LB cycle (was Y)
       firstAid: ['DpadRight'], // quick-use a first aid kit (Aaron, Session 3)
-      flare: ['Y'], // swapped with LB (Aaron, M5)
+      other: ['Y'], // a vehicle's own: the ute's other seat, the dozer's winch (it was the flare gun's)
       map: ['DpadUp'],
-      flashlight: ['DpadLeft'],
+      flashlight: ['Y', 'DpadLeft'], // Dec 23 (Aaron: "to turn the flashlight back on, you have to press Y"); D-pad left as it was
       shield: ['LB'], // Dec 22 (Aaron): the alien shield, and forward, the flit (weaponPrev gives way while he has it)
       radio: ['LB', 'RB'], // Dec 22 (Aaron): the radio of whatever he's driving (the guns' buttons: they're slung then)
       headlamp: ['DpadRight'], // Session 16: the quad's headlamp (riding; first aid's off in the saddle)
@@ -7464,9 +7474,9 @@ export const config = {
       weaponSlot7: ['Digit7'],
       weaponSlot8: ['Digit8'],
       firstAid: ['KeyH'],
-      flare: ['KeyF'],
+      other: ['KeyF'],
       map: ['KeyM'],
-      flashlight: ['KeyL'],
+      flashlight: ['KeyF', 'KeyL'],
       shield: ['KeyQ'], // Dec 22: the alien shield, and with W, the flit
       radio: ['KeyT'], // Dec 22: the vehicle's radio (driving)
       headlamp: ['KeyH'], // Session 16: the quad's headlamp (riding; first aid's off in the saddle)

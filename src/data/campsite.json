@@ -345,7 +345,7 @@
   "wave": {
     "alarm": 26,
     "afterAlarm": 2.2,
-    "_alarmNote": "Dec 22 (Aaron: 'when you take the battery from the car, it should trigger the alarm, and that should be what brings the zombies to the campground'): pulling the campers' car's battery sets its alarm off (it has a battery of its own) for `alarm` seconds; the horde comes out of the trees afterAlarm seconds into it. (Nov 25: it came off the tape.)",
+    "_alarmNote": "Dec 22 (Aaron: 'when you take the battery from the car, it should trigger the alarm, and that should be what brings the zombies to the campground'): Dec 23 (Aaron): opening one of the campers' car's doors or its boot, with the tape seen, sets its alarm off for `alarm` seconds; the horde comes out of the trees afterAlarm seconds into it, and Ellen asks for the battery once they're down. (Nov 25: it came off the tape.)",
     "timeout": 150,
     "_timeoutNote": "Dec 22: seconds after the last of them came out of the trees: one lost in the woods can't hold up the day (they become strays).",
     "_note": "Nov 16 (Aaron: the horde from the trees behind the car): 'groups' come out of the treeline in turn. The first, with 'lead' (one a few metres into the trees, right where the cutscene's first shot looks), as the horde cutscene (campsite.horde) starts; the second 'after' seconds into it. Angles in the campsite frame (0 ahead, 90 right): the car is at about -147, by the path in from home, so they come between Tom and home.",

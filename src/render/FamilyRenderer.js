@@ -1,6 +1,6 @@
 // The family's figures (Session 13, #148): Ellen, Wyatt and Junie, built
 // with the figure kit (render/familyLooks.js). One skinned mesh and one draw
-// call each, in config.story.family's order, so FamilyTalk can bob them and
+// call each, in config.story.family's order, so FamilyTalk can have them talk and
 // float its markers over their heads as before.
 //
 // Posed procedurally, blending into each new pose:
@@ -35,10 +35,13 @@ function bodyOf(id, person) {
 // everything (lamp.grey) so a dark coat still shows, and less where they turn away from it (lamp.edge).
 // Dec 22: and their eyelids (lids: render/people.js, or null): drawn shut over the painted eyes as far as shut.value says
 // (0 open, 1 closed), skin with the lashes along its edge: they blink, and they sleep with their eyes closed.
-function lampLit(material, lamp, lids = null) {
+// Dec 23: and their mouth (mouth: render/people.js, or null): the jaw drops as far as open.value says (0 shut, 1 as wide
+// as they talk: drop, metres), and it's dark between the lips.
+function lampLit(material, lamp, lids = null, mouth = null, drop = 0) {
   const own = { value: 1 };
   const shut = { value: 0 };
-  if (lids) material.customProgramCacheKey = () => 'lids';
+  const open = { value: 0 };
+  if (lids) material.customProgramCacheKey = () => (mouth ? 'lids, mouth' : 'lids');
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uOwn = own;
     if (lids) {
@@ -62,12 +65,34 @@ function lampLit(material, lamp, lids = null) {
               float top = lid.x * bow + 0.0016;
               float edge = mix(lid.x * bow, -lid.y * bow, uShut);
               float over = step(edge, rise) * step(rise, top);
-              vec3 skin = uLidTone * mix(0.68, 0.92, clamp((rise - edge) / max(top - edge, 0.0005), 0.0, 1.0));
+              vec3 skin = uLidTone * mix(0.52, 0.74, clamp((rise - edge) / max(top - edge, 0.0005), 0.0, 1.0));
               diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * skin, over);
               diffuseColor.rgb *= 1.0 - 0.8 * exp(-pow((rise - edge) / 0.0011, 2.0)) * smoothstep(-0.12, 0.1, bow);
             }
           }`,
         );
+    }
+    if (lids && mouth) {
+      shader.uniforms.uOpen = open;
+      shader.uniforms.uMouth = { value: new THREE.Vector4(...mouth) };
+      shader.uniforms.uDrop = { value: drop };
+      shader.vertexShader = shader.vertexShader.replace('void main() {', 'uniform float uOpen;\nuniform vec4 uMouth;\nuniform float uDrop;\nvoid main() {').replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float jaw = smoothstep(uMouth.y + 0.001, uMouth.y - 0.007, position.y) * smoothstep(uMouth.y - 0.062, uMouth.y - 0.046, position.y);
+        jaw *= smoothstep(0.02, 0.055, position.z) * (1.0 - smoothstep(0.022, 0.05, abs(position.x - uMouth.x)));
+        transformed.y -= uOpen * uDrop * jaw;`,
+      );
+      shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uOpen;\nuniform vec4 uMouth;\nvoid main() {').replace(
+        '#include <emissivemap_fragment>',
+        `if (uOpen > 0.01 && vSculpt.z > 0.04) {
+          float across = (vSculpt.x - uMouth.x) / (uMouth.z * 0.8);
+          float gap = uOpen * 0.0021 * (1.0 - across * across);
+          float off = abs(vSculpt.y - uMouth.y - uMouth.w * across * across + gap * 0.5);
+          diffuseColor.rgb *= 1.0 - 0.9 * (1.0 - smoothstep(gap * 0.6, gap + 0.0006, off)) * step(0.0, gap);
+        }
+        #include <emissivemap_fragment>`,
+      );
     }
     shader.uniforms.uLamp = { value: new THREE.Vector3(lamp.grey, lamp.own, lamp.edge) };
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uOwn;\nuniform vec3 uLamp;\nvoid main() {').replace(
@@ -77,7 +102,7 @@ function lampLit(material, lamp, lids = null) {
       totalEmissiveRadiance *= mix(vec3(1.0), lampOwn, uOwn);`,
     );
   };
-  return { own, shut };
+  return { own, shut, open };
 }
 
 // Junie's rabbit, held to her chest: one arm under him, the other hand on his back (Nov 26), so he shows. Dec 22: worked
@@ -115,11 +140,11 @@ export class FamilyRenderer {
 
   makeOne(id, i) {
     const person = this.cfg.people[id];
-    const { geometry, joints, inverses, map, lids } = bodyOf(id, person);
+    const { geometry, joints, inverses, map, lids, mouth } = bodyOf(id, person);
     const { root, bones, list } = buildBones(joints);
     const material = map ? new THREE.MeshLambertMaterial({ map }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.setScalar(this.cfg.albedo);
-    const { own, shut } = lampLit(material, this.cfg.lamp, lids);
+    const { own, shut, open } = lampLit(material, this.cfg.lamp, lids, mouth, this.cfg.talk?.drop);
     const mesh = new THREE.SkinnedMesh(geometry, material);
     mesh.name = id;
     mesh.add(root);
@@ -129,7 +154,7 @@ export class FamilyRenderer {
     mesh.receiveShadow = true;
     mesh.frustumCulled = false; // posed every frame; three of them
     const names = list.map((b) => b.name);
-    return { id, idle: person.idle, mesh, material, own, shut, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: i * 2.3, headYaw: 0, headPitch: 0 };
+    return { id, idle: person.idle, mesh, material, own, shut, open, talking: false, talk: 0, bones, list, root, names, pose: 'stand', poseTime: 0, cur: null, target: new Float32Array(names.length * 3 + 2), seed: i * 2.3, headYaw: 0, headPitch: 0 };
   }
 
   // A pose for one of them (cutscenes, the viewer): 'stand', 'walk',
@@ -144,6 +169,12 @@ export class FamilyRenderer {
     p.poseTime = 0;
   }
 
+  // Dec 23 (Aaron: they "kind of bounce up and down" as they talk): someone talking, or done (see speak).
+  setTalking(i, on) {
+    const p = this.people[i];
+    if (p) p.talking = Boolean(on);
+  }
+
   // lookAt: a point their heads turn to when it's near (the camera), or null.
   update(dt, lookAt = null) {
     this.time += dt;
@@ -152,6 +183,7 @@ export class FamilyRenderer {
       const t = p.target;
       t.fill(0);
       this.targetPose(p, t);
+      this.speak(p, t, dt);
       p.shut.value = this.lids(p);
       this.lookToward(p, lookAt, dt, t);
       if (!p.cur) p.cur = Float32Array.from(t);
@@ -161,6 +193,51 @@ export class FamilyRenderer {
       const n = p.list.length * 3;
       p.root.position.y = p.cur[n];
       p.root.position.z = p.cur[n + 1];
+    }
+  }
+
+  // Talking: small nods and tilts of the head on the words, a fuller breath, the mouth; and, stood there, each in their
+  // own way: Ellen (arms folded) leans in and her shoulders go; Wyatt's hand comes up off his side; Junie rocks from foot
+  // to foot, holding on to her rabbit. Eased in and out (talk.ease), their feet where they are.
+  speak(p, pose, dt) {
+    const c = this.cfg.talk;
+    if (!c) return;
+    p.talk += ((p.talking ? 1 : 0) - p.talk) * Math.min(1, dt * c.ease);
+    if (p.talk < 0.004) return void (p.open.value = 0);
+    const t = this.time + p.seed * 3;
+    const wave = (a, b, at = 0) => Math.sin(t * a + at) * 0.6 + Math.sin(t * b + at * 1.7 + 1.1) * 0.4; // -1..1
+    const beat = Math.max(0, wave(2.3, 3.9)); // the words they lean on
+    const add = (bone, x = 0, y = 0, z = 0) => {
+      const j = p.names.indexOf(bone) * 3;
+      pose[j] += x * p.talk;
+      pose[j + 1] += y * p.talk;
+      pose[j + 2] += z * p.talk;
+    };
+    const phrase = Math.min(1, Math.max(0, wave(1.7, 2.9, 2) + 0.75) * 1.6); // (a breath between them)
+    p.open.value = p.talking ? p.talk * phrase * (0.2 + 0.8 * Math.max(0, wave(13, 21))) : 0;
+    if (p.pose === 'aim' || p.pose === 'anchor') return;
+    add('head', beat * c.nod * 1.4 + wave(5.1, 7.3) * c.nod * 0.3, wave(0.9, 1.7, 1) * c.turn, wave(0.7, 1.9, 3) * c.tilt);
+    add('neck', beat * c.nod * 0.6);
+    add('chest', -Math.max(0, wave(1.7, 2.9, 2)) * c.breath);
+    if (p.pose !== 'stand') return;
+    if (p.idle === 'folded') {
+      add('spine', c.lean);
+      add('shoulderL', -beat * c.hands * 0.25);
+      add('shoulderR', -beat * c.hands * 0.25);
+      add('chest', 0, wave(0.8, 1.3) * c.turn * 0.6);
+    } else if (p.idle === 'hug') {
+      const rock = Math.sin(t * 1.5) * c.tilt;
+      add('hips', 0, 0, rock);
+      add('hipL', 0, 0, -rock);
+      add('hipR', 0, 0, -rock);
+      add('spine', 0, 0, -rock * 0.6);
+      add('head', -c.lean);
+    } else {
+      const up = Math.max(0, wave(1.1, 1.9, 4) + 0.25);
+      add('shoulderR', -up * c.hands * 0.7, 0, -up * c.hands * 0.3);
+      add('elbowR', -up * c.hands * 3 - beat * c.hands * 0.8);
+      add('wristR', beat * c.hands * 0.8);
+      add('chest', 0, wave(0.8, 1.3) * c.turn * 0.6);
     }
   }
 

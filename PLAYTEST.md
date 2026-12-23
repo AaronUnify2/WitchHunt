@@ -81,7 +81,7 @@ Round 12 (Night 1 notes, round 2):
 - [ ] The camcorder's in the torn tent; the shotgun in the green dome tent.
 - [ ] After the wave, Ellen: "...Our fence is electrified to keep the bears out. Bring me their car battery and I'll supercharge it." The car can be searched then.
 - [ ] Ledger plan: up / down goes gate, fence box, front door, comms door, then "Repair the whole fence"; left / right off them goes to the barricades.
-- [ ] Night 1, outside with the torch off: Wyatt says to put it on, with "D-pad left: flashlight".
+- [ ] Night 1, outside with the torch off: Wyatt says to put it on, with "Y: flashlight".
 - [ ] After camera six, Wyatt's line has "D-pad up: map" on screen.
 
 Round 13 (gas station notes):
@@ -1373,3 +1373,17 @@ Quickest look at them all: debug menu, Model viewer, *Grey alien* (Y changes wha
 - [ ] **The Marshal** (the armoured one at the top): dark plate, seams that go out when his shield does.
 - [ ] **The one in the resin**, at the outpost, and **Sheriff** in his cell with his white hat.
 - [ ] **On the tablet:** smooth on the ship?
+
+## Round 145: your notes from replaying Part One (Dec 23)
+
+A New Run is best: most of it is Day 1.
+
+- [ ] **The campground's order:** tent, camcorder, the tape, then Ellen: "Check their car, Tom. Anything that tells us what happened here." Only its doors and trunk can be opened. Opening one sets off the alarm, and the horde comes.
+- [ ] **The battery:** with the last of them down, Ellen asks for it, and hoods can be lifted (that car's and every other's). Is that the right moment, or should she ask while they're still coming?
+- [ ] **The flare gun:** RB / LB to it like any gun, RT to fire, LT to aim. It's only in the rotation while you have flares; after the last one you're back to the gun you had.
+- [ ] **Sneaking:** the flashlight goes off as you go down. Y turns it back on (D-pad left still does too). Standing up leaves it as it is.
+- [ ] **The family talking:** no bounce. Small nods, a hand, and their mouths move. Too little, too much?
+- [ ] **Their faces:** clearer skin on all three, and Junie's cheeks taken in.
+- [ ] **The news:** "Tom, the news is on. Come inside, you have to see this. Don't worry, the fence will hold for a moment."
+- [ ] **Earl's note:** to Marcy, about the shelter and the tunnel. Does it sound like him?
+- [ ] **The Hanged:** about a fifth of the health they had. One hit parts a rope, and one good shot on the ground finishes one. Too easy now?

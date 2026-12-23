@@ -1,4 +1,6 @@
-// The flare gun (M9.1; DESIGN.md "Flares"). Y fires a flare along the
+// The flare gun (M9.1; DESIGN.md "Flares"). Dec 23 (Aaron: "let's just add the flare gun into the gun
+// rotation like normal"): a gun in his hands (config.weapons.flareGun), in the RB / LB rotation while he has
+// flares; the last one fired, he's back to what he held before. RT fires a flare along the
 // crosshair, a projectile like any round (combat/flareFlight.js): a direct
 // hit conks whatever it strikes (Aaron), and it falls where it hit. Down,
 // it burns red for burnSeconds. The newest flare is the one that matters:
@@ -30,7 +32,10 @@ export class Flares {
     this.list = []; // { slot, x, y, z, vx, vy, vz, age, state, burn, seconds }
     this.newest = null; // the last fired: it holds the light
     this.lureFlare = null; // the last landed: the lure while it burns
-    this.cooldown = 0;
+    this.before = null; // what he held before it
+    this.heldId = null;
+    this.held = 0;
+    this.weapons.fireFlare = () => this.fire(); // (its trigger: player/Weapons.js)
     this.attention = 0;
     this.blockers = [];
     this.eye = new THREE.Vector3();
@@ -42,12 +47,26 @@ export class Flares {
     this.renderer.init(scene);
   }
 
-  // canFire: the player has control (not in a menu, not dead, not locked).
-  update(dt, input, canFire) {
+  // In the rotation while there's a flare for it (and until the last shot's settled).
+  updateSlot(dt) {
+    const w = this.weapons;
+    if (!w.setSlot) return;
+    const inHand = w.id === 'flareGun';
+    // (What he really held: not what he passed on the way round to it.)
+    this.held = w.id === this.heldId ? this.held + dt : 0;
+    this.heldId = w.id;
+    if (!inHand && this.held > 0.8) this.before = w.id;
+    const some = this.inventory.flares > 0;
+    const settling = inHand && w.shotTime < this.cfg.lowerAfter;
+    if (inHand && !some && !settling && this.before) w.selectId(this.before); // (setSlot's own fallback otherwise)
+    w.setSlot('flareGun', some || settling);
+    w.moreFlares = some; // (there's one to put in: player/ViewModel.js)
+  }
+
+  update(dt) {
     const c = this.cfg;
-    this.cooldown = Math.max(0, this.cooldown - dt);
+    this.updateSlot(dt);
     this.attention = Math.max(0, this.attention - (c.attentionDrainPerMinute / 60) * dt);
-    if (canFire && input.wasPressed('flare')) this.fire();
     for (const f of this.list) {
       if (f.state === 'flying') this.fly(f, dt);
       else if (f.state === 'burning') {
@@ -61,23 +80,20 @@ export class Flares {
     this.renderer.update(dt, this.list, this.newest, (x, z) => this.ground.heightAt(x, z));
   }
 
+  // The trigger pulled: did one go?
   fire() {
     const c = this.cfg;
     const inv = this.inventory;
-    if (this.cooldown > 0) return;
-    if (inv.flares <= 0) {
-      this.sfx.play('empty');
-      return;
-    }
+    if (inv.flares <= 0) return false;
     inv.flares--;
-    this.cooldown = c.fireInterval;
     const cam = this.player.camera;
     cam.getWorldPosition(this.eye);
     cam.getWorldDirection(this.fwd);
     this.right.crossVectors(this.fwd, cam.up).normalize();
     this.up.crossVectors(this.right, this.fwd);
     const m = c.muzzleOffset;
-    const start = this.eye.clone().addScaledVector(this.right, m.right).addScaledVector(this.up, -m.down).addScaledVector(this.fwd, m.forward);
+    const hip = 1 - (this.weapons.zoom ?? 0); // aimed, it's up in the middle
+    const start = this.eye.clone().addScaledVector(this.right, m.right * hip).addScaledVector(this.up, -(m.aimed + (m.down - m.aimed) * hip)).addScaledVector(this.fwd, m.forward);
     const aim = this.eye.clone().addScaledVector(this.fwd, AIM_DISTANCE).sub(start).normalize();
     const f = { slot: this.freeSlot(), x: start.x, y: start.y, z: start.z, vx: aim.x * c.speed, vy: aim.y * c.speed, vz: aim.z * c.speed, age: 0, state: 'flying', burn: 1, seconds: c.burnSeconds };
     this.list.push(f);
@@ -87,6 +103,7 @@ export class Flares {
     this.sfx.play('flareGun');
     this.enemies.alert(this.eye.x, this.eye.z, c.noise);
     this.bus.emit('flare:fired');
+    return true;
   }
 
   // A pool slot: a free one, else the oldest flare's (spent first).

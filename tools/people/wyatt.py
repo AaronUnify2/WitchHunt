@@ -13,7 +13,7 @@ sk = Skeleton({'spine': (0, 1.11, 0), 'chest': (0, 1.3, 0), 'neck': (0, 1.414, 0
 at = Placed(1.12, 1.437)
 
 WINDOW = [(557, 254), (546, 268), (530, 281), (510, 287), (490, 288), (474, 294), (465, 310), (462, 340), (468, 365), (481, 387), (501, 404), (527, 414), (549, 407), (566, 390), (581, 368), (588, 345), (590, 318), (585, 291), (573, 268)]
-H = Head('wyatt', iris=0.0645, chin=1.482, window=WINDOW, skin=SKIN, lips=(0.55, 0.32, 0.28), neck=0.048, trim=(33, 25), nape=0.05, mouth=1.0, sharp=0.55)
+H = Head('wyatt', iris=0.0645, chin=1.482, window=WINDOW, skin=SKIN, lips=(0.55, 0.32, 0.28), neck=0.048, trim=(33, 25), nape=0.05, mouth=1.0, sharp=0.5, rested=0.45, clear=0.9)
 
 # ---- his hair: it falls from the crown, all round -----------------------------------------------------------------------
 CROWN = np.array([0.012, H.eye + 0.112, -0.03])

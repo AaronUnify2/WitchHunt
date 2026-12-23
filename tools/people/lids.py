@@ -20,6 +20,11 @@ def openings(M):
         out.append([round(float(v), 5) for v in (c[0], c[1], hw, tilt, fit(u), -fit(l))])
     return out
 
+def mouth(M):
+    """Its middle, half its width, and how far its corners are above the middle: render/FamilyRenderer.js opens it to talk."""
+    a, b = M[61], M[291]; y = (M[13, 1] + M[14, 1]) / 2
+    return [round(float(v), 5) for v in ((a[0] + b[0]) / 2, y, abs(b[0] - a[0]) / 2, (a[1] + b[1]) / 2 - y)]
+
 def write(path, M):
     raw = open(path + '.bin', 'rb').read(); size = struct.unpack('<I', raw[4:8])[0]; head = json.loads(raw[8:8 + size]); body = raw[8 + size:]
     n = head['vertices']; lo, hi = map(np.array, head['box'])
@@ -28,7 +33,7 @@ def write(path, M):
     U = np.frombuffer(body, '<u2', n * 2, at).reshape(-1, 2) / 65535
     F = np.frombuffer(body, '<u2', head['indices'], at + pad(n * 4) * 3); first, count = head['parts']['head']; face = np.unique(F[first:first + count]); P, U = P[face], U[face]  # the head's own points
     img = np.asarray(Image.open(path + '.webp').convert('RGB'), float) / 255; h, w = img.shape[:2]
-    head['lids'] = openings(M); tones = []
+    head['lids'] = openings(M); head['mouth'] = mouth(M); tones = []
     for x, y, hw, tilt, up, low in head['lids']:  # the top of the cheek (over the lid it's the brow's shadow)
         near = np.argsort(np.hypot(P[:, 0] - x, P[:, 1] - (y - low - 0.012)) + 10 * (P[:, 2] < 0.04))[:12]
         tones += [img[int(min(v * h, h - 1)), int(min(u * w, w - 1))] for u, v in U[near]]

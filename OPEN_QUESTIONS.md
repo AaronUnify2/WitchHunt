@@ -133,6 +133,13 @@
 | 1094 | **The greys' sofas are cut to their size,** seats at 0.39 m. | They're 1.4 m tall, and were sunk to the waist in ours. | `render/mothershipModel.js` `drawSofa` |
 | 1095 | **The one at the plane and Sheriff are the plain body;** the crew each differ a little in skin and head. | The two you see closest are exactly the picture. | `greyBody.js` `oneOf` |
 | 1096 | **The mechanics wear a padded vest and nothing under it,** as before, with bare legs. | It's how your workshop picture has them. | `WEAR.mechanic` |
+| 1097 | **When does Ellen ask for the campers' battery?** Once the last of the horde is down. | You said "at that point", after the zombies come; a radio line in the middle of the fight would be missed. | `Campsite.clearWave` |
+| 1098 | **Do all hoods wait, or only the campers' car's?** All of them, on Day 1, until she's asked. | "That's when bonnets become searchable in the game." | `FirstDay`: `vehicles.bonnetsShut` |
+| 1099 | **Where does the flare gun sit in the rotation, and when?** After the shovel, only while he has flares; after the last one the gun he had before comes back. | An empty flare gun in the rotation is one more press for nothing. | `config.weapons.rotation`, `Flares.updateSlot` |
+| 1100 | **Y was the flare gun's.** It's the flashlight now. In the ute Y is still the other seat, so the flashlight's D-pad left there. | One press can't do both. | `config.input.gamepadBindings` |
+| 1101 | **Does the flashlight come back on when he stands up?** No: it stays as it is until Y. | You said "to turn the flashlight back on, you have to press Y". | `Flashlight.sneak` |
+| 1102 | **The Hanged's ropes were cut to a fifth as well as their bodies** (30 to 6, 110 to 22). | The ropes are most of what you shoot at. | `config.familyPlot.hanged` |
+| 1103 | **Ellen's Day 3 line about the tunnel** now sets Earl's note against the news. | His note says to stay away from it, and that's where she sends Tom. | `tunnel.call.ellen.news` |
 
 ## The mothership as a tower climb (Nov 26)
 

@@ -20,7 +20,7 @@ const KEYS = [
   [/\bPress A\b/g, 'Press Enter'],
   [/\bRT\b/g, 'left click'],
   [/\bLT\b/g, 'right click'],
-  [/\bY fires\b/g, 'F fires'],
+  [/\bY: ([a-z])/g, 'F: $1'],
 ];
 
 export function buttonWords(text, device) {

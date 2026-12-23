@@ -179,7 +179,7 @@ export class Weapons {
     // Dec 22: bringing the gun up cuts a shell-by-shell reload short, once there's a shell in it.
     if (ready && this.state.reloading && w.reloadStyle === 'single' && this.state.mag > 0 && input.wasPressed('aim')) this.state.cancelReload();
     // No shouldering the gun while reloading (Aaron, M6: the rounds came up to your face).
-    this.aiming = ready && w.kind === 'hitscan' && !this.state.reloading && input.isDown('aim');
+    this.aiming = ready && (w.kind === 'hitscan' || w.kind === 'flare') && !this.state.reloading && input.isDown('aim');
     const zoomTarget = this.aiming ? 1 : 0;
     this.zoom += (zoomTarget - this.zoom) * Math.min(1, this.aimingCfg.zoomSpeed * dt);
     this.player.fovMultiplier = 1 + ((w.aimFovMultiplier ?? 1) - 1) * this.zoom;
@@ -316,6 +316,13 @@ export class Weapons {
     }
     if (!s.fire()) return;
     this.fireWanted = 0;
+    // Dec 23: the flare gun: combat/Flares.js counts the flares and flies them.
+    if (w.kind === 'flare') {
+      if (!this.fireFlare?.()) return this.bus.emit('weapon:empty');
+      this.shotTime = 0;
+      this.fireSlow = this.cfg.fireSlowSeconds;
+      return;
+    }
     this.fireSlow = w.slowSeconds ?? this.cfg.fireSlowSeconds; // Session 27: the maul's heavier
     if (w.kind === 'melee') {
       this.meleeTimer = w.hitDelay;

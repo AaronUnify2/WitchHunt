@@ -3,6 +3,14 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Aaron's notes from replaying Part One (Dec 23)
+
+PLAYTEST round 145, OPEN_QUESTIONS #1097-1103, `tests/partOneDec23.test.js`, `tests/campsiteHorde.test.js`. **On the branch; main needs his yes.** He may send more as he plays.
+- Campground: `Campsite.updateCar` (the car opened: alarm, horde), `clearWave` (the battery asked for), `FirstDay` `vehicles.bonnetsShut` and `hordeDown`.
+- Flare gun: a weapon of kind `flare` (`Weapons.js`), its slot kept by `Flares.updateSlot`. The action `flare` is gone; `other` (Y) is the vehicles' own.
+- Talking: `FamilyRenderer.setTalking` / `speak` (`config.family.talk`); the mouth's place is in each `.bin`'s header (`tools/people/lids.py`). Cutscenes use it too, by who the subtitle's speaker is.
+- Faces: `Head(clear=, slim=, flatter=)` in `tools/people/head.py`.
+
 ## The aliens' models (Dec 23)
 
 **docs/ALIEN_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 23). PLAYTEST round 144.

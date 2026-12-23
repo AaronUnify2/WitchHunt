@@ -1,4 +1,4 @@
-"""Junie (docs/concept-art/junie-2.jpg): about eight; brown hair tied back badly, strands loose round a grubby face; a
+"""Junie (docs/concept-art/junie-2.jpg): about eight; brown hair tied back badly, strands loose round her face (clean since Dec 23: the art's smears of dirt read as unclean); a
 purple knitted jumper, too big for her; charcoal trousers; grey-brown trainers. Her rabbit held to her chest (Aaron)."""
 import sys
 import numpy as np
@@ -13,7 +13,8 @@ sk = Skeleton({'spine': (0, 1.08, 0), 'chest': (0, 1.24, 0), 'neck': (0, 1.352, 
 at = Placed(1.36, 1.377)
 
 WINDOW = [(558, 191), (545, 205), (524, 221), (503, 237), (484, 255), (474, 279), (470, 305), (474, 335), (487, 362), (508, 385), (545, 398), (578, 388), (602, 364), (616, 335), (620, 305), (612, 275), (598, 250), (584, 227), (571, 205)]
-H = Head('junie', iris=0.0645, chin=1.482, window=WINDOW, skin=SKIN, lips=(0.56, 0.33, 0.30), neck=0.041, trim=(27, 21), nape=0.03, iris_colour=0x3a2a1c, mouth=0.7, cheeks=0.0045, rested=0.6, sharp=0.55)
+H = Head('junie', iris=0.0645, chin=1.482, window=WINDOW, skin=SKIN, lips=(0.56, 0.33, 0.30), neck=0.041, trim=(27, 21), nape=0.03, iris_colour=0x3a2a1c, mouth=0.7, rested=0.7, sharp=0.5, clear=0.9,
+    slim=[(-0.02, 0.96), (0.0, 0.96), (0.02, 0.925), (0.042, 0.93), (0.062, 0.96), (0.085, 1.0)], flatter=0.0012)  # Dec 23 (Aaron: her cheeks were too big)
 
 # ---- her hair: dragged back from a parting to a knot, half of it getting away ---------------------------------------------
 KNOT = np.array([0.006, H.eye + 0.004, -0.112]); PART = np.array([0.008, H.eye + 0.082, 0.085])
@@ -54,12 +55,7 @@ LOOSE = [
 ]
 loose = strands(LOOSE)
 
-def face(P, N):
-    c = H.paint(P, N, hair_colour); M = H.M; q = P[:, :2]; f = P[:, 2] > 0.03
-    # Dirt: a smear on each cheek, her chin, her brow.
-    spot = sum(k * np.exp(-(((q[:, 0] - x) / a) ** 2 + ((q[:, 1] - y) / b) ** 2)) for x, y, a, b, k in ((M[425, 0] + 0.006, M[425, 1], 0.015, 0.009, 1.0), (M[205, 0] - 0.008, M[205, 1] - 0.006, 0.013, 0.012, 0.8), (M[199, 0] + 0.012, M[199, 1], 0.012, 0.007, 0.6), (-0.026, e + 0.045, 0.016, 0.008, 0.7)))
-    d = f * np.clip(spot * (0.55 + 0.9 * fbm(P, 70)), 0, 1) * 0.42
-    return c * (1 - d[:, None] * [0.75, 0.85, 0.95])
+def face(P, N): return H.paint(P, N, hair_colour)
 
 # ---- clothes ------------------------------------------------------------------------------------------------------------
 jumper = Jumper(sk,
@@ -74,7 +70,7 @@ shoes = lambda P: np.minimum(*(shoe(P, sk, s, 0.236, 0.043) for s in 'LR'))
 lift = lambda y: np.interp(y, [0.92, 1.3], [0.95, 1.41])
 
 def jumper_colour(P, N, collar=False):
-    c = jumper.paint(P, N, collar); d = step(0.18, 0.6, fbm(P + 2, 7) + 0.3 * fbm(P, 34)) * 0.3; return c * (1 - d[:, None] * [0.75, 0.9, 1.15]) + srgb(0x2e2418) * d[:, None] * 0.25  # grubby
+    c = jumper.paint(P, N, collar); d = step(0.18, 0.6, fbm(P + 2, 7) + 0.3 * fbm(P, 34)) * 0.12; return c * (1 - d[:, None] * [0.75, 0.9, 1.15]) + srgb(0x2e2418) * d[:, None] * 0.25  # grubby
 
 # ---- the rabbit ------------------------------------------------------------------------------------------------------------
 RAB = np.array([0.0, 1.13, 0.166]); LEAN = rot(-0.12, 0.0, 0.1)

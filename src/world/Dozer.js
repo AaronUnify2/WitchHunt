@@ -940,7 +940,7 @@ export class Dozer extends Quad {
       return;
     }
     if (t.kind === 'extra') return; // held on the cable: its owner moves it (it can't be reeled or dragged)
-    if (input.isDown('flare')) {
+    if (input.isDown('other')) {
       W.length = Math.max(w.minLength, W.length - w.reel * dt);
       W.reelTimer -= dt;
       if (W.reelTimer <= 0) {

@@ -111,7 +111,7 @@ describe('the Hanged (Dec 9: the tree is the enemy)', () => {
     player.position = { x: 0, z: -40 };
     const h = H.list[1];
     expect(h.shrugs).toBe(true); // no hit marker
-    h.takeHit(50, 'head', null, { x: h.x, y: h.y + 1.6, z: h.z }, { x: 0, y: 1.7, z: -40 });
+    h.takeHit(10, 'head', null, { x: h.x, y: h.y + 1.6, z: h.z }, { x: 0, y: 1.7, z: -40 });
     expect(h.alive).toBe(true);
     expect(h.hp).toBe(cfg.ground.hp);
     expect(h.pulse).toBe(0);
@@ -157,7 +157,7 @@ describe('the Hanged (Dec 9: the tree is the enemy)', () => {
     h.end.z = -h.knot.z;
     h.rope[0].takeHit(cfg.rope.hp);
     step(1.6);
-    h.takeHit(40, 'body');
+    h.takeHit(10, 'body');
     let near = Infinity;
     let t = 0;
     for (; t < 15 && !named('hanged:retied').length; t += 0.1) {
@@ -170,8 +170,17 @@ describe('the Hanged (Dec 9: the tree is the enemy)', () => {
     step(2);
     expect(H.onRope(h)).toBe(true);
     expect(h.end.y).toBeGreaterThan(4);
-    expect(h.hp).toBe(cfg.ground.hp - 40);
+    expect(h.hp).toBe(cfg.ground.hp - 10);
     expect(h.ropeHp).toBe(cfg.rope.hp); // a new rope
+  });
+
+  // Dec 23 (Aaron: "a little too hard. I think these things need about 1/5 of the amount of health that they have").
+  it('any one hit parts a rope, two rifle rounds to the body do, and one on the ground finishes it', () => {
+    const rifle = config.weapons.rifle.damage;
+    expect(cfg.rope.hp).toBeLessThanOrEqual(config.weapons.pistol.damage);
+    expect(Math.ceil(cfg.rope.hp / (rifle * cfg.rope.bodyShare))).toBeLessThanOrEqual(2);
+    expect(cfg.ground.hp).toBeLessThanOrEqual(rifle);
+    expect(cfg.ground.hp).toBe(110 / 5);
   });
 
   it('straight under its limb there are still seconds enough to finish it', () => {

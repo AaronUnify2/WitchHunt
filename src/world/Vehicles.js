@@ -202,7 +202,8 @@ export class Vehicles {
       this.fire.update(dt, this.burning);
     }
     const blocked = this.busy.some((b) => b.prompt);
-    // Session 15b: locked on Day 1 until the campsite's tape has played (FirstDay sets it).
+    // Session 15b: locked on Day 1 until the campsite's tape has played (FirstDay sets it; and bonnetsShut: no hoods
+    // till Ellen's asked for a battery).
     const canInteract = playing && hands && this.combat.alive && !blocked && !this.player.platform && !this.locked;
     if (canInteract) this.updateInteraction(dt, input);
     else {
@@ -240,8 +241,10 @@ export class Vehicles {
     this.renderer.setLamps(v, Math.floor(v.ringTime / a.flashEvery) % 2 === 0);
     if (v.ringTime >= (v.ringFor ?? a.seconds)) {
       v.ringing = false;
-      if (v.hasBattery) v.flat = true; // it's run the battery flat
-      v.hasBattery = false;
+      if (!v.ringFor) {
+        if (v.hasBattery) v.flat = true; // it's run the battery flat
+        v.hasBattery = false;
+      }
       this.renderer.setLamps(v, false);
       this.renderer.refresh(v);
     }
@@ -307,6 +310,7 @@ export class Vehicles {
         act: () => this.search(v, spot),
       };
     }
+    if (this.bonnetsShut) return null; // Dec 23 (Aaron): not till Ellen's asked for a battery
     if (!v.bonnetUp) {
       return { key: `${v.id}-bonnet`, prompt: `Hold ${X}: ${words.bonnet}`, busy: 'Lifting the hood…', seconds: h.bonnet, act: () => this.liftBonnet(v) };
     }
@@ -468,12 +472,11 @@ export class Vehicles {
     v.ringing = true;
     v.ringTime = 0;
     // Dec 22 (the text audit): its hood springs open, a light flashing under it, instead of words for how to stop it.
-    if (!v.bonnetUp) this.liftBonnet(v);
+    if (!v.bonnetUp && !this.bonnetsShut) this.liftBonnet(v);
     this.bus.emit('vehicle:alarm', { vehicle: v });
   }
 
-  // Dec 22 (Aaron: "when you take the battery from the car, it should trigger the alarm, and that should be what brings
-  // the zombies to the campground"): one with a battery of its own, as its car's is taken: it wails for `seconds`.
+  // The campers' car (encounters/Campsite.js): it wails for `seconds`, and there's still a charge in its battery after.
   soundAlarm(v, seconds) {
     v.alarmArmed = false;
     v.ringing = true;

@@ -217,7 +217,7 @@ export class ModelViewer {
     else if (input.wasPressed('menuLeft')) this.select(this.index - 1);
     if (input.wasPressed('menuDown')) this.setPose(cycle(this.poseIndex, this.entry.poses.length, 1));
     else if (input.wasPressed('menuUp')) this.setPose(cycle(this.poseIndex, this.entry.poses.length, -1));
-    if (input.wasPressed('flare')) {
+    if (input.wasPressed('other')) {
       const n = variantNames(e, this.cfg).length;
       if (n > 1) {
         const before = e.startDistance?.(this.cfg, this.variant) ?? null;

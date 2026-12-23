@@ -103,6 +103,7 @@ export class Objectives {
       // Plan #7: the fight first, while it's on (the shotgun taken before the camcorder).
       if (cs.waveStarted && !cs.waveCleared) return step('wave', 'Fight off the dead.', cs.nearestDead?.(g.player.position));
       if (!cs.camcorderFound) return step('search', "Search the campers' shelters.", this.nearestTent());
+      if (!cs.waveStarted && !has('campsiteCleared') && !has('campsiteBattery') && !has('day1Battery')) return step('car', "Search the campers' car.", cs.car); // Dec 23 (Aaron)
       if (!has('campsiteBattery') && g.combat.inventory.batteries <= 0 && !has('day1Battery')) return step('battery', "Take the battery from the campers' car.", cs.car);
       if (!has('day1Battery')) return step('fit', 'Fit the battery in the fence box at home.', L.fenceBox);
       const broken = st.state.segments.findIndex((s) => s.health <= 0);

@@ -80,7 +80,7 @@ def hand_weights(hd, sk, s):
 
 def hand_colour(hd, skin, nail=(1.12, 1.0, 0.98)):
     def f(P, N):
-        q = hd.own(P); c = np.broadcast_to(skin, P.shape) * (1 + 0.06 * fbm(P, 60) + 0.03 * noise(P, 700))[:, None]
+        q = hd.own(P); c = np.broadcast_to(skin, P.shape) * (1 + 0.02 * fbm(P, 60) + 0.012 * noise(P, 700))[:, None]
         n = N @ hd.R; back = step(0.0, 0.7, n[:, 0])
         red = np.zeros(len(P)); nails = np.zeros(len(P)); lines = np.zeros(len(P))
         for pts, r in hd.f + [hd.thumb]:

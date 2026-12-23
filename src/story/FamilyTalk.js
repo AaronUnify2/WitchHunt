@@ -2,7 +2,7 @@
 // "Dialogue presentation"). They shelter in the comms room; by day (or
 // any time you're with them) you hold interact while looking at one of
 // them and they say their newest line (Dialogue.talkTo).
-//  - The talking bob: the speaker bobs while their line types on.
+//  - The speaker talks while their line types on (FamilyRenderer.speak; Dec 23: it was a bounce up and down).
 //  - The new-line marker: a small diamond floats over anyone with
 //    something new to say.
 //  - Pressing interact while they talk types the rest of the line, or
@@ -29,7 +29,7 @@ export class FamilyTalk {
   }
 
   // ctx: { dialogue, subtitles, player, figures: [Object3D] (in config.story.family's
-  // order), inRoom() (Tom is in the comms room with them: no talking through walls),
+  // order), setTalking(i, on), inRoom() (Tom is in the comms room with them: no talking through walls),
   // reach(i) (Tom's in the room figure i is in; without it, inRoom()), ask(id) }.
   init(scene, ctx) {
     Object.assign(this, ctx);
@@ -119,17 +119,14 @@ export class FamilyTalk {
       this.hud.progress = 0;
       this.hold.update(dt, null, false, 1);
     }
-    this.updateBob();
+    this.updateTalking();
     this.updateMarkers(dt);
   }
 
-  // The talking bob: whoever's line is typing on bobs (in the room or not).
-  updateBob() {
+  // Whoever's line is typing on is talking (in the room or not).
+  updateTalking() {
     const talking = this.subtitles.talking;
-    this.figures.forEach((f, i) => {
-      const on = talking === this.ids[i] && !this.subtitles.current?.radio;
-      f.position.y = this.baseY[i] + (on ? Math.abs(Math.sin(this.time * this.fc.bobRate)) * this.fc.bobHeight : 0);
-    });
+    this.ids.forEach((id, i) => this.setTalking?.(i, talking === id && !this.subtitles.current?.radio));
   }
 
   updateMarkers(dt) {

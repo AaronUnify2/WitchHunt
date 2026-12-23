@@ -200,9 +200,9 @@ The player is **Ranger Tom Hale**, a park ranger and a silent protagonist. First
 | RB / LB | 1–8 / scroll | Next / previous weapon (decided with Aaron in M2; LB instead of Y from M5; keys 5–8 for the Session 10b guns) |
 | LB or RB, driving | T | The vehicle's radio: on, the next song, off (Dec 22) |
 | LB, wearing the alien shield | Q | Pushing forward: a flit. Otherwise: the shield on or off (Dec 22; debug menu only so far; RB still goes through the weapons) |
-| Y | F | Fire flare (Y from M5; was LB) |
+| Y | F | Toggle flashlight (Dec 23; it was the flare gun, which is one of his guns now). In the ute: the other seat |
 | D-pad up | M | Full map |
-| D-pad left | L | Toggle flashlight |
+| D-pad left | L | Toggle flashlight, as before |
 | D-pad right | H | Use a first aid kit (decided with Aaron in M2; designed, Nov 8: heal from the healing pool, the kit chosen automatically); riding, the vehicle's headlamp instead |
 | D-pad down | V | Watch: play a tape or a feed that's waiting (Session 16, Aaron; was "radio home", never built). Designed, Nov 8: also watches a tape from its inspect card |
 | View | Tab | Inventory (no screen yet) |
@@ -219,7 +219,7 @@ The player is **Ranger Tom Hale**, a park ranger and a silent protagonist. First
 ### Movement, flashlight and stealth
 
 - **Sprint** uses stamina. **Aiming and firing slow the player** (config, e.g. 0.6×), which matters against fast zombies.
-- **Flashlight:** toggle, no battery to manage. Essential in the dark, but makes the player much easier to spot.
+- **Flashlight:** toggle, no battery to manage. Dropping into a sneak turns it off; Y turns it back on (Dec 23, Aaron). Essential in the dark, but makes the player much easier to spot.
 - **Crouch:** toggle. Slower (config, e.g. 0.5×), quieter, smaller silhouette.
 - **One detection model for every enemy:** distance, line of sight, light level, flashlight on/off, crouching, and noise (sprinting, gunfire).
 - **Crouched with the light off, the player is much harder to see:** zombies notice from much closer, Men in Black can be slipped past or quietly taken down, and the player can watch the witch plant without spooking her.
@@ -240,7 +240,7 @@ The player is **Ranger Tom Hale**, a park ranger and a silent protagonist. First
 - **The service rifle** waits at the top of the lookout tower (5 + 10 rounds), there from the first climb but taken on Night 1 (its beat).
 - **The shotgun** is Earl's, over the stove in the Pruitts' farmhouse (Round 2; it was at the campsite, in the green dome tent).
 - **The hunting rifle** is in Earl's gun safe (the gas station's stockroom), empty; its rounds are in the outpost's gun pit (10).
-- **The flare gun** is always to hand on Y; flares are found (police car boots, sometimes an army zombie). Carry 3. **Changed (Nov 8, not built):** no flares in the opening at all; they join the drop tables only once the Mothman's been met at the crashed plane (see Flares).
+- **The flare gun** is in the RB / LB rotation like any gun while he has flares (Dec 23, Aaron; it was always to hand on Y); flares are found (police car boots, sometimes an army zombie). Carry 3. **Changed (Nov 8, not built):** no flares in the opening at all; they join the drop tables only once the Mothman's been met at the crashed plane (see Flares).
 - **First aid:** the comms room's first aid box holds 2 (once).
 - **The pistol, SMG, heat-scope semi-auto and auto shotgun** are built (Session 10b) but only come from the debug menu until encounters give them (OPEN_QUESTIONS #143).
 - Skip intro starts with the shovel, the service rifle, the shotgun, the box's 2 kits and the tutorial's scrap.
@@ -258,7 +258,7 @@ The original design, kept for reference: the player starts each run with the **s
 | Semi-auto rifle (heat scope) | The hunting rifle's rounds, 10 at a time; its scope shows the living white-hot | An encounter: Aaron is looking for a good spot (Nov 8). Debug only for now | 50 per round |
 | SMG (MP5-style) | Full auto; fires pistol rounds | **Wherever there are dead Men in Black** (Aaron, Nov 8): the first such place in a run gives it, so the sawmill's dead agents can, and on the story spine the Car Armory always does. **Built at the sawmill (Session 28)**: beside the last agent, with 45 rounds | 10 per round |
 | Auto shotgun (AA-12-style) | Full auto, a 20-shell drum; fires shotgun shells | The moonshiners' holler's gun cabinet (*built, Session 29*; Aaron's yes) | 8 pellets × 6 |
-| Flare gun | Light; lures zombies; a direct hit conks | Always to hand (flares are found) | 18 on a hit |
+| Flare gun | Light; lures zombies; a direct hit conks | In the rotation while he has flares (they're found) | 18 on a hit |
 | Railroad spike maul (melee) | A heavy sledge: slower than the shovel, hits much harder | The railway cutting (optional; Nov 8). **Built (Session 27)**: an overhead smash that cleaves through up to three (`config.weapons.spikeMaul`) | Config |
 | Chainsaw (melee) | Shreds up close; no fuel. Loud (pulls every zombie nearby), slows Tom while it revs, overheats if held, and dulls (a sharpness gauge; sharpen at the station's workbench for scrap) | The sawmill (optional; Nov 8). **Built (Session 28)**: hold RT to rev and cut continuously; heard 55 m off; overheats and stalls; the chain dulls to 35% damage; HEAT and EDGE on the HUD (`config.chainsaw`) | Config |
 | Dynamite (thrown) | The first handheld throwable: small, unstable, short-fused crowd clearing. **Not a hut charge** | The railway cutting's powder store, the mineshaft (optional; Nov 8). **Built (Session 27)**: lit with RT, cooked, thrown on a drawn arc; it blows up in your hand if held too long; scarce (`config.dynamite`) | Config |
@@ -703,6 +703,7 @@ More grounds = a look, set dressing and one atmospheric twist.
 **The Hanged: the rope is the weak point** (rebuilt Dec 22; Aaron: "a big, tall, dead, creepy tree", and "the least engaging of all of them thus far"; his pick)
 
 - **The tree:** a bare, dead, clawed trunk about 14.5 m tall, its ropes in plain sight against the sky (`render/familyCemeteryModel.js` `deadTree`; `config.familyPlot.tree`).
+- **Dec 23 (Aaron: "a little too hard"):** ropes and bodies have a fifth of the health they had (30 to 6, 110 to 22): any hit parts a rope, one good shot on the ground finishes one.
 - **The fight** (`ai/Hanged.js`, `encounters/FamilyPlot.js`; `config.familyPlot.hanged`): each hangs limp till Tom's near, then reels up, perches, swoops and dangles by him, clawing; two at a time.
   1. **On its rope it can't be hurt.** A shot kicks it about and a green pulse runs from the body up the rope: that's where to aim. No hit marker. (Its body wears the rope a little, so nobody's stuck.)
   2. **Shoot the rope** (30 damage) and it drops, and lies stunned for about two seconds.
@@ -846,7 +847,7 @@ The witch raises only zombies. Speeds are multiples of the player's full sprint 
 - **Cost:** too many flares draw the Mothman (above).
 - **Capped:** carry limit 3 (config), few sources.
 - **Flares never attract the witch.** A reliable lure plus explosives would make her too easy to trap.
-- **As built (M9.1, Session 14; Aaron):** the flare gun fires like any gun, along the crosshair: Y (F) sends a fast, glowing flare that drops a little (air drag and gravity: fired straight up it arcs over and drifts down). **A direct hit conks** a zombie or the witch (18 damage, 3x on the head, a stagger). It falls where it hit, or lands, and burns red for 20 s. **Only the newest flare counts:** the last one fired casts the one real light (made at load), and the last one to land is the lure: every zombie within 35 m goes to it and mills about, unless Tom walks right up to one. Older flares just glow out. Carry 3, start with 3; road flares in police car boots, sometimes one off an army zombie. The Mothman's attention meter is counted, unused until M10 (`combat/Flares.js`, `config.flares`).
+- **As built (M9.1, Session 14; Aaron):** the flare gun fires like any gun, along the crosshair: RT (Dec 23; it was Y) sends a fast, glowing flare that drops a little (air drag and gravity: fired straight up it arcs over and drifts down). **A direct hit conks** a zombie or the witch (18 damage, 3x on the head, a stagger). It falls where it hit, or lands, and burns red for 20 s. **Only the newest flare counts:** the last one fired casts the one real light (made at load), and the last one to land is the lure: every zombie within 35 m goes to it and mills about, unless Tom walks right up to one. Older flares just glow out. Carry 3, start with 3; road flares in police car boots, sometimes one off an army zombie. The Mothman's attention meter is counted, unused until M10 (`combat/Flares.js`, `config.flares`).
 
 ## The witch
 
@@ -1049,6 +1050,7 @@ Fleshed out with Aaron, Oct 16. Items marked *(proposed)* are suggestions not ye
 6. **The shotgun.** The player keeps searching and finds the shotgun with a good stack of ammo: the real prize.
 7. **The wave.** The instant the shotgun is picked up, zombies burst from the treeline (line 8). The footage just warned the player; now the zombies prove it right. This is the game's first fight.
 8. **Wave cleared.** Lines 9 and 10.
+   **Changed (Dec 23, Aaron), steps 5-9:** the tape; Ellen: check their car; its front doors or its trunk (not its hood); opening one sets its alarm off, and that brings the horde out of the trees; the horde down, Ellen asks for the battery, and hoods can be lifted from then on, on every car.
 9. **The battery.** The player pulls the battery from the campers' car. **This is the game's true first battery pull** (bonnet lift, then pull; see Vehicles and batteries). The gas station later reinforces it.
 10. **The walk home.** Carry the battery back; the Day 1 loop continues at the station (fence, fence box, family).
 
@@ -1969,7 +1971,7 @@ The family run the station's radio and trail-camera network, so they stay part o
 ### Dialogue presentation (no voice acting)
 
 - All dialogue is subtitled, never voiced.
-- **Talking bob:** the speaker bobs slightly (or a two-frame mouth movement for 3D characters) while their line plays.
+- **Talking:** while their line types on, the speaker nods and tilts their head on the words, moves a little in their own way, and their mouth moves (Dec 23; it was a bounce up and down). Their feet stay where they are.
 - **Subtitles:** pixel font, speaker name above, on a dark strip at the bottom centre. Advance on a button or after a readable delay.
 - **Blips:** a retro blip per letter or word, a different pitch per speaker.
 

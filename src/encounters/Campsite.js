@@ -10,15 +10,17 @@
 //     by the entrance, the tents, a backpack. Each teaches a pickup.
 //  3. The camcorder (in the slashed tent, tent3): Ellen's line 6,
 //     then the clip (clip.camcorder; Session 16: it waits for D-pad down), then her line 7 and,
-//     straight after it, line 10 (bring me their car's battery).
-//  3b. The battery: the campers' car's (the cars are locked till the tape's played), for the fence. Dec 22 (Aaron): taking
-//     it sets the car's alarm off, and that's what brings the horde out of the trees behind it (campsite.horde).
+//     straight after it, day1.car (check their car).
+//  3b. The car (the cars are locked till the tape's played): its front doors or its boot, not its hood. Dec 23
+//     (Aaron): opening one sets its alarm off, and that's what brings the horde out of the trees behind it
+//     (campsite.horde). (Dec 22 it was taking the battery.)
 //  4. The shotgun (in the torn tent, deep in the camp): the instant it's
 //     taken the wave bursts from the treeline (line 8): 7 level-1 citizens
 //     from both flanks, a few seconds apart, coming straight for Tom.
-//  5. Wave cleared: lines 9 and 10.
+//  5. The horde down: line 10 (bring me their car's battery), and hoods can be lifted, here and everywhere
+//     (FirstDay: vehicles.bonnetsShut).
 //  6. The battery: the campers' car (vehicles.json placement.campsite: a
-//     sure battery and no alarm), parked by the path in.
+//     sure battery and no alarm of its own), parked by the path in.
 // The order guarantee: the camcorder is near the entrance and the shotgun
 // deep in; if the shotgun is taken first the wave still starts, and the
 // camcorder still plays when it's picked up. Once looted the campsite
@@ -267,6 +269,7 @@ export class Campsite {
     // Nov 16: with the dead at the fire waiting, the sweep plays as Tom comes within their reach (plus a margin),
     // before any of them could notice him, not at the clearing's edge.
     if (!this.arrived && (inside || this.nearFire(p))) this.arrive();
+    this.updateCar();
     this.updateAlarmWave(dt);
     if (this.pendingClip >= 0) {
       this.pendingClip -= dt;
@@ -854,22 +857,29 @@ export class Campsite {
     this.watch?.cancel('camcorder');
     this.cutscenes.play('clip.camcorder', {
       anchors: { campsite: this.frameAnchor() },
-      // Nov 16 (Aaron): the tape and its dialogue play out on their own: line 7, then line 10 (its "next": the
-      // battery). The dead come when the battery's pulled, not off the tape.
+      // Nov 16 (Aaron): the tape and its dialogue play out on their own: line 7, then (its "next") day1.car: check
+      // their car. The dead come when that's opened, not off the tape.
       // (Nov 25 to Dec 22 they came off the tape; Aaron: with nothing to bring them it "doesn't necessarily fit as a
-      // story beat": the car's alarm does now, onBattery.)
+      // story beat": the car's alarm does now, updateCar.)
       onDone: () => this.dialogue.play('day1.07'),
     });
   }
 
-  // A battery pulled from a car: the campers' (once). Dec 22 (Aaron): on Day 1 its alarm goes off, and brings the horde.
+  // Dec 23 (Aaron: "You have to check the front door or the boot. Upon checking those, the alarm goes off, then the
+  // zombies come"): the campers' car opened, the tape seen, on Day 1: its alarm, and it brings the horde.
+  updateCar() {
+    if (this.waveStarted || this.waveIn > 0 || !this.tapeSeen || this.clock?.day !== 1) return;
+    const o = this.car?.opened;
+    if (!o || !(o.door || o.door2 || o.boot)) return;
+    this.vehicles?.soundAlarm?.(this.car, this.data.wave.alarm);
+    this.waveIn = this.data.wave.afterAlarm;
+  }
+
+  // A battery pulled from a car: the campers' (once).
   onBattery(vehicle) {
     if (vehicle !== this.car || this.batteryTaken) return;
     this.batteryTaken = true;
     this.bus.emit('campsite:battery');
-    if (!this.arrived || this.clock?.day !== 1 || this.waveStarted) return;
-    this.vehicles?.soundAlarm?.(vehicle, this.data.wave.alarm);
-    this.waveIn = this.data.wave.afterAlarm;
   }
 
   // The alarm wailing: a moment of it, and out they come.
@@ -894,8 +904,8 @@ export class Campsite {
   // Nov 16 (Aaron: "focus is put on the camper's car with the collect the battery to supercharge the fence
   // dialogue, however this time we spawn a horde of zombies in the trees behind the car and let them emerge
   // from the edge of the forest"): the horde, in groups out of the treeline behind the car (between Tom and
-  // home), the first as its cutscene (campsite.horde) starts. Started by pulling the car's battery (onBattery: Ellen
-  // asked for it after the tape), so nothing more's said about the battery here.
+  // home), the first as its cutscene (campsite.horde) starts. Started by opening the car (updateCar). Dec 23: Ellen asks
+  // for its battery once they're down (clearWave).
   startWave() {
     if (this.waveStarted) return;
     this.waveStarted = true;
@@ -955,6 +965,8 @@ export class Campsite {
     this.waveCleared = true;
     this.wave = [];
     this.bus.emit('campsite:cleared');
+    // Dec 23 (Aaron: "At that point, Ellen says, bring me their car battery, and that's when bonnets become searchable").
+    if (!this.batteryTaken && this.car?.hasBattery) this.dialogue?.play('day1.10');
   }
 
   // ---- skip intro and saving ------------------------------------------------------------------

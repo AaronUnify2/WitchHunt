@@ -10,11 +10,10 @@
 // way, onto another arm sideways); A puts that weapon in Tom's hands; B (or
 // D-pad down from the middle, Menu / Esc) closes it. Keyboard: G (or V with
 // nothing to watch), arrows, Enter, Esc.
-// The flare gun is always to hand on Y (it isn't held), so picking it says
-// so; the military explosives are the detonator (while charges are out or in
-// hand); dynamite isn't in the game yet (designed: the railway cutting).
+// The flare gun and dynamite are there while he has any; the military explosives are the detonator (while charges are out or in
+// hand).
 //
-// ctx: { weapons (player/Weapons.js), inventory, explosives, notify(text), sfx }.
+// ctx: { weapons (player/Weapons.js), inventory, sfx }.
 // config.weapons.cross: { up, left, right, down: [ids] }.
 
 export const ARMS = ['up', 'left', 'right', 'down'];
@@ -94,11 +93,11 @@ export class WeaponCross {
     this.el.addEventListener('pointerup', this.onPointerUp);
   }
 
-  // The specials: the flare gun (always to hand on Y), dynamite (Session 27), the charges (the detonator).
+  // The specials: the flare gun (Dec 23: held like the rest), dynamite (Session 27), the charges (the detonator).
   extras() {
     const flares = this.inventory?.flares ?? 0;
     return {
-      flareGun: { owned: true, name: 'Flare gun', weapon: null, note: `${flares} flare${flares === 1 ? '' : 's'} · always to hand on Y` },
+      flareGun: { owned: flares > 0, name: 'Flare gun', weapon: 'flareGun', note: `${flares} flare${flares === 1 ? '' : 's'}` },
       dynamite: { owned: (this.inventory?.dynamite ?? 0) > 0, name: 'Dynamite', weapon: 'dynamite', note: `${this.inventory?.dynamite ?? 0} stick${this.inventory?.dynamite === 1 ? '' : 's'} · hold RT to light, let go to throw` }, // Session 27
       // The melee bar (Session 25): the shovel, the railroad spike maul (Session 27: the railway cutting); the chainsaw's designed, not built.
       spikeMaul: { owned: Boolean(this.weapons?.has('spikeMaul')), name: 'Railroad spike maul', weapon: 'spikeMaul', note: 'melee · heavy: slow, cleaves' },
@@ -147,10 +146,6 @@ export class WeaponCross {
       return false;
     }
     this.close();
-    if (!slot.weapon) {
-      this.notify?.("The flare gun's always to hand: Y fires a flare"); // (Game's toast puts it in his own buttons)
-      return true;
-    }
     if (slot.weapon !== this.weapons.id) this.weapons.selectId(slot.weapon);
     this.sfx?.play('switch');
     return true;

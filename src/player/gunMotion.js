@@ -84,3 +84,13 @@ export function boltPose(t, interval, k, out) {
 export function pumpBack(t, k) {
   return ease(clamp((t - k.start) / (k.back - k.start), 0, 1)) * (1 - ease(clamp((t - k.push) / (k.home - k.push), 0, 1)));
 }
+
+// Dec 23: how far the flare gun's barrel is broken open (0..1), `since` seconds after its shot: down, a moment for
+// the next flare to go in, and snapped shut. c: config.viewModel.flareBreak { from, open, hold, shut } (seconds).
+export function breakOpen(since, c) {
+  const t = since - c.from;
+  if (!(t > 0) || t >= c.open + c.hold + c.shut) return 0;
+  if (t < c.open) return ease(t / c.open);
+  if (t < c.open + c.hold) return 1;
+  return 1 - (t - c.open - c.hold) / c.shut;
+}

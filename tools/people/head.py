@@ -16,14 +16,19 @@ def srgb(h): return np.array([(h >> 16) & 255, (h >> 8) & 255, h & 255]) / 255
 
 class Head:
     """name: who (faces.json); iris: metres between the middles of the eyes (sets the scale); chin: its height;
-    window: the edge of the hair round the face, in the picture's pixels; depth: x the measured depth."""
-    def __init__(self, name, iris, chin, window, skin, depth=1.0, front=0.1, cranium=None, neck=0.052, ear=True, flat=0.85, nose=0.84, lips=(0.60, 0.33, 0.30), lit='L', age=0.0, iris_colour=0x4a3222, trim=(21, 11), nape=0.02, mouth=0.0, cheeks=0.0, rested=0.0, sharp=0.9):
+    window: the edge of the hair round the face, in the picture's pixels; depth: x the measured depth;
+    clear: how much of the picture's blotches, halos and grain is taken off the skin (0..1; Dec 23, Aaron: "it's reading as
+    unclean"); slim: [(height above the chin, x how wide)], the lower face narrowed (Junie's cheeks)."""
+    def __init__(self, name, iris, chin, window, skin, depth=1.0, front=0.1, cranium=None, neck=0.052, ear=True, flat=0.85, nose=0.84, lips=(0.60, 0.33, 0.30), lit='L', age=0.0, iris_colour=0x4a3222, trim=(21, 11), nape=0.02, mouth=0.0, cheeks=0.0, rested=0.0, sharp=0.9, clear=0.0, slim=None, flatter=0.0):
         L = np.array(FACES[name]); self.L = L; self.chin = chin
         self.s = np.linalg.norm(L[468, :2] - L[473, :2]) / iris
         self.cx = (L[10, 0] + L[152, 0] + L[168, 0] * 2) / 4; self.py = L[152, 1]
         M = np.column_stack([(L[:, 0] - self.cx) / self.s, chin - (L[:, 1] - self.py) / self.s, -L[:, 2] / self.s * depth])
+        self.slim = slim; self.clear = clear; M[:, 0] *= self.narrow(M[:, 1])
         M[:, 2] += front - M[168, 2]  # the bridge of the nose is `front` ahead of the middle
         M[:, 2] = np.where(M[:, 2] > front - 0.004, front - 0.004 + (M[:, 2] - front + 0.004) * nose, M[:, 2])
+        if flatter:  # full cheeks, taken in: beside and below the mouth
+            for s in (-1, 1): M[:, 2] -= flatter * np.exp(-((M[:, 0] - s * 0.04) / 0.02) ** 2 - ((M[:, 1] - (M[61, 1] + M[205, 1]) / 2) / 0.024) ** 2)
         self.ears = ear; self.iris_colour = srgb(iris_colour); self.trim = trim; self.nape = nape; self.mouth = mouth; self.cheeks = cheeks; self.rested = rested; self.sharp = sharp
         self.shape(M, self.metres(window), neck, cranium); self.window = window
         self.lips = np.array(lips); self.lit = lit; self.age = age; self.beard = 0; self.brow = None; self.picture(name, skin, flat)
@@ -52,8 +57,11 @@ class Head:
         self.oval = self.flat(self.smooth(ov[:, :2]), nx, ny)
         self.win = self.flat(self.smooth(line), nx, ny)
 
+    def narrow(self, y):
+        return np.interp(y - self.chin, *zip(*self.slim)) if self.slim else np.ones(np.shape(y))
+
     def metres(self, px):
-        px = np.asarray(px, float); return np.column_stack([(px[:, 0] - self.cx) / self.s, self.chin - (px[:, 1] - self.py) / self.s])
+        px = np.asarray(px, float); y = self.chin - (px[:, 1] - self.py) / self.s; return np.column_stack([(px[:, 0] - self.cx) / self.s * self.narrow(y), y])
 
     def smooth(self, q, n=240):
         from scipy.interpolate import splprep, splev
@@ -134,25 +142,31 @@ class Head:
         # Its colours are blotchy (a small, squeezed picture): smoothed, the light and dark kept.
         g = (c @ [0.3, 0.59, 0.11])[..., None]; tint = c / np.maximum(g, 0.02)
         soft = np.stack([gaussian_filter(np.where(m, tint[..., i], 0), 7) / np.maximum(gaussian_filter(m.astype(float), 7), 1e-3) for i in range(3)], -1)
-        c = g * (soft * 0.5 + tint[plain].mean(0) * 0.35 + tint * 0.15)
+        e = 0.4 * self.clear; c = g * (soft * (0.5 - e * 0.75) + tint[plain].mean(0) * (0.35 + e) + tint * (0.15 - e * 0.25))
+        if self.clear:
+            # Clear skin: its light and dark evened out to the broad of it, but for the eyes, the brows, the nose and the mouth.
+            near = np.clip(gaussian_filter(cv2.dilate(f, np.ones((3, 3), np.uint8)).astype(float), 1.0) * 1.2, 0, 1); g = c @ [0.3, 0.59, 0.11]
+            broad = low(g, 6) * 0.35 + g[plain].mean() * 0.65; off = g - broad; k = self.clear * (1 - near)
+            h2 = broad + np.where(off > 0, np.minimum(off * (1 - 0.85 * self.clear), broad * (0.04 + 0.46 * (1 - self.clear))), off * (1 - 0.82 * k) * (1 - 0.18 * self.clear))
+            c = c * (h2 / np.maximum(g, 0.02))[..., None]
         c = np.where(m[..., None], c, 0); _, (iy, ix) = distance_transform_edt(~m, return_indices=True); far = distance_transform_edt(~m)
         fill = c[iy, ix]; soft = np.stack([gaussian_filter(fill[..., i], 16) for i in range(3)], -1)
         c = np.where(m[..., None], c, soft + (fill - soft) * np.exp(-far / 1.2)[..., None])
         c = c * (np.asarray(skin) / c[plain].mean(0))
         big = cv2.resize(c.astype(np.float32), None, fx=self.k, fy=self.k, interpolation=cv2.INTER_CUBIC)
-        blur = cv2.GaussianBlur(big, (0, 0), self.k * 1.1); self.img = np.clip(big + (big - blur) * self.sharp, 0, 1)
+        blur = cv2.GaussianBlur(big, (0, 0), self.k * 1.1); over = (big - blur) * self.sharp; self.img = np.clip(big + np.where(over > 0, over * (1 - 0.75 * self.clear), over), 0, 1)
         self.skin = np.asarray(skin, float)
 
     def look(self, P):
         """The picture's colour at a point on the face, straight through from the front."""
-        u = (self.cx + P[:, 0] * self.s - self.px0[0] + 0.5) * self.k - 0.5; v = (self.py - (P[:, 1] - self.chin) * self.s - self.px0[1] + 0.5) * self.k - 0.5
+        u = (self.cx + P[:, 0] / self.narrow(P[:, 1]) * self.s - self.px0[0] + 0.5) * self.k - 0.5; v = (self.py - (P[:, 1] - self.chin) * self.s - self.px0[1] + 0.5) * self.k - 0.5
         return np.stack([map_coordinates(self.img[..., i], [v, u], order=1, mode='nearest') for i in range(3)], -1)
 
     def paint(self, P, N, hair, stubble=0):
-        side = self.skin * (1 + 0.05 * fbm(P, 60)[:, None]) * [1.0, 0.985, 0.98]
+        even = 1 - 0.75 * self.clear; side = self.skin * (1 + 0.05 * even * fbm(P, 60)[:, None]) * [1.0, 0.985, 0.98]
         k = step(0.34, 0.75, N[:, 2]) * step(self.chin - 0.012, self.chin + 0.004, P[:, 1])
         c = side * (1 - k)[:, None] + self.look(P) * k[:, None]
-        c = c * (1 + 0.035 * noise(P, 900) + 0.03 * noise(P, 420))[:, None]  # pores
+        c = c * (1 + even * (0.035 * noise(P, 900) + 0.03 * noise(P, 420)))[:, None]  # pores
         if self.rested:  # the shadows round her eyes in the picture, eased
             for i in (468, 473): g = np.exp(-(((P[:, 0] - self.M[i, 0]) / 0.021) ** 2 + ((P[:, 1] - self.M[i, 1] - 0.001) / 0.0125) ** 2)); lum = np.clip((self.skin.sum() - c.sum(1)) / self.skin.sum(), 0, 1); c = c + (self.skin * [1.0, 0.97, 0.95] - c) * (self.rested * g * step(0.05, 0.4, lum) * (P[:, 2] > 0.04))[:, None]
         c = self.eyes(P, N, c)
@@ -192,7 +206,7 @@ class Head:
                 wide = np.interp(u, [0, 0.35, 0.8, 1], [0.0009, 0.0026, 0.0036, 0.0033]) * self.brow[1]; hairs = noise(np.column_stack([q[:, 0] * 0.55 - g * q[:, 1] * 0.8, q[:, 1] * 0.2, q[:, 0] * 0]), 1500)
                 k = front * np.exp(-(e / wide) ** 4) * (0.72 + 0.28 * hairs); c = c * (1 - k)[:, None] + self.brow[0] * k[:, None]
         warm = sum(np.exp(-(np.linalg.norm(q - M[i, :2], axis=1) / r) ** 2) for i, r in ((205, 0.02), (425, 0.02), (4, 0.012))) * front
-        c = c * (1 + np.clip(warm, 0, 1)[:, None] * [0.03, -0.03, -0.035])
+        c = c * (1 + np.clip(warm, 0, 1)[:, None] * np.array([0.03, -0.03, -0.035]) * (1 + 0.25 * self.clear))
         if self.ears:
             e = step(0.004, 0.0, self.ear(P)); c = c * (1 + e[:, None] * (np.array([1.0, 0.93, 0.91]) - 1))
         # Hair starting under the hair's edge.
@@ -234,7 +248,7 @@ class Blend(Head):
     """Somebody nobody's drawn: the faces of `heads` [(Head, share)] mixed (they're all at one size), then reshaped by
     morph(M, self) -> M (their points, metres); each one's skin is carried along with it. line(self): the hair's edge."""
     def __init__(self, heads, morph, line, skin, neck=0.056, cranium=None, lips=(0.5, 0.33, 0.3), age=0.0, beard=0.0, brow=None, mouth=0.0, nape=0.03, iris_colour=0x3a3a3a, ear=True):
-        self.chin = heads[0][0].chin; self.ears = ear; self.iris_colour = srgb(iris_colour); self.nape = nape; self.mouth = mouth; self.cheeks = 0; self.rested = 0; self.age = age; self.beard = beard; self.brow = brow
+        self.slim = None; self.clear = 0; self.chin = heads[0][0].chin; self.ears = ear; self.iris_colour = srgb(iris_colour); self.nape = nape; self.mouth = mouth; self.cheeks = 0; self.rested = 0; self.age = age; self.beard = beard; self.brow = brow
         self.lips = np.array(lips); self.skin = np.asarray(skin, float); M = sum(h.M * k for h, k in heads); self.eye = (M[468, 1] + M[473, 1]) / 2
         M = morph(M.copy(), self); self.eye = (M[468, 1] + M[473, 1]) / 2; self.shape(M, line(self), neck, cranium)
         # Where each point of this face is on each of theirs.

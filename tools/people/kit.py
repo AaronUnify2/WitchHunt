@@ -257,7 +257,9 @@ def paint(pieces, size, world, forked):
         for _ in range(2): P = P - N * np.clip(p.sdf(P), -0.004, 0.004)[:, None]
         N = p.normals(P)
         c = p.paint(P, N)
-        return np.clip(c * (1 - p.ao * occlusion(P, N, world))[:, None], 0, 1)
+        shut = p.ao * occlusion(P, N, world)[:, None]
+        if p.name.startswith(('head', 'hand')): shut = shut * [0.7, 0.98, 1.05]  # skin shades to red, not to grey
+        return np.clip(c * (1 - shut), 0, 1)
     flat = img.reshape(-1, 3)
     for (k, w), c in zip(jobs, forked(share, len(jobs))): flat[w] = c
     # Spread the colours out past the charts' edges, so no seam shows.

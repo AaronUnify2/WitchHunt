@@ -110,7 +110,9 @@ export function buildPerson(id, { height = HEIGHT } = {}) {
   // Their eyes' openings, for the lids to close over (tools/people/lids.py): each eye's middle, half its width, its tilt,
   // and up and down to its lids; and the lids' colour.
   const lids = header.lids ? { eyes: header.lids.map(([x, y, hw, tilt, up, low]) => [x * k, y * k, hw * k, tilt, up * k, low * k]), tone: header.lidTone } : null;
-  const body = { geometry, joints, inverses, map, lids, header };
+  // Dec 23: and their mouth, to talk with: its middle, half its width, and how far its corners are above the middle.
+  const mouth = header.mouth ? header.mouth.map((v) => v * k) : null;
+  const body = { geometry, joints, inverses, map, lids, mouth, header };
   built.set(id, body);
   return body;
 }

@@ -354,7 +354,8 @@ export class Hud {
     }
     const sawText = saw ? (saw.stalled ? 'OVERHEATED' : `chain: ${saw.edge}`) : '';
     const thrown = w.weapon.kind === 'thrown' ? `${s.inventory.dynamite ?? 0} stick${(s.inventory.dynamite ?? 0) === 1 ? '' : 's'}` : ''; // Session 27: dynamite
-    this.set('ammo', st.usesAmmo ? `${st.mag} / ${st.reserve}${typeText}${nextText}` : thrown || sawText, (text) => {
+    const flaring = w.weapon.kind === 'flare' ? `${s.inventory.flares} flare${s.inventory.flares === 1 ? '' : 's'}` : ''; // Dec 23: the flare gun
+    this.set('ammo', st.usesAmmo ? `${st.mag} / ${st.reserve}${typeText}${nextText}` : thrown || flaring || sawText, (text) => {
       this.ammoEl.textContent = text;
       this.ammoEl.style.color = typeDef?.hudColor ?? '';
     });
@@ -364,11 +365,11 @@ export class Hud {
     if (st.reloading) this.reloadBarEl.style.width = `${Math.round(st.reloadProgress * 100)}%`;
     const pad = s.device === 'gamepad';
     const inv = s.inventory;
-    this.set('kits', `${inv.healing}|${pad}|${inv.scrap}|${inv.batteries}|${inv.charges}|${s.chargesPlaced ?? 0}|${inv.flares}|${inv.dynamite ?? 0}`, () => {
+    this.set('kits', `${inv.healing}|${pad}|${inv.scrap}|${inv.batteries}|${inv.charges}|${s.chargesPlaced ?? 0}|${flaring ? 0 : inv.flares}|${inv.dynamite ?? 0}`, () => {
       const battery = inv.batteries > 0 ? ` · Battery ×${inv.batteries}` : '';
       const placed = s.chargesPlaced ? ` (${s.chargesPlaced} planted)` : '';
       const charges = inv.charges > 0 || s.chargesPlaced ? ` · Charges ×${inv.charges}${placed}` : '';
-      const flares = inv.flares > 0 ? ` · Flares ×${inv.flares} (${pad ? 'Y' : 'F'})` : ''; // M9.1
+      const flares = inv.flares > 0 && !flaring ? ` · Flares ×${inv.flares}` : ''; // M9.1
       const scrap = inv.scrap > 0 ? ` · Scrap ${inv.scrap}` : '';
       const healing = inv.healing > 0 ? `Healing ${inv.healing} (${pad ? 'D-pad →' : 'H'})` : ''; // Dec 22: nothing's said about what he has none of
       const dynamite = inv.dynamite > 0 ? ` · Dynamite ×${inv.dynamite}` : ''; // Session 27

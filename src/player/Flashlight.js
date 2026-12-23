@@ -58,7 +58,7 @@ export class Flashlight {
 
   // extraCircles: moving things (close zombies) to include in the glare check.
   update(dt, input, camera, extraCircles) {
-    if (input.wasPressed('flashlight') && !this.stowed) this.setOn(!this.on);
+    if (input.wasPressed('flashlight') && !this.stowed && !(this.yTaken && input.wasPressed('other'))) this.setOn(!this.on);
     if (!this.on) return;
 
     this.light.position.copy(this.offset).applyQuaternion(camera.quaternion).add(camera.position);
@@ -242,6 +242,13 @@ export class Flashlight {
     };
     if (Math.abs(dx) > 1e-6) for (const w of [-pl.hx, pl.hx]) test((w - lx) / dx, Math.abs(dx), lz + (dz * (w - lx)) / dx, pl.hz);
     if (Math.abs(dz) > 1e-6) for (const w of [-pl.hz, pl.hz]) test((w - lz) / dz, Math.abs(dz), lx + (dx * (w - lz)) / dz, pl.hx);
+  }
+
+  // Dec 23 (Aaron: "when you drop into sneak mode, the flashlight just turns off automatically"): off as he goes
+  // down. It stays off till he turns it on himself, sneaking or not.
+  sneak(crouched) {
+    if (crouched && !this.sneaking && this.on) this.setOn(false);
+    this.sneaking = crouched;
   }
 
   setOn(on) {

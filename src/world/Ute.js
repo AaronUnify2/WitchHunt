@@ -302,7 +302,7 @@ export class Ute extends Quad {
       if (!this.climb) this.updateLamp(input); // the headlamps (and, on the gun, its lamp)
       if (this.seat === 'cab' && !this.climb && input.wasPressed('reload')) this.honk();
       if (this.lampOn) this.updateLampGlare(dt);
-      if (input.wasPressed('flare') && !this.climb) this.swapSeat();
+      if (input.wasPressed('other') && !this.climb) this.swapSeat();
       const slow = Math.abs(this.speed) < this.qc.dismountSpeed;
       if (slow && !this.climb) {
         const text = this.wheelSnare ? `Snare round a wheel! Hold ${X}: get out` : this.seat === 'gun' ? `Hold ${X}: jump down` : `Hold ${X}: get out of the ute`;

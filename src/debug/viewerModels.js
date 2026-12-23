@@ -125,7 +125,7 @@ export const VIEWER_MODELS = [
     variants: () => ['Ellen', 'Wyatt', 'Junie', 'All three'],
     poses: [
       { id: 'stand', name: 'Stand (their own idle; they look at you)' },
-      { id: 'talk', name: 'Talking (the bob)' },
+      { id: 'talk', name: 'Talking' },
       { id: 'walk', name: 'Walk (cutscenes)' },
       { id: 'kneel', name: 'Kneel (cutscenes)' },
       { id: 'down', name: 'Down (cutscenes)' },
@@ -691,7 +691,6 @@ function witchModel(ctx) {
 // ---- the family: their own copy of the family's figures ------------------------------------
 
 function familyModel(ctx) {
-  const fc = ctx.cfg.familyTalk;
   const group = new THREE.Group();
   ctx.scene.add(group);
   const renderer = new FamilyRenderer(ctx.cfg.family, ctx.cfg.story.family);
@@ -708,8 +707,8 @@ function familyModel(ctx) {
       figures.forEach((f, i) => {
         f.visible = all || i === s.variant;
         f.position.x = all ? (i - 1) * gap : 0;
-        f.position.y = s.pose === 'talk' ? Math.abs(Math.sin(s.poseTime * fc.bobRate)) * fc.bobHeight : 0;
         renderer.setPose(i, pose);
+        renderer.setTalking(i, s.pose === 'talk');
         // Their facing, for turning their heads: the group's.
         renderer.people[i].facing = s.facing;
       });

@@ -105,7 +105,7 @@ describe('the dialogue file', () => {
     expect(validateLines(dialogueData.lines, config.story.speakers)).toEqual([]);
   });
 
-  it('has the 23 Day 1 lines, in order', () => {
+  it('has the 23 numbered Day 1 lines, in order', () => {
     // M9.2: the numbered lines (the nudges are drafts beside them).
     const day1 = dialogueData.lines.filter((l) => /^day1\.\d+$/.test(l.id));
     expect(day1.length).toBe(23);

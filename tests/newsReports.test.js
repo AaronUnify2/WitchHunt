@@ -164,7 +164,7 @@ describe('the report and its window', () => {
     expect(reportState(r, has('night1Held', 'gasStationVisited', 'tunnelSeen'))).toBe('gone');
     expect(reportState(r, has('night1Held', 'news1Seen', 'gasStationVisited'))).toBe('seen');
     expect(progressData.flags.some((f) => f.id === 'news1Seen')).toBe(true);
-    expect(lines['news1.call']).toMatchObject({ speaker: 'ellen', text: 'Tom, come inside. The news is on.' }); // Aaron's words
+    expect(lines['news1.call']).toMatchObject({ speaker: 'ellen', text: "Tom, the news is on. Come inside, you have to see this. Don't worry, the fence will hold for a moment." }); // Aaron's words
     expect(lines['news1.ellen.3'].text).not.toMatch(/gas station/i); // they've not thought of it yet
   });
 
@@ -560,7 +560,7 @@ describe('news.report2 (Dec 21: Day 3, home from the tunnel)', () => {
 
 describe("the tunnel's call remembers the news", () => {
   it('has a variant for a run that watched it', () => {
-    expect(lines['tunnel.call.ellen.news'].text).toMatch(/The news said the Laurel Gap tunnel was open/);
+    expect(lines['tunnel.call.ellen.news'].text).toMatch(/The news says it's open/);
     expect(lines['tunnel.call.ellen.news'].channel).toBe(lines['tunnel.call.ellen'].channel);
   });
 });

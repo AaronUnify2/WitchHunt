@@ -21,7 +21,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { weaponBob } from './stride.js';
 import { Arms, reloadSeat } from './Arms.js';
 import { SpentCases } from './SpentCases.js';
-import { GunLag, stepLower, gunCanDrop, boltPose, pumpBack } from './gunMotion.js';
+import { GunLag, stepLower, gunCanDrop, boltPose, pumpBack, breakOpen } from './gunMotion.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const FORWARD_AXIS = new THREE.Vector3(0, 0, 1); // the bolt turns about it
@@ -174,6 +174,30 @@ function rod(r, length, hex, sides = 10, rEnd = r) {
   return shade(new THREE.CylinderGeometry(rEnd, r, length, sides).rotateX(-Math.PI / 2), hex);
 }
 
+// A muzzle flash: bright in the middle, out along ragged points, to nothing at the edge (added light: black's nothing).
+function burst(r, points) {
+  const at = [];
+  const color = [];
+  const n = points * 2;
+  const rim = (i) => {
+    const a = (i / n) * Math.PI * 2;
+    const k = i % 2 ? 0.5 : i % 4 ? 0.82 : 1;
+    return [Math.cos(a) * r * k, Math.sin(a) * r * k, 0];
+  };
+  for (let i = 0; i < n; i++) {
+    // Bright in the middle, falling off fast: a hot core, and tongues that are nearly gone by their tips.
+    const a = rim(i);
+    const b = rim((i + 1) % n);
+    const [a2, b2] = [a, b].map((q) => q.map((v) => v * 0.4));
+    at.push(0, 0, 0, ...a2, ...b2, ...a2, ...a, ...b, ...a2, ...b, ...b2);
+    for (const k of [1.5, 0.22, 0.22, 0.22, 0, 0, 0.22, 0, 0.22]) color.push(k, k, k);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  return g;
+}
+
 function ball(r, hex) {
   return shade(new THREE.SphereGeometry(r, 8, 6), hex);
 }
@@ -285,6 +309,7 @@ export class ViewModel {
       sniper: this.buildSniper(),
       pistol: this.buildPistol(),
       smg: this.buildSmg(),
+      flareGun: this.buildFlareGun(), // Dec 23
       thermal: this.buildThermalRifle(),
       autoShotgun: this.buildAutoShotgun(),
       shovel: this.buildShovel(),
@@ -304,8 +329,9 @@ export class ViewModel {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false,
+      vertexColors: true,
     });
-    this.flash = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16), this.flashMaterial);
+    this.flash = new THREE.Mesh(burst(0.13, 9), this.flashMaterial); // Dec 23: a ragged burst that fades out (it was a square)
     this.flash.visible = false;
     this.root.add(this.flash);
     // Session 10b: the shovel's slash trail.
@@ -473,6 +499,40 @@ export class ViewModel {
 
   // A 1911-style pistol: blued slide with serrations, walnut grips, hammer,
   // beavertail, barrel bushing. Rear of the slide at z = 0, muzzle at -0.2.
+  // Dec 23 (Aaron: the flare gun in the rotation): an old signal pistol: a fat short barrel on a hinge, a red
+  // band by the muzzle, walnut grips. `breaks`: the barrel, tipped down to put the next flare in.
+  buildFlareGun() {
+    const group = new THREE.Group();
+    this.mesh([
+      [profile([[0.0, 0.0], [0.05, 0.0], [0.062, -0.012], [0.05, -0.105], [0.008, -0.11], [-0.004, -0.02]], 0.034, WALNUT, 0.005), 0, -0.012, 0.005],
+    ], group, this.woodMaterial);
+    this.mesh([
+      // The frame: the standing breech, the bar under the barrel to the hinge, guard, trigger, hammer.
+      [profile([[-0.004, -0.016], [-0.004, 0.034], [0.012, 0.042], [0.03, 0.036], [0.03, -0.016]], 0.03, DARK_STEEL, 0.004), 0, 0, 0],
+      [box(0.022, 0.012, 0.09, DARK_STEEL), 0, -0.018, -0.068],
+      [box(0.012, 0.004, 0.05, DARK_STEEL), 0, -0.05, -0.082],
+      [box(0.012, 0.026, 0.004, DARK_STEEL), 0, -0.037, -0.108],
+      [box(0.006, 0.018, 0.006, STEEL), 0, -0.032, -0.068],
+      [box(0.01, 0.024, 0.012, STEEL), 0, 0.046, 0.004],
+      [rod(0.007, 0.034, STEEL, 10).rotateY(Math.PI / 2), 0, -0.018, -0.106], // the hinge pin
+    ], group);
+    const breaks = new THREE.Group();
+    breaks.position.set(0, -0.018, -0.106);
+    group.add(breaks);
+    const y = 0.032;
+    const z = 0.106;
+    this.mesh([
+      [rod(0.0205, 0.15, 0x7a6238, 18), 0, y, z - 0.107], // the barrel: worn brass
+      [rod(0.0235, 0.03, DARK_STEEL, 18), 0, y, z - 0.047], // the chamber's collar
+      [rod(0.0226, 0.018, 0x8e2a1c, 18), 0, y, z - 0.158], // the red band
+      [rod(0.0236, 0.01, DARK_STEEL, 18), 0, y, z - 0.178], // the muzzle's lip
+      [rod(0.0165, 0.004, 0x070707, 14), 0, y, z - 0.184], // and its dark bore
+      [box(0.005, 0.008, 0.012, STEEL), 0, y + 0.026, z - 0.176], // the bead
+      [box(0.018, 0.018, 0.05, DARK_STEEL), 0, y - 0.024, z - 0.075], // the lug down to the hinge
+    ], breaks);
+    return { group, breaks, muzzle: new THREE.Vector3(0, 0.014, -0.19) };
+  }
+
   buildPistol() {
     const group = new THREE.Group();
     // Walnut grip panels, raked back.
@@ -805,6 +865,7 @@ export class ViewModel {
     g.rotation.set(this.kick * c.kickRotate, 0, 0);
 
     if (id === 'dynamite') this.updateDynamite(model, g);
+    if (model.breaks) model.breaks.rotation.x = -breakOpen(weapons.shotTime, c.flareBreak) * c.flareBreak.angle;
     if (id === 'chainsaw') this.updateSaw(model, g);
     if (melee && weapons.weapon.swing === 'smash') this.updateSmash(g, weapons);
     else if (melee) this.updateSwing(g, weapons);
@@ -821,7 +882,7 @@ export class ViewModel {
     this.flash.visible = flashOn;
     if (flashOn) {
       // Session 20: alien shells flash purple.
-      this.flashMaterial.color.setHex(weapons.cfg.ammoTypes?.[weapons.state.loaded]?.flash ?? this.cfg.muzzleFlashColor);
+      this.flashMaterial.color.setHex(weapons.cfg.ammoTypes?.[weapons.state.loaded]?.flash ?? weapons.weapon.flash ?? this.cfg.muzzleFlashColor);
       this.flash.position.copy(model.muzzle).applyEuler(g.rotation).add(g.position);
       this.flash.rotation.z = weapons.shotTime * 40;
       const scale = 0.8 + Math.random() * 0.6; // cosmetic only
@@ -907,6 +968,15 @@ export class ViewModel {
       p.reload = this.reloadNow;
       p.reload.p = s.reloadProgress;
       p.reload.style = s.cfg.reloadStyle;
+    } else if (model.breaks && weapons.moreFlares) {
+      // Dec 23: the next flare into the flare gun, while it's broken open.
+      const f = c.flareBreak;
+      const k = (sinceShot - f.from) / (f.open + f.hold + f.shut);
+      if (k > 0 && k < 1) {
+        p.reload = this.reloadNow;
+        p.reload.p = k;
+        p.reload.style = 'single';
+      }
     }
     this.arms.update(dt, id, model.hold ?? model.group, p);
     // The case: as the bolt's drawn back, the pump's back, or with the shot.

@@ -830,7 +830,7 @@ export class StationRenderer {
 
   // Session 13 (#148): the real family (render/FamilyRenderer.js). One
   // mesh each, standing at its spot facing into the comms room, so each
-  // can bob as they talk (story/FamilyTalk.js, M8).
+  // can move as they talk (story/FamilyTalk.js, M8).
   buildFamily() {
     const { cfg, ids } = this.familyOpts;
     const c = this.layout.cabin.commsCentre;

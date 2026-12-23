@@ -94,7 +94,7 @@ export class Combat {
     this.pickupRenderer.init(scene, c.pickups.poolSize, this.items);
     this.take = (item, amount) => this.takePickup(item, amount);
 
-    // M9.1: the flare gun (Y), beside whatever's in hand.
+    // M9.1: the flare gun (Dec 23: a gun in the rotation).
     this.flares = new Flares(c, this.bus);
     this.flares.init(scene, { player, weapons: this.weapons, enemies: this.enemies, inventory: this.inventory, colliders, ground, sfx: null });
 
@@ -502,12 +502,12 @@ export class Combat {
       this.prickles.update(dt);
       if (this.alive && !locked) {
         this.weapons.update(dt, input, player.camera);
-        this.flares.update(dt, input, true);
+        this.flares.update(dt);
         if (input.wasPressed('firstAid')) this.useKit(); // Session 20: the healing pool
         this.updateBreath(dt);
         this.health.update(dt);
       }
-      else this.flares.update(dt, input, false); // burning on while you're down or locked
+      else this.flares.update(dt); // burning on while you're down or locked
       if (this.alive) this.pickups.update(dt, player.position.x, player.position.z, this.take);
       // Permadeath (Aaron, M6): the run-end screen (M7) starts a new run.
       // The debug menu's "try again" keeps the old in-place reset.
