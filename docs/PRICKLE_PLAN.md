@@ -1,7 +1,7 @@
 # The prickle zombie: the plan
 
 *Dec 22. Aaron: "Could you go ahead and redo the mutant zombie next with the spikes on him? Now my son calls this the prickle zombie. So I think we should lean into the prickle side of things, especially because we have the Hollow now, who is kind of a big tank as well."*
-The art is `docs/concept-art/mutant-2.jpg`. In the code it stays `mutant`. **Not built yet: waiting on his picks (at the end).**
+The art is `docs/concept-art/mutant-2.jpg`. In the code it stays `mutant`. **Built Dec 23, all A (his picks: "All in", and "Yes, Junie names him"). "As built" is at the end.**
 
 ## What the art has that ours doesn't
 
@@ -45,3 +45,13 @@ The art is `docs/concept-art/mutant-2.jpg`. In the code it stays `mutant`. **Not
 
 1. **How far the prickles go in the fight.** A (recommended): it throws them, they break off, and they hurt if you punch it from the front. B: it throws them and they break off, but they don't hurt to touch. C: the new look only, the fight as it is.
 2. **Does Junie name it?** Her line at the monitors now is "The big one has a soft spot on its back. It glows." A (recommended): "The prickle one has a soft spot on its back. It glows." B: leave her line as it is.
+
+## As built (Dec 23)
+
+- **The body:** `tools/people/prickle.py` → `public/people/prickle.bin/.webp`, on `mutantModel.js`'s skeleton. `MutantRenderer` puts it on when its file comes (`people.js`, `LATER`); the old model stands in till then. It stoops (`config.mutant.look.stoop`).
+- **The prickles:** 67, where the body's file says; drawn by `render/prickles.js`, one draw call for all of them on, flying, stuck and lying about. Calm they lie back; after him they lift; throwing they stand right up and rattle.
+- **What they do:** `ai/prickles.js`. Thrown by the move `throw` (`ai/mutantMoves.js`; `config.mutant.moves.throw`): 5.5 to 17 m, 0.95 s of rattle, seven in a fan at 16 m/s, 11 damage each, one or two of them hitting a man who stands still. Grown back in 11 s. In flight and after: `combat/FlyingPrickles.js`.
+- **Shot off:** one for every 22 damage, the nearest to the hit. Every six gone, one fewer thrown (never under three).
+- **Touch:** 4 damage a swing from the front (`config.mutant.prickles.touch`); nothing from behind.
+- **It never throws** in the shop, underground, or at him up the tower.
+- **Hit where it's drawn:** stooping put its head 0.6 m in front of its shoulders, so its hit shape has a head of its own there (`config.mutant.headAt`, `combat/hitscan.js`), and its sore's is 13 cm higher.

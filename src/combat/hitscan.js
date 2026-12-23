@@ -72,8 +72,11 @@ export function rayWeakSpot(origin, dir, e) {
 // Writes { t, part } into `out` (t Infinity on a miss).
 function rayParts(origin, dir, e, out) {
   const y = e.y ?? 0;
-  const tBody = rayCylinder(origin, dir, e.x, e.z, e.hitRadius, y, y + e.headBottom);
-  const tHead = rayCylinder(origin, dir, e.x, e.z, e.headRadius, y + e.headBottom, y + e.height);
+  const h = e.headAt; // (Dec 23: one that stoops)
+  const tBody = rayCylinder(origin, dir, e.x, e.z, e.hitRadius, y, y + (h ? h.hump : e.headBottom));
+  const tHead = h
+    ? rayCylinder(origin, dir, e.x + Math.sin(e.facing) * h.ahead, e.z + Math.cos(e.facing) * h.ahead, e.headRadius, y + h.bottom, y + h.top)
+    : rayCylinder(origin, dir, e.x, e.z, e.headRadius, y + e.headBottom, y + e.height);
   const tWeak = rayWeakSpot(origin, dir, e);
   out.t = Math.min(tBody, tHead);
   out.part = tHead <= tBody ? 'head' : 'body';

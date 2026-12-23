@@ -125,6 +125,10 @@
 | 1086 | **Once a body lands and gets up it's one of your usual zombies.** | You wanted zombies kept as sprites. | `ai/Pile.js` |
 | 1087 | **The torch can't burn the Pile or the men in black out white any more,** and it dims when an agent's close, as it does for the dead. | You spotted it on the men in black: at 2 metres he was a white blaze. | `render/torchSoft.js`, `CarArmory.glareCircles` |
 | 1088 | **The Pile can be seen with the torch off.** | It's morning in that fight, and without the torch its heap was black. A little grey light of its own, less on the mega night. | `config.pile.look.fill`, `config.siegePile.look.fill` |
+| 1089 | **Each prickle that hits does 11,** and a man who stands still takes one or two. | About a quarter of a slam's worth: enough to make you move, not enough to end a run. | `config.mutant.moves.throw.damage`, `.count` |
+| 1090 | **He throws at where you are,** not where you're going. | So stepping aside always works, one-handed or not. | `config.mutant.moves.throw.lead` |
+| 1091 | **His prickles are a third longer than the picture's,** and longer again when they stand up. | At the picture's size you couldn't see them across a clearing. | `config.mutant.prickles.look` |
+| 1092 | **Prickles shot off don't grow back.** The ones he throws do, in 11 seconds. | So he looks more and more beaten, and throws fewer. | `config.mutant.prickles.snap`, `moves.throw.regrow` |
 
 ## The mothership as a tower climb (Nov 26)
 

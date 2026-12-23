@@ -183,6 +183,40 @@ export const PART_ONE_RECIPES = {
     const base = 58 * jitter(0.1);
     s.tone(o, { seconds, wave: 'sawtooth', freq: base, endFreq: base * 1.4, gain: 0.45, attack: seconds * 0.4, vibrato: 5 });
   },
+  // Dec 23: the prickle zombie's prickles standing up and rattling, dry as a snake's tail, faster and louder until it
+  // throws. opts.seconds: its wind-up.
+  prickleRattle(s, pos, opts) {
+    const seconds = Math.min(1.4, Math.max(0.5, opts?.seconds ?? 0.95));
+    const o = s.out(pos?.x, pos?.z, 1);
+    let t = 0;
+    while (t < seconds) {
+      const k = t / seconds;
+      const f = 1700 + 900 * k + Math.random() * 900;
+      s.noiseBurst(o, { seconds: 0.022, type: 'bandpass', freq: f, endFreq: f * 0.8, q: 5, gain: 0.35 + 0.9 * k, attack: 0.001, delay: t });
+      t += 0.062 - 0.034 * k + Math.random() * 0.01;
+    }
+    if (s.playSlice('mutantGroan', pos, { seconds, rate: 1.05 * jitter(0.05), gain: 0.3, fadeIn: seconds * 0.4, fade: 0.1 })) return;
+    s.tone(o, { seconds, wave: 'sawtooth', freq: 62, endFreq: 104, gain: 0.3, attack: seconds * 0.6, vibrato: 11 });
+  },
+  // Its arm whipping round, and the fan of them leaving it.
+  prickleThrow(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1);
+    s.noiseBurst(o, { seconds: 0.26, type: 'bandpass', freq: 420, endFreq: 1500, q: 1, gain: 0.8, attack: 0.05 });
+    for (let i = 0; i < 6; i++) s.noiseBurst(o, { seconds: 0.09, type: 'bandpass', freq: 2300 + Math.random() * 1500, endFreq: 1500, q: 3, gain: 0.3, attack: 0.02, delay: 0.05 + i * 0.022 });
+  },
+  // One going into wood or earth.
+  prickleStick(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.55);
+    s.tone(o, { seconds: 0.09, freq: 240 * jitter(0.2), endFreq: 110, gain: 0.6 });
+    s.noiseBurst(o, { seconds: 0.03, type: 'bandpass', freq: 1900, q: 2, gain: 0.6, attack: 0.001 });
+  },
+  // One snapping off it.
+  prickleSnap(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.6);
+    const f = 2100 * jitter(0.2);
+    s.noiseBurst(o, { seconds: 0.028, type: 'bandpass', freq: f, q: 3, gain: 1, attack: 0.001 });
+    s.noiseBurst(o, { seconds: 0.02, type: 'bandpass', freq: f * 1.4, q: 4, gain: 0.6, attack: 0.001, delay: 0.035 });
+  },
   // The Pile gathering itself: a great wet weight shifting, wood and bone creaking in it, a groan from underneath.
   // opts.seconds: its wind-up.
   pileWindup(s, pos, opts) {

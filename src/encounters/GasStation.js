@@ -797,6 +797,7 @@ export class GasStation {
       return;
     }
     this.mutantBackHint(z);
+    z.noThrow = this.inside(this.local(z)) || this.inside(); // Dec 23: no prickles thrown down an aisle, where there's no getting out of the way
     if (z.state !== 'wake' && z.mode !== 'chase') {
       const p = this.player.position;
       this.enemies.brain.chase(z, p.x, p.z, this.gc.mutant.memory);

@@ -15,6 +15,7 @@
 // 'dying', 'corpse', 'burrow'. Facing is an angle on the ground plane:
 // direction (sin a, cos a).
 
+import { growPrickles, initPrickles } from './prickles.js';
 import { initMoves, maybeStartMove, updateMove } from './mutantMoves.js';
 
 // Sprite frame columns in the zombie atlas (see render/zombieSprite.js).
@@ -80,6 +81,7 @@ export class Zombie {
     this.height = s.height ?? c.height;
     this.headBottom = s.headBottom ?? c.headBottom;
     this.headRadius = s.headRadius ?? c.headRadius;
+    this.headAt = s.headAt ?? null; // { ahead, bottom, top, hump }: a head out in front of it (the prickle zombie)
     this.attackReach = s.attackReach ?? c.attackReach;
     this.attackWindup = s.attackWindup ?? c.attackWindup;
     this.attackRecover = s.attackRecover ?? c.attackRecover;
@@ -141,6 +143,7 @@ export class Zombie {
     this.witchLit = 0; // 0..1, lit by the witch's green (ZombieRenderer)
     this.square = 1;
     initMoves(this);
+    initPrickles(this, this.moves?.throw);
   }
 
   // M5: no station route this frame.
@@ -184,6 +187,7 @@ export class Zombie {
     const c = this.cfg;
     this.flash = Math.max(0, this.flash - dt);
     this.applyKnockback(dt);
+    growPrickles(this, this.moves?.throw, dt);
 
     switch (this.state) {
       case 'rise':

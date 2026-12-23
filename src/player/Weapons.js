@@ -445,7 +445,7 @@ export class Weapons {
       const quiet = this.takeDowns.has(target) && canTakeDown(this.eye, target, { ...this.stealth, behindDegrees: 110 }); // (it may have shifted since the swing began)
       const part = quiet || meleeFromBehind(this.eye, target) ? 'weak' : shieldStops(target, at, this.eye) ? 'shield' : 'body';
       const killed = quiet ? this.takeDown(target, w, at) : this.applyHit(target, w.damage * scale * partMultiplier(target, part, 1), part, w, at, this.eye);
-      if (!target.shrugs) this.bus.emit('weapon:hit', { killed, part, melee: true, id: this.id, x: target.x, z: target.z, first: scale === 1 });
+      if (!target.shrugs) this.bus.emit('weapon:hit', { killed, part, melee: true, id: this.id, x: target.x, z: target.z, first: scale === 1, target });
       scale *= w.cleaveKeep ?? 1;
     }
     this.takeDowns.clear();
@@ -523,9 +523,10 @@ export class Weapons {
       body.y = z.y + z.headBottom * 0.55;
       body.r = z.hitRadius;
       const head = targets[n++];
-      head.x = z.x;
-      head.z = z.z;
-      head.y = z.y + (z.headBottom + z.height) / 2;
+      const h = z.headAt;
+      head.x = z.x + (h ? Math.sin(z.facing) * h.ahead : 0);
+      head.z = z.z + (h ? Math.cos(z.facing) * h.ahead : 0);
+      head.y = z.y + (h ? h.bottom + h.top : z.headBottom + z.height) / 2;
       head.r = z.headRadius;
     }
     const slow = aimSlowdown(this.eye, this.forward, targets, this.aiming ? this.assistCfgAiming : this.assistCfg, n, this.assistClear);

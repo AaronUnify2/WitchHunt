@@ -1344,4 +1344,17 @@ Quickest way in: the debug menu, Start from, "Day 3: the Pile at the tunnel (bos
 
 - [ ] **The Pile on a first load:** *(Aaron: "he was just a meatball. He was missing all the bodies")* its files came late or got dropped, and the game never looked again. It asks again now, and the people go on whenever they come. Clear the browser's cache and try it once?
 - [ ] **The greys in your torch** (the crashed plane, the ship): they blazed white, as the men in black did. Better?
-- [ ] **On the tablet:** is the Pile's fight smooth, close in and in the middle of a blast?
+- [x] **On the tablet:** *(Aaron: "Smooth")* is the Pile's fight smooth, close in and in the middle of a blast?
+
+## Round 143: the prickle zombie (Dec 23)
+
+Quickest way to him: debug menu, First day, "Nov 16 start: the gas station, its mutant asleep down the aisle". Or Night 2.
+
+- [ ] **His look:** is he the prickle zombie from the picture? What does your son think?
+- [ ] **The rattle:** he stops, hunches, every prickle stands up and rattles, then he throws. Is that enough warning to get behind something?
+- [ ] **The throw:** can you see them coming? They should stick in trees and walls, and hurt without being unfair.
+- [ ] **Shooting them off:** do you notice them snapping off where you hit him, and his arm bare after a throw?
+- [ ] **The shovel:** from the front it pricks you a little; from behind, on the red sore, it doesn't. Clear without being told?
+- [ ] **Headshots:** he stoops now, so his head's lower and further forward. Do shots at his face count?
+- [ ] **Junie:** "The prickle one has a soft spot on its back. It glows."
+- [ ] **On the tablet:** smooth with two of them (Night 2)?

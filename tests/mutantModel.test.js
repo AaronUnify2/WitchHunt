@@ -59,6 +59,6 @@ describe('the mutant model', () => {
   });
 
   it('keeps the glare rule in every colour but its eyes (they glow)', () => {
-    for (const [name, hex] of Object.entries(mc.look)) if (name !== 'eyes' && typeof hex === 'number' && hex > 0xff) expect(lumaOf(hex), name).toBeLessThan(0.45);
+    for (const [name, hex] of Object.entries(mc.look)) if (name !== 'eyes' && name !== 'eyesLit' && typeof hex === 'number' && hex > 0xff) expect(lumaOf(hex), name).toBeLessThan(0.45);
   });
 });

@@ -3,7 +3,7 @@
 import './style.css';
 import { config } from './config.js';
 import { Game } from './core/Game.js';
-import { loadPeople, PILE_FILES } from './render/people.js';
+import { LATER, loadPeople } from './render/people.js';
 
 const game = new Game(config);
 // The people's bodies first (Dec 22: they're made ahead of time); if they're slow to come, the old figures stand in.
@@ -11,7 +11,7 @@ const game = new Game(config);
 // meatball... missing all the bodies": one file late, and it was built without them for good).
 Promise.race([loadPeople(), new Promise((done) => setTimeout(done, 10000))]).then(() => {
   game.init(document.getElementById('app'));
-  loadPeople(PILE_FILES);
+  loadPeople(LATER());
 });
 
 // Handy for poking at systems from the browser console during development.

@@ -34,6 +34,7 @@
 // route(fromX, fromZ, toX, toZ, out) }. Zombies near it follow its route
 // through the fence and doors and claw whatever's in the way.
 
+import { snapPrickles } from './prickles.js';
 import { Zombie } from './Zombie.js';
 import { wearHelmet, rayBlockers, meetShield } from '../combat/hitscan.js';
 import { ZombieBrain } from './ZombieBrain.js';
@@ -551,6 +552,10 @@ export class EnemyManager {
       this.bus.emit('mutant:move', { zombie: z, kind: z.moveStarted });
       z.moveStarted = null;
     }
+    if (z.volley) {
+      this.bus.emit('mutant:throw', { zombie: z, ...z.volley });
+      z.volley = null;
+    }
     if (z.landed) {
       z.landed = false;
       this.bus.emit('mutant:landed', { zombie: z, kind: z.move?.kind ?? z.lastMove });
@@ -813,6 +818,7 @@ export class EnemyManager {
     }
     // Session 17: a helmet takes the hit with it (worn down, or punched off by the hunting rifle).
     if (wearHelmet(zombie, amount, part)) this.bus.emit('enemy:helmetOff', { x: at.x, y: at.y, z: at.z, zombie });
+    if (part === 'body' && zombie.prickles) snapPrickles(zombie, this.mutantCfg.prickles.snap, amount, at);
     const killed = zombie.hit(amount, weapon.stagger ?? 0, weapon.knockback ?? 0, from);
     this.bus.emit('enemy:hit', { x: at.x, y: at.y, z: at.z, part, killed, zombie });
     if (killed) this.bus.emit('enemy:killed', { zombie });

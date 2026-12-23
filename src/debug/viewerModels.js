@@ -83,6 +83,7 @@ export const VIEWER_MODELS = [
       { id: 'charge', name: 'Charge' },
       { id: 'idle', name: 'Stand' },
       { id: 'attack', name: 'Attack (wind-up and slam)' },
+      { id: 'throw', name: 'Bristling, then throwing its prickles' },
       { id: 'hit', name: 'Hit (flash)' },
       { id: 'stagger', name: 'Stagger' },
       { id: 'rise', name: 'Rise from the ground' },
@@ -504,11 +505,12 @@ function mutantModel(ctx) {
   const vc = ctx.cfg.modelViewer;
   const renderer = new MutantRenderer(mc, zc);
   renderer.init(ctx.scene);
-  const z = { active: true, kind: 'mutant', tier: 'active', state: 'walk', x: 0, y: 0, z: 0, facing: 0, walked: 0, charging: false, struck: false, timer: 0, attackWindup: mc.attackWindup, sink: 0, height: mc.height, flash: 0 };
+  const z = { active: true, kind: 'mutant', tier: 'active', state: 'walk', x: 0, y: 0, z: 0, facing: 0, walked: 0, charging: false, struck: false, timer: 0, attackWindup: mc.attackWindup, sink: 0, height: mc.height, flash: 0, life: 1, prickles: { grown: 1, snapped: 0, hitAt: null } };
   return {
-    objects: renderer.meshes,
+    objects: [...renderer.meshes, renderer.prickles.mesh],
     update(dt, s) {
-      Object.assign(z, { x: s.x, y: s.y, z: s.z, facing: s.facing, sink: 0, flash: 0, charging: false, struck: false, timer: 0 });
+      Object.assign(z, { x: s.x, y: s.y, z: s.z, facing: s.facing, sink: 0, flash: 0, charging: false, struck: false, timer: 0, move: null });
+      z.prickles.grown = 1;
       const t = s.poseTime;
       switch (s.pose) {
         case 'walk':
@@ -522,6 +524,15 @@ function mutantModel(ctx) {
           z.timer = loopTime(t, mc.attackWindup + mc.attackRecover);
           z.struck = z.timer >= mc.attackWindup;
           break;
+        case 'throw': {
+          const th = mc.moves.throw;
+          const at = loopTime(t, th.windup + th.follow + th.recover + vc.holdSeconds);
+          const phase = at < th.windup ? 'windup' : at < th.windup + th.follow ? 'strike' : 'recover';
+          z.state = 'move';
+          z.move = { kind: 'throw', phase, t: at - (phase === 'windup' ? 0 : phase === 'strike' ? th.windup : th.windup + th.follow), windup: th.windup };
+          z.prickles.grown = phase === 'windup' ? 1 : 0;
+          break;
+        }
         case 'hit':
           z.state = 'idle';
           z.flash = Math.max(0, zc.hitFlashSeconds - loopTime(t, vc.hitLoopSeconds));

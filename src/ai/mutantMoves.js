@@ -6,6 +6,8 @@
 //  - backhand (the gas station's cutscene too): a wild, wide sweep that throws Tom aside;
 //  - spin: wound up, it spins twice, travelling at him, and can hit twice; then it stands dizzy for a moment,
 //    its back (the weak spot) open: the answer to it;
+//  - throw (Dec 23, the prickle zombie: ai/prickles.js): from range it stops and hunches, every prickle standing up and
+//    rattling, then whips its arm round and throws a fan of them at where he is;
 //  - leap: from range it crouches, then leaps to where Tom will be and lands with a blast.
 // It aims where Tom is going (his velocity, x lead, over the time to the hit), keeps turning until just
 // before each blow, chains one attack into another, and leaps at a man who stands still. Every blow has a
@@ -15,6 +17,8 @@
 // z.move: { kind, phase ('windup' | 'strike' | 'spin' | 'air' | 'recover' | 'dizzy'), t (in the phase),
 // windup (s), ... }. On the frame a blow lands near something that could go up (a car, a pump), z.impact is
 // set to { x, z, r, kind } (kind: the move, or 'charge'); EnemyManager reports it ('mutant:impact').
+
+import { canThrow, throwPrickles } from './prickles.js';
 
 export const CLOSE_MOVES = ['slam', 'backhand', 'spin'];
 
@@ -77,6 +81,12 @@ export function maybeStartMove(z, m, player, dt) {
   if (z.lastD !== undefined && z.lastD - d < 0.4 * dt) z.stuckT = (z.stuckT ?? 0) + dt;
   else z.stuckT = 0;
   z.lastD = d;
+  const th = m.throw;
+  if (th && z.thinkT <= 0 && d >= th.min && d <= th.max && !player.aloft && canThrow(z) && moveRand(z) < th.chance) {
+    z.thinkT = m.think;
+    startMove(z, m, 'throw', player);
+    return true;
+  }
   const lp = m.leap;
   if (z.leapCool <= 0 && z.stuckT > (m.stuckSeconds ?? 0.8) && d <= lp.max) {
     z.stuckT = 0;
@@ -147,7 +157,7 @@ export function updateMove(z, m, player, dt, onStrike) {
       // Turning on him (where he'll be at the blow) until just before it.
       const left = Math.max(0, mv.windup - mv.t);
       const ahead = left + (mv.kind === 'leap' ? spec.airSeconds : 0.1);
-      const aim = predict(player, ahead, m.lead);
+      const aim = predict(player, ahead, spec.lead ?? m.lead); // (the throw: at where he is, not where he's going)
       if (left > m.lockBefore) {
         turnTo(z, aim.x - z.x, aim.z - z.z, m.turnRate, dt);
         mv.aimX = aim.x;
@@ -237,6 +247,12 @@ function begin(z, m, mv, spec, player, onStrike) {
     setPhase(mv, 'spin');
     return;
   }
+  if (mv.kind === 'throw') {
+    throwPrickles(z, spec, { x: mv.aimX, z: mv.aimZ });
+    z.struck = true;
+    setPhase(mv, 'strike');
+    return;
+  }
   if (mv.kind === 'leap') {
     // To where he'll be, no further than it can leap, stopping short of landing on him.
     const dx = mv.aimX - z.x;
@@ -290,6 +306,7 @@ function pushFrom(x, zz, player, speed) {
 // After a blow: chain another (a chance, up to chainMax), or recover.
 function afterBlow(z, m, mv, spec, player) {
   if (mv.kind === 'spin') return;
+  if (mv.kind === 'throw') return setPhase(mv, 'recover');
   if (z.chainCount + 1 < m.chainMax && moveRand(z) < m.chain) {
     z.chainCount++;
     setPhase(mv, 'chain');

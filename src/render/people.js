@@ -13,6 +13,7 @@ import * as THREE from 'three';
 
 export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3'];
 export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
+export const LATER = () => [...PILE_FILES, 'prickle']; // fetched while he plays: the Pile's, and the prickle zombie (render/MutantRenderer.js)
 export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
 
 const HEIGHT = 1.7; // metres, as sculpted

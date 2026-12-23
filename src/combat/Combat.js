@@ -21,6 +21,7 @@ import { ScopeOverlay } from '../ui/ScopeOverlay.js';
 import { EnemyManager } from '../ai/EnemyManager.js';
 import { ZombieRenderer } from '../render/ZombieRenderer.js';
 import { MutantRenderer } from '../render/MutantRenderer.js';
+import { FlyingPrickles } from './FlyingPrickles.js';
 import { CombatFx } from '../render/CombatFx.js';
 import { PickupRenderer } from '../render/PickupRenderer.js';
 import { Pickups } from '../world/Pickups.js';
@@ -62,6 +63,18 @@ export class Combat {
     this.zombieRenderer.init(scene, c.zombies.lod.renderCap);
     this.mutantRenderer = new MutantRenderer(c.mutant, c.zombies);
     this.mutantRenderer.init(scene);
+    // Dec 23: the prickle zombie's prickles, thrown or shot off it.
+    this.tomNow = { x: 0, y: 0, z: 0, eyeY: 0, up: false };
+    this.prickles = new FlyingPrickles({ ...c.mutant.prickles, throw: c.mutant.moves.throw }, {
+      colliders, ground,
+      tom: () => {
+        const p = this.player;
+        return Object.assign(this.tomNow, { x: p.position.x, y: p.position.y, z: p.position.z, eyeY: p.camera.position.y, up: this.alive && !this.inside });
+      },
+      onHit: (damage, from) => this.hurtPlayer(damage * (this.player.riding?.strikeScale?.() ?? 1), 0.8, from),
+      onStick: (p) => this.sfx.play('prickleStick', p),
+    });
+    this.prickQuiet = 0;
 
     this.weapons = new Weapons(c.weapons, c.aiming, c.aimAssist, c.player, this.rng.fork('weapons'), this.bus);
     this.weapons.init(player, this.enemies, colliders, ground);
@@ -160,15 +173,21 @@ export class Combat {
       // Nov 16: the mutant's moves: a roar before it leaps, the air as it spins, the ground jumping as it lands.
       bus.on('mutant:move', ({ zombie, kind }) => {
         if (kind === 'leap') this.sfx.play('mutantGroan', zombie);
+        else if (kind === 'throw') this.sfx.play('prickleRattle', zombie, { seconds: zombie.move?.windup });
         else if (kind === 'spin') this.sfx.play('mutantWhirl', zombie);
         else this.sfx.play('mutantWindup', zombie, { seconds: zombie.move?.windup }); // Dec 22: its slam and its backhand
+      }),
+      bus.on('mutant:throw', (volley) => {
+        this.prickles.throw(volley.zombie, volley);
+        this.sfx.play('prickleThrow', volley.zombie);
       }),
       bus.on('mutant:landed', ({ zombie }) => {
         this.sfx.play('mutantSlam', zombie);
         const d = Math.hypot(zombie.x - this.player.position.x, zombie.z - this.player.position.z);
         if (d < 22) this.player.shake(2.2 * (1 - d / 22));
       }),
-      bus.on('enemy:hit', ({ x, y, z, part, killed }) => {
+      bus.on('enemy:hit', ({ x, y, z, part, killed, zombie }) => {
+        if (part === 'body' && zombie?.prickles) this.sfx.play('prickleSnap', { x, z }); // Dec 23
         const critical = part === 'head' || part === 'weak';
         // Session 17: a helmet rings (no blood off it).
         if (part === 'helmet') this.sfx.play('helmetPing', { x, z });
@@ -192,7 +211,13 @@ export class Combat {
       }),
       bus.on('enemy:charge', ({ zombie }) => this.sfx.play('charge', zombie)),
       bus.on('enemy:helmetOff', ({ x, z }) => this.sfx.play('helmetOff', { x, z })), // Session 17
-      bus.on('weapon:hit', ({ killed, part, melee, id, x, z, first }) => {
+      bus.on('weapon:hit', ({ killed, part, melee, id, x, z, first, target }) => {
+        // Dec 23: hit it by hand from the front, and its prickles go into him. Its sore back's bare.
+        const touch = this.cfg.mutant.prickles.touch;
+        if (melee && target?.prickles && part === 'body' && this.prickQuiet <= 0) {
+          this.prickQuiet = touch.gap;
+          this.hurtPlayer(touch.damage, touch.shake, target);
+        }
         this.hud.hitMarker(killed, part === 'head' || part === 'weak', part === 'helmet' || part === 'shield');
         // Session 27: the maul's own crunch (once per swing, however many it cleaves through).
         if (melee && id === 'spikeMaul') {
@@ -378,6 +403,7 @@ export class Combat {
     this.inventory.init();
     this.weapons.reset();
     this.enemies.clear();
+    this.prickles.clear();
     this.pickups.clear();
     this.fx.clear();
     this.groanTimers.clear();
@@ -472,6 +498,8 @@ export class Combat {
     this.wasLocked = locked;
     if (playing) {
       this.swingQuiet = Math.max(0, this.swingQuiet - dt);
+      this.prickQuiet = Math.max(0, this.prickQuiet - dt);
+      this.prickles.update(dt);
       if (this.alive && !locked) {
         this.weapons.update(dt, input, player.camera);
         this.flares.update(dt, input, true);
@@ -487,7 +515,7 @@ export class Combat {
       this.updateGroans(dt);
     }
     this.zombieRenderer.update(this.enemies.pool, player.position, this.drawDistance + this.cfg.zombies.lod.drawMargin, this.enemies.showTiers);
-    this.mutantRenderer.update(this.enemies.pool, dt);
+    this.mutantRenderer.update(this.enemies.pool, dt, this.prickles);
     this.pickupRenderer.update(dt, this.pickups.pool);
     this.viewModel.update(dt, this.weapons, player);
     this.scope.update(this.alive ? this.weapons.scoped : 0, !!this.weapons.weapon.thermal);

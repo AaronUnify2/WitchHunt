@@ -3,6 +3,13 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The prickle zombie (the mutant; Dec 23)
+
+**docs/PRICKLE_PLAN.md**, "As built". His picks: all A. On the branch; main waits for his yes. Next: the aliens' models (he asked for them after this).
+- The body: `tools/people/prickle.py`. The prickles: `ai/prickles.js` (what they do), `combat/FlyingPrickles.js` (off it), `render/prickles.js` (drawn). Numbers: `config.mutant.prickles`, `.moves.throw`, `.headAt`.
+- `z.noThrow`: set it for one somewhere with no way out of the fan (the gas station does).
+- The Hollow is `kind: 'mutant'` too but has no `moves`, so no prickles.
+
 ## The Pile, rebuilt to his concept art (Dec 22)
 
 **docs/PILE_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 22); his playtest notes are next (PLAYTEST round 141). Dale and Linda stay as they are for now (his call: the Pile instead).

@@ -23,6 +23,7 @@ The game only loads them (`src/render/people.js`); nothing here runs in it. With
 - `agents.py`: the three Men in Black. There's no art of them: their faces are mixed from the family's and reshaped (`head.Blend`, `man`).
 - `townsfolk.py`: the six small people on the Pile (`pile1`..`pile6`, about 2,500 triangles each); their tops are painted pale and dyed in the game.
 - `pileheap.py`: the Pile's heap, its wound, its eyes' sockets and the thirty places its people go. Its `EYES` must match `config.pile.seams.at`. `SIZE=1024` makes it quicker.
+- `prickle.py`: the prickle zombie, on the mutant's skeleton (`JOINTS` must match `src/render/mutantModel.js`). It writes where each prickle grows, its sore and its eyes; the prickles themselves are drawn by the game.
 - `faces.json`: 478 points on each face in `docs/concept-art/<id>-2.jpg` (measured once with MediaPipe's face mesh).
 
 ## A new person

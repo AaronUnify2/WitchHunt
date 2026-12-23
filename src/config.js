@@ -2301,6 +2301,9 @@ export const config = {
     height: 2.5,
     headBottom: 2.02,
     headRadius: 0.26,
+    // Dec 23: it stoops, so its head's out in front of its shoulders, and lower (combat/hitscan.js): metres ahead of its
+    // middle, from its chin to its crown; and where the hump of its back tops out.
+    headAt: { ahead: 0.6, bottom: 1.7, top: 2.32, hump: 2.14 },
     speedMin: 0.36, // fixed range (multiples of the player's sprint), whatever the level
     speedMax: 0.48,
     attackReach: 1.9,
@@ -2346,7 +2349,32 @@ export const config = {
       backhand: { weight: 3.5, windup: 0.45, lunge: 5, reach: 2.6, arc: 150, damage: 18, push: 10, hop: 3.2, shake: 2.2, follow: 0.2, recover: 0.7 },
       spin: { weight: 3, windup: 0.6, seconds: 1.3, turns: 2, travel: 4.5, reach: 2.5, hits: 2, damage: 14, push: 6, hop: 2, shake: 2, dizzy: 1.3, recover: 0.5 },
       stuckSeconds: 0.8, // walking at him and getting no closer (in the way of something) this long: it leaps
+      // Dec 23: its prickles, thrown (ai/prickles.js). From min to max metres; a chance every `think` seconds, once they've
+      // grown (regrow seconds). lead 0: at where he is. count in the fan, apart (degrees) each from the next; never fewer
+      // than `fewest`, one less for every lostPer shot off it. speed m/s, slow enough to see and step out of.
+      throw: { min: 5.5, max: 17, chance: 0.55, windup: 0.95, lead: 0, follow: 0.3, recover: 1.0, regrow: 11, count: 7, fewest: 3, lostPer: 6, apartDegrees: 4.6, speed: 16, gravity: 4, radius: 0.36, damage: 11, baseDamage: 24, airSeconds: 3 },
       leap: { min: 4.5, max: 14, short: 1.6, chance: 0.35, cooldown: 3.5, windup: 0.55, airSeconds: 0.7, height: 2.6, radius: 3.2, damage: 26, push: 8, hop: 4, shake: 3, recover: 1.0 },
+    },
+    // Dec 23 (Aaron's son calls it "the prickle zombie"; "lean into the prickle side of things"; docs/PRICKLE_PLAN.md):
+    // its prickles (ai/prickles.js, combat/FlyingPrickles.js, render/prickles.js).
+    prickles: {
+      // Where it's shot they snap off: one for every damagePer, up to most. (moves.throw.lostPer of those is one fewer thrown.)
+      snap: { damagePer: 22, most: 40 },
+      // Hit it by hand from the front and they prick him: no oftener than every gap seconds.
+      touch: { damage: 4, gap: 0.4, shake: 0.5 },
+      pool: 90, // most off it at once: flying, stuck in things, lying about
+      stuckSeconds: 16,
+      chipSeconds: 7,
+      look: {
+        colour: 0xb9a57c, root: 0x4a2418, // ivory, raw at the root (x albedo)
+        albedo: 0.8,
+        lie: 0.5, // how far they lie back along it when it's calm (0: stood out)
+        long: 1.35, thick: 1.25, // how much bigger than the picture's (they've to be seen across a clearing)
+        stand: 1.8, // how much longer they look stood right up
+        rattle: 0.16, // radians they shake by, rattling
+        calm: 0.1, chasing: 0.45, fighting: 0.7, // how far they stand (0..1): idle, after him, mid-blow (throwing: 1)
+        stub: 0.2, // what's left of one that's snapped off
+      },
     },
     // Aaron (M4 test, "a bit of a bullet sponge"): health stays, but aim pays.
     headshotMultiplier: 4, // its own (other zombies use weapons.headshotMultiplier)
@@ -2354,8 +2382,8 @@ export const config = {
     // so only shots from behind reach it; a shovel swing from behind lands on it too.
     weakSpot: {
       multiplier: 8,
-      back: 0.44, // metres behind its centre
-      height: 1.85, // above its feet
+      back: 0.42, // metres behind its centre
+      height: 1.98, // above its feet (Dec 23: 1.85 before it stooped)
       radius: 0.24, // hit sphere (a little bigger than the drawn spot)
       meleeBehindDegrees: 50, // a swing from within this much of straight behind
       color: 0xff2412,
@@ -2366,7 +2394,10 @@ export const config = {
     // poses it). Dark albedos, as the zombies' (the torch blows out light ones).
     look: {
       modelHeight: 2.46, // the model as built (stretched to height)
-      albedo: 0.34, // its colours x this (as config.zombies.albedoScale: the torch blows out anything light)
+      albedo: 0.34, // the old model's colours x this (as config.zombies.albedoScale: the torch blows out anything light)
+      sculpted: [0.46, 0.5, 0.47], // Dec 23: the sculpted one's (its torchlight's held down: render/torchSoft.js)
+      stoop: 0.24, // radians it leans over, standing and walking (the old one stands straight)
+      eyesLit: 0xb8b4a0, // its eyes: blank, pale, lit from inside
       skin: 0x4c5442, // Nov 26 (the art again): grey-green, a shade darker so the torch doesn't blow it out white (Nov 25: 0x646a58; before: 0x4a5040)
       skinDark: 0x30362a,
       raw: 0x561a16, // raw patches and tumours (redder, wetter: the concept art)
@@ -3403,11 +3434,11 @@ export const config = {
     recipeGain: {
       stepDirt: 1, stepGrass: 1, stepWood: 0.5, stepRoad: 0.5, // (Aaron, playing: in the cabin and on the road, half)
       land: 1, winded: 1, heartbeat: 1,
-      zombieWonder: 1, zombieSwing: 1, mutantWindup: 1, pileWindup: 1, pileHit: 1, shovelClank: 1,
+      zombieWonder: 1, zombieSwing: 1, mutantWindup: 1, prickleRattle: 1, prickleThrow: 1, prickleStick: 1, prickleSnap: 1, pileWindup: 1, pileHit: 1, shovelClank: 1,
       uiMove: 1, uiPick: 1, uiBack: 1, denied: 1,
     },
     // Dec 22: sounds a crowd would run together: at least this many seconds between them.
-    minGap: { zombieWonder: 1.6, zombieSwing: 0.3, mutantWindup: 0.2, pileHit: 0.06, uiMove: 0.05, shieldKnock: 0.05 },
+    minGap: { zombieWonder: 1.6, zombieSwing: 0.3, mutantWindup: 0.2, prickleSnap: 0.05, prickleStick: 0.03, pileHit: 0.06, uiMove: 0.05, shieldKnock: 0.05 },
     // Dec 22 (A1): far sounds sound far. How high a sound's top end reaches (Hz): near by, at the end of its range,
     // through a building's walls, and down into an interior; behind: how much less from right behind him (0..1).
     distance: {
