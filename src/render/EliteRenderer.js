@@ -8,6 +8,8 @@
 import * as THREE from 'three';
 import { PosedFigure } from './PosedFigure.js';
 import { eliteSpec, elitePose, MUZZLE } from './eliteModel.js';
+import { buildPerson, hasPerson } from './people.js';
+import { greyMaterial } from './greyBody.js';
 
 const GLOWS = 220;
 const MOTES = 130; // of the light that leaves it
@@ -67,6 +69,15 @@ const SOFT = {
     }`,
 };
 
+// Dec 23: the one sculpted ahead of time (tools/people/elite.py) put on `figure`, once its file's here; till then the
+// kit's stands in. Returns where its muzzle is, from its wrist (metres), or null.
+export function wearElite(figure, ec) {
+  if (!hasPerson('elite')) return null;
+  const body = buildPerson('elite', { height: ec.height });
+  figure.wear(body, greyMaterial(body, { top: 0.4, glow: figure.uniforms.uGlow, albedo: ec.albedo }));
+  return new THREE.Vector3(...body.header.muzzle).multiplyScalar(ec.height / 1.7).sub(body.joints.wristR.p);
+}
+
 export class EliteRenderer {
   // ec: config.mothership.elite; color: config.alienShield.color.
   constructor(ec, color) {
@@ -83,6 +94,7 @@ export class EliteRenderer {
     this.body = new PosedFigure({ spec: eliteSpec(ec), pose: elitePose, albedo: ec.albedo, poseRate: 14, hitFlash: [1.8, 1.5, 1.4], hitFlashSeconds: 0.15 });
     this.body.init(this.group);
     this.k = ec.height / 1.7;
+    this.off = wearElite(this.body, ec); // its muzzle, once it's the sculpted one
     const light = (color, opacity, more = {}) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, ...more });
     // The shield.
     this.orb = new THREE.Group();
@@ -184,6 +196,7 @@ export class EliteRenderer {
   // mind: the fight (EliteMind); look: its body (state, timer...); camera: Tom's.
   update(mind, look, dt, camera) {
     this.time += dt;
+    this.off ??= wearElite(this.body, this.ec);
     this.flash = Math.max(0, this.flash - dt * 4);
     const wind = mind.state === 'wind';
     look.wind = mind.windFor;
@@ -285,6 +298,7 @@ export class EliteRenderer {
   muzzle() {
     const hand = this.body.bones.wristR;
     hand.updateWorldMatrix(true, false);
+    if (this.off) return this.hand.copy(this.off).applyMatrix4(hand.matrixWorld).sub(this.group.position);
     return this.hand.set(0, -0.035 * this.k, MUZZLE * this.k).applyMatrix4(hand.matrixWorld).sub(this.group.position);
   }
 

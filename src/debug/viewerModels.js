@@ -30,6 +30,8 @@ import { BeetleRenderer } from '../render/BeetleRenderer.js';
 import { MothmanRenderer, FLYING } from '../render/MothmanRenderer.js';
 import { MothRenderer } from '../render/MothRenderer.js';
 import { PosedFigure } from '../render/PosedFigure.js';
+import { eliteSpec, elitePose } from '../render/eliteModel.js';
+import { wearElite } from '../render/EliteRenderer.js';
 import { bigfootSpec, bigfootPose, buildCocoon } from '../render/bigfootModel.js';
 import { miloSpec, miloPose, MILO_LOOKS } from '../render/miloModel.js';
 import { ANIMALS, BARN_ANIMALS } from '../render/barnAnimals.js';
@@ -133,7 +135,7 @@ export const VIEWER_MODELS = [
   {
     id: 'grey',
     name: 'Grey alien',
-    note: 'The crashed plane\'s survivor and every Martian\'s body (Session 13). Y: the cowboy drift. One draw call. Faint and cold in the heat scope.',
+    note: 'The crashed plane\'s survivor and every Martian\'s body, made again on Dec 23 to Aaron\'s concept art. Y: what they wear (the last is the Car Armory\'s Sheriff). One draw call. Faint and cold in the heat scope.',
     height: (cfg) => cfg.aliens.grey.height,
     variants: () => KIT_STAGES.map((k) => k.name), // the cowboy drift
     poses: [
@@ -149,6 +151,31 @@ export const VIEWER_MODELS = [
       { id: 'corpse', name: 'Corpse' },
     ],
     create: greyModel,
+  },
+  {
+    id: 'elite',
+    name: 'The Marshal (the armoured elite)',
+    note: 'The mothership\'s last guard, made again on Dec 23. Y: its shield up (the seams lit) or down (dark). One draw call.',
+    height: (cfg) => cfg.mothership.elite.height,
+    variants: () => ['Shield up', 'Shield down'],
+    poses: [
+      { id: 'idle', name: 'Stand' },
+      { id: 'go', name: 'Running' },
+      { id: 'crouch', name: 'Down behind something' },
+      { id: 'aim', name: 'Aiming the carbine' },
+      { id: 'burst', name: 'The burst' },
+      { id: 'wind', name: 'Winding up to flit' },
+      { id: 'flit', name: 'Flit' },
+      { id: 'open', name: 'Skidding out of it, open' },
+      { id: 'stagger', name: 'Staggered' },
+      { id: 'drop', name: 'Dropping in' },
+      { id: 'land', name: 'Landed' },
+      { id: 'rise', name: 'Rising' },
+      { id: 'dying', name: 'Dying on its feet' },
+      { id: 'fall', name: 'Falling' },
+      { id: 'corpse', name: 'Corpse' },
+    ],
+    create: eliteModel,
   },
   {
     id: 'beetle',
@@ -736,6 +763,31 @@ function greyModel(ctx) {
     },
     setThermal: (on, t) => renderer.setThermal(on, t),
     dispose: () => renderer.dispose(),
+  };
+}
+
+// ---- the elite: the shared posed figure, in its sculpted body ----------------------------------------
+
+function eliteModel(ctx) {
+  const ec = ctx.cfg.mothership.elite;
+  const vc = ctx.cfg.modelViewer;
+  const figure = new PosedFigure({ spec: eliteSpec(ec), pose: elitePose, albedo: ec.albedo, poseRate: 14 });
+  figure.init(ctx.scene);
+  const m = { active: true, x: 0, y: 0, z: 0, facing: 0, state: 'idle', timer: 0, walked: 0, kick: 0, wind: ec.run.wind };
+  let worn = null;
+  return {
+    objects: [figure.mesh],
+    update(dt, s) {
+      worn ??= wearElite(figure, ec);
+      figure.uniforms.uGlow.value = s.variant ? 0.1 : 1.2;
+      Object.assign(m, { x: s.x, y: s.y, z: s.z, facing: s.facing, state: s.pose, timer: s.poseTime, kick: 0 });
+      if (s.pose === 'go') m.walked += dt * ec.speed;
+      if (s.pose === 'burst') m.kick = Math.max(0, 1 - loopTime(s.poseTime, 0.4) * 7);
+      if (['wind', 'open', 'stagger', 'rise', 'dying', 'fall'].includes(s.pose)) m.timer = loopTime(s.poseTime, 2 + vc.holdSeconds);
+      figure.update(m, dt);
+    },
+    setThermal: (on, t) => figure.setThermal(on, t),
+    dispose: () => figure.dispose(),
   };
 }
 

@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The prickle zombie (the mutant; Dec 23)
 
-**docs/PRICKLE_PLAN.md**, "As built". His picks: all A. On the branch; main waits for his yes. Next: the aliens' models (he asked for them after this).
+**docs/PRICKLE_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 23); his playtest notes are next (PLAYTEST round 143). Next: the aliens' models (he asked for them after this).
 - The body: `tools/people/prickle.py`. The prickles: `ai/prickles.js` (what they do), `combat/FlyingPrickles.js` (off it), `render/prickles.js` (drawn). Numbers: `config.mutant.prickles`, `.moves.throw`, `.headAt`.
 - `z.noThrow`: set it for one somewhere with no way out of the fan (the gas station does).
 - The Hollow is `kind: 'mutant'` too but has no `moves`, so no prickles.

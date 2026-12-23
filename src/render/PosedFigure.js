@@ -99,6 +99,21 @@ export class PosedFigure {
     };
   }
 
+  // A body made ahead of time (render/people.js buildPerson; on this one's own skeleton) in place of the kit's, in its own
+  // material. The pose function sees it as h.sculpted.
+  wear({ geometry, inverses }, material) {
+    material.color.copy(this.material.color);
+    material.emissive.copy(this.material.emissive);
+    this.material.dispose();
+    if (!this.like) this.geometry.dispose();
+    this.like = this; // (what it wears is shared: not ours to throw away)
+    this.geometry = this.mesh.geometry = geometry;
+    this.material = this.mesh.material = material;
+    this.mesh.skeleton.dispose();
+    this.mesh.bind(new THREE.Skeleton(this.list, inverses.map((m) => m.clone())), new THREE.Matrix4());
+    this.helpers.sculpted = true;
+  }
+
   // snap: jump straight to the pose (no blend).
   update(m, dt = 0, snap = false) {
     this.time += dt;

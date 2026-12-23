@@ -1,6 +1,7 @@
-// Grey aliens (Session 13; DESIGN.md "Aliens"): the model (render/
-// alienModel.js), one skinned mesh and one draw call each, all sharing one
-// body. Ready for the aliens' AI (M10: the crashed plane; M11: the ship),
+// Grey aliens (Session 13; DESIGN.md "Aliens"). Dec 23 (Aaron: "the aliens are also a little bit off"): sculpted ahead of
+// time to his concept art (render/greyBody.js, tools/people/grey.py), one skinned mesh and one draw call each, all
+// sharing one file; till that's come (or without it, in the tests) the old model stands in (render/alienModel.js, on the
+// same skeleton). Ready for the aliens' AI (M10: the crashed plane; M11: the ship),
 // which hands update() its aliens: { active, x, y, z, facing, state,
 // timer, walked, flash, stage (its cowboy kit: an index into KIT_STAGES) }.
 //
@@ -23,6 +24,7 @@ import * as THREE from 'three';
 import { buildFigure, buildBones } from './figureKit.js';
 import { alienSpec, ALIEN_JOINTS, KIT_STAGES } from './alienModel.js';
 import { softTorch } from './torchSoft.js';
+import { blink, blinkAt, greyBody, greyMaterial, hasGrey, holds, HOLDS, oneOf } from './greyBody.js';
 
 const NAMES = ALIEN_JOINTS.map(([name]) => name);
 const B = Object.fromEntries(NAMES.map((n, i) => [n, i]));
@@ -42,6 +44,7 @@ export class AlienRenderer {
     this.bodies = new Map();
     const { geometry, joints } = this.bodyOf(0);
     this.geometry = geometry;
+    this.sculpted = false;
     this.joints = joints;
     this.time = 0;
     this.base = new THREE.Color().setScalar(this.cfg.albedo);
@@ -50,6 +53,33 @@ export class AlienRenderer {
     this.pool = Array.from({ length: poolSize }, () => this.makeOne(scene));
     this.meshes = this.pool.map((o) => o.mesh);
     this.tmp = new Float32Array(POSE_SIZE);
+    if (hasGrey()) this.sculpt();
+  }
+
+  // The sculpted greys' file is here: every one drawn changes over, on the bones it has.
+  sculpt() {
+    const body = greyBody('plain', this.cfg.height);
+    this.sculpted = true;
+    for (const o of this.pool) {
+      const old = o.material;
+      o.material = greyMaterial(body, { albedo: this.cfg.albedo });
+      o.material.color.copy(old.color);
+      o.material.emissive.copy(old.emissive);
+      o.mesh.material = o.material;
+      o.mesh.geometry = body.geometry;
+      o.mesh.skeleton.dispose();
+      o.mesh.bind(new THREE.Skeleton(o.list, body.inverses.map((m) => m.clone())), new THREE.Matrix4());
+      o.posed = null;
+      old.dispose();
+    }
+    for (const b of this.bodies.values()) b.geometry.dispose();
+    this.bodies.clear();
+  }
+
+  // What this one's in: its kit stage's outfit (one at a console or on a sofa has its hands free of its pistol).
+  outfitOf(a) {
+    const id = KIT_STAGES[Math.max(0, Math.min(KIT_STAGES.length - 1, (a.stage ?? 0) | 0))].id;
+    return id === 'crew' && (a.state === 'work' || a.state === 'sit') ? 'crewOff' : id;
   }
 
   bodyOf(stage) {
@@ -164,6 +194,7 @@ export class AlienRenderer {
 
   update(aliens, dt = 0) {
     this.out = aliens;
+    if (!this.sculpted && hasGrey()) this.sculpt();
     this.time += dt;
     this.frame = (this.frame ?? 0) + 1;
     let n = 0;
@@ -171,13 +202,15 @@ export class AlienRenderer {
       if (!a.active || n >= this.pool.length) continue;
       const slot = n;
       const one = this.pool[n++];
-      const body = this.bodyOf(a.stage ?? 0).geometry;
+      const outfit = this.sculpted ? this.outfitOf(a) : null;
+      const body = outfit ? greyBody(outfit, this.cfg.height).geometry : this.bodyOf(a.stage ?? 0).geometry;
       if (one.mesh.geometry !== body) one.mesh.geometry = body;
       // Nov 26: one marked far (the mothership's, across the shaft) gets its pose every fourth frame, a quarter the work.
       const fresh = !a.far || !a.alienPose || one.posed !== a || (this.frame + slot) % 4 === 0;
       if (fresh) {
         const t = this.tmp;
         t.fill(0);
+        this.held = outfit ? holds(outfit) : null;
         this.targetPose(a, t);
         if (!a.alienPose) a.alienPose = Float32Array.from(t);
         const cur = a.alienPose;
@@ -185,12 +218,14 @@ export class AlienRenderer {
         for (let i = 0; i < POSE_SIZE; i++) cur[i] += (t[i] - cur[i]) * k;
         one.list.forEach((b, i) => b.rotation.set(cur[i * 3], cur[i * 3 + 1], cur[i * 3 + 2]));
         one.root.position.y = cur[ROOT_Y];
+        if (one.posed !== a) this.become(one, a);
         one.posed = a;
       }
       one.mesh.position.set(a.x, a.y, a.z);
       one.mesh.rotation.set(0, a.facing, 0);
       const f = a.flash > 0 ? Math.min(1, a.flash / this.cfg.hitFlashSeconds) : 0;
-      one.material.color.copy(this.base).lerp(this.flashColour, f);
+      one.material.color.copy(one.tone ?? this.base).lerp(this.flashColour, f);
+      if (this.sculpted) blink(one.material, this.lids(a));
       one.mesh.visible = true;
       this.updateWatch(one, a);
     }
@@ -198,6 +233,30 @@ export class AlienRenderer {
       this.pool[i].mesh.visible = false;
       this.updateWatch(this.pool[i], null);
     }
+  }
+
+  // This one's own skin and head (render/greyBody.js oneOf: by its seed).
+  become(one, a) {
+    if (!this.sculpted) return;
+    const { tint, head } = oneOf(a.seed ?? 0);
+    one.tone = this.base.clone();
+    one.tone.r *= tint[0];
+    one.tone.g *= tint[1];
+    one.tone.b *= tint[2];
+    one.list[B.head].scale.set(...head);
+  }
+
+  // How far shut its eyes are: a slow blink now and then; narrowed along a barrel; screwed shut when it's hit; dead, half.
+  lids(a) {
+    if (a.state === 'corpse') return 0.62;
+    if (a.state === 'dying') return 0.62 * Math.min(1, (a.timer ?? 0) / this.cfg.deathSeconds);
+    if (a.flash > 0 || a.state === 'flinch') return 0.85;
+    return Math.max(blinkAt(this.time, a.seed ?? 0), a.state === 'aim' || a.state === 'fire' ? 0.22 : 0.06);
+  }
+
+  // The sculpted one's arms round what it's holding: one of HOLDS, by name; what that leaves alone stays as it was.
+  hold(set, name) {
+    for (const [bone, r] of Object.entries(HOLDS[name] ?? {})) set(bone, ...r);
   }
 
   // ---- poses (radians; + x swings a hanging limb back, a torso forward) -------------------
@@ -253,7 +312,7 @@ export class AlienRenderer {
         p[ROOT_Y] += leap * 0.35 * h;
         set('shoulderL', -1.6 * leap - 0.3, 0, 0.5 * leap);
         set('shoulderR', -1.2 * leap - 0.2, 0, -0.4 * leap);
-        set('wristR', 1.2 * leap);
+        if (!this.held) set('wristR', 1.2 * leap);
         set('head', -0.3 * leap, 0, 0);
         break;
       }
@@ -270,6 +329,15 @@ export class AlienRenderer {
         set('elbowL', -1.0);
         set('chest', 0.08 - kick * 0.15, 0.15, 0);
         set('head', 0.25 - kick * 0.1, -0.1, 0.12);
+        if (this.held === 'wrench') this.holdGunLow(set);
+        else if (this.held) {
+          const pistol = this.held === 'pistol';
+          this.hold(set, `${this.held}Aim`);
+          set('head', pistol ? 0.02 : 0.12 - kick * 0.1, pistol ? 0.4 : 0.1, pistol ? 0.06 : 0.1); // (looking along it)
+          p[B.chest * 3] -= kick * 0.12;
+          p[B.shoulderR * 3] -= kick * (pistol ? 0.22 : 0.1);
+          p[B.shoulderL * 3] -= kick * (pistol ? 0.22 : 0.05);
+        }
         break;
       }
       // Nov 26 (the mothership's crew): at a console, working with both hands, head down over it.
@@ -304,6 +372,8 @@ export class AlienRenderer {
         set('shoulderR', -0.45, 0, -0.1);
         set('elbowR', -1.1);
         set('wristR', 1.2);
+        if (this.held === 'shotgun') this.hold(set, 'shotgunSit');
+        else if (this.sculpted) set('wristR', 0); // (its hands in its lap)
         p[ROOT_Y] = -0.4 * h;
         break;
       }
@@ -365,6 +435,13 @@ export class AlienRenderer {
 
   // The shotgun held low in its right hand, the barrel ahead.
   holdGunLow(set, slack = 0) {
+    if (this.held) {
+      const { shoulderR, elbowR, wristR } = HOLDS[`${this.held}Low`];
+      set('shoulderR', shoulderR[0] + slack, shoulderR[1], shoulderR[2]);
+      set('elbowR', ...elbowR);
+      set('wristR', ...wristR);
+      return;
+    }
     set('shoulderR', -0.25 + slack, 0, -0.08);
     set('elbowR', -0.55);
     set('wristR', 0.8);
@@ -398,6 +475,11 @@ export class AlienRenderer {
     set('shoulderL', -0.4 * a + 0.3 * b, 0, 0.5 * b);
     set('shoulderR', -0.2 * a * (1 - b), 0, -1.0 * b); // the gun arm flung out to its side
     set('wristR', 0.8 * (1 - b) - 1.5 * b); // the gun ends up flat on the ground beside it
+    if (this.held) {
+      // (Its hand turned over, the barrel on out past it along the ground.)
+      set('elbowR', -0.2 * a * (1 - b), 1.35 * b, 0);
+      set('wristR', { pistol: 0.27, shotgun: 1.05, wrench: 1.4 }[this.held] * b);
+    }
     p[ROOT_Y] = -0.38 * a * h * (1 - b) + 0.08 * h * b;
   }
 

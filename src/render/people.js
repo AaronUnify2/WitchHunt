@@ -13,12 +13,13 @@ import * as THREE from 'three';
 
 export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3'];
 export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
-export const LATER = () => [...PILE_FILES, 'prickle']; // fetched while he plays: the Pile's, and the prickle zombie (render/MutantRenderer.js)
+export const LATER = () => ['grey', 'elite', ...PILE_FILES, 'prickle']; // fetched while he plays: the greys (render/greyBody.js) and their elite, the Pile's, and the prickle zombie (render/MutantRenderer.js)
 export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
 
 const HEIGHT = 1.7; // metres, as sculpted
 const loaded = new Map(); // id -> { header, arrays, map }
 const built = new Map(); // id -> the body, shared
+const waiting = new Map(); // id -> what to do when they come
 
 // A file that doesn't come is asked for again, a little later each time: `waits`, in seconds.
 export async function loadPeople(ids = PEOPLE, { base = import.meta.env?.BASE_URL ?? '/', waits = [1, 3, 8, 20, 40] } = {}) {
@@ -46,9 +47,18 @@ export function addPerson(id, person, map = null) {
   }
   loaded.set(id, { ...person, map });
   built.delete(id);
+  waiting.get(id)?.forEach((fn) => fn());
+  waiting.delete(id);
 }
 
 export const hasPerson = (id) => loaded.has(id);
+
+// fn, now if they're here, or once they've come. For what's built once and stands still.
+export function whenPerson(id, fn) {
+  if (loaded.has(id)) return fn();
+  if (!waiting.has(id)) waiting.set(id, []);
+  waiting.get(id).push(fn);
+}
 
 // A .bin: 'WHP1', the header's length, the header (JSON), then positions (u16 x 3, across header.box), normals (i8 x 3),
 // uv (u16 x 2), bones (u8 x 4), their weights (u8 x 4) and the triangles (u16), each padded to four bytes.

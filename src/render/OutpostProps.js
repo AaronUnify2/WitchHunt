@@ -41,10 +41,18 @@ import { css, makeCanvas, toTexture } from './proceduralTextures.js';
 import { buildFigure } from './figureKit.js';
 import { bakeParts, pillowGeometry, weatherFor } from './propKit.js';
 import { alienSpec } from './alienModel.js';
+import { blink, greyMaterial, stillGrey } from './greyBody.js';
+import { whenPerson } from './people.js';
 
 // A container: 6.06 long, 2.44 wide, 2.6 tall, on a deck this high.
 export const CONTAINER = { length: 6.06, width: 2.44, height: 2.6, deck: 1.25 };
 export const CRATE = { w: 1.4, h: 1.1, d: 1.1 };
+
+// How the grey in the resin hangs (rotations by bone): its head down, its arms drawn up, its knees bent.
+const IN_RESIN = {
+  chest: [0.16, 0, 0], neck: [0.2, 0, 0], head: [0.3, 0.12, 0.1], shoulderR: [-0.55, 0.35, -0.1], elbowR: [-1.75, 0, 0], wristR: [0.1, 0, 0], shoulderL: [-0.3, -0.3, 0.12], elbowL: [-1.45, 0, 0], wristL: [0.35, 0, 0],
+  hipR: [-0.45, 0, -0.03], kneeR: [0.75, 0, 0], ankleR: [0.45, 0, 0], hipL: [-0.2, 0, 0.05], kneeL: [0.5, 0, 0], ankleL: [0.5, 0, 0],
+};
 
 export class OutpostProps {
   // cfg: config.outpost.look. data: data/outpost.json. alienCfg: config.aliens.grey (the body in the resin).
@@ -1041,6 +1049,15 @@ export class OutpostProps {
       body.castShadow = true;
       this.group.add(body);
       this.alien = body;
+      // Dec 23: the greys as sculpted, once their file's come: hung in it, curled up, its eyes shut.
+      whenPerson('grey', () => {
+        const still = stillGrey('none', this.alienCfg.height, IN_RESIN);
+        const skin = this.hold(greyMaterial(still, { albedo: 0.55 }));
+        skin.color.setScalar(0.55);
+        blink(skin, 1);
+        body.geometry = this.hold(still.geometry);
+        body.material = skin;
+      });
     }
     const block = new THREE.Mesh(
       this.hold(new THREE.BoxGeometry(1.2, 1.95, 0.9).translate(0, 0.975, 0)),

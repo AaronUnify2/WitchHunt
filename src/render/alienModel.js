@@ -70,6 +70,8 @@ export const KIT_STAGES = [
   { id: 'mechanic', name: 'Mechanic (the mothership)', harness: true, wrench: true },
   // Nov 26 (the concept art's crew at their consoles): a purple suit, the pilot's kind of pistol.
   { id: 'crew', name: 'Crew suit (the mothership)', pistol: true, suit: true },
+  // Dec 23 (his pick): Sheriff, at the Car Armory: the gunslinger, in a white hat and a tin star (render/greyBody.js; this old model has neither).
+  { id: 'sheriff', name: 'Sheriff (white hat, tin star)', shotgun: true, hat: true, bandana: true, belt: true, holsters: 2, vest: true, boots: true, trousers: true },
 ];
 
 // The figure-kit spec. alien: config.aliens.grey; kit: one of KIT_STAGES.

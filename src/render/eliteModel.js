@@ -7,6 +7,9 @@
 // plate, one holster. No hat, no bandana.
 //
 // Built at 1.7 m like every figure-kit spec, scaled to config height. Model space: faces +z, its right hand on -x.
+//
+// Dec 23: this one only stands in till the sculpted one's come (tools/people/elite.py, public/people/elite.*, on the same
+// skeleton; render/EliteRenderer.js puts it on). The poses are both's.
 
 export const ELITE_JOINTS = [
   ['root', null, 0, 0, 0],
@@ -155,8 +158,20 @@ const ease = (k) => {
   return c * c * (3 - 2 * c);
 };
 
+// Sculpted (tools/people/elite.py), its fist's round a real grip: worked out so both hands land on the carbine.
+const LEVELLED = { chest: [0.06, -0.29, 0], shoulderR: [0.08, 1.0, -0.72], elbowR: [-1.97, 0, 0], wristR: [0.6, -0.9, -0.5], shoulderL: [-1.38, 0.22, -0.3], elbowL: [-0.1, 0, 0], wristL: [-0.01, 0.9, -0.1], head: [0.02, 0.26, 0.08] };
+const PORTED = { shoulderR: [0.64, 0.53, -0.92], elbowR: [-1.9, 0, 0], wristR: [0.51, -0.47, 0.21], shoulderL: [-0.53, -0.05, -0.3], elbowL: [-0.66, 0, 0], wristL: [-0.05, 0.9, -0.39] };
+const all = (h, pose) => Object.entries(pose).forEach(([bone, r]) => h.set(bone, ...r));
+
 // The carbine to its shoulder, both hands on it. kick: 0..1.
 function levelled(h, kick = 0) {
+  if (h.sculpted) {
+    all(h, LEVELLED);
+    h.add('chest', -kick * 0.1);
+    h.add('shoulderR', kick * 0.05);
+    h.add('shoulderL', -kick * 0.05);
+    return;
+  }
   h.set('chest', 0.06 - kick * 0.1, -0.1, 0);
   h.set('shoulderR', -0.26 + kick * 0.06, 0.51, 0.14);
   h.set('elbowR', -2.05);
@@ -168,6 +183,7 @@ function levelled(h, kick = 0) {
 
 // Held across it, low.
 function ported(h) {
+  if (h.sculpted) return all(h, PORTED);
   h.set('shoulderR', 0.36, 0.3, -0.15);
   h.set('elbowR', -1.58);
   h.set('wristR', 1.45, 0.45, 0.08);
@@ -189,6 +205,13 @@ function crouched(h, k) {
 
 // m: { state, timer, walked, kick, wind (seconds of it), flash }.
 export function elitePose(h, m, t) {
+  pose(h, m, t);
+  if (h.sculpted && LOOSE.has(m.state)) h.set('wristR', 0.08, 0, 0); // (one-handed: the carbine on along its arm)
+}
+
+const LOOSE = new Set(['drop', 'land', 'wind', 'flit', 'open', 'stagger', 'dying', 'fall', 'corpse']);
+
+function pose(h, m, t) {
   const breath = Math.sin(t * 1.7);
   h.set('chest', 0.015 * breath);
   switch (m.state) {
