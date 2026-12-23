@@ -89,7 +89,7 @@ const wetEyes = ([long, high, low]) => `
       float fold = 1.0 - 0.45 * exp(-pow((vEyeAt.y - lid) / 0.0016, 2.0)) - 0.25 * exp(-pow((vEyeAt.y - mix(up, lid, 0.35)) / 0.0014, 2.0)) * uShut;
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.17, 0.092, 0.07) * fold, over);
       vec3 away = reflect(-normalize(vViewPosition), normal);
-      float glint = pow(max(dot(away, normalize(vec3(-0.35, 0.62, 0.7))), 0.0), 70.0) * 2.2 + pow(max(dot(away, normalize(vec3(0.5, 0.25, 0.8))), 0.0), 14.0) * 0.05;
+      float glint = pow(max(dot(away, normalize(vec3(-0.35, 0.62, 0.7))), 0.0), 150.0) * 2.0 + pow(max(dot(away, normalize(vec3(0.5, 0.25, 0.8))), 0.0), 14.0) * 0.03;
       diffuseColor.rgb += vec3(0.85, 0.95, 1.0) * glint * wet * (1.0 - over);
     }`;
 

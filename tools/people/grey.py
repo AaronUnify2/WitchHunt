@@ -172,7 +172,7 @@ def skin(P, N):
     fold = 0.12 + 0.5 * step(1.36, 1.39, y) * step(1.46, 1.42, y) + 0.4 * bump(y - 1.02, 0.05) * (ax < 0.13) + 0.5 * bump(y - 0.49, 0.03) + 0.16 * bump(y - 1.66, 0.05) * (z > 0.03)
     c = c * relief(P, N, lambda Q: 0.0007 * fbm(Q, 130), 42, 0.0009)[:, None] * (1 + (relief(P, N, lambda Q: 0.0016 * (1 - np.abs(noise(Q * [0.6, 1.7, 0.6] + 0.012 * fbm(Q, 24)[:, None], 62))) ** 4, 45, 0.0011) - 1) * fold)[:, None]
     # What the light would miss, coming straight at it: dark in every hollow, pale and thin over every bone.
-    low = np.clip(2.4 * dip, 0, 1) ** 0.8; c = c * (1 - 0.62 * low)[:, None]; c = mix(c, srgb(0x4b3934), 0.35 * low); c = mix(c, srgb(0xb79f8c), 0.55 * step(0.12, 0.5, bone) * (y > 0.1)); rib = np.cos((y + 0.42 * ax - 0.12 * np.abs(z)) * 2 * np.pi / 0.031) * step(0.018, 0.045, ax) * step(1.075, 1.105, y + 0.25 * ax) * step(1.245, 1.2, y) * (ax < 0.13); c = c * (1 + 0.17 * rib)[:, None]
+    low = np.clip(2.4 * dip, 0, 1) ** 0.8; low = low * (1 - 0.8 * step(1.585, 1.62, y) * step(0.085, 0.11, ax)); c =  c * (1 - 0.62 * low)[:, None]; c = mix(c, srgb(0x4b3934), 0.35 * low); c = mix(c, srgb(0xb79f8c), 0.55 * step(0.12, 0.5, bone) * (y > 0.1)); rib = np.cos((y + 0.42 * ax - 0.12 * np.abs(z)) * 2 * np.pi / 0.031) * step(0.018, 0.045, ax) * step(1.075, 1.105, y + 0.25 * ax) * step(1.245, 1.2, y) * (ax < 0.13); c = c * (1 + 0.17 * rib)[:, None]
     c = c * (1 - 0.3 * bump(ax, 0.007) * step(0.93, 0.99, y) * step(1.24, 1.2, y) * (z > 0) - 0.22 * bump(y - 1.105 + 0.55 * ax, 0.012) * step(0.09, 0.05, ax) * (z > 0))[:, None]
     big = fbm(P + 121, 13); c = c * (1 + 0.24 * big)[:, None]; c = mix(c, srgb(0x5c4c45), 0.42 * step(-0.05, 0.65, fbm(P + 131, 6.5))); c = mix(c, srgb(0x6b7072), 0.35 * step(0.1, 0.5, fbm(P + 141, 5)))
     # Red where the skin's thin: knuckles, elbows, knees, feet.
@@ -382,7 +382,7 @@ def suit(P):
     for s in 'LR': a, h = sleeve(P, s); d = smin(d, a - 0.006 * (folds(h * [1, 1.5, 1], 22, 8.0) + 0.3) * (0.35 + bump(h[:, 1] - 0.98, 0.06)), 0.03)
     d = d + 0.0085 * folds(P * [1, 1.5, 1], 17, 3.0) * (0.25 + 0.9 * bump(y - 0.49, 0.06) + 0.7 * bump(y - 0.99, 0.04) + 0.8 * step(0.2, 0.11, y))
     d = smin(d, np.where(y > 0.1, np.minimum(within(P, [-0.25, 0.7, -0.2], [0.25, 1.33, 0.2], torso), within(P, [-0.24, -0.05, -0.16], [0.24, 1.02, 0.22], legs)) - 0.0055, 0.05), 0.006)
-    r = foot_frame(P); f = ell(r, [0, 0.036, -0.03], [0.034, 0.045, 0.048]); f = smin(f, chain(r, [(0, 0.06, -0.01), (0, 0.04, 0.06), (0, 0.027, 0.115)], [0.036, 0.034, 0.029]), 0.02); f = smin(f, ell(r, [0, 0.022, 0.09], [0.045, 0.024, 0.062]), 0.015); sole = smax(ell(r, [0, 0.01, 0.036], [0.05, 0.06, 0.12]), np.abs(r[:, 1] - 0.0075) - 0.0075, 0.003); d = smin(d, np.minimum(smax(f, 0.004 - r[:, 1], 0.003), sole), 0.012)
+    r = foot_frame(P); f = ell(r, [0, 0.036, -0.03], [0.034, 0.045, 0.048]); f = smin(f, chain(r, [(0, 0.06, -0.01), (0, 0.04, 0.06), (0, 0.027, 0.115)], [0.036, 0.034, 0.029]), 0.02); f = smin(f, ell(r, [0, 0.022, 0.1], [0.049, 0.027, 0.072]), 0.015); sole = smax(ell(r, [0, 0.01, 0.044], [0.053, 0.06, 0.134]), np.abs(r[:, 1] - 0.0075) - 0.0075, 0.003); d = smin(d, np.minimum(smax(f, 0.004 - r[:, 1], 0.003), sole), 0.012)
     c, _ = collar(P, 1.335, 0.05, 0.053, 0.05); d = smax(d, -(np.hypot(x / 0.048, (z + 0.004) / 0.045) - 1) * 0.045 + np.where(y > 1.33, 0, -0.1), 0.003); return smin(d, c, 0.008)
 def crew(P, N):
     x, y, z = P.T; q = mirror(P); ax = q[:, 0]; n = fbm(P, 11); c = srgb(0x352a50) * (1 + 0.14 * n + 0.07 * noise(P, 280))[:, None]; dark = srgb(0x1f1b38) * (1 + 0.2 * n)[:, None]; hips = 0.07 + 0.02 * step(1.05, 1.2, y)
@@ -452,8 +452,9 @@ def things(k=1.0):
 # What each hides of whatever's under it: (what it hides, metres outside where it's hidden).
 near_opening = lambda P: edge(P) + 0.014
 BODY = ('head', 'trunk', 'legs', 'armL', 'armR')
+def shod(P, d): return np.where(P[:, 1] < 0.075, -1.0, d)  # (its feet are never seen once they're in something: no toe tips poking out)
 COVERS = {'hat': (('head',), lambda P: hat(P) + 0.004), 'white': (('head',), lambda P: white(P) + 0.004), 'vest': (BODY, lambda P: np.maximum(form(P, 0.006), near_opening(P))), 'trousers': (BODY, lambda P: np.maximum(trousers(P) + 0.003, 0.13 - P[:, 1])), 'boots': (('legs', 'trousers'), lambda P: P[:, 1] - 0.272),
-          'belt': (('trousers',), lambda P: np.maximum(np.abs(P[:, 1] - belt_line(P)) - 0.011, hips_out(P) - 0.0025)), 'padded': (BODY, lambda P: padded(P) + 0.004), 'suit': (BODY, lambda P: suit(P) + 0.004)}
+          'belt': (('trousers',), lambda P: np.maximum(np.abs(P[:, 1] - belt_line(P)) - 0.011, hips_out(P) - 0.0025)), 'padded': (BODY, lambda P: padded(P) + 0.004), 'suit': (BODY, lambda P: shod(P, suit(P) + 0.004))}
 def dress(path, sk_, pieces, img, info):
     """Sorts each piece's triangles by which of the others hide it, and notes them down: kit: { piece: [[mask, from, count] ..] } (in indices)."""
     names = [n for n in COVERS if any(p.name == n for p in pieces)]; cover, at = {}, 0
