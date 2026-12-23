@@ -3,6 +3,10 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Next: the Hanged's models (Dec 23)
+
+**docs/HANGED_PLAN.md**: planned, not built; his three picks first.
+
 ## Aaron's notes from replaying Part One (Dec 23)
 
 PLAYTEST round 145, OPEN_QUESTIONS #1097-1103, `tests/partOneDec23.test.js`, `tests/campsiteHorde.test.js`. **On main** (he said yes, Dec 23). He may send more as he plays.
