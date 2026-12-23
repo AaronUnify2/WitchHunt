@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The aliens' models (Dec 23)
 
-**docs/ALIEN_PLAN.md**, "As built". His picks: all A. **On the branch; main waits for his yes.** PLAYTEST round 144.
+**docs/ALIEN_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 23). PLAYTEST round 144.
 - The bodies: `tools/people/grey.py`, `elite.py` (skeletons must match `ALIEN_JOINTS`, `ELITE_JOINTS`). Outfits, eyes, material, how they hold guns: `render/greyBody.js`. They come after the start (`people.js` `LATER`), the old models standing in: `AlienRenderer.sculpt`, `EliteRenderer.wearElite`, `whenPerson` for what's built once.
 - A new outfit: pieces in `grey.py`, a line in `WEAR`, a stage in `KIT_STAGES` (add at the end: the ship's posts go by number). `<id>Off` is the same one with its hands empty (`a.unarmed`).
 - `westernFilm.js` keeps the old `alienSpec` on purpose.

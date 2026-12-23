@@ -1,6 +1,6 @@
 # Witch Hunt: Status
 
-Last updated: Dec 23, 2026: **The aliens made again** (Aaron: "the aliens are also a little bit off"; his picks: his second picture's skin, hats cut to fit, all of them): one sculpted body with real ribs, hands and wet eyes that blink; the crew's suits, the mechanics' vests and the cowboys' clothes cut to fit it; the armoured elite; the one in the resin; Sheriff with his white hat and star. The Western keeps the old ones. On the branch. PLAYTEST round 144, docs/ALIEN_PLAN.md.
+Last updated: Dec 23, 2026: **The aliens made again** (Aaron: "the aliens are also a little bit off"; his picks: his second picture's skin, hats cut to fit, all of them): one sculpted body with real ribs, hands and wet eyes that blink; the crew's suits, the mechanics' vests and the cowboys' clothes cut to fit it; the armoured elite; the one in the resin; Sheriff with his white hat and star. The Western keeps the old ones. On main. PLAYTEST round 144, docs/ALIEN_PLAN.md.
 
 Before that: Dec 23, 2026: **The prickle zombie** (Aaron: "my son calls this the prickle zombie... lean into the prickle side of things"; his picks: all in): the mutant sculpted to his concept art, stooping, with 67 prickles that lie back when it's calm and stand up when it isn't. It rattles, then throws a fan of them; they stick in trees and walls, break off where it's shot, and prick Tom if he hits it from the front. PLAYTEST round 143, docs/PRICKLE_PLAN.md.
 

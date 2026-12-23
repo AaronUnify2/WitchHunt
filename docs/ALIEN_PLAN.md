@@ -1,7 +1,7 @@
 # The aliens: the plan
 
 *Dec 23. Aaron: "And after that, do you want to redo the 3D models for... the alien? The aliens are also a little bit off."*
-The art is `docs/concept-art/grey-alien-2.jpg` (the target), `grey-alien.jpg`, and the two in `mothership-workshop.jpg`. **His picks (Dec 23): all A. Built ("As built", at the end); on the branch, waiting for his yes for main.**
+The art is `docs/concept-art/grey-alien-2.jpg` (the target), `grey-alien.jpg`, and the two in `mothership-workshop.jpg`. **His picks (Dec 23): all A. Built ("As built", at the end); on main, Dec 23.**
 
 ## What's off
 
