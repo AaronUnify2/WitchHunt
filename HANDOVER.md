@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The Hanged's models (Dec 23)
 
-**docs/HANGED_PLAN.md**, "As built". His picks: all A. **On the branch, not on main yet: ask him.** PLAYTEST round 146, OPEN_QUESTIONS #1104-1110, `tests/campers.test.js`.
+**docs/HANGED_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 23); his playtest notes are next. PLAYTEST round 146, OPEN_QUESTIONS #1104-1110, `tests/campers.test.js`.
 - The bodies: `tools/people/campers.py` (`four()` says who's who; one `make` for alive and dead). About 50 seconds each. The noose must stay the last piece (`FamilyRenderer.untie`).
 - They come after the start (`people.js` `LATER`); the old figures stand in, and `FamilyPlot` hangs them again once all four have come, if he hasn't woken them.
 - `person.hung` (config `people.hangedA`...) turns on the eyes (`setEyes`), the soft torch and the hold on the rope (`holdRope`). Numbers: `config.family.hung`.
