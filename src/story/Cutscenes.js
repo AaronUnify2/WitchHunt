@@ -41,6 +41,7 @@ import { Rng } from '../core/Rng.js';
 import { buildNewsStudio } from '../render/newsStudio.js';
 import { buildWesternFilm } from '../render/westernFilm.js';
 import { buildPorchlightFilm } from '../render/porchlightFilm.js';
+import { buildBigfootFilm } from '../render/bigfootFilm.js';
 import { buildTrainingFilm } from '../render/trainingFilm.js';
 import { filmCard } from '../ui/filmCards.js';
 
@@ -52,6 +53,7 @@ const FILMS = {
   western: (spec, cfg) => buildWesternFilm(cfg),
   porchlight: buildPorchlightFilm,
   training: buildTrainingFilm,
+  bigfoot: buildBigfootFilm,
 };
 
 export class Cutscenes {

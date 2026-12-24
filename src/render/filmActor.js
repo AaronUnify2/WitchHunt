@@ -76,6 +76,42 @@ export class FilmActor {
     wrist.updateWorldMatrix(false, true);
   }
 
+  // Close a hand round something: a stick (a mug's body, a handle) lying along `dir` through its fist, thumb end first; its fingers
+  // carry on the way the forearm's going (set space).
+  grip(side, dir) {
+    const m = this.mesh.parent.matrixWorld;
+    const d = GRIP.d.set(...dir).transformDirection(m);
+    const f = this.bones[`wrist${side}`].getWorldPosition(GRIP.f).sub(this.bones[`elbow${side}`].getWorldPosition(tmp.p));
+    f.addScaledVector(d, -f.dot(d)).normalize();
+    const p = side === 'L' ? GRIP.p.crossVectors(f, d) : GRIP.p.crossVectors(d, f);
+    basis(BASIS.from, tmp.d.set(0, -1, 0), tmp.p.set(side === 'L' ? -1 : 1, 0, 0));
+    basis(BASIS.to, f, p);
+    tmp.q.setFromRotationMatrix(BASIS.to.multiply(BASIS.from.transpose()));
+    const wrist = this.bones[`wrist${side}`];
+    wrist.parent.getWorldQuaternion(wrist.quaternion).invert().multiply(tmp.q);
+    wrist.updateWorldMatrix(false, true);
+  }
+
+  // The middle of a closed hand, in set space (out: how far off the palm).
+  fist(side, out, off = 0.03) {
+    this.mesh.updateWorldMatrix(true, true);
+    out.set(side === 'L' ? -off : off, -0.085, 0.004).applyMatrix4(this.bones[`wrist${side}`].matrixWorld);
+    return this.mesh.parent.worldToLocal(out);
+  }
+
+  // Both: the hand round a stick at x, y, z lying along dir. (The wrist's put where that leaves it, found by trying.)
+  hold(side, x, y, z, dir, pole, off = 0.03) {
+    let [hx, hy, hz] = [x, y, z];
+    for (let i = 0; i < 4; i++) {
+      this.reach(side, hx, hy, hz, pole);
+      this.grip(side, dir);
+      const at = this.fist(side, GRIP.at, off);
+      hx += x - at.x;
+      hy += y - at.y;
+      hz += z - at.z;
+    }
+  }
+
   // Sat down: hips as high as `seat` metres, thighs ahead, shins down.
   sit(x, seat, z, facing) {
     this.stand(x, 0, z, facing);
@@ -94,6 +130,7 @@ export class FilmActor {
   }
 }
 
+const GRIP = { d: V(), f: V(), p: V(), at: V() };
 const BASIS = { from: new THREE.Matrix4(), to: new THREE.Matrix4() };
 // The turn that stands on a direction (its second axis) with another square to it (its first).
 function basis(out, along, across) {

@@ -37,12 +37,13 @@ def district_map(w=1100, h=680, seed=11, title='ALDER COUNTY  NORTH', pins=(), m
 def ring(d, x, y, c, r, seed=None):
     g = np.random.default_rng(int(x * 7 + y)); a = np.linspace(0, 2 * math.pi * 2.1, 60); rr = r * (1 + 0.10 * np.sin(a * 1.3 + g.uniform(0, 6)) + 0.05 * np.sin(a * 3)); d.line([(x + math.cos(t) * q * 1.15, y + math.sin(t) * q) for t, q in zip(a, rr)], fill=hx(c), width=5, joint='curve')
 
-def earls_map():
-    """The same survey, folded and unfolded for years: every place it's been seen ringed, strung together."""
-    M = [(0.24, 0.30), (0.33, 0.46), (0.47, 0.36), (0.56, 0.52), (0.70, 0.40), (0.80, 0.62), (0.44, 0.72), (0.18, 0.66)]
-    im = district_map(marks=[(u, v, 0x9a2014) for u, v in M]); d = ImageDraw.Draw(im); w, h = im.size; g = np.random.default_rng(4)
-    d.line([(u * w, v * h) for u, v in M[:6]], fill=hx(0x9a2014), width=3)
-    for i, (u, v) in enumerate(M): d.text((u * w + 40, v * h - 34), ["'71", "'78", "'83", "'84", "'90", "'97", "'99", "'02"][i], fill=hx(0x241c14), font=font('slant', 30))
+def earls_map(until=2003):
+    """The same survey, folded and unfolded for years: every time he's been seen, ringed. They're all in one place: round the end of
+    the old road (the tan one going north; it stops there now). Those up to the year `until` (his 1991 tape has the first six)."""
+    AT = (0.415, 0.235); M = [(-0.030, 0.028, 1971), (0.052, 0.010, 1978), (-0.012, -0.066, 1983), (0.030, 0.080, 1984), (-0.066, -0.028, 1987), (0.044, -0.062, 1990), (-0.048, 0.092, 1997), (0.092, 0.058, 1999), (0.004, 0.006, 2002)]
+    M = [(AT[0] + u, AT[1] + v, y) for u, v, y in M if y <= until]; im = district_map(marks=[(u, v, 0x9a2014) for u, v, _ in M]); d = ImageDraw.Draw(im); w, h = im.size
+    x, y = AT[0] * w, AT[1] * h; d.line([(x - 26, y - 4), (x + 22, y + 6)], fill=hx(0x241c14), width=7); d.line([(x - 20, y - 14), (x + 26, y - 5)], fill=hx(0x241c14), width=4)  # (the road, struck out)
+    for u, v, yr in M: s = 1 if u >= AT[0] else -1; d.text((u * w + s * 58, v * h - 20), "'%02d" % (yr % 100), fill=hx(0x241c14), font=font('slant', 26), anchor='mm')
     a = arr(im); H, W = a.shape[:2]
     for k in range(1, 4): x = W * k // 4; a[:, x - 3:x + 3] *= 0.72; a[:, x + 3:x + 8] *= 1.12
     y = H // 2; a[y - 3:y + 3] *= 0.72; a[y + 3:y + 8] *= 1.12; return img(a * (0.92 + 0.10 * land(W, H, 3))[..., None])

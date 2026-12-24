@@ -5,17 +5,18 @@ import * as THREE from 'three';
 import { wantRoom, whenRoom, dropRoom } from './rooms.js';
 import { wantPerson, whenPerson, dropPerson } from './people.js';
 
-// files: { rooms: [ids], people: [ids] }. (People the game always has, as Ellen, needn't be in it.)
-export function wantFilm({ rooms = [], people = [] }) {
-  return Promise.all([...rooms.map((id) => wantRoom(id)), ...people.map((id) => wantPerson(id))]);
+// files: { rooms: [ids], people: [ids], borrowed: [ids] }. (People the game always has, as Ellen, needn't be in it. borrowed:
+// the game's own rooms, as the farmhouse: waited for, never let go of.)
+export function wantFilm({ rooms = [], people = [], borrowed = [] }) {
+  return Promise.all([...rooms, ...borrowed].map((id) => wantRoom(id)).concat(people.map((id) => wantPerson(id))));
 }
 
 // fn, once they're all here: now, if they are.
-export function whenFilm({ rooms = [], people = [] }, fn) {
-  let left = rooms.length + people.length;
+export function whenFilm({ rooms = [], people = [], borrowed = [] }, fn) {
+  let left = rooms.length + borrowed.length + people.length;
   const one = () => !--left && fn();
   if (!left) return fn();
-  for (const id of rooms) whenRoom(id, one);
+  for (const id of [...rooms, ...borrowed]) whenRoom(id, one);
   for (const id of people) whenPerson(id, one);
 }
 

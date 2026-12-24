@@ -235,6 +235,10 @@ export const config = {
       training: { tint: 0xfff9f0, saturation: 1.12, contrast: 1.0, gain: 1.1, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.3, blow: 0.3, blowAt: 0.74 },
       // ...and its shots outdoors: the forest at noon, brighter and greener than it's ever been.
       trainingOut: { tint: 0xf2fbf4, saturation: 1.4, contrast: 1.0, gain: 1.38, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.28 },
+      // Dec 24 (the Bigfoot documentary): a 1991 cable show off its tape: soft, warm, its reds running to the right.
+      cable: { tint: 0xfff4ea, saturation: 1.18, contrast: 0.96, gain: 1.16, noise: 0.045, scanlines: 0.09, lines: 262, bend: 0.025, vignette: 0.24, tear: 0.015, dropout: 0, chroma: 2.8, mask: 0, soft: 0.3, wobble: 0.0004 },
+      // ...and Earl's own camera, stood on his kitchen table at night: dim, brown, grainy, hunting for its focus.
+      earlsCamera: { tint: 0xffe6c4, saturation: 0.78, contrast: 1.08, gain: 1.25, noise: 0.1, scanlines: 0.1, lines: 240, bend: 0.03, vignette: 0.5, tear: 0.02, dropout: 0, chroma: 1.8, mask: 0, soft: 0.24, focusHunt: 0.4 },
       broadcast: { tint: 0xf4f6ff, saturation: 1.12, contrast: 1.06, gain: 1.15, noise: 0.025, scanlines: 0.07, lines: 480, bend: 0.02, vignette: 0.25, tear: 0, dropout: 0, chroma: 0.9, mask: 0, soft: 0.08 },
       scope: { tint: 0xffffff, saturation: 0.9, contrast: 1.05, gain: 1.3, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.6, mask: 1, sway: 1, milDots: 1, edgeDark: 0.55 },
     },
@@ -3592,6 +3596,8 @@ export const config = {
       western: { name: 'The narrator', color: '#ffc84a', blipFreq: 180, silent: true }, // Dec 21: the greys' Western (his voice: western.mp3)
       captain: { name: 'Captain Porchlight', unnamed: true, color: '#ffd05a', blipFreq: 240, silent: true }, // Dec 24 (unnamed: his name's on his sign): the show on the comms room's monitors (Aaron's song: porchlight1.mp3)
       programme: { name: 'The programme', unnamed: true, color: '#d8e4d0', blipFreq: 300, silent: true }, // Dec 24: the training film's narrator (Aaron's take: training.mp3)
+      bigfootHost: { name: 'Mystery host', unnamed: true, color: '#ffc890', blipFreq: 340, silent: true }, // Dec 24: the Bigfoot documentary's host (Aaron's take: bigfootHost.mp3)
+      earl: { name: 'Earl', unnamed: true, color: '#e8a08c', blipFreq: 210, silent: true }, // Dec 24: Earl Pruitt on his tape (Aaron's take: bigfootEarl.mp3)
       linda: { name: 'Linda Price, Tri-State 6', color: '#ffc8c0', blipFreq: 320, silent: true }, // Dec 21: report 2's anchor (her voice: news2.mp3)
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
@@ -6751,6 +6757,11 @@ export const config = {
     staff1: { height: 1.86, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
     staff2: { height: 1.72, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
     staff3: { height: 1.8, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    // Dec 24 (tools/people/films.py): Earl Pruitt in 1991, and the host who came to laugh at him (render/bigfootFilm.js); the
+    // host of the Unlit Room (render/unlitFilm.js).
+    earl: { height: 1.8, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    mystery: { height: 1.82, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    lamplit: { height: 1.84, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
   },
 
   // The Men in Black, armed (Session 13; DESIGN.md "Men in Black";

@@ -88,10 +88,10 @@ class Capped(Cut):
     """What shows of his hair under the cap."""
     def sdf(self, P): return smax(super().sdf(P), P[:, 1] - self.H.eye - 0.04 + 0.1 * np.minimum(0, P[:, 2] - 0.02), 0.003)
 
-def cap_on(H, colour):
+def cap_on(H, colour, deep=0.106):
     """A baseball cap: six panels, a button, a curved peak."""
     rim = H.eye + 0.034
-    def crown(P): return ell(P, [0, H.eye + 0.036, -0.004], [0.087, 0.094, 0.106])
+    def crown(P): return ell(P, [0, H.eye + 0.036, -0.004], [0.087 + (deep - 0.106) * 0.3, 0.094, deep])
     def sdf(P):
         up = P[:, 1] - rim + 0.10 * np.minimum(0, P[:, 2] - 0.02); a = np.arctan2(P[:, 0], P[:, 2] + 0.004); seam = 0.0011 * np.exp(-(((a / (np.pi / 3) + 0.5) % 1 - 0.5) / 0.035) ** 2)
         d = smax(crown(P) + seam, -up, 0.004); d = smin(d, ell(P, [0, H.eye + 0.13, -0.004], [0.008, 0.005, 0.008]), 0.002)
@@ -243,7 +243,7 @@ class Who:
 def four():
     f = faces(); e, w = f['e'], f['w']
     return {
-        'Dan': Who(alive='camperDan', dead='hangedA', mix=[(e, 0.55), (w, 0.45)], face=dict(jaw=0.15, chin=0.004, nose=1.12, brow=0.004, wide=1.01), line=hairline(0.064), skin=srgb(0xc39a80), hair=srgb(0x4a3018), beard=1.05, age=0.6, brow=1.15, neck=0.057, cut=dict(part=0.03, lift=0.006, side=0.007),
+        'Dan': Who(alive='camperDan', dead='hangedA', cap=srgb(0x3b5138), mix=[(e, 0.55), (w, 0.45)], face=dict(jaw=0.15, chin=0.004, nose=1.12, brow=0.004, wide=1.01), line=hairline(0.064), skin=srgb(0xc39a80), hair=srgb(0x4a3018), beard=1.05, age=0.6, brow=1.15, neck=0.057, cut=dict(part=0.03, lift=0.006, side=0.007),
             big=1.03, kind='flannel', top=srgb(0x8e2c22), trim=srgb(0x2a1a1c), legs=srgb(0x34435f), fade=srgb(0x6a7f98), shoes=0x4a3524, side=1, drop=0.016, hem=0.80),
         'Jess': Who(alive='camperJess', dead='hangedB', mix=[(e, 0.8), (w, 0.2)], face=dict(jaw=-0.05, nose=0.96, bridge=0.0, thin=1.0, brow=0.0, wide=0.97), line=hairline(0.064, 0, 0), skin=srgb(0xd3ab93), hair=srgb(0xb08a4c), beard=0, age=0.2, brow=0.75, neck=0.049, cut=dict(part=0.004, lift=0.007, side=0.0085),
             big=0.89, lady=True, kind='fleece', top=srgb(0x3b6590), trim=srgb(0x1f3049), legs=srgb(0x2c2c36), fade=None, shoes=0x8a8a84, side=-1, drop=0.012, hem=0.86, barefoot='L'),
@@ -255,8 +255,9 @@ def four():
 
 def make(w, dead):
     sk = DEAD if dead else ALIVE; lady = getattr(w, 'lady', False); morph = man(**{**w.face, 'hollow': 0.0065 if dead else 0.0015})
-    H = (Hung if dead else Blend)(w.mix, slack(morph, w.drop) if dead else morph, w.line, w.skin, neck=w.neck, lips=getattr(w, 'lips', (0.58, 0.35, 0.32)), age=w.age + (1.0 if dead else 0), beard=w.beard * (0.7 if dead else 1), brow=(w.hair * 0.75, w.brow), mouth=0.9 if not dead else 0, iris_colour=0x8b9384 if dead else 0x4a3626); H.side = w.side
-    cut = (Lank if lady else Capped if w.alive == 'camperDan' else Cut)(H, w.hair * (0.62 if dead else 1), **w.cut); cut.wet = 1.0 if dead else 0.0
+    if hasattr(w, 'smile'): from staff import smile; mild = morph; morph = lambda M, h: smile(mild(M, h), h, w.smile)
+    H = (Hung if dead else Blend)(w.mix, slack(morph, w.drop) if dead else morph, w.line, w.skin, neck=w.neck, lips=getattr(w, 'lips', (0.58, 0.35, 0.32)), age=w.age + (1.0 if dead else 0), beard=w.beard * (0.7 if dead else 1), brow=(w.hair * 0.75, w.brow), mouth=0.9 if not dead else 0, iris_colour=0x8b9384 if dead else 0x4a3626); H.side = w.side; w.H = H
+    cut = (Lank if lady else Capped if hasattr(w, 'cap') else Cut)(H, w.hair * (0.62 if dead else 1), **w.cut); cut.wet = 1.0 if dead else 0.0
     at = Placed(1.045, 1.484 + (STRETCH if dead else 0)); skull = lambda P: Weights(sk, len(P)).all('head'); k = w.big * (0.95 if dead else 1); wide = lambda c, m=1.0: (lambda y: c(y) * k * m); n = 1.0 if dead else 0.68
     half = Curve((0.76, 0.176), (0.88, 0.176), (1.0, 0.168), (1.1, 0.163), (1.2, 0.168), (1.3, 0.18), (1.36, 0.178), (1.41, 0.152), (1.44, 0.108), (1.47, 0.078), (1.53, 0.07))
     front = Curve((0.76, 0.114), (0.92, 0.12), (1.05, 0.117), (1.2, 0.117 + 0.012 * lady), (1.28, 0.12 + 0.01 * lady), (1.36, 0.102), (1.42, 0.08), (1.46, 0.066), (1.53, 0.06)); back = Curve((0.76, 0.122), (0.95, 0.12), (1.1, 0.105), (1.26, 0.112), (1.36, 0.102), (1.42, 0.081), (1.46, 0.069), (1.53, 0.062))
@@ -287,8 +288,8 @@ def make(w, dead):
     if dead:
         out.append(Piece('arms', arms(sk), [-0.72, 0.8, -0.09], [0.72, 1.42, 0.1], 0.0036, 620, skin, lambda P: arms_weights(Weights(sk, len(P)).all('chest'), P, sk), 1.0))
         out.append(Piece('shins', lambda P: np.minimum(*(chain(P, [sk['knee' + s], sk['knee' + s] + (sk['ankle' + s] - sk['knee' + s]) * 0.35, sk['ankle' + s] + [0, 0.02, 0]], [0.046, 0.047, 0.03], 0.02) for s in 'LR')), [-0.17, 0.09, -0.09], [0.17, 0.56, 0.1], 0.0045, 300, lambda P, N: np.broadcast_to(flesh * 0.8, P.shape) * (1 + 0.2 * fbm(P, 20))[:, None], lambda P: leg_weights(P, sk), 0.6))
-    if w.alive == 'camperDan':
-        f, p = cap_on(H, srgb(0x3b5138)); out.append(Piece('cap', at.sdf(f), *at.box([-0.12, 1.55, -0.14], [0.12, 1.78, 0.19]), 0.0026, T(1300), aged(at.paint(p), fade=0.2), skull, 1.5, ao=0.4))
+    if hasattr(w, 'cap'):
+        f, p = cap_on(H, w.cap, getattr(w, 'crown', 0.106)); out.append(Piece('cap', at.sdf(f), *at.box([-0.12, 1.55, -0.14], [0.12, 1.78, 0.19]), 0.0026, T(1300), aged(at.paint(p), fade=0.2), skull, 1.5, ao=0.4))
     for s in 'LR':
         hd = Hook(sk, s, 0.2 if not lady else 0.186) if dead else Hand(sk, s, 0.187 if not lady else 0.172, curl=1.7)
         out.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0018, T(850), skin if dead else hand_colour(hd, w.skin), hand_weights(hd, sk, s), 1.4))
