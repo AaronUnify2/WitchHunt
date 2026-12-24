@@ -4,7 +4,9 @@
 // in the place's own frame (y: metres above the floor there; yaw: the way it opens, degrees as the frame's). kind:
 //  - 'box': a carton, tin or footlocker, its lid off the back edge;
 //  - 'drawer': a drawer out of whatever it's set against;
-//  - 'door': a cupboard's or a cooler's door, hung on one side (`frame`: a glass one, just its frame).
+//  - 'door': a cupboard's or a cooler's door, hung on one side (`frame`: a glass one, just its frame; `shelves`: what's
+//    behind it is the room's own, seen past it).
+// hinge: 'right': a door hung on its other side. rest: how far open it waits, if not as its kind does.
 // One small mesh or two each, no light, no collider.
 //
 // init(scene, searches, place(ajar) -> { x, y, z, yaw } (world: lidPlace()), wide(id) at once); update(dt, wide(id), near).
@@ -58,8 +60,8 @@ export function nearLids(p, frame, past = 45) {
 }
 
 // How open a lid of `kind` is, `t` 0 (as found) to 1 (searched). Pure.
-export function lidOpen(kind, t) {
-  return REST[kind] + (WIDE[kind] - REST[kind]) * t;
+export function lidOpen(kind, t, rest = REST[kind]) {
+  return rest + (WIDE[kind] - rest) * t;
 }
 
 export class SearchLids {
@@ -89,18 +91,19 @@ export class SearchLids {
       } else if (a.kind === 'drawer') {
         mesh([...tray(w * 0.94, h * 0.8, d, 0, a.color), slab(w, h, 0.02, 0, h / 2, 0.005, a.color, 1.05), slab(w * 0.22, 0.025, 0.03, 0, h * 0.55, 0.03, 0x24211d)], hinge);
       } else {
-        hinge.position.set(-w / 2, 0, 0.01);
-        const handle = slab(0.03, 0.16, 0.035, w - 0.07, h * 0.52, 0.02, 0x24211d);
+        const side = a.hinge === 'right' ? -1 : 1;
+        hinge.position.set((-w / 2) * side, 0, 0.01);
+        const handle = slab(0.03, 0.16, 0.035, (w - 0.07) * side, h * 0.52, 0.02, 0x24211d);
         if (a.frame) {
           // Dec 24: a glass door: its frame, and what's behind it seen through it.
           const t = 0.06;
           mesh([slab(t, h, 0.035, t / 2, h / 2, 0, a.color), slab(t, h, 0.035, w - t / 2, h / 2, 0, a.color), slab(w, t, 0.035, w / 2, t / 2, 0, a.color), slab(w, t, 0.035, w / 2, h - t / 2, 0, a.color), handle], hinge);
         } else {
-          mesh([slab(w * 0.96, h * 0.96, 0.006, 0, h / 2, 0, HOLLOW)], root);
-          mesh([slab(w, h, 0.028, w / 2, h / 2, 0, a.color), handle], hinge);
+          if (!a.shelves) mesh([slab(w * 0.96, h * 0.96, 0.006, 0, h / 2, 0, HOLLOW)], root);
+          mesh([slab(w, h, 0.028, (w / 2) * side, h / 2, 0, a.color), handle], hinge);
         }
       }
-      const lid = { id: s.id, kind: a.kind, d, hinge, t: wide(s.id) ? 1 : 0 };
+      const lid = { id: s.id, kind: a.kind, rest: a.rest, side: a.hinge === 'right' ? -1 : 1, d, hinge, t: wide(s.id) ? 1 : 0 };
       this.lids.push(lid);
       this.pose(lid);
       this.group.add(root);
@@ -109,10 +112,10 @@ export class SearchLids {
   }
 
   pose(lid) {
-    const open = lidOpen(lid.kind, lid.t);
+    const open = lidOpen(lid.kind, lid.t, lid.rest);
     if (lid.kind === 'box') lid.hinge.rotation.x = -open;
     else if (lid.kind === 'drawer') lid.hinge.position.z = open * lid.d;
-    else lid.hinge.rotation.y = -open;
+    else lid.hinge.rotation.y = -open * lid.side;
   }
 
   // near: false: out of sight, left as it is.

@@ -49,32 +49,8 @@ def doorframe(x, half, z, f, top=2.2):
     R.one(box(half * 2, 0.09, 0.03, 0.006), wood(TRIM, 0, wear=0.6), x=x, y=top, z=z + f * 0.015)
 doorframe(0, 0.7, S, -1); doorframe(3.5, 0.6, PS, 1); doorframe(3.5, 0.6, PN, -1)
 
-def outside(seed, w=260, h=190):
-    """Through the glass: the sky, and the tops of the firs. (Coloured by the hour, in the game.)"""
-    im = Image.new('RGB', (w, h), (235, 235, 235)); d = ImageDraw.Draw(im); g = np.random.default_rng(seed)
-    for layer, tone in ((0.40, 120), (0.62, 62), (0.86, 30)):
-        for _ in range(26): x = g.uniform(-10, w + 10); s = g.uniform(0.5, 0.95) * h * (0.6 + layer * 0.5); b = h * (layer + 0.42); [d.polygon([(x - s * 0.17 * (1 - k * 0.24), b - s * k * 0.26), (x, b - s * (k * 0.26 + 0.42)), (x + s * 0.17 * (1 - k * 0.24), b - s * k * 0.26)], fill=(tone,) * 3) for k in range(3)]
-    a = arr(im.filter(ImageFilter.GaussianBlur(1.3))); y = np.linspace(0, 1, h)[:, None, None]; return img(a * (0.72 + 0.28 * (1 - y)))
-
-def window(w=1.1, h=0.8, seed=1, cloth_=(0x5c2a22, 0x7a6e56), kind='check', drawn=0.36, hang=1.12):
-    """Its middle at the origin, on a wall at z 0: casing, sill, sashes, the glass; a curtain drawn back each side."""
-    t = Thing(); f = wood(TRIM, 0, wear=0.6); fy = wood(TRIM, 1, wear=0.6); im = outside(seed)
-    t.add(panel(w, h), picture(im, w, h, old=0), z=0.006, d=1.3)
-    for s in (-1, 1): t.add(box(0.085, h + 0.17, 0.045, 0.008), fy, x=s * (w / 2 + 0.042), y=-h / 2 - 0.085, z=0.02); t.add(box(0.032, h, 0.024, 0.005), fy, x=s * (w / 2 - 0.016), y=-h / 2, z=0.014)
-    t.add(box(w + 0.17, 0.085, 0.045, 0.008), f, y=h / 2, z=0.021); t.add(box(w + 0.24, 0.035, 0.11, 0.01), f, y=-h / 2 - 0.035, z=0.05); t.add(box(w + 0.14, 0.07, 0.03, 0.006), f, y=-h / 2 - 0.105, z=0.014)
-    t.add(box(w - 0.06, 0.036, 0.026, 0.005), f, y=-0.018, z=0.018); t.add(box(0.02, h, 0.018, 0.004), fy, y=-h / 2, z=0.012)
-    for y in (-h / 2, h / 2 - 0.03): t.add(box(w - 0.06, 0.03, 0.024, 0.005), f, y=y, z=0.014)
-    if cloth_:
-        t.add(rod((-w / 2 - 0.2, h / 2 + 0.13, 0.085), (w / 2 + 0.2, h / 2 + 0.13, 0.085), 0.010, 6), metal(0x2a2622))
-        for s in (-1, 1):
-            t.add(ball(0.019, 8), metal(0x2a2622), x=s * (w / 2 + 0.2), y=h / 2 + 0.111, z=0.085); t.add(box(0.02, 0.03, 0.09), metal(0x2a2622), x=s * (w / 2 + 0.13), y=h / 2 + 0.115, z=0.045)
-            t.put(curtain(drawn, hang, cloth_[0], kind, cloth_[1], gather=4, seed=seed + s), x=s * (w / 2 + 0.05), y=h / 2 + 0.14 - hang, z=0.085)
-    return t
-def hang_window(axis, at, u, f, seed, **k):
-    t = window(seed=seed, **k); pane, rest = Thing(), Thing(); pane.parts, rest.parts = t.parts[:1], t.parts[1:]; yaw = {('z', -1): 180, ('z', 1): 0, ('x', 1): 90, ('x', -1): -90}[axis, f]
-    x, z = (u, at) if axis == 'z' else (at, u); R.add(pane, x, 1.7, z, yaw, group='pane'); R.add(rest, x, 1.7, z, yaw)
 if __name__ == '__main__':
-    for i, (axis, at_, u, f) in enumerate(WINDOWS): hang_window(axis, at_, u, f, i + 1)
+    for i, (axis, at_, u, f) in enumerate(WINDOWS): hang_window(R, axis, at_, u, f, i + 1)
 
 def solid(id_, x, z, w, d, h): R.info['furniture'][id_] = [x, z, w, d, h]
 
@@ -287,7 +263,7 @@ R.one(cut(notch, 0.035, 0.005, 20).placed(pitch=90, yaw=90), wood(WALNUT, 0, wea
 
 # A shaded lamp on an arm over it.
 R.one(tube(curve([(X - 0.01, 2.12, rz), (X - 0.10, 2.20, rz), (X - 0.30, 2.22, rz), (X - 0.40, 2.16, rz)], 9), 0.010, 6), metal(0x2a2622)); R.one(lathe([(0.02, 0.13), (0.03, 0.10), (0.11, 0), (0.104, 0), (0.026, 0.095), (0, 0.10)], 14), metal(0x2c3a30, 0.1, wear=0.8), x=X - 0.40, y=2.03, z=rz)
-R.one(ball(0.030, 10), lambda T: np.full((len(T.q), 3), [1.0, 0.86, 0.60]), x=X - 0.40, y=2.045, z=rz, glow=True); R.lamp(X - 0.40, 1.95, rz, 1.0, 3.4)
+R.one(ball(0.030, 10), lambda T: np.full((len(T.q), 3), [1.0, 0.86, 0.60]), x=X - 0.40, y=2.045, z=rz, glow=True); R.lamp(X - 0.40, 1.95, rz, 1.0, 5.5)
 
 R.block(box(1.3, 1.12, 0.03), POSTER['x'], POSTER['bottom'], PART + 0.13)
 if __name__ == '__main__': R.bake(sys.argv[1] if len(sys.argv) > 1 else None)

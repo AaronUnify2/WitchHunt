@@ -104,6 +104,11 @@ describe('the quad on Day 1', () => {
     expect(Math.hypot(q.x - L.tower.x, q.z - L.tower.z)).toBeGreaterThan(5);
     expect(Math.hypot(q.x - L.turretPad.x, q.z - L.turretPad.z)).toBeGreaterThan(3.5);
     expect(Math.hypot(q.x - L.tower.ladder.x, q.z - L.tower.ladder.z)).toBeLessThan(16);
+    // Dec 24 (Aaron: "turned around so that you can drive out the gate"): straight ahead of it is the gate, and nothing's in the way.
+    const far = Math.hypot(L.gate.mid.x - q.x, L.gate.mid.z - q.z);
+    const ahead = { x: -Math.sin(q.heading), z: -Math.cos(q.heading) };
+    expect(Math.hypot(q.x + ahead.x * far - L.gate.mid.x, q.z + ahead.z * far - L.gate.mid.z)).toBeLessThan(0.01);
+    for (const o of [L.turretPad, L.fenceBox]) expect(Math.abs((o.x - q.x) * ahead.z - (o.z - q.z) * ahead.x)).toBeGreaterThan(config.quad.radius + 0.8);
   });
 });
 

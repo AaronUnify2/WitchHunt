@@ -57,7 +57,8 @@ describe('the places\' lights', () => {
 
   it('the farmhouse is lit off the generator, and a red lamp shows by its switch while it is off', () => {
     const { lamps } = config.pruittFarm;
-    expect(Object.keys(lamps)).toEqual(['porchLight', 'bulb', 'kidsBulb', 'yardLamp', 'pilot']);
+    expect(Object.keys(lamps)).toEqual(['porchLight', 'bulb', 'kidsWindow', 'yardLamp', 'pilot']);
+    expect(lamps.kidsWindow.always).toBe(true); // Dec 24: what comes in at the children's window, power or none
     expect(lamps.pilot.off).toBe(true);
   });
 });

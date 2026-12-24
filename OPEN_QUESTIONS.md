@@ -147,6 +147,18 @@
 | 1108 | **Kyle's never seen alive** (he holds the camera), so he's only been made dead. | There's nowhere to see him. | `tools/people/campers.py` |
 | 1109 | **A shot at the chest or head of one lying down lands now.** Only its hips and legs could be hit before: the rest lay a metre outside its hit circle. Its chest counts as its head. | Found measuring the new bodies; the old ones had it too, so it was part of why they were hard to finish. | `config.familyPlot.hanged.ground.headAt` |
 | 1110 | **The campfire lights the campers' faces on the tape.** | They were nearly black; you're meant to know them again on Day 3. | `fire` on the actors of `clip.camcorder` |
+| 1111 | **The three indoor places are made ahead of time, each one mesh and one picture.** | Real shade where things touch, printed and grained surfaces, and no more to draw than before. | `tools/rooms/`, `src/render/rooms.js` |
+| 1112 | **About half of what was in them is gone** (his pick 1A). | What couldn't say what it was from across the room went first. The list's in the plan, under each place's "Goes". | docs/ROOMS_PLAN.md |
+| 1113 | **Earl's Bigfoot stands at the end of the middle aisle, facing the door** (his pick 2A), under a wall of sightings with its own two lamps. | A tall dark shape before you know what it is. | `tools/rooms/carving.py`, `store.py` |
+| 1114 | **The station's east end is the family's corner** (his pick 3A): couch, armchair, lamp, rug, books, photographs. | It was a couch in the dark. | `tools/rooms/station.py` |
+| 1115 | **The windows show the trees, pale by day and near black at night.** | They were yellow squares, or curtains on a blank wall. | `windowLight` in `rooms.js` |
+| 1116 | **Supper's on the Pruitts' table:** three plates started, Earl's laid and not touched, a cup knocked over, one chair on its side. | They got up in a hurry and he wasn't there: nobody has to say it. | `tools/rooms/farmhouse.py` |
+| 1117 | **The children's room is lit by its open window, not a lamp.** | The window's what happened in there. | `config.pruittFarm.lamps.kidsWindow` |
+| 1118 | **Earl's stereo is already on when Tom first comes to the farm.** | So the radio brings itself into the game, and a house with music on and nobody in it says a lot. It's the station he'll have in the ute later. | `stereoOn` in `PruittFarm.js` |
+| 1119 | **The stereo draws none of the dead,** and it stops when the generator does. | The farm's fight stays as it was. The decoy is a thing he carries to where he wants it. | `VehicleRadio.sets` |
+| 1120 | **No station name on the screen for the stereo:** its dial's lit and you can read it. | His rule for text. | the `dial` group |
+| 1121 | **The quad has no radio; rolling on by itself, its engine still draws those within 30 m until it stops.** Before, with the radio on, it went on drawing them for two minutes. | He took the radio off it; the trick he asked for in December still works, for less long. | `rolls` in `Game.js` |
+| 1122 | **The quad on Day 1 stands a metre and a half from where it did,** facing the gate. | From the old spot the straight line out ran through where the turret goes. | `config.station.layout.quadOut` |
 
 ## The mothership as a tower climb (Nov 26)
 

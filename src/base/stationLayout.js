@@ -78,7 +78,8 @@ export function stationLayout(home, ground, cfg) {
 
   const garage = cfg.garage ? garageLayout(centre, cfg.garage) : null;
   const q = cfg.quadOut;
-  const quadOut = q ? { x: centre.x + q.offsetX, z: centre.z + q.offsetZ, heading: (q.heading * Math.PI) / 180 } : null;
+  const quadOut = q ? { x: centre.x + q.offsetX, z: centre.z + q.offsetZ } : null;
+  if (quadOut) quadOut.heading = Math.atan2(quadOut.x - gate.mid.x, quadOut.z - gate.mid.z); // facing the gate (the player's yaw: ahead is (-sin, -cos))
   const layout = { centre, radius: R, west, east, gateHalf, segments, gate, floods, cabin, tower, turretPad, fenceBox, garage, quadOut, at };
   layout.walls = cabin.walls;
   return layout;

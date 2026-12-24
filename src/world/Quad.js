@@ -646,20 +646,15 @@ export class Quad {
     sfx.engine(true, Math.min(1, this.speed / q.maxSpeed) * 0.6, 0);
   }
 
-  // It's stopped (or it's been moved): the engine dies. The headlamp stays on while its radio plays.
+  // It's stopped (or it's been moved): the engine and the headlamp go off.
   endGhost() {
     this.ghost = null;
     this.speed = 0;
-    if (!this.radioOn?.()) this.setLamp(false);
+    this.setLamp(false);
     const sfx = this.combat?.sfx;
     if (!sfx) return;
     sfx.engine?.(false);
     sfx.engineFar = 1;
-  }
-
-  // VehicleRadio: it's off, or its battery's gone.
-  onRadioOff() {
-    if (!this.riding && !this.ghost) this.setLamp(false);
   }
 
   dismount() {

@@ -2,7 +2,7 @@
 
 *Dec 24. Aaron: "use your updated 3D modeling capabilities to do a pass over the ranger station, the Bigfoot gas station, Earl Pruitt's shop that is, and the farmhouse... the indoor spaces can be a little bit clustered, not everything that's in the spaces reads as what it's meant to, so it just sort of seems like vague stuff. Maybe you could redo these spaces a little bit more intentionally."*
 
-He's said to push to main when it's finished. How they are now: `docs/concept-art/before-rooms.png`. **Not built: waiting on his picks.**
+He's said to push to main when it's finished. How they are now: `docs/concept-art/before-rooms.png`. Now: `after-rooms.png`; side by side: `rooms-before-after.png`. **Built (Dec 24); his picks: all A.** What came out different is at the end.
 
 ## What's wrong with them now
 
@@ -65,3 +65,15 @@ He's said to push to main when it's finished. How they are now: `docs/concept-ar
 1. **How much goes?** A (mine): about half the things, and what's left made properly. B: keep nearly everything, remade. C: down to the bare furniture.
 2. **Earl's carved Bigfoot?** A (mine): move him to the far end of the middle aisle, facing the door: a tall dark shape before you know what it is, with the real monster round the corner. B: leave him by the front window.
 3. **The station's empty east end?** A (mine): the family's corner. B: a second work area, with the workbench and the guns out where you can see them.
+
+## As built (Dec 24)
+
+His picks: **1A, 2A, 3A.** All three places, in `tools/rooms/` (its README says how to make them again), read by `src/render/rooms.js`.
+
+- **Every search, note, gun and look is where it was or a step from it**, and gives what it gave.
+- **The store is the plan's other way round** as you come in: the counter and the souvenirs on the right, the drinks and the groceries on the left. It's how the building always was.
+- **The farmhouse's floor:** a board of the old one stood 10 cm over it, and everything in the house was sunk to its ankles in it. Gone.
+- **Earl's radio is a stereo** (Aaron, while it was being built): a tuner, a tape deck, a turntable, two big speakers, his records underneath. On when Tom first gets there.
+- **The children's lamp is off.** Their room's light is what comes in at the open window, power or none.
+- **The pantry's door stands open** on its shelves, so you see there's something in it.
+- **How much there is to draw is about what it was** (pieces, then thousands of triangles, on much the same views): the station 86 and 234 before, 90 and 252 now; the store 131 and 295 before, 127 and 301 now; the farmhouse 108 and 258 before, 103 and 258 now.

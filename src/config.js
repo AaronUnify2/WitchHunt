@@ -3000,8 +3000,9 @@ export const config = {
       // the cabin): the quad's. Bay 1: the workbench along its back wall, the shovel leaning beside it.
       // Bay 2: empty (the ute's, one day; Sheriff's bench).
       // Dec 22 (the text audit): on Day 1 Tom's quad stands out in the yard with its headlight on, in view from the foot of
-      // the tower (heading: degrees, the player's yaw: ahead is (-sin, -cos)), instead of words for where it is.
-      quadOut: { offsetX: 6.5, offsetZ: 11.5, heading: -35 },
+      // the tower, instead of words for where it is. Dec 24 (Aaron: "turned around so that you can drive out the gate"):
+      // it faces the gate, nothing between them.
+      quadOut: { offsetX: 7.5, offsetZ: 12.5 },
       garage: { offsetX: -17, offsetZ: -5.2, bays: 3, bayWidth: 4.2, depth: 6.4, frontHeight: 3.3, backHeight: 2.6, bench: { w: 2.4, d: 0.7, h: 0.92 } },
       turretPad: { offsetX: 3, offsetZ: 17 }, // south of the cabin, east of the gate path: it sees every fence panel (at -4, 10 the cabin hid the east end; Aaron, M5)
       fenceBox: { gateOffset: 3.2, inside: 2.2 }, // metres along the fence from the gate's edge, and inside it
@@ -4212,7 +4213,7 @@ export const config = {
     station: '98.3 FM  Alder County Radio', // Dec 22 (Aaron: "a little thing to the top left of the screen showing the radio station you're listening to")
     left: 120, // seconds it plays with nobody aboard before its battery goes (getting back on starts that again)
     // The dead within `radius` metres of it that can't see him come and stand round it, about `ring` metres off.
-    // rolling: metres, for the quad rolling on by itself with the radio off (just its engine).
+    // rolling: metres, for the quad rolling on by itself (its engine).
     lure: { radius: 45, rolling: 30, ring: 3.2 },
     hush: { range: 9, carries: 0.5 }, // small noises this near it carry only this share as far (config.stealth.startle)
     // Its sound: how loud aboard, and at its own side when it's left; metres it carries; a small speaker's band (Hz),
@@ -4220,7 +4221,10 @@ export const config = {
     // seconds of its battery, sinking. (Aaron, playing: "simply too loud": the two levels were 1.05 and 1.3. How far
     // the dead hear it is lure.radius, not these. And again: "if the quad radio is on, but you're not on the bike, the
     // volume is about halved once again": left was 0.55.)
-    speaker: { aboard: 0.45, left: 0.26, range: 75, bottom: 320, top: 4200, far: 1100, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
+    speaker: { aboard: 0.45, left: 0.26, range: 75, bottom: 320, top: 4200, far: 1100, honk: 5, hiss: 0.008, deadAir: 0.07, underTalk: 0.85, sinks: 6 },
+    // Dec 24 (Aaron: "put a stereo system in Earl Pruitt's house"): the same station over Earl's two big speakers.
+    // level: at its side; range: metres; outside: this share of it out of doors; the rest as speaker's.
+    stereo: { level: 0.34, range: 26, outside: 0.45, bottom: 55, top: 11000, far: 5000, honk: 0, hiss: 0.004, deadAir: 0.05, underTalk: 0.5 },
   },
 
   // Dec 22 (Aaron): the greys' shield and flit for Tom (combat/AlienShield.js). Debug menu only for now (Player).
@@ -7086,24 +7090,24 @@ export const config = {
         crowBeak: 0x26221e, crowEye: 0x4a4a44, string: 0x2a2a24, deadStalk: 0x16140e, deadLeaf: 0x24200e,
       },
     },
-    hold: { take: 0.8, look: 0.45, generator: 1.2 },
+    hold: { take: 0.8, look: 0.45, generator: 1.2, stereo: 0.3 },
     light: { color: 0xffc078, intensity: 7, distance: 11, decay: 1.2 },
-    lamps: { porchLight: {}, bulb: { intensity: 13, distance: 13, decay: 1.05 }, kidsBulb: { intensity: 10, distance: 11, decay: 1.05 }, yardLamp: { intensity: 9 }, pilot: { color: 0xff2a18, intensity: 2.2, distance: 6, off: true } }, // Dec 22 (Aaron: too dark inside): each its own over light's
+    // kidsWindow: what comes in at the children's open window, whether there's power or not.
+    lamps: { porchLight: {}, bulb: { intensity: 13, distance: 13, decay: 1.05 }, kidsWindow: { color: 0xb2bfd6, intensity: 7, distance: 11, decay: 1.05, always: true }, yardLamp: { intensity: 9 }, pilot: { color: 0xff2a18, intensity: 2.2, distance: 6, off: true } }, // Dec 22 (Aaron: too dark inside): each its own over light's
     look: {
       weather: { maxLuma: 0.4, grime: 0.5 },
       glow: { bulb: 0xffd9a0, pilot: 0xff2a18 },
-      colors: {
+      colors: { // (its insides' are the workshop's: tools/rooms/farmhouse.py)
         stone: 0x3c3a36, skirt: 0x2e2a24, floor: 0x4a3a28, floorDark: 0x2e2418, clap: 0x5c5a50, clapDark: 0x3e3c36, plaster: 0x55503f, trim: 0x3a3a34, glass: 0x2e3438,
-        curtain: 0x5a4a3a, curtainKitchen: 0x4a3028, curtainKids: 0x3a4a5a, door: 0x3a2a1e, screen: 0x24282a, iron: 0x1c1e20, ceiling: 0x4a4234, tin: 0x2a332e, tinDark: 0x202722, tinRust: 0x3e2c1e,
-        brick: 0x4a2a20, brickDark: 0x38201a, porch: 0x473a2a, porchWorn: 0x55462f, jar: 0x4a5048, mothDust: 0x6a6658, seat: 0x3e3226, seatDark: 0x2a2219, quilt: 0x5a2a26, quiltBlue: 0x2a3a52,
-        bootYellow: 0x5a4a14, bootBrown: 0x2e2016, stalk: 0x3a3a22, stove: 0x161616, stoveTop: 0x202022, kettle: 0x3a4044, shelf: 0x3e3020, shellBox: 0x5a2a1a,
-        cabinet: 0x4a4638, cabinetDark: 0x34312a, counter: 0x3a342a, sink: 0x50544e, plate: 0x5a5a52, breadTin: 0x4a3a1e, fridge: 0x55574f, paper: 0x625c4a, paperYellow: 0x5e5230,
-        crayonBrown: 0x3a2412, crayonGreen: 0x244a22, crayonRed: 0x5a1c16, crayonBlue: 0x1c2e5a, table: 0x4a3620, tableDark: 0x30231a, oilcloth: 0x4a2e26, mug: 0x2a3a4a, chair: 0x40301e,
-        shade: 0x2a3a2e, frame: 0x2a2018, photo: 0x4e4a3e, photoFigures: 0x2e2c28, capRed: 0x5a1a14, armchair: 0x3a3a24, armchairDark: 0x2a2a1a, rug: 0x4a2a22, rugKids: 0x2a3e4a, radio: 0x2a221a,
-        coatBrown: 0x3a2a1a, coatBlue: 0x24304a, coatRed: 0x5a1e1a, coatYellow: 0x5a4a16, bedFrame: 0x3a2c1e, pillow: 0x55524a, ball: 0x5a1e1a, plush: 0x3a2814,
+        curtainKids: 0x3a4a5a, screen: 0x24282a, iron: 0x1c1e20, ceiling: 0x4a4234, tin: 0x2a332e, tinDark: 0x202722, tinRust: 0x3e2c1e,
+        brick: 0x4a2a20, brickDark: 0x38201a, porch: 0x473a2a, porchWorn: 0x55462f, jar: 0x4a5048, mothDust: 0x6a6658, seat: 0x3e3226, seatDark: 0x2a2219, quilt: 0x5a2a26,
+        bootYellow: 0x5a4a14, stalk: 0x3a3a22, stove: 0x161616,
+        breadTin: 0x4a3a1e,
+        shade: 0x2a3a2e, rugKids: 0x2a3e4a,
+        coatBlue: 0x24304a, coatRed: 0x5a1e1a, coatYellow: 0x5a4a16,
         genBody: 0x4a1e16, genTank: 0x1e1e1e, fuelCan: 0x4a1c16, switchRed: 0x5a1612, cable: 0x121212, pole: 0x2e241a, oak: 0x26211c, oakScar: 0x4a4234, rope: 0x4a3f2a, rubber: 0x121212,
         sheet: 0x5a584e, sheetDark: 0x4a4a44, soil: 0x241c14, coop: 0x3e3426, coopDark: 0x1a1612, feather: 0x5e5a4e, bucket: 0x3a4044, mailbox: 0x33383a, bikeRed: 0x5a1a16,
-        firewood: 0x3c2d1f, firewoodEnd: 0x51402c, rail: 0x3a3024, journal: 0x26364a, gunSteel: 0x1c1e20, gunWood: 0x3a2414,
+        firewood: 0x3c2d1f, firewoodEnd: 0x51402c, rail: 0x3a3024,
         pumpkin: 0x6a3410, pumpkinFace: 0x100804, // Round 2 (the polish pass): the children's jack-o'-lanterns on the porch
       },
     },

@@ -1,5 +1,6 @@
-// The radio on Tom's vehicles (Dec 22, Aaron: "a radio toggle on all vehicles"): the quad, the ute, the alien quad and
-// the dozer. A cheap set on a strap: LB or RB while he's aboard turns it on, and off.
+// The radio on Tom's vehicles (Dec 22, Aaron: "a radio toggle on all vehicles"): the ute, the alien quad and the dozer
+// (Dec 24, Aaron: off the quad; Earl Pruitt's stereo brings the radio into the game). A cheap set on a strap: LB or RB
+// while he's aboard turns it on, and off.
 //  - Dec 22 (Aaron: "we'll just have the songs play as a 2-track loop ... LB radio on, LB radio off"): one station. The
 //    songs play one after another, round again; between them, anything put in for it (spot1.mp3, spot2.mp3 ...: the
 //    news, an advertisement). Its name's top left while he's aboard with it on (ui/StationDial.js).
@@ -9,7 +10,9 @@
 //  - Aaron: "radio as decoy". Left on as he gets off, it plays by itself for cfg.left seconds, then its battery goes.
 //    While it does, the dead within cfg.lure.radius that can't see him come and stand round it (ZombieBrain.stare).
 //    It covers small noises close to it too (cfg.hush: a body falling beside it turns fewer heads).
-//  - The quad rolling on after he's jumped off it (Quad.ghost) draws them the same way, music or not.
+//  - The quad rolling on after he's jumped off it (Quad.ghost) draws them the same way, by its engine.
+//  - Dec 24: a stereo in a house (`sets`: Earl's) plays the same station whenever it's on and no vehicle's is, over real
+//    speakers (cfg.stereo): it isn't his to leave as a decoy, and nothing comes to it.
 //
 // Events: 'radio:on' { vehicle, song }, 'radio:off' { vehicle, flat }.
 
@@ -27,9 +30,10 @@ export class VehicleRadio {
     this.level = 0; // what it's set to now (the overlay)
   }
 
-  // vehicles: anything with x, z and `riding` (and Quad's ghost, onRadio).
-  init({ player, sfx, enemies, vehicles }) {
-    Object.assign(this, { player, sfx, enemies, vehicles });
+  // vehicles: anything with x, z and `riding` .
+  // rolls: what else can roll on by itself (the quad). sets: { x, z, playing, indoors(x, z) } that stay where they are.
+  init({ player, sfx, enemies, vehicles, rolls = [], sets = [] }) {
+    Object.assign(this, { player, sfx, enemies, vehicles, rolls, sets });
     // A small noise within its reach is partly covered.
     enemies.hush = (x, z) => (this.on && Math.hypot(x - this.at.x, z - this.at.z) <= this.cfg.hush.range ? this.cfg.hush.carries : 1);
     this.unsubscribers = [this.bus.on('player:respawned', () => this.turnOff())];
@@ -69,6 +73,11 @@ export class VehicleRadio {
     }
     this.between = false;
     this.song = (this.song + 1) % Math.max(1, this.songs.length);
+  }
+
+  // What's playing: a vehicle's, or failing that a stereo that's on.
+  get source() {
+    return this.on ? this.at : (this.sets.find((s) => s.playing) ?? null);
   }
 
   // The vehicle Tom's aboard, if it's one with a radio.
@@ -114,7 +123,6 @@ export class VehicleRadio {
     this.at = null;
     this.leftFor = 0;
     this.sfx.play?.('radioClick', flat ? { x: v.x, z: v.z } : undefined);
-    v.onRadioOff?.();
     this.bus.emit('radio:off', { vehicle: v, flat });
   }
 
@@ -123,7 +131,7 @@ export class VehicleRadio {
   decoy() {
     const L = this.cfg.lure;
     const left = this.on && !this.at.riding ? this.at : null;
-    const v = left ?? this.vehicles.find((q) => q.ghost);
+    const v = left ?? this.rolls.find((q) => q.ghost);
     if (!v) return null;
     const d = (this.drawn ??= { x: 0, z: 0, radius: 0, mill: L.ring, stand: true, breakDistance: Infinity });
     d.x = v.x;
@@ -136,16 +144,21 @@ export class VehicleRadio {
 
   // How loud it is where he is: { gain, pan, top (Hz) }.
   heard(talk = false) {
-    if (!this.on) return { gain: 0, pan: 0, top: this.cfg.speaker.top };
-    const S = this.cfg.speaker;
+    const at = this.source;
+    if (!at) return { gain: 0, pan: 0, top: this.cfg.speaker.top };
+    const S = this.on ? this.cfg.speaker : this.cfg.stereo;
     const dip = (talk ? S.underTalk : 1) * (this.sfx.muffled ?? 1);
-    if (this.at.riding) return { gain: S.aboard * dip, pan: 0, top: S.top };
+    if (at.riding) return { gain: S.aboard * dip, pan: 0, top: S.top };
     const L = this.sfx.listener ?? { x: 0, z: 0, yaw: 0 };
-    const dx = this.at.x - L.x;
-    const dz = this.at.z - L.z;
+    const dx = at.x - L.x;
+    const dz = at.z - L.z;
     const d = Math.hypot(dx, dz);
     const near = Math.max(0, 1 - d / S.range);
     const pan = d > 0.5 ? ((dx * Math.cos(L.yaw) - dz * Math.sin(L.yaw)) / d) * 0.8 : 0;
+    if (!this.on) {
+      const out = at.indoors(L.x, L.z) ? 1 : S.outside; // through the wall, and what gets out at the open window
+      return { gain: S.level * near * near * dip * out, pan, top: (S.far + (S.top - S.far) * near) * (out < 1 ? 0.35 : 1) };
+    }
     // The last few seconds of its battery: it sinks.
     const left = Math.min(1, Math.max(0, (this.cfg.left - this.leftFor) / S.sinks));
     return { gain: S.left * near * near * dip * (0.35 + 0.65 * left), pan, top: S.far + (S.top - S.far) * near };
@@ -163,10 +176,13 @@ export class VehicleRadio {
     N.gain.gain.setTargetAtTime(h.gain, t, 0.06);
     N.pan.pan.setTargetAtTime(h.pan, t, 0.06);
     N.top.frequency.setTargetAtTime(h.top, t, 0.1);
-    const path = this.on ? this.track : null;
-    N.hiss.gain.setTargetAtTime(path ? this.cfg.speaker.hiss : this.cfg.speaker.deadAir, t, 0.1);
+    const S = this.on ? this.cfg.speaker : this.cfg.stereo;
+    N.bottom.frequency.setTargetAtTime(S.bottom, t, 0.1);
+    N.box.gain.setTargetAtTime(S.honk, t, 0.1);
+    const path = this.source ? this.track : null;
+    N.hiss.gain.setTargetAtTime(path ? S.hiss : S.deadAir, t, 0.1);
     // One song at a time; and it stops where it is while the game's held.
-    const running = live && this.on && path;
+    const running = live && path && (this.on || h.gain > 0);
     if (running) this.load(path);
     for (const [p, a] of this.players) {
       const want = running && p === path;
@@ -190,7 +206,7 @@ export class VehicleRadio {
     box.type = 'peaking';
     box.frequency.value = 1300;
     box.Q.value = 0.9;
-    box.gain.value = 5;
+    box.gain.value = S.honk;
     const top = ctx.createBiquadFilter();
     top.type = 'lowpass';
     top.frequency.value = S.top;
@@ -205,7 +221,7 @@ export class VehicleRadio {
     hiss.gain.value = 0;
     noise.connect(hiss).connect(input);
     noise.start();
-    this.set = { ctx, input, top, gain, pan, hiss, noise };
+    this.set = { ctx, input, bottom, box, top, gain, pan, hiss, noise };
   }
 
   // A song's player, made the first time it's wanted.
@@ -227,7 +243,7 @@ export class VehicleRadio {
   // ---------------------------------------------------------------------------------------------------
 
   overlayLine() {
-    if (!this.on) return `radio off (${this.songs.length} songs)`;
+    if (!this.on) return `radio off (${this.songs.length} songs)${this.source ? `; the stereo's on, level ${this.level.toFixed(2)}` : ''}`;
     return `radio ${this.track ?? 'dead air'} ${this.at.riding ? 'aboard' : `left ${Math.ceil(this.cfg.left - this.leftFor)}s`} level ${this.level.toFixed(2)}`;
   }
 

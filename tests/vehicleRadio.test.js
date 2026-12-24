@@ -1,4 +1,5 @@
 // Dec 22 (Aaron): the radio on every vehicle, left on as a decoy; and jumping off the moving quad, which rolls on.
+// Dec 24 (Aaron): off the quad; Earl Pruitt's stereo.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { config } from './mapFixture.js';
@@ -24,26 +25,31 @@ function radio(songs = []) {
   const bus = new EventBus();
   bus.init();
   const player = { riding: null };
-  const quad = { x: 0, z: 0, riding: false };
+  const quad = { x: 50, z: 0, riding: false }; // it has none
+  const dozer = { x: 0, z: 0, riding: false };
   const ute = { x: 100, z: 0, riding: false };
+  const stereo = { x: 0, z: 200, playing: false, indoors: (x, z) => Math.hypot(x, z - 200) < 5 };
   const enemies = { setDecoy: (d) => (enemies.decoy = d) };
   const sfx = { ready: false, listener: { x: 0, z: 0, yaw: 0 }, files: { music: Object.fromEntries(songs.map((n) => [n, [`music/${n}.mp3`]])) }, play() {} };
   const r = new VehicleRadio(config, bus);
-  r.init({ player, sfx, enemies, vehicles: [quad, ute] });
+  r.init({ player, sfx, enemies, vehicles: [dozer, ute], rolls: [quad], sets: [stereo] });
   const board = (v) => {
-    for (const o of [quad, ute]) o.riding = o === v;
+    for (const o of [quad, dozer, ute]) o.riding = o === v;
     player.riding = v;
   };
-  return { r, bus, player, quad, ute, enemies, sfx, board };
+  return { r, bus, player, quad, dozer, ute, stereo, enemies, sfx, board };
 }
 
 describe("the vehicles' radio", () => {
   it('LB or RB aboard: on, then off; one song after another', () => {
-    const { r, quad, board } = radio(['radio2', 'radio1', 'night']);
+    const { r, quad, dozer, board } = radio(['radio2', 'radio1', 'night']);
     expect(r.songs).toEqual(['music/radio1.mp3', 'music/radio2.mp3']);
     r.update(0.1, press('radio'), live);
     expect(r.on).toBe(false); // nobody aboard
     board(quad);
+    r.update(0.1, press('radio'), live);
+    expect(r.on).toBe(false); // the quad hasn't one
+    board(dozer);
     const seen = [];
     for (let i = 0; i < 4; i++) {
       r.update(0.1, press('radio'), live);
@@ -79,8 +85,8 @@ describe("the vehicles' radio", () => {
   });
 
   it('left on, it draws the dead for a while, then its battery goes; riding it again charges it', () => {
-    const { r, quad, enemies, board } = radio();
-    board(quad);
+    const { r, dozer, enemies, board } = radio();
+    board(dozer);
     r.update(0.1, press('radio'), live);
     expect(enemies.decoy).toBeNull(); // not while he's on it
     board(null);
@@ -88,7 +94,7 @@ describe("the vehicles' radio", () => {
     expect(enemies.decoy).toMatchObject({ x: 0, z: 0, radius: R.lure.radius, stand: true });
     expect(enemies.hush(2, 2)).toBeLessThan(1);
     expect(enemies.hush(R.hush.range + 5, 0)).toBe(1);
-    board(quad);
+    board(dozer);
     r.update(1, NONE, live);
     board(null);
     for (let t = 0; t < R.left - 2; t++) r.update(1, NONE, live);
@@ -100,8 +106,8 @@ describe("the vehicles' radio", () => {
   });
 
   it('is loudest aboard or beside it, fades with distance, dips under talk, and is silent in a cutscene', () => {
-    const { r, quad, board, sfx } = radio();
-    board(quad);
+    const { r, dozer, board, sfx } = radio();
+    board(dozer);
     r.update(0.1, press('radio'), live);
     const aboard = r.heard().gain;
     expect(r.heard(true).gain).toBeLessThan(aboard);
@@ -117,6 +123,36 @@ describe("the vehicles' radio", () => {
     expect(at(20).pan).toBeLessThan(0); // off to his left
     r.update(0.1, NONE, { playing: true, quiet: true });
     expect(r.on).toBe(true); // and it carries on after
+  });
+
+  it("Earl's stereo: the same station from where it stands, softer out of doors; nothing comes to it; a vehicle's own wins", () => {
+    const { r, stereo, quad, ute, enemies, sfx, board } = radio(['radio1', 'radio2']);
+    const at = (z) => {
+      sfx.listener.z = z;
+      return r.heard();
+    };
+    r.update(0.1, NONE, live);
+    expect(at(199).gain).toBe(0);
+    stereo.playing = true;
+    r.update(0.1, NONE, live);
+    expect(r.on).toBe(false);
+    expect(r.track).toBe('music/radio1.mp3');
+    expect(enemies.decoy).toBeNull();
+    expect(at(199).gain).toBeGreaterThan(at(196).gain);
+    expect(at(194).gain).toBeLessThan(at(196).gain * 0.6); // out on the porch
+    expect(at(194).top).toBeLessThan(at(196).top * 0.5);
+    expect(at(200 - R.stereo.range - 1).gain).toBe(0);
+    for (let t = 0; t < R.left + 5; t++) r.update(1, NONE, live);
+    expect(at(199).gain).toBeGreaterThan(0); // it's on the mains
+    board(ute);
+    r.update(0.1, press('radio'), live);
+    expect(r.source).toBe(ute);
+    r.update(0.1, press('radio'), live);
+    expect(r.source).toBe(stereo);
+    board(null);
+    quad.ghost = { speed: 5 };
+    r.update(0.1, NONE, live);
+    expect(enemies.decoy).toMatchObject({ x: 50, z: 0, radius: R.lure.rolling }); // the quad rolling on still draws them
   });
 });
 
@@ -236,38 +272,21 @@ describe('jumping off the moving quad', () => {
     }
   });
 
-  it('it draws them as it goes, and with its radio on after it has stopped', () => {
+  it('its engine draws those near while it rolls, and that is all: it has no radio (Dec 24)', () => {
     const { quad, player, combat, bus, step, gas } = ride();
     const r = new VehicleRadio(config, bus);
     const enemies = Object.assign(combat.enemies, { setDecoy: (d) => (enemies.decoy = d && { ...d }) });
-    r.init({ player, sfx: { ready: false, play() {}, files: { music: {} } }, enemies, vehicles: [quad] });
-    quad.radioOn = () => r.on && r.at === quad;
+    r.init({ player, sfx: { ready: false, play() {}, files: { music: {} } }, enemies, vehicles: [], rolls: [quad] });
     step(3, gas);
     quad.setLamp(true);
     r.update(0.1, press('radio'), live);
-    step(1 / 60, press('jump'));
-    r.update(0.1, NONE, live);
-    expect(enemies.decoy.radius).toBe(R.lure.radius);
-    step(12, NONE);
-    r.update(0.1, NONE, live);
-    expect(enemies.decoy.z).toBe(quad.z);
-    expect(quad.lampOn).toBe(true); // lit while it plays
-    for (let t = 0; t <= R.left; t++) r.update(1, NONE, live);
-    expect(enemies.decoy).toBeNull();
-    expect(quad.lampOn).toBe(false);
-  });
-
-  it('without the radio it only draws those near while it rolls', () => {
-    const { quad, player, combat, bus, step, gas } = ride();
-    const r = new VehicleRadio(config, bus);
-    const enemies = Object.assign(combat.enemies, { setDecoy: (d) => (enemies.decoy = d && { ...d }) });
-    r.init({ player, sfx: { ready: false, play() {}, files: { music: {} } }, enemies, vehicles: [quad] });
-    step(3, gas);
+    expect(r.on).toBe(false);
     step(1 / 60, press('jump'));
     r.update(0.1, NONE, live);
     expect(enemies.decoy.radius).toBe(R.lure.rolling);
     step(12, NONE);
     r.update(0.1, NONE, live);
     expect(enemies.decoy).toBeNull();
+    expect(quad.lampOn).toBe(false);
   });
 });

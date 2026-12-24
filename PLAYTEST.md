@@ -1398,3 +1398,21 @@ At the Pruitts' family plot (Day 3; debug menu, Story, "Family plot: take me the
 - [ ] **On the ropes:** the knot's under one ear, the head falls the other way, and a hand holds on while they swing at you. Anything floating, or going through something?
 - [ ] **Finishing one on the ground:** a shot at its chest or head used to miss (only its hips and legs counted). Fixed. With a fifth of the health as well, is it too easy now?
 - [ ] **The tablet:** does the fight run as smoothly as before with all four down at once?
+
+## Round 147: the indoor places made again, and Earl's stereo (Dec 24)
+
+The ranger station (from the start), Earl's store (Day 2), the Pruitts' farmhouse (Day 3; debug menu, Story, "The Pruitt farm: at the track in").
+- [ ] **In each doorway, what do you see first?** It should be Ellen's board, Earl's Bigfoot down the aisle, and the supper table.
+- [ ] **Can you say what everything is?** Anything that's still a vague shape, tell me which room and roughly where.
+- [ ] **Too much, too little?** About half of what was in there is gone.
+- [ ] **Searching:** everything you searched before is still there, in the same place or a step from it. Anything you couldn't find?
+- [ ] **Bumping into things:** anything that stops you that you can't see, or that you walk through?
+- [ ] **The store's fight:** Earl's Bigfoot stands at the far end of the aisle now. Is he in the way?
+- [ ] **By torchlight with the power off:** anything glaring white?
+- [ ] **The tablet:** does each room come up as quickly, and run as smoothly, as before?
+
+The quad and the stereo:
+- [ ] **The quad on Day 1** faces the gate. Get on and drive straight out.
+- [ ] **LB or RB on the quad** does nothing now: its radio's gone.
+- [ ] **Earl's stereo** is playing when you get to the farm. Can you hear it before you see it? Does it sound better than the ute's radio, and too loud or too quiet by the porch moths?
+- [ ] **Hold X at it** to turn it off and on. Shutting the generator down stops it too.

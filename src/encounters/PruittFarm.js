@@ -33,6 +33,8 @@ import { clearingFrame, frameToWorld, frameAnchor } from '../world/clearingFrame
 import { toWorld } from '../world/CrashSite.js';
 import { buildPruittFarm, FARM } from '../render/pruittFarmModel.js';
 import { segmentCollider } from '../world/collision.js';
+import { windowLight } from '../render/rooms.js';
+import { daylightLevel } from '../ai/detection.js';
 import { buildScarecrow, outOfView } from '../render/scarecrowModel.js';
 import { weatherFor } from '../render/propKit.js';
 import { HoldAction } from '../player/HoldAction.js';
@@ -188,7 +190,7 @@ export class PruittFarm {
       // pruittFarm.lamps; lent by world/PlaceLights.js, Dec 22).
       for (const [name, own] of Object.entries(this.fc.lamps)) {
         const s = this.spots[name];
-        this.placeLights?.add({ ...this.fc.light, ...own, id: name, x: s.x, y: s.y - 0.05, z: s.z, on: () => this.generatorOn !== Boolean(own.off) }); // off: the pilot lamp, lit while it's shut down
+        this.placeLights?.add({ ...this.fc.light, ...own, id: name, x: s.x, y: s.y - 0.05, z: s.z, on: () => Boolean(own.always) || this.generatorOn !== Boolean(own.off) }); // off: the pilot lamp, lit while it's shut down
       }
     }
     this.cutscenes?.namedAnchors?.set('pruittFarm', () => frameAnchor(this.frame));
@@ -196,6 +198,25 @@ export class PruittFarm {
       const s = this.spots.oakTop ?? { x: f.x, z: f.z };
       return { x: s.x, z: s.z, yaw: 0, dy: (s.y ?? this.y + 8) - this.ground.heightAt(s.x, s.z) - 0.6 };
     });
+    // Dec 24 (Aaron: "put a stereo system in Earl Pruitt's house"): on as they left it, while the generator runs: the first
+    // the game has of the radio (world/VehicleRadio.js plays it).
+    const at = this.spots.stereoOn;
+    if (at) {
+      const farm = this;
+      this.stereo = {
+        x: at.x,
+        z: at.z,
+        get playing() {
+          return farm.stereoOn && farm.generatorOn;
+        },
+        indoors: (x, z) => {
+          const right = (x - f.x) * f.rx + (z - f.z) * f.rz;
+          const ahead = (x - f.x) * f.fx + (z - f.z) * f.fz;
+          return right > FARM.house.x0 && right < FARM.house.x1 && ahead > FARM.house.z0 && ahead < FARM.house.z1;
+        },
+      };
+      this.radio?.sets.push(this.stereo);
+    }
     this.unsubscribers = [
       this.bus.on('player:hurt', () => this.hold.interrupt()),
       this.bus.on('moths:roostHit', ({ group }) => group === GROUP && (this.shot = true)),
@@ -231,6 +252,7 @@ export class PruittFarm {
     this.shot = false;
     this.killed = 0;
     this.generatorOn = true;
+    this.stereoOn = true;
     this.looked = new Set();
     this.searched = new Set();
     this.glimpse = null;
@@ -336,6 +358,7 @@ export class PruittFarm {
       // Nov 24: the journal and the gun shown only while they're there to take (a flag set elsewhere hides them too).
       this.model.parts.journal.visible = !this.has('marcyJournal');
       this.model.parts.shotgun.visible = !this.has('farmShotgun');
+      if (this.model.pane && this.clock) windowLight(this.model.pane, daylightLevel(this.clock.phase, this.clock.phaseProgress));
     }
     if (!playing) {
       this.hud.prompt = '';
@@ -549,14 +572,21 @@ export class PruittFarm {
   applyGenerator() {
     const on = this.generatorOn;
     if (!this.model) return;
-    for (const k of ['porchBulb', 'innerBulb', 'kidsBulb', 'yardBulb']) this.model.parts[k].visible = on;
+    for (const k of ['porchBulb', 'yardBulb']) this.model.parts[k].visible = on;
     this.model.parts.pilot.visible = !on;
+    this.model.setPower(on, this.stereoOn);
   }
 
   switchGenerator() {
     this.generatorOn = !this.generatorOn;
     this.applyGenerator();
     this.combat?.sfx?.play(this.generatorOn ? 'battery' : 'denied', this.spot('generator'));
+  }
+
+  switchStereo() {
+    this.stereoOn = !this.stereoOn;
+    this.applyGenerator();
+    this.combat?.sfx?.play('radioClick', this.spot('stereoOn'));
   }
 
   // ---- interactions ----------------------------------------------------------------------------
@@ -584,6 +614,7 @@ export class PruittFarm {
     if (dist('generator') < r + 0.3) return { key: 'generator', prompt: `Hold ${X}: ${this.generatorOn ? "shut Earl's generator down" : 'start the generator'}`, seconds: h.generator, act: () => this.switchGenerator() };
     if (!this.has('marcyJournal') && dist('journal') < r) return { key: 'journal', prompt: `Hold ${X}: take the journal from the table`, seconds: h.take, act: () => this.takeJournal() };
     if (!this.has('farmShotgun') && dist('shotgun') < r) return { key: 'shotgun', prompt: `Hold ${X}: take Earl's shotgun down`, seconds: h.take, act: () => this.takeShotgun() };
+    if (this.generatorOn && dist('stereo') < 1.1) return { key: 'stereo', prompt: `Hold ${X}: turn the stereo ${this.stereoOn ? 'off' : 'on'}`, seconds: h.stereo, act: () => this.switchStereo() };
     for (const s of this.data.searches) {
       if (this.searched.has(s.id) || dist(s.spot) >= r) continue;
       return { key: s.id, prompt: `Hold ${X}: ${s.prompt}`, busy: 'Searching…', seconds: s.seconds ?? 1.2, act: () => this.search(s) };
@@ -638,13 +669,14 @@ export class PruittFarm {
   // ---- saving ----------------------------------------------------------------------------------
 
   saveState() {
-    return { generator: this.generatorOn, looked: [...this.looked], searched: [...this.searched] };
+    return { generator: this.generatorOn, stereo: this.stereoOn, looked: [...this.looked], searched: [...this.searched] };
   }
 
   loadState(d) {
     this.reset();
     if (!d) return;
     this.generatorOn = d.generator !== false;
+    this.stereoOn = d.stereo !== false;
     this.looked = new Set(d.looked ?? []);
     this.searched = new Set(d.searched ?? []);
     this.applyGenerator();

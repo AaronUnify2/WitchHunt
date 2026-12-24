@@ -240,13 +240,7 @@ gt = ST['extras']['giftTable']; gx, gz, gw, gd, gh = -gt['x'], gt['z'], gt['w'],
 R.add(table(gd, gw - 0.04, gh - 0.004, 0x5a4028), gx, FY, gz, 90)
 def cloth_over(w, d, drop): return sheet(lambda u, v: ((u - 0.5) * (w + 0.02), np.where(v < 0.5, 0.0, -(v - 0.5) * 2 * drop) + 0.0, np.where(v < 0.5, -d / 2 + v * 2 * (d + 0.02), d / 2 + 0.02 + 0.014 * np.sin(u * 60) * (v - 0.5) * 2)), 60, 6, 0.006)
 R.add(Thing().add(cloth_over(gd, gw - 0.04, 0.24), cloth(0x26402e, 'plain', nap=0.12)), gx, gy + 0.002, gz, -90)
-def plush(P):
-    P = np.asarray(P, float); m = P.copy(); m[:, 0] = np.abs(P[:, 0]); V = np.array; import kit_people as kp; e, c1, s = kp.ell, kp.cap, kp.smin
-    d = s(e(P, V([0, 0.085, 0]), V([0.075, 0.088, 0.062])), e(P, V([0, 0.205, 0.008]), V([0.060, 0.066, 0.056])), 0.022); d = s(d, c1(m, V([0.062, 0.140, 0]), V([0.092, 0.060, 0.035]), 0.026, 0.024), 0.014); d = s(d, c1(m, V([0.040, 0.028, 0.02]), V([0.056, 0.028, 0.105]), 0.032, 0.030), 0.014); return d + 0.0025 * kp.noise(P, 110)
-def plush_paint(T):
-    P = T.q; n = np.column_stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]]); o = rgb(0x4a3222) * (0.85 + 0.35 * noise(P, 130) + 0.12 * noise(P, 30))[:, None]; face = (np.linalg.norm((P - [0, 0.198, 0.055]) * [1, 1.05, 1], axis=1) < 0.043); sole = (P[:, 2] > 0.118) & (P[:, 1] < 0.06); o = np.where((face | sole)[:, None], rgb(0x7a6040) * (0.95 + 0.1 * noise(P, 90))[:, None], o)
-    eye = np.linalg.norm((n - [0.018, 0.212, 0.060])[:, :2], axis=1) < 0.0065; mouth = (np.abs(P[:, 1] - 0.180) < 0.0022) & (n[:, 0] < 0.016); return np.where(((eye | mouth) & (P[:, 2] > 0.03))[:, None], rgb(0x0c0a08), o)
-PLUSH = Thing().add(sculpt(plush, (-0.15, -0.02, -0.09), (0.15, 0.30, 0.16), 0.0075, 700), plush_paint, d=2.2)
+PLUSH = plush_bigfoot()
 for i in range(8): r_, q = divmod(i, 4); R.place(PLUSH, gx - 0.02 + r_ * 0.20, gy + r_ * 0.0, gz - 0.92 + q * 0.225 + r_ * 0.05, -90 + g.uniform(-14, 14), grow=1.0 + 0.10 * (i % 3 == 1), tint=1 - 0.12 * (i % 2))
 def print_im(w=160, h=200, c=0x86806a, ink=0x2a1810):
     s = Sign(w, h, c); k = w / 160; s.oval(48 * k, 84 * k, 112 * k, 186 * k, ink); s.oval(40 * k, 62 * k, 116 * k, 126 * k, ink); [s.oval((x - r_) * k, (y - r_ * 1.15) * k, (x + r_) * k, (y + r_ * 1.15) * k, ink) for x, y, r_ in ((52, 46, 15), (76, 34, 11), (94, 36, 10), (109, 44, 9), (121, 56, 8))]; return s.im

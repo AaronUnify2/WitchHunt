@@ -3,6 +3,7 @@ import math
 import numpy as np
 from kit import *
 from paint import *
+from prints import img
 
 PINE, OAK, WALNUT, DARKWOOD = 0x5e4429, 0x57402a, 0x3f2a1b, 0x33241a
 STEEL, IRON, NICKEL, BRASS = 0x4c4e4e, 0x1b1c1d, 0x6c6c68, 0x6a5228
@@ -392,3 +393,40 @@ def radio_set(w=0.34, h=0.22, d=0.15, c=0x4a3020, face=0x6a5a3a):
 
 def cap(c=0x33402c, peak=None):
     t = Thing(); t.add(lathe([(0.088, 0), (0.092, 0.03), (0.080, 0.075), (0.045, 0.105), (0, 0.112)], 14, 80), cloth(c)); t.add(sheet(lambda u, v: ((u - 0.5) * 0.17 * (1 - 0.25 * v * v), 0.012 - 0.03 * v * v - 0.02 * (2 * u - 1) ** 2, 0.074 * np.sqrt(np.clip(1 - (1.7 * (u - 0.5)) ** 2, 0.05, 1)) + 0.075 * v * np.sqrt(np.clip(1 - (1.5 * (u - 0.5)) ** 2, 0, 1))), 8, 3, 0.004), cloth(peak or c)); return t
+
+# ---- windows -----------------------------------------------------------------------------------------------------------------
+
+def outside(seed, w=260, h=190):
+    """Through the glass: the sky, and the tops of the firs. (Coloured by the hour, in the game.)"""
+    im = Image.new('RGB', (w, h), (235, 235, 235)); d = ImageDraw.Draw(im); g = np.random.default_rng(seed)
+    for layer, tone in ((0.40, 120), (0.62, 62), (0.86, 30)):
+        for _ in range(26): x = g.uniform(-10, w + 10); s = g.uniform(0.5, 0.95) * h * (0.6 + layer * 0.5); b = h * (layer + 0.42); [d.polygon([(x - s * 0.17 * (1 - k * 0.24), b - s * k * 0.26), (x, b - s * (k * 0.26 + 0.42)), (x + s * 0.17 * (1 - k * 0.24), b - s * k * 0.26)], fill=(tone,) * 3) for k in range(3)]
+    a = arr(im.filter(ImageFilter.GaussianBlur(1.3))); y = np.linspace(0, 1, h)[:, None, None]; return img(a * (0.72 + 0.28 * (1 - y)))
+
+def window(w=1.1, h=0.8, seed=1, cloth_=(0x5c2a22, 0x7a6e56), kind='check', drawn=0.36, hang=1.12, trim=0x5e4830):
+    """Its middle at the origin, on a wall at z 0: casing, sill, sashes, the glass; a curtain drawn back each side."""
+    t = Thing(); f = wood(trim, 0, wear=0.6); fy = wood(trim, 1, wear=0.6); im = outside(seed)
+    t.add(panel(w, h), picture(im, w, h, old=0), z=0.006, d=1.3)
+    for s in (-1, 1): t.add(box(0.085, h + 0.17, 0.045, 0.008), fy, x=s * (w / 2 + 0.042), y=-h / 2 - 0.085, z=0.02); t.add(box(0.032, h, 0.024, 0.005), fy, x=s * (w / 2 - 0.016), y=-h / 2, z=0.014)
+    t.add(box(w + 0.17, 0.085, 0.045, 0.008), f, y=h / 2, z=0.021); t.add(box(w + 0.24, 0.035, 0.11, 0.01), f, y=-h / 2 - 0.035, z=0.05); t.add(box(w + 0.14, 0.07, 0.03, 0.006), f, y=-h / 2 - 0.105, z=0.014)
+    t.add(box(w - 0.06, 0.036, 0.026, 0.005), f, y=-0.018, z=0.018); t.add(box(0.02, h, 0.018, 0.004), fy, y=-h / 2, z=0.012)
+    for y in (-h / 2, h / 2 - 0.03): t.add(box(w - 0.06, 0.03, 0.024, 0.005), f, y=y, z=0.014)
+    if cloth_:
+        t.add(rod((-w / 2 - 0.2, h / 2 + 0.13, 0.085), (w / 2 + 0.2, h / 2 + 0.13, 0.085), 0.010, 6), metal(0x2a2622))
+        for s in (-1, 1):
+            t.add(ball(0.019, 8), metal(0x2a2622), x=s * (w / 2 + 0.2), y=h / 2 + 0.111, z=0.085); t.add(box(0.02, 0.03, 0.09), metal(0x2a2622), x=s * (w / 2 + 0.13), y=h / 2 + 0.115, z=0.045)
+            t.put(curtain(drawn, hang, cloth_[0], kind, cloth_[1], gather=4, seed=seed + s), x=s * (w / 2 + 0.05), y=h / 2 + 0.14 - hang, z=0.085)
+    return t
+def hang_window(R, axis, at, u, f, seed, y=1.7, **k):
+    t = window(seed=seed, **k); pane, rest = Thing(), Thing(); pane.parts, rest.parts = t.parts[:1], t.parts[1:]; yaw = {('z', -1): 180, ('z', 1): 0, ('x', 1): 90, ('x', -1): -90}[axis, f]
+    x, z = (u, at) if axis == 'z' else (at, u); R.add(pane, x, y, z, yaw, group='pane'); R.add(rest, x, y, z, yaw)
+
+# ---- Earl's plush Bigfoot ------------------------------------------------------------------------------------------------------
+
+def plush(P):
+    P = np.asarray(P, float); m = P.copy(); m[:, 0] = np.abs(P[:, 0]); V = np.array; import kit_people as kp; e, c1, s = kp.ell, kp.cap, kp.smin
+    d = s(e(P, V([0, 0.085, 0]), V([0.075, 0.088, 0.062])), e(P, V([0, 0.205, 0.008]), V([0.060, 0.066, 0.056])), 0.022); d = s(d, c1(m, V([0.062, 0.140, 0]), V([0.092, 0.060, 0.035]), 0.026, 0.024), 0.014); d = s(d, c1(m, V([0.040, 0.028, 0.02]), V([0.056, 0.028, 0.105]), 0.032, 0.030), 0.014); return d + 0.0025 * kp.noise(P, 110)
+def plush_paint(T):
+    P = T.q; n = np.column_stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]]); o = rgb(0x4a3222) * (0.85 + 0.35 * noise(P, 130) + 0.12 * noise(P, 30))[:, None]; face = (np.linalg.norm((P - [0, 0.198, 0.055]) * [1, 1.05, 1], axis=1) < 0.043); sole = (P[:, 2] > 0.118) & (P[:, 1] < 0.06); o = np.where((face | sole)[:, None], rgb(0x7a6040) * (0.95 + 0.1 * noise(P, 90))[:, None], o)
+    eye = np.linalg.norm((n - [0.018, 0.212, 0.060])[:, :2], axis=1) < 0.0065; mouth = (np.abs(P[:, 1] - 0.180) < 0.0022) & (n[:, 0] < 0.016); return np.where(((eye | mouth) & (P[:, 2] > 0.03))[:, None], rgb(0x0c0a08), o)
+def plush_bigfoot(): return Thing().add(sculpt(plush, (-0.15, -0.02, -0.09), (0.15, 0.30, 0.16), 0.0075, 700), plush_paint, d=2.2)

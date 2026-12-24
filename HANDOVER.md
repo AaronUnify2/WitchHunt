@@ -3,9 +3,15 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## Next: the indoor places (Dec 24)
+## The indoor places, made again (Dec 24)
 
-**docs/ROOMS_PLAN.md**: the ranger station, Earl's store, the farmhouse. Planned, not built; his three picks first. He's already said to push to main when it's finished.
+**docs/ROOMS_PLAN.md**, "As built". His picks: all A. **On main** (he said yes when he asked for it, Dec 24); his playtest notes are next. PLAYTEST round 147, OPEN_QUESTIONS #1111-1122, `tests/rooms.test.js`.
+- Made in `tools/rooms/` (its README says how): `station.py`, `store.py`, `farmhouse.py`, half a minute to a minute each, into `public/rooms/`. `src/render/rooms.js` reads them: the station's before the start, the other two while he plays (`whenRoom`).
+- **Move a piece there and move what stops him in the game too:** `stationLayout.js` `cabinLayout().furniture`, `GasStationProps.js`, `pruittFarmModel.js` ("inside"). What opens when it's searched is the data's `ajar` (`SearchLids.js`: `frame`, `shelves`, `hinge`, `rest`).
+- What's in a group of its own is the game's to move or light: the comms chair, Earl's note, Marcy's journal, the shotgun, the stove's fire, the stereo's dial, the windows (`windowLight`, by the hour).
+- **Earl's stereo** (`PruittFarm.stereo`): `VehicleRadio.sets`; it's on when Tom first comes, runs off the generator, and draws nothing. `config.vehicleRadio.stereo` is how it sounds. **The quad has no radio now** (`vehicles` in `Game.js`); rolling on by itself it still draws them by its engine (`rolls`).
+- **The quad out in the yard on Day 1** faces the gate wherever it's put (`stationLayout.js` works it out).
+- He has more ideas for how the radio comes into the game: ask him.
 
 ## The Hanged's models (Dec 23)
 

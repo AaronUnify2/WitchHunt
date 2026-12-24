@@ -823,10 +823,10 @@ export class Game {
       this.explosives.busy?.push?.(v.hud);
       this.station.blockers.push(v.hud);
     }
-    // Dec 22 (Aaron): a radio on every one of them, and the quad; left playing, it draws the dead (world/VehicleRadio.js).
+    // Dec 22 (Aaron): a radio on every one of them; left playing, it draws the dead (world/VehicleRadio.js). Dec 24 (Aaron):
+    // off the quad; Earl Pruitt's stereo has the same station on.
     this.radio = new VehicleRadio(this.cfg, this.bus);
-    this.radio.init({ player: this.player, sfx: this.combat.sfx, enemies: this.combat.enemies, vehicles: [this.quad, ...this.experimental] });
-    this.quad.radioOn = () => this.radio.on && this.radio.at === this.quad;
+    this.radio.init({ player: this.player, sfx: this.combat.sfx, enemies: this.combat.enemies, vehicles: this.experimental, rolls: [this.quad] });
     // Dec 22 (Aaron): the greys' shield and flit, charged by driving the alien quad (debug menu: Player).
     this.alienShield = new AlienShield(this.cfg, this.bus);
     this.alienShield.init({ scene: this.scene, player: this.player, combat: this.combat, alienQuad: this.alienQuad });
@@ -860,7 +860,7 @@ export class Game {
     this.deepForest.init({ moths: this.moths, player: this.player, ground: this.world.ground, clock: this.clock, interiors: this.interiors, cutscenes: this.cutscenes, rng: this.rng.fork('deepForest'), beetles: this.forestBeetles });
     // Round 2 (Aaron's play-test, Nov 13): the Pruitt farm, Day 3's way into the outpost.
     this.farm = new PruittFarm(this.cfg, this.bus);
-    this.farm.init(this.scene, { placeLights: this.placeLights, world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
+    this.farm.init(this.scene, { placeLights: this.placeLights, radio: this.radio, world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
     this.combat.promptSources.push(this.farm.hud);
     // Nov 25 (Aaron): Day 3's fight at the tunnel, the Pile (ai/Pile.js; drawn by render/PileRenderer.js).
     this.pile = new Pile(this.cfg.pile, this.bus, {
@@ -2643,7 +2643,7 @@ export class Game {
       listener: this.combat.sfx.listener,
       hushed: Boolean(this.director.sigils?.nearest(this.player.position.x, this.player.position.z, this.cfg.ambience.sigilHush.range)),
       // Dec 22: the night music steps aside for the radio, and doesn't start up again under END OF PART ONE.
-      radio: (this.radio.on && this.radio.level > 0.02) || this.runEnd.isOpen,
+      radio: this.radio.level > 0.02 || this.runEnd.isOpen,
     }));
     this.overlay.update(dt);
   }
