@@ -3,9 +3,13 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Next: the in-game media (Dec 24)
+
+**docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). A plan only: nothing's built, and it waits on his three picks. Two takes are recorded and three are to make (the plan's table has the file names).
+
 ## The indoor places, made again (Dec 24)
 
-**docs/ROOMS_PLAN.md**, "As built". His picks: all A. **On main** (he said yes when he asked for it, Dec 24); his playtest notes are next. PLAYTEST round 147, OPEN_QUESTIONS #1111-1122, `tests/rooms.test.js`.
+**docs/ROOMS_PLAN.md**, "As built". His picks: all A. **On main** (he said yes when he asked for it, Dec 24). He's played it: "incredible... No negative notes of any sort". PLAYTEST round 147, OPEN_QUESTIONS #1111-1122, `tests/rooms.test.js`.
 - Made in `tools/rooms/` (its README says how): `station.py`, `store.py`, `farmhouse.py`, half a minute to a minute each, into `public/rooms/`. `src/render/rooms.js` reads them: the station's before the start, the other two while he plays (`whenRoom`).
 - **Move a piece there and move what stops him in the game too:** `stationLayout.js` `cabinLayout().furniture`, `GasStationProps.js`, `pruittFarmModel.js` ("inside"). What opens when it's searched is the data's `ajar` (`SearchLids.js`: `frame`, `shelves`, `hinge`, `rest`).
 - What's in a group of its own is the game's to move or light: the comms chair, Earl's note, Marcy's journal, the shotgun, the stove's fire, the stereo's dial, the windows (`windowLight`, by the hour).
