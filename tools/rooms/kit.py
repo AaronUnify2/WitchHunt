@@ -81,11 +81,12 @@ def box(w, h, d, b=0.006):
         for s in (-1, 1):
             def key(a, c): t = [0, 0, 0]; t[k], t[i], t[j] = s, a, c; return at[(*t, k)]
             quad(key(-1, -1), key(1, -1), key(1, 1), key(-1, 1))
+        if not b: continue
         for a in (-1, 1):  # the taken-off edge along axis k
             for c in (-1, 1):
                 def e(l, face): t = [0, 0, 0]; t[k], t[i], t[j] = l, a, c; return at[(*t, face)]
                 quad(e(-1, i), e(1, i), e(1, j), e(-1, j))
-    for sx in (-1, 1):
+    for sx in (-1, 1) if b else ():
         for sy in (-1, 1):
             for sz in (-1, 1):
                 t = [at[sx, sy, sz, k] for k in range(3)]; n = np.cross(np.subtract(V[t[1]], V[t[0]]), np.subtract(V[t[2]], V[t[0]]))
@@ -374,11 +375,11 @@ def unwrap(pages, size, pad=3):
     for p in pages: s = p.part.shape; atlas.add_mesh((s.v * p.part.d).astype(np.float32), s.f[p.src0].astype(np.uint32), s.n.astype(np.float32))
     co = xatlas.ChartOptions(); co.max_iterations = 2; co.max_cost = 4.0; co.normal_deviation_weight = 1.0
     po = xatlas.PackOptions(); po.resolution = size; po.padding = pad; po.bilinear = True; po.rotate_charts = True; po.bruteForce = False
-    k = math.sqrt(size * size * 0.80 / sum(p.area for p in pages))
+    k = math.sqrt(size * size * 0.66 / sum(p.area for p in pages))
     for _ in range(16):
         po.texels_per_unit = k; atlas.generate(co, po)
         if atlas.atlas_count == 1 and atlas.width <= size and atlas.height <= size: break
-        k *= 0.95
+        k *= 0.96
     else: raise SystemExit('it does not fit')
     for i, p in enumerate(pages):
         p.vmap, idx, uv = atlas[i]; p.idx = idx.astype(int); p.uv = uv * [atlas.width / size, atlas.height / size]; p.f = p.vmap[p.idx]; p.res = k * p.part.d

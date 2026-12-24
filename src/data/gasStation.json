@@ -83,46 +83,22 @@
       "z0": -4,
       "z1": -9.6
     },
+    "_statue": "Dec 24 (Aaron's pick): at the far end of the middle aisle, facing the door, Earl's sightings on the wall behind him",
     "statue": {
-      "x": -1.6,
-      "z": -4.2,
-      "yaw": 150
+      "x": 1.6,
+      "z": -9.92,
+      "yaw": 0
     },
-    "photoBoard": {
-      "x": -7.85,
-      "z": -8,
-      "width": 2.2
-    },
-    "casts": [
-      {
-        "x": 3.6,
-        "z": -6.4
-      },
-      {
-        "x": 5.4,
-        "z": -8.6
-      },
-      {
-        "x": -1.6,
-        "z": -6.6
-      }
-    ],
     "phone": {
       "x": -6.6,
       "z": -5.2
     },
-    "_extras": "Round 2 (the polish pass): the gift shop's dressing (render/GasStationProps.js giftShop), in the gas station's frame; the standing ones are solid (GasStation.buildColliders). coffee: the coffee counter on the back wall; magazines: a rack; bait: the LIVE BAIT chest; rods: fishing rods and a lure board; smokes: the shelves behind the counter; giftTable: Bigfoot souvenirs under the photo board; shirtRack: a round rail of T-shirts; spinner: the postcard rack by the door; papers: the newspaper stand; gumball: a gumball machine.",
+    "_extras": "Round 2; Dec 24 (fewer things, made properly: tools/rooms/store.py): what stands along the walls, all solid (GasStation.buildColliders). bait: the LIVE BAIT chest; rods: the rack of fishing rods; smokes: the shelves behind the counter; giftTable: his souvenirs, the footprint casts over them",
     "extras": {
-      "coffee": { "x": -2.6, "z": -10.12, "w": 1.6, "d": 0.55, "h": 0.92 },
-      "magazines": { "x": -0.7, "z": -10.2, "w": 1.3, "d": 0.4, "h": 1.5 },
-      "bait": { "x": 1.0, "z": -10.1, "w": 1.2, "d": 0.6, "h": 0.9 },
-      "rods": { "x": 2.6, "z": -10.3, "w": 1.1, "d": 0.25, "h": 2.0 },
+      "bait": { "x": -0.9, "z": -10.1, "w": 1.2, "d": 0.6, "h": 0.9 },
+      "rods": { "x": -2.4, "z": -10.3, "w": 1.1, "d": 0.25, "h": 2.0 },
       "smokes": { "x": -7.75, "z": -4.5, "w": 0.3, "d": 1.9, "h": 2.0 },
-      "giftTable": { "x": -7.45, "z": -8.0, "w": 0.7, "d": 2.2, "h": 0.78 },
-      "shirtRack": { "x": -6.0, "z": -9.45, "r": 0.5 },
-      "spinner": { "x": -0.3, "z": -3.75, "r": 0.25 },
-      "papers": { "x": 3.15, "z": -3.45, "w": 0.55, "d": 0.4, "h": 0.7 },
-      "gumball": { "x": -3.72, "z": -10.15 }
+      "giftTable": { "x": -7.45, "z": -8.0, "w": 0.7, "d": 2.2, "h": 0.78 }
     }
 },
   "office": {
@@ -130,11 +106,6 @@
       "x": -4.2,
       "z": -13.6,
       "yaw": 0
-    },
-    "chair": {
-      "x": -4.0,
-      "z": -12.7,
-      "yaw": 160
     },
     "cabinet": {
       "x": -7.4,
@@ -144,14 +115,10 @@
       "x": -3.6,
       "z": -13.5
     },
-    "_dressing": "Session 19 (Aaron: Earl's office was empty but for the desk): a bookshelf of binders on the back wall, a coat stand by the door with his jacket and a cap, a wastebasket and a space heater by the desk, antlers and a photo over it, a calendar on the partition; on the desk a lamp, a mug and a stack of papers (clear of the note)",
+    "_dressing": "Session 19 (Aaron: Earl's office was empty but for the desk); Dec 24 (tools/rooms/store.py): his casebooks, a shelf of them by the year; his jacket and cap on their stand by the door; the wastebasket and the letters he didn't leave; his chair behind the desk, and his map on the wall behind it",
     "shelf": {"x": -6.6, "z": -14.72},
     "coatStand": {"x": -1.0, "z": -11.1},
-    "bin": {"x": -3.0, "z": -13.95},
-    "heater": {"x": -5.7, "z": -12.9, "yaw": 30},
-    "antlers": {"x": -4.4, "z": -14.86},
-    "photo": {"x": -2.9, "z": -14.88},
-    "calendar": {"x": -6.4, "z": -10.62}
+    "bin": {"x": -3.0, "z": -13.95}
   },
   "stockroom": {
     "boxes": [
@@ -195,10 +162,10 @@
     ],
     "racks": [
       {
-        "x": 7.5,
-        "z": -13.6,
-        "length": 2.4,
-        "yaw": 0
+        "x": 7.63,
+        "z": -13.72,
+        "length": 2.3,
+        "yaw": 90
       }
     ],
     "safe": {
@@ -347,7 +314,7 @@
     },
     {
       "id": "coolers",
-      "ajar": {"kind": "door", "x": 7.02, "y": 0.25, "z": -4.93, "yaw": -90, "w": 1.7, "h": 1.6, "d": 0.1, "color": 1975334},
+      "ajar": {"kind": "door", "x": 7.0, "y": 0.25, "z": -4.93, "yaw": -90, "w": 1.72, "h": 1.62, "d": 0.1, "color": 6054238, "frame": true},
       "label": "search the coolers",
       "x": 6.6,
       "z": -4.8,
@@ -363,7 +330,7 @@
     },
     {
       "id": "cabinet",
-      "ajar": {"kind": "drawer", "x": -7.14, "y": 0.5, "z": -11.3, "yaw": 90, "w": 0.44, "h": 0.27, "d": 0.45, "color": 2501156},
+      "ajar": {"kind": "drawer", "x": -7.08, "y": 0.37, "z": -11.3, "yaw": 90, "w": 0.44, "h": 0.27, "d": 0.45, "color": 2501156},
       "label": "search the filing cabinet",
       "x": -6.8,
       "z": -11.3,
@@ -385,7 +352,7 @@
     },
     {
       "id": "boxes",
-      "ajar": {"kind": "box", "x": 2.25, "y": 0.7, "z": -14.22, "yaw": 0, "w": 0.52, "h": 0.34, "d": 0.4, "color": 4536357},
+      "ajar": {"kind": "box", "x": 2.25, "y": 0.722, "z": -14.22, "yaw": 0, "w": 0.52, "h": 0.34, "d": 0.4, "color": 4536357},
       "label": "search the boxes",
       "x": 1.8,
       "z": -13.2,
@@ -407,7 +374,7 @@
     },
     {
       "id": "rack",
-      "ajar": {"kind": "box", "x": 7.4, "y": 1.04, "z": -13.35, "yaw": -90, "w": 0.4, "h": 0.2, "d": 0.3, "color": 2765094},
+      "ajar": {"kind": "box", "x": 7.6, "y": 1.062, "z": -13.35, "yaw": -90, "w": 0.4, "h": 0.2, "d": 0.3, "color": 2765094},
       "label": "search the rack",
       "x": 6.9,
       "z": -13.4,

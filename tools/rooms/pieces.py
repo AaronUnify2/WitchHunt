@@ -349,18 +349,18 @@ def axe(l=0.78):
     t.add(cut([(-0.045, -0.035), (0.03, -0.03), (0.10, -0.062), (0.112, 0), (0.10, 0.055), (0.03, 0.03), (-0.045, 0.035)], 0.026, 0.009).placed(yaw=-90), lambda T: np.where((T.q[:, 0] > 0.08)[:, None], rgb(0x6c6c68), rgb(0x4a1a14)) * (1 + 0.15 * noise(T.q, 40))[:, None], y=l - 0.03); return t
 
 def bottle(c=0x23301e, h=0.24, r=0.034, label=None, cap=0x6a5228, neck=0.32, liquid=None):
-    body = glass(c); y0, y1 = h * 0.10, h * 0.46; f = body if label is None else wrap(label, y0, y1, back=body)
-    t = Thing().add(lathe([(0, 0), (r * 0.94, 0), (r, 0.006), (r, h * (1 - neck) - 0.02), (r * 0.80, h * (1 - neck) + 0.012), (r * 0.42, h * (1 - neck) + 0.05), (r * 0.36, h - 0.016), (r * 0.44, h - 0.015), (r * 0.44, h - 0.004)], 12, 50), f, d=1.8); t.add(drum(r * 0.46, 0.014, 10, 0.002), plain(cap), y=h - 0.012); return t
+    body = glass(c); y0, y1 = h * 0.10, h * 0.46; f = body if label is None else wrap(label, y0, y1, back=body); s = h * (1 - neck)
+    return Thing().add(lathe([(r, 0), (r, s - 0.015), (r * 0.72, s + 0.018), (r * 0.42, s + 0.055), (r * 0.42, h), (0, h)], 8, 50), lambda T: np.where((T.q[:, 1] > h - 0.0155)[:, None], rgb(cap), f(T)), d=3)
 
 def tin(label, h=0.11, r=0.037, open_=False):
-    f = wrap(label, 0.004, h - 0.004, back=metal(0x6a6a64)); return Thing().add(lathe([(0, 0.001), (r - 0.002, 0.001), (r, 0), (r + 0.0012, 0.003), (r, 0.006), (r, h - 0.006), (r + 0.0012, h - 0.003), (r, h), (r - 0.003, h), (r - 0.004, h - 0.004), (0, h - 0.004)], 12, 50), f, d=2.6)
+    f = wrap(label, 0.005, h - 0.005, back=metal(0x6a6a64)); return Thing().add(lathe([(r, 0), (r, h), (r - 0.004, h - 0.0025), (0, h - 0.0025)], 11), f, d=3)
 
 def jar(h=0.15, r=0.042, fill=0x5a1c14, lid=0x6a6a64, label=None):
     g = glass(fill, 0.25); top = h * 0.80; clear = glass(0x4a4c44, 0.35)
     base = lambda T: np.where((T.q[:, 1] < top - 0.012)[:, None], g(T) * (1 + 0.35 * noise(T.q + T.seed, 45))[:, None], clear(T)); f = base if label is None else wrap(label, h * 0.2, h * 0.52, back=base, turns=2)
-    return Thing().add(lathe([(0, 0), (r * 0.93, 0), (r, 0.007), (r, h * 0.74), (r * 0.80, h * 0.84), (r * 0.80, h - 0.018)], 12, 50), f, d=1.8).add(drum(r * 0.86, 0.018, 12, 0.003), metal(lid, 0.2), y=h - 0.018)
+    return Thing().add(lathe([(r * 0.93, 0), (r, 0.007), (r, h * 0.74), (r * 0.80, h * 0.84), (r * 0.80, h - 0.018)], 12, 50), f, d=1.8).add(drum(r * 0.86, 0.018, 12, 0.003), metal(lid, 0.2), y=h - 0.018)
 
-def packet(im, w, h, d, side=0x6a5a3a, round_=0.003):
+def packet(im, w, h, d, side=0x6a5a3a, round_=0):
     """A printed box, its front to +z (and to -z)."""
     f = picture(im, w, h, at0=(0, h / 2), back=plain(side, 0.06), face=(0, 0, 1)); g = picture(im, w, h, at0=(0, h / 2), back=plain(side, 0.06), face=(0, 0, -1), flip=-1); return Thing().add(box(w, h, d, round_), lambda T: np.where((T.n[:, 2] < -0.6)[:, None], g(T), f(T)), d=2.6)
 

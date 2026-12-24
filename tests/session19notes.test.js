@@ -15,9 +15,10 @@ describe("Aaron's notes", () => {
     expect(campsite.props.dressing.stump).toBeUndefined();
   });
 
+  // (Dec 24, Aaron: "a little bit clustered": fewer things in there, each made properly: tools/rooms/store.py.)
   it("Earl's office has more in it than the desk", () => {
     const o = gasStation.office;
-    for (const k of ['shelf', 'coatStand', 'bin', 'heater', 'antlers', 'photo', 'calendar']) expect(o[k], k).toBeTruthy();
+    for (const k of ['shelf', 'coatStand', 'bin', 'cabinet', 'note']) expect(o[k], k).toBeTruthy();
   });
 
   it('the field report is not signed by a Hale', () => {

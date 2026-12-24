@@ -4,7 +4,7 @@
 // in the place's own frame (y: metres above the floor there; yaw: the way it opens, degrees as the frame's). kind:
 //  - 'box': a carton, tin or footlocker, its lid off the back edge;
 //  - 'drawer': a drawer out of whatever it's set against;
-//  - 'door': a cupboard's or a cooler's door, hung on one side.
+//  - 'door': a cupboard's or a cooler's door, hung on one side (`frame`: a glass one, just its frame).
 // One small mesh or two each, no light, no collider.
 //
 // init(scene, searches, place(ajar) -> { x, y, z, yaw } (world: lidPlace()), wide(id) at once); update(dt, wide(id), near).
@@ -89,9 +89,16 @@ export class SearchLids {
       } else if (a.kind === 'drawer') {
         mesh([...tray(w * 0.94, h * 0.8, d, 0, a.color), slab(w, h, 0.02, 0, h / 2, 0.005, a.color, 1.05), slab(w * 0.22, 0.025, 0.03, 0, h * 0.55, 0.03, 0x24211d)], hinge);
       } else {
-        mesh([slab(w * 0.96, h * 0.96, 0.006, 0, h / 2, 0, HOLLOW)], root);
         hinge.position.set(-w / 2, 0, 0.01);
-        mesh([slab(w, h, 0.028, w / 2, h / 2, 0, a.color), slab(0.03, 0.16, 0.035, w - 0.07, h * 0.52, 0.02, 0x24211d)], hinge);
+        const handle = slab(0.03, 0.16, 0.035, w - 0.07, h * 0.52, 0.02, 0x24211d);
+        if (a.frame) {
+          // Dec 24: a glass door: its frame, and what's behind it seen through it.
+          const t = 0.06;
+          mesh([slab(t, h, 0.035, t / 2, h / 2, 0, a.color), slab(t, h, 0.035, w - t / 2, h / 2, 0, a.color), slab(w, t, 0.035, w / 2, t / 2, 0, a.color), slab(w, t, 0.035, w / 2, h - t / 2, 0, a.color), handle], hinge);
+        } else {
+          mesh([slab(w * 0.96, h * 0.96, 0.006, 0, h / 2, 0, HOLLOW)], root);
+          mesh([slab(w, h, 0.028, w / 2, h / 2, 0, a.color), handle], hinge);
+        }
       }
       const lid = { id: s.id, kind: a.kind, d, hinge, t: wide(s.id) ? 1 : 0 };
       this.lids.push(lid);

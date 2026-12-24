@@ -3758,25 +3758,19 @@ export const config = {
     },
 
     look: {
-      // Nov 24 (Aaron: the shop's Bigfoot to match the new Bigfoot model): Earl's chainsaw-carved statue by
-      // the door, Bigfoot's own figure in wood (render/bigfootStatue.js): height (the real one's 2.6 m; it
-      // stands on a 0.15 m plinth under a 3.4 m ceiling), width (his build), albedo, the woods.
-      statue: { height: 2.35, width: 1.12, albedo: 0.4, plinth: 0.15, colours: { carving: 0x5a4028, deep: 0x40291a, sanded: 0x6a4c30, burnt: 0x120c08, paint: 0x5e2418 } }, // albedo: the torch is strong up close (the real one's 0.36)
+      // Dec 24: the shop's own inside (its shelves, Earl's carved Bigfoot, the office, the stockroom) is made ahead of time: tools/rooms/store.py.
       glassOpacity: 0.82, // grimed: you can barely see in (or out)
       forecourtLift: 0.04, // metres above the ground
       island: { length: 3.8, depth: 1.1 }, // a pump island's kerb
       sign: { width: 3.6, height: 2.25 }, // the HOME OF BIGFOOT board
       // Session 19 (style pass 2): lap siding (rows every `step` m from
-      // `from` up, `out` proud of the wall); the roof's AC unit (frame x, z);
-      // the shop's fluorescent fixtures ([x, z, hanging (dead)]); the
+      // `from` up, `out` proud of the wall); the roof's AC unit (frame x, z); the
       // forecourt's grid (cells), oil darkening round the pumps, mottling,
       // expansion joints every `joint` m, cracks, weeds; the canopy's light
       // boxes ([x, z] from its middle); the band peeled at its low corner.
       siding: { from: 0.3, step: 0.34, out: 0.025, height: 0.035 },
       roofUnit: { x: 3.5, z: -11.5 },
-      fixtures: [[-4.5, -5.6, false], [-4.5, -8.6, false], [1.5, -5.6, false], [1.5, -8.6, true], [5.6, -7.2, false]],
       forecourt: { cellsX: 52, cellsZ: 28, oil: 0.55, mottle: 0.3, joint: 4.2, cracks: 9, edgeWeeds: 26 },
-      backTubes: [[-4.2, -12.8], [3.6, -12.6]], // Dec 22: the office's and the stockroom's
       windowLit: 0x5a5236, // Dec 22: the grimed windows, the shop's light behind them
       signGlow: 2.4, // Dec 22: the HOME OF BIGFOOT board and the fascia's letters, lit from inside
       canopyLights: [[-6, -1.2], [-6, 1.2], [-1.2, -1.2], [-1.2, 1.2], [3.6, -1.2], [3.6, 1.2], [7.2, 0]],
@@ -3785,30 +3779,13 @@ export const config = {
       // Dull and dark: pale props glare under the torch (Aaron).
       colors: {
         // Session 19 (style pass 2).
-        // Earl's office (Session 19, Aaron's playtest).
-        lampShade: 0x2a3424,
-        mug: 0x3a2a22,
-        officePaper: 0x4a463c,
-        binders: [0x1e2a3a, 0x3a1e1a, 0x2a2a22, 0x22301e, 0x3a3420],
-        jacket: 0x3a3020,
-        cap: 0x4a1a14,
-        heater: 0x34302a,
-        heaterGrille: 0x1e1a16,
-        antler: 0x4a4234,
-        photo: 0x2e2a24,
-        calendarTop: 0x3a1c16,
         wallLap: 0x4c463c,
         gutter: 0x2c2a26,
         acUnit: 0x3a3c3a,
         acGrille: 0x1a1a1a,
-        ceilingGrid: 0x2a2824,
-        fixture: 0x3a3a36,
-        tubeLit: 0xd8e4cc, // Dec 22: the power's on: the tubes, the light boxes, the bulkhead lamps, the coolers, the neon
+        tubeLit: 0xd8e4cc, // Dec 22: the power's on: the canopy's light boxes, the bulkhead lamps
         lampLit: 0xffd49a,
-        coolerLit: 0x5c7680,
-        neonLit: 0xff5a48,
         lampCage: 0x24262a,
-        priceStrip: 0x3a3424,
         joint: 0x262624,
         crack: 0x1c1c1a,
         weed: 0x28301c,
@@ -3826,7 +3803,6 @@ export const config = {
         tyre: 0x121212,
         pallet: 0x3a3020,
         slab: 0x3a3936,
-        floor: 0x2e2c28,
         wall: 0x5a5448, // weathered pale siding, dirty
         wallInside: 0x34302a, // Session 15b (Aaron): everything inside glared under the torch: darker
         trim: 0x4a4c4e,
@@ -3834,30 +3810,8 @@ export const config = {
         roof: 0x2a2826,
         fascia: 0x3a3630,
         door: 0x2a2018,
-        counter: 0x2e2218,
-        counterTop: 0x222220,
         metal: 0x232426,
         screen: 0x121614,
-        wood: 0x32241a,
-        woodDark: 0x20180f,
-        shelf: 0x2a2a28,
-        shelfDark: 0x1c1c1a,
-        goods: [0x3a1c16, 0x1c2636, 0x3a3016, 0x1c301c, 0x302f2e, 0x423a26, 0x261c26],
-        // Round 2 (the polish pass): the gift shop (GasStationProps.giftShop).
-        plush: 0x33261a,
-        neonDead: 0x3a1c22,
-        mat: 0x24221e,
-        coolerBody: 0x26282a,
-        coolerGlass: 0x1a2428,
-        carving: 0x3e2c1c,
-        carvingDark: 0x241a10,
-        plaster: 0x46433a,
-        cabinet: 0x262a24,
-        safe: 0x24302a,
-        safeTrim: 0x1a201c,
-        brass: 0x6a5a2a,
-        radio: 0x161616,
-        cardboard: 0x3c3121,
         concrete: 0x363633,
         stain: 0x22221f,
         kerb: 0x4a4a46,
