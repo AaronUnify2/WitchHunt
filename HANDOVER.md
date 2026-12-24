@@ -3,6 +3,10 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Next: the indoor places (Dec 24)
+
+**docs/ROOMS_PLAN.md**: the ranger station, Earl's store, the farmhouse. Planned, not built; his three picks first. He's already said to push to main when it's finished.
+
 ## The Hanged's models (Dec 23)
 
 **docs/HANGED_PLAN.md**, "As built". His picks: all A. **On main** (he said yes, Dec 23); his playtest notes are next. PLAYTEST round 146, OPEN_QUESTIONS #1104-1110, `tests/campers.test.js`.
