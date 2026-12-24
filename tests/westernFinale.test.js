@@ -71,7 +71,9 @@ describe('western.finale (Dec 21)', () => {
     expect(at('end')).toBeCloseTo(76);
     for (const e of cards) if (!['', 'above'].includes(e.osd.tv.film)) expect(FILM_CARDS).toContain(e.osd.tv.film);
     expect(filmCard('title')).toMatch(/THE RANGER.*FALLS DOWN.*A TRUE STORY/s);
-    expect(filmCard('ranger')).toMatch(/TOM HALE.*NOT AVAILABLE/s);
+    expect(filmCard('ranger')).toMatch(/TOM HALE.*AS THE RANGER/s);
+    // Dec 24 (Aaron: "play it completely deadpan"): no asides on the cards.
+    for (const c of FILM_CARDS) expect(filmCard(c)).not.toMatch(/AVAILABLE|>\(|OF THE RANGER/);
     expect(filmCard('')).toBe('');
     expect(filmCard('none such')).toBe('');
     // Its letters' paths have their own ids.

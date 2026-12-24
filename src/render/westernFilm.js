@@ -1,8 +1,9 @@
 // "The Ranger Falls Down" (Dec 21; Aaron's idea and picks, docs/NEWS_PLAN.md): the Western the greys made themselves,
 // broadcast over Tri-State 6 as Part One ends (cutscene western.finale). An old Technicolor picture shot on a table:
 // painted backdrops with two suns, cardboard fronts, models on strings, the staring donkey for a horse (it never
-// moves: the scenery's cranked past it). The dogfight as they tell it, then the duel at the plane as they tell it:
-// Tom's a park ranger, so he's the town's Ranger, under an enormous star, and he loses.
+// moves: the scenery goes past it). Played dead straight (Dec 24, docs/MEDIA_PLAN.md): nobody winks. The
+// dogfight as they tell it, then the duel at the plane as they tell it: Tom's a park ranger, so he's the town's Ranger,
+// under an enormous star, and he loses.
 //
 // One group (the actor kind 'western'), its four sets side by side along x (SETS), only the one being filmed drawn.
 // Everything in it is a function of the film's time (userData.film(t), t from the take's start), so its beats sit on
@@ -13,7 +14,8 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildFigure, buildBones } from './figureKit.js';
+import { buildFigure } from './figureKit.js';
+import { FilmActor } from './filmActor.js';
 import { alienSpec } from './alienModel.js';
 import { ANIMALS } from './barnAnimals.js';
 import { PosedFigure } from './PosedFigure.js';
@@ -49,76 +51,14 @@ export function ease(t, a, b) {
 
 const V = () => new THREE.Vector3();
 const Q = () => new THREE.Quaternion();
-const tmp = { s: V(), t: V(), d: V(), p: V(), e: V(), r: V(), q: Q() };
+const tmp = { q: Q() };
 
-// A grey, unlit, posed by hand: bones set outright, arms by reaching for a point.
-class Player {
+// A grey, unlit, posed by hand (render/filmActor.js).
+class Player extends FilmActor {
   constructor(alien, kit, colours, parent, material) {
     const { geometry, joints } = buildFigure(alienSpec({ ...alien, colours: { ...alien.colours, ...colours } }, kit));
-    const { root, bones, list } = buildBones(joints);
-    this.geometry = geometry;
-    this.bones = bones;
-    this.root = root;
-    this.mesh = new THREE.SkinnedMesh(geometry, material);
-    this.mesh.add(root);
-    this.mesh.bind(new THREE.Skeleton(list));
-    this.mesh.frustumCulled = false;
-    this.rest = root.position.clone();
-    parent.add(this.mesh);
+    super({ geometry, joints }, material, parent);
   }
-
-  // Stand it at x, y, z facing (radians, 0 toward the camera), every joint straight.
-  stand(x, y, z, facing) {
-    this.mesh.visible = true;
-    this.mesh.position.set(x, y, z);
-    this.mesh.rotation.set(0, facing, 0);
-    for (const b of Object.values(this.bones)) b.rotation.set(0, 0, 0);
-    this.root.position.copy(this.rest);
-  }
-
-  set(bone, x = 0, y = 0, z = 0) {
-    this.bones[bone].rotation.set(x, y, z);
-  }
-
-  // Put a hand ('R' | 'L') on a point in the set, its elbow out toward pole (set space).
-  reach(side, x, y, z, pole = [0, -1, 0]) {
-    const sh = this.bones[`shoulder${side}`];
-    const el = this.bones[`elbow${side}`];
-    const wr = this.bones[`wrist${side}`];
-    this.mesh.updateWorldMatrix(true, true);
-    const parent = this.mesh.parent;
-    const s = sh.getWorldPosition(tmp.s);
-    const to = parent.localToWorld(tmp.t.set(x, y, z));
-    const l1 = el.position.length();
-    const l2 = wr.position.length();
-    const d = tmp.d.copy(to).sub(s);
-    const dist = Math.min(l1 + l2 - 0.002, Math.max(Math.abs(l1 - l2) + 0.002, d.length()));
-    d.normalize();
-    const a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist);
-    const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-    const p = tmp.p.set(...pole);
-    p.addScaledVector(d, -p.dot(d)).normalize();
-    const elbow = tmp.e.copy(s).addScaledVector(d, a).addScaledVector(p, h);
-    const hand = tmp.r.copy(s).addScaledVector(d, dist);
-    aim(sh, el.position, elbow.clone().sub(s));
-    sh.updateWorldMatrix(false, true);
-    aim(el, wr.position, hand.sub(elbow));
-    el.updateWorldMatrix(false, true);
-  }
-
-  // Where a hand's palm is, in set space.
-  palm(side, out) {
-    this.mesh.updateWorldMatrix(true, true);
-    out.set(0, -0.07, 0.01).applyMatrix4(this.bones[`wrist${side}`].matrixWorld);
-    return this.mesh.parent.worldToLocal(out);
-  }
-}
-
-// Turn a bone so the child at rest (its own offset) lies along a world direction.
-function aim(bone, rest, dir) {
-  bone.parent.getWorldQuaternion(tmp.q).invert();
-  const want = dir.normalize().applyQuaternion(tmp.q);
-  bone.quaternion.setFromUnitVectors(rest.clone().normalize(), want);
 }
 
 // ---- the paint shop ------------------------------------------------------------------------------
@@ -475,11 +415,6 @@ export function buildWesternFilm(cfg) {
   const prop = add(A, mergeGeometries([box(0.015, 0.42, 0.05, 0x3a2414, 0, 0, 0)]));
   const bangs = [add(A, bangGeometry(0.3)), add(A, bangGeometry(0.42)), add(A, bangGeometry(0.34))];
   const ray = add(A, cyl(0.03, 0.03, 1, 0x5cff6a, 0, 0, 0, [0, 0, Math.PI / 2], 8));
-  // The hand that puts the saucer straight: a grey's, down from above the picture.
-  const hand = add(A, mergeGeometries([
-    cyl(0.045, 0.055, 2.4, 0xb8b29c, 0, 1.36, 0), ball(0.075, 0xb8b29c, 0, 0.13, 0),
-    cyl(0.02, 0.014, 0.24, 0xb8b29c, -0.06, 0, 0, [0, 0, -0.18]), cyl(0.02, 0.014, 0.27, 0xb8b29c, 0, -0.02, 0.02), cyl(0.02, 0.014, 0.24, 0xb8b29c, 0.06, 0, 0, [0, 0, 0.18]),
-  ]));
 
   // ---- the ride: the scenery on a roll
   const Bs = sets.ride;
@@ -490,7 +425,6 @@ export function buildWesternFilm(cfg) {
   add(Bs, new THREE.PlaneGeometry(18, 8).rotateX(-Math.PI / 2), 0, 0, 0, keep(new THREE.MeshBasicMaterial({ color: 0x6a4028, fog: false })));
   add(Bs, box(6.6, 0.02, 1.9, 0xe8963e, 0, 0.01, 0.1));
   for (const x of [-3.55, 3.55]) add(Bs, mergeGeometries([cyl(0.14, 0.14, 3.7, 0xc88a48, 0, 1.85, 0), cyl(0.2, 0.2, 0.08, PAL.wood, 0, 3.66, 0), box(0.6, 0.1, 0.6, PAL.wood, 0, 0.05, 0)]), x, 0, -1.4);
-  const crank = add(Bs, mergeGeometries([box(0.05, 0.34, 0.05, 0x4a4e58, 0, 0.17, 0), cyl(0.03, 0.03, 0.2, 0xd02818, 0, 0.34, 0.1, [Math.PI / 2, 0, 0])]), 3.55, 1.0, -1.2);
 
   // ---- the saloon: from behind the bar
   const C = sets.saloon;
@@ -510,29 +444,16 @@ export function buildWesternFilm(cfg) {
     const pivot = new THREE.Group();
     pivot.position.set(x, 0, -2.3);
     D.add(pivot);
-    const m = flat(pivot, w, h, 400, Math.round((400 * h) / w), (g, cw, ch) => paintFront(g, cw, ch, spec), 0, h / 2, 0, 0, { transparent: true, alphaTest: 0.5 }, true);
-    // A prop at its back, for when it goes over.
-    add(pivot, box(0.06, h * 0.9, 0.06, PAL.wood, 0, h * 0.4, -0.35, [-0.5, 0, 0]));
-    return { pivot, m };
+    flat(pivot, w, h, 400, Math.round((400 * h) / w), (g, cw, ch) => paintFront(g, cw, ch, spec), 0, h / 2, 0, 0, { transparent: true, alphaTest: 0.5 }, true);
   };
   front(-4.7, 2.3, 2.7, { sign: 'SALOON', color: '#b8301c', dark: '#7a1c12', trim: '#ffe0a0' });
-  front(-2.2, 2.2, 2.4, { sign: 'MORE SALOON', color: '#2a7a98', dark: '#1a4e66', trim: '#fff0c8' });
-  const jail = front(0.4, 2.4, 2.8, { sign: 'BANK (MONEY)', color: '#d89a28', dark: '#a06a18', trim: '#7a1c12' });
-  front(2.9, 2.2, 2.4, { sign: 'JAIL (BAD)', color: '#4a7a3a', dark: '#2e5426', trim: '#ffe0a0' });
-  front(5.3, 2.2, 2.6, { sign: 'HORSES', color: '#a04a7a', dark: '#6e2c52', trim: '#ffe0a0' });
+  front(-2.2, 2.2, 2.4, { sign: 'HOTEL', color: '#2a7a98', dark: '#1a4e66', trim: '#fff0c8' });
+  front(0.4, 2.4, 2.8, { sign: 'BANK', color: '#d89a28', dark: '#a06a18', trim: '#7a1c12' });
+  front(2.9, 2.2, 2.4, { sign: 'JAIL', color: '#4a7a3a', dark: '#2e5426', trim: '#ffe0a0' });
+  front(5.3, 2.2, 2.6, { sign: 'LIVERY', color: '#a04a7a', dark: '#6e2c52', trim: '#ffe0a0' });
   const weed = add(D, mergeGeometries([0, 1, 2, 3, 4, 5].map((i) => part(new THREE.TorusGeometry(0.17 + (i % 3) * 0.02, 0.012, 6, 22), [0x2458c8, 0xd02818, 0xf0c050][i % 3], 0, 0, 0, [i * 0.9, i * 1.3, 0]))));
   const weedString = string(D);
   const tape = add(D, box(1, 0.012, 0.05, 0xffe03a, 0.5, 0, 0));
-  const flag = flat(D, 0.46, 0.3, 230, 150, (g, w, h) => {
-    g.fillStyle = '#ffe23a';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#c81c10';
-    g.font = `${h * 0.5}px Rye, Rockwell, Georgia, serif`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('BANG', w / 2, h / 2, w * 0.86);
-  }, 0, 0, 0, 0, {}, true);
-  const flagStick = add(D, cyl(0.007, 0.007, 1, 0x4a2414, 0, 0, 0, [0, 0, Math.PI / 2], 6));
 
   // ---- the cast
   const cast = new THREE.Group();
@@ -585,12 +506,11 @@ export function buildWesternFilm(cfg) {
     const hit = ease(t, shot + 0.2, shot + 0.7);
     const fall = clamp01((t - down) / 1.0) ** 2;
     const sway = Math.sin(t * 2.1) * 0.05 + hit * (1 - fall) * Math.sin(t * 17) * 0.22;
-    const right = ease(t, FILM.bird + 4.9, FILM.bird + 5.9); // the hand sets it straight
     saucer.visible = saucerString.visible = t >= FILM.wagon - 0.4;
     const sx = lerp(-5.2, -1.15, ease(t, FILM.wagon - 0.4, FILM.wagon + 3.4)) + Math.sin(t * 0.8) * 0.1 * (1 - fall);
     const sy = lerp(2.45 + Math.sin(t * 1.3) * 0.1, 0.42, fall) + Math.abs(Math.sin(clamp01((t - down - 1) / 0.5) * Math.PI)) * 0.18;
     saucer.position.set(sx, sy, 0);
-    saucer.rotation.set(0, t * 0.5 * (1 - fall), sway + fall * 0.75 * (1 - right));
+    saucer.rotation.set(0, t * 0.5 * (1 - fall), sway + fall * 0.75);
     saucerString.position.set(sx, sy + 0.36, 0);
     saucerString.rotation.z = -sway * 0.3;
     const cut = clamp01((t - shot - 0.9) / 0.75) ** 2; // the bird drops like a tin plane does
@@ -618,9 +538,6 @@ export function buildWesternFilm(cfg) {
     ray.position.set((sx + tx) / 2, (sy + ty) / 2, 0.05);
     ray.scale.x = Math.hypot(tx - sx, ty - sy);
     ray.rotation.z = Math.atan2(ty - sy, tx - sx);
-    const dip = ease(t, FILM.bird + 4.1, FILM.bird + 4.9) - ease(t, FILM.bird + 6.0, FILM.bird + 6.7);
-    hand.visible = dip > 0;
-    hand.position.set(sx + 0.1, lerp(5.2, 0.72, dip), 0.25);
   };
 
   const filmRide = (t) => {
@@ -640,15 +557,6 @@ export function buildWesternFilm(cfg) {
     // One hand up, waving his arm about as riders do.
     hero.reach('L', -0.05 + Math.cos(u * 7) * 0.1, 1.85 + jog, -0.3 + Math.sin(u * 7) * 0.1, [0, 0, -1]);
     wear(heroHat, hero, 'head', ...HEAD_HAT, [-0.14, 0, 0]);
-    // The crew, cranking it round.
-    crank.rotation.z = -u * 4.2;
-    const hx = 3.55 + Math.sin(u * 4.2) * 0.34;
-    const hy = 1.0 + Math.cos(u * 4.2) * 0.34;
-    crew.stand(3.75, 0, -0.75, -Math.PI + 0.35);
-    crew.set('spine', 0.15 + Math.cos(u * 4.2) * 0.1);
-    crew.reach('R', hx, hy, -1.0, [1, -0.4, 0]);
-    crew.reach('L', hx, hy, -1.0, [-1, -0.4, 0]);
-    crew.set('head', 0, 0.75 * ease(t, FILM.horse + 3.4, FILM.horse + 3.8), 0); // he looks round at us
   };
 
   const filmSaloon = (t) => {
@@ -701,7 +609,6 @@ export function buildWesternFilm(cfg) {
     // The hero: hands by his holsters, then the draw, and what he makes of it.
     const draw = ease(t, F.drew + 0.05, F.drew + 0.28);
     const won = ease(t, F.ours + 0.2, F.ours + 0.9);
-    const point = ease(t, F.falls + 3.4, F.falls + 3.9) * (1 - ease(t, F.fallsAgain + 0.6, F.fallsAgain + 1.2)); // "down"
     hero.stand(HX, 0, 0, Math.PI / 2 - 0.9 * won);
     hero.set('hipL', 0, 0, 0.16);
     hero.set('hipR', 0, 0, -0.16);
@@ -710,34 +617,18 @@ export function buildWesternFilm(cfg) {
     hero.set('head', 0.05, -1.25 * toUs, 0);
     const twitch = Math.sin(t * 9) * 0.012;
     // His right hand's on the far side of the picture's camera: he faces +x, so it's toward us (+z).
-    hero.reach('R', lerp(lerp(HX + 0.02, HX + 0.52, draw), HX + 0.1, won), lerp(lerp(0.68 + twitch, lerp(1.05, 0.72 + Math.sin(t * 8) * 0.06, point), draw), 1.62, won), lerp(0.24, 0.12, draw), [-0.4, -1, 0.4]);
+    hero.reach('R', lerp(lerp(HX + 0.02, HX + 0.52, draw), HX + 0.1, won), lerp(lerp(0.68 + twitch, 1.05, draw), 1.62, won), lerp(0.24, 0.12, draw), [-0.4, -1, 0.4]);
     hero.reach('L', lerp(HX + 0.02, HX + 0.25, won), lerp(0.68 - twitch, 1.6, won), lerp(-0.24, -0.1, won), [-0.4, -1, -0.4]);
     wear(heroHat, hero, 'head', ...HEAD_HAT, [-0.14, 0, 0]);
     guns[0].visible = draw > 0;
-    if (draw > 0) hold(guns[0], hero, 'R', Math.PI / 2 - 0.9 * won, lerp(-0.5 * point, 1.3, won));
-    // Its flag: BANG.
-    const out = ease(t, F.faster, F.faster + 0.18) * (1 - ease(t, F.ours - 0.2, F.ours));
-    flag.visible = flagStick.visible = out > 0.02;
-    if (out > 0.02) {
-      const gx = guns[0].position.x - SETS.street;
-      const gy = guns[0].position.y + 0.03;
-      const gz = guns[0].position.z;
-      const len = 0.42 * out;
-      const a = -0.5 * point;
-      flagStick.position.set(gx + (0.29 + len / 2) * Math.cos(a), gy + (0.29 + len / 2) * Math.sin(a), gz);
-      flagStick.scale.x = len;
-      flagStick.rotation.z = a;
-      flag.position.set(gx + (0.29 + len) * Math.cos(a), gy + (0.29 + len) * Math.sin(a) - 0.12 * out, gz + 0.01);
-      flag.scale.set(out, 0.2 + 0.8 * out, 1);
-      flag.rotation.z = Math.sin(t * 6) * 0.05;
-    }
+    if (draw > 0) hold(guns[0], hero, 'R', Math.PI / 2 - 0.9 * won, lerp(0, 1.3, won));
 
     // The Ranger: his star's too heavy. He's slow. He forgets his part. He lies down with care.
     const heft = ease(t, F.star - 0.2, F.star + 0.6);
     const kneel = ease(t, F.fallsAgain + 1.5, F.fallsAgain + 2.4);
     const lie = ease(t, F.fallsAgain + 2.5, F.fallsAgain + 3.8);
     const fold = ease(t, F.fallsAgain + 3.8, F.fallsAgain + 4.4);
-    const fumble = ease(t, F.faster + 0.2, F.faster + 0.7) * (1 - ease(t, F.falls - 0.6, F.falls));
+    const late = ease(t, F.faster + 0.3, F.faster + 1.6) * (1 - ease(t, F.fallsAgain + 1.2, F.fallsAgain + 1.6)); // his hand gets as far as the holster
     ranger.stand(RX, 0, 0, -Math.PI / 2);
     const stoop = 0.12 + 0.24 * heft * (1 - ease(t, F.county, F.county + 1)) + 0.03 * Math.sin(t * 2);
     // Down on his knees, then onto his back, feet to the hero.
@@ -748,14 +639,13 @@ export function buildWesternFilm(cfg) {
     ranger.set('kneeL', 1.75 * kneel * (1 - lie));
     ranger.set('kneeR', 1.75 * kneel * (1 - lie));
     ranger.set('spine', stoop * (1 - kneel));
-    // Glances: off to someone past the camera (what do I do?), at the hero, at the ground.
-    const aside = ease(t, F.falls + 1.5, F.falls + 1.9) * (1 - ease(t, F.falls + 3.9, F.falls + 4.3));
+    // Told the once, he stands quite still. Told again, he looks where he's to lie, and lies there.
     const floor = ease(t, F.fallsAgain + 0.7, F.fallsAgain + 1.1) * (1 - lie);
-    ranger.set('head', -0.1 * (1 - kneel) + 0.5 * floor + 0.4 * fumble, 1.25 * aside, 0.12 * heft * (1 - lie));
+    ranger.set('head', -0.1 * (1 - kneel) + 0.5 * floor + 0.25 * late, 0, 0.12 * heft * (1 - lie));
     const hands = 0.7;
-    // His left hand's toward us (he faces -x). It holds the star up; then his gun hand hunts for the holster.
+    // His left hand's toward us (he faces -x). It holds the star up; his gun hand's late.
     ranger.reach('L', lerp(RX - 0.02, RX - 0.24, heft * (1 - kneel)), lerp(hands, 1.0, heft * (1 - kneel)), lerp(0.24, 0.1, heft * (1 - kneel)), [0.4, -1, 0.5]);
-    ranger.reach('R', RX - 0.02 + Math.sin(t * 13) * 0.05 * fumble, hands + Math.sin(t * 17) * 0.05 * fumble, -0.22, [0.4, -1, -0.5]);
+    ranger.reach('R', RX - 0.02 + 0.03 * late, hands + 0.05 * late, lerp(-0.22, -0.17, late), [0.4, -1, -0.5]);
     if (fold > 0) {
       // Hands folded on his chest, like the pictures of it he's seen.
       ranger.reach('L', RX + 0.93, lerp(0.2, 0.33, fold), lerp(0.25, 0.03, fold), [-0.3, 0.6, 1]);
@@ -789,9 +679,6 @@ export function buildWesternFilm(cfg) {
       tape.position.set(HX + 0.1, 0.6, 0.42);
       tape.scale.x = Math.max(0.01, cx + 0.2 - HX - 0.1);
     }
-    // The bank goes over. Nobody's behind it.
-    const over = clamp01((t - F.ours - 1.2) / 0.9) ** 2;
-    jail.pivot.rotation.x = -1.5 * over;
   };
 
   const film = (t) => {

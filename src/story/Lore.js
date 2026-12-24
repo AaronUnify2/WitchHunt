@@ -36,7 +36,7 @@ export class Lore {
       this.bus.on('news:missed', ({ cutscene }) => this.addClip({ cutscene })),
       // A trail cam sighting: its clip, at that camera.
       this.bus.on('witch:trailCam', ({ cam, sighting }) => {
-        if (cam.clip) return; // Dec 22: it has its own scene (camera seven's: on the monitors once it's played)
+        if (cam.story) return; // Dec 24: camera seven, the family plot: Ellen says it, and there's no film of it
         const h = Math.floor(sighting.hour);
         const m = String(Math.floor((sighting.hour - h) * 60)).padStart(2, '0');
         this.addClip({

@@ -231,6 +231,8 @@ export const config = {
       // Dec 24 (Captain Porchlight): a children's show off an old tape, taped over and played too often: warm, its colours
       // run to the right of what they're on, soft, its lines never quite still.
       puppet: { tint: 0xfff4e2, saturation: 1.1, contrast: 1.05, gain: 1.32, noise: 0.055, scanlines: 0.11, lines: 262, bend: 0.03, vignette: 0.32, tear: 0.03, dropout: 0.06, chroma: 2.6, mask: 0, soft: 0.26, wobble: 0.0006 },
+      // Dec 24 (the training film): a late-90s corporate video: bright, clean, a little warm, everything in soft focus.
+      training: { tint: 0xfff6ea, saturation: 0.94, contrast: 0.95, gain: 1.12, noise: 0.018, scanlines: 0.05, lines: 480, bend: 0.01, vignette: 0.12, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.42, blow: 0.35, blowAt: 0.72 },
       broadcast: { tint: 0xf4f6ff, saturation: 1.12, contrast: 1.06, gain: 1.15, noise: 0.025, scanlines: 0.07, lines: 480, bend: 0.02, vignette: 0.25, tear: 0, dropout: 0, chroma: 0.9, mask: 0, soft: 0.08 },
       scope: { tint: 0xffffff, saturation: 0.9, contrast: 1.05, gain: 1.3, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.6, mask: 1, sway: 1, milDots: 1, edgeDark: 0.55 },
     },
@@ -6740,6 +6742,10 @@ export const config = {
     agent1: { height: 1.86, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
     agent2: { height: 1.91, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
     agent3: { height: 1.83, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    // Dec 24 (the training film, render/trainingFilm.js; tools/people/staff.py): the programme's own, all smiling.
+    staff1: { height: 1.86, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    staff2: { height: 1.72, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    staff3: { height: 1.8, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
   },
 
   // The Men in Black, armed (Session 13; DESIGN.md "Men in Black";

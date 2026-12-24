@@ -179,7 +179,7 @@ describe('camera seven at the family plot (plan #10)', () => {
     for (const id of ['trailcam.plot', 'nights.forecast.2']) expect(ids.has(id)).toBe(true);
   });
 
-  it('the first report from it is quick, spoken, and offers the feed on D-pad down; later ones are toasts', () => {
+  it('the first report from it is quick and spoken, with nothing to watch (Dec 24); later ones are toasts', () => {
     const bus = new EventBus();
     const flags = new Set();
     const t = Object.create(TrailCams.prototype);
@@ -200,7 +200,7 @@ describe('camera seven at the family plot (plan #10)', () => {
     expect(t.reports[0].at).toBe(config.trailCams.firstPlotReport.delay);
     t.report(cam, cam.sightings[0]);
     expect(played).toEqual(['trailcam.plot']);
-    expect(offers).toHaveLength(1);
+    expect(offers).toHaveLength(0);
     expect(toasts).toHaveLength(0);
     expect(flags.has('plotCamSeen')).toBe(true);
     t.report(cam, cam.sightings[0]);

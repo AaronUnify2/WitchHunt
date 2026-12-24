@@ -40,8 +40,8 @@ const CARDS = {
     small('IN ALL OF THE COLORS', 566, 22, 300),
   hero: () => small('STARRING', 180, 28, 180) + type('THE HERO', { y: 306, size: 96, width: 560, arc: 24 }) + rule(346, 170) + small('AS THE HERO', 400, 36, 270),
   ranger: () =>
-    small('AND', 170, 26, 74) + type('TOM HALE', { y: 296, size: 96, width: 560, arc: 24 }) + rule(336, 170) + small('AS THE RANGER', 390, 36, 320) + small('(HE WAS NOT AVAILABLE)', 440, 22, 310),
-  end: () => type('THE END', { y: 318, size: 132, width: 620, arc: 34, depth: 12 }) + rule(372, 200) + small('OF THE RANGER', 424, 30, 270),
+    small('AND', 170, 26, 74) + type('TOM HALE', { y: 296, size: 96, width: 560, arc: 24 }) + rule(336, 170) + small('AS THE RANGER', 390, 36, 320),
+  end: () => type('THE END', { y: 318, size: 132, width: 620, arc: 34, depth: 12 }) + rule(372, 200),
 };
 
 export const FILM_CARDS = Object.keys(CARDS);

@@ -8,7 +8,7 @@ import shelter from '../src/data/stormShelter.json';
 import cluster from '../src/data/openingCluster.json';
 import { Flashlight } from '../src/player/Flashlight.js';
 import { FamilyPlot } from '../src/encounters/FamilyPlot.js';
-import { placeTrailCams } from '../src/story/trailCamPlacement.js';
+import { Lore } from '../src/story/Lore.js';
 import { config } from '../src/config.js';
 import { validateCutscenes } from '../src/story/cutsceneTimeline.js';
 import { Cutscenes } from '../src/story/Cutscenes.js';
@@ -18,7 +18,6 @@ import { Rng } from '../src/core/Rng.js';
 
 const clip = cutscenes.cutscenes.find((c) => c.id === 'clip.night1');
 const tape = cutscenes.cutscenes.find((c) => c.id === 'clip.pruittTape');
-const plot = cutscenes.cutscenes.find((c) => c.id === 'clip.plot');
 const at = (pred) => clip.tracks.filter(pred);
 const lines = new Set(dialogue.lines.map((l) => l.id));
 
@@ -26,7 +25,7 @@ const tapeAt = (pred) => tape.tracks.filter(pred);
 
 describe('clip.night1 (Dec 1; rebuilt Dec 22, docs/TRAILCAM_PLAN.md)', () => {
   it('validates, with the new events known', () => {
-    expect(validateCutscenes([clip, tape, plot], { looks: config.postFX.looks, lineIds: lines })).toEqual([]);
+    expect(validateCutscenes([clip, tape], { looks: config.postFX.looks, lineIds: lines })).toEqual([]);
   });
 
   it('is no longer a placeholder, and hides the world sigil while hers goes in', () => {
@@ -118,12 +117,17 @@ describe('clip.night1 (Dec 1; rebuilt Dec 22, docs/TRAILCAM_PLAN.md)', () => {
 
 describe("Earl's tape (Dec 22, Aaron: he walks back in dead; the family say almost nothing)", () => {
   const text = (id) => dialogue.lines.find((l) => l.id === id).text;
-  it('is one camera over months: June, August, September, October, then three hours on', () => {
+  it('is one camera and one night (Dec 24: no June, August or September), then three hours on; under half a minute', () => {
     expect(tape.camera).toHaveLength(1);
     const cuts = tapeAt((t) => t.do === 'osd');
-    expect(cuts.map((t) => t.osd.date)).toEqual(['JUN 2003', 'AUG 2003', 'SEP 2003', 'OCT 2003', 'OCT 2003']);
-    expect(cuts[4].hour + 24 - cuts[3].hour).toBeGreaterThan(2.9);
-    expect(cuts[4].hour + 24 - cuts[3].hour).toBeLessThan(3.2);
+    expect(cuts.map((t) => t.osd.date)).toEqual(['OCT 2003', 'OCT 2003']);
+    expect(cuts[1].hour + 24 - cuts[0].hour).toBeGreaterThan(2.9);
+    expect(cuts[1].hour + 24 - cuts[0].hour).toBeLessThan(3.2);
+    expect(tape.duration).toBeLessThan(28);
+    // She's at it before he comes, long enough to be seen; and he's stood on his hatch a good while before it stops.
+    const walksIn = tapeAt((t) => t.do === 'show' && t.actor === 'earl')[0].at;
+    expect(walksIn - tapeAt((t) => t.do === 'show' && t.actor === 'her')[0].at).toBeGreaterThan(0.7);
+    expect(tapeAt((t) => t.do === 'fade').pop().at - tapeAt((t) => t.do === 'pose' && t.pose === 'dead')[0].at).toBeGreaterThan(3);
   });
 
   it('looks back the way he came before he lifts his torch at her, and runs away from the farm', () => {
@@ -157,21 +161,18 @@ describe("Earl's tape (Dec 22, Aaron: he walks back in dead; the family say almo
   });
 });
 
-describe('clip.plot: camera seven at the family plot (Dec 22)', () => {
-  it("is that camera's own scene, with no words, at its own hour", () => {
+describe('camera seven at the family plot (Dec 24: Ellen says it; there is no film of it)', () => {
+  it('has no scene of its own, and puts nothing on the monitors', () => {
+    expect(cutscenes.cutscenes.some((c) => c.id === 'clip.plot')).toBe(false);
     const seven = cluster.trailCams.find((c) => c.id === 7);
-    expect(seven.clip).toBe('clip.plot');
-    expect(plot.tracks.some((t) => t.do === 'line' || t.do === 'text')).toBe(false);
-    expect(plot.hour).toBeGreaterThan(20);
-    expect(placeTrailCams({ clearings: [{ id: 1, cluster: true, key: 'familyCemetery', x: 0, z: 0 }] }, null, { count: 1, bands: [], minSpacing: 0 }, [seven])[0].clip).toBe('clip.plot');
-  });
-  it("adds one that isn't theirs, turned away; then its eyes; then it's gone and the ground's green", () => {
-    const does = (d, a) => plot.tracks.find((t) => t.do === d && t.actor === a)?.at;
-    expect(plot.actors.find((a) => a.id === 'her').hidden).toBe(true);
-    expect(does('show', 'her')).toBeLessThan(does('show', 'eyes'));
-    expect(does('face', 'her')).toBe(does('show', 'eyes'));
-    expect(does('hide', 'her')).toBe(does('hide', 'eyes'));
-    expect(does('show', 'sigil')).toBeGreaterThan(does('hide', 'her'));
+    expect(seven.clip).toBeUndefined();
+    const on = {};
+    const lore = new Lore(null, { on: (e, f) => ((on[e] = f), () => {}), emit() {} });
+    lore.init({ cutscenes: { byId: new Map() } });
+    on['witch:trailCam']({ cam: { ...seven, name: 'Camera 7' }, sighting: { hour: 21, night: 2 } });
+    expect(lore.clips).toEqual([]);
+    on['witch:trailCam']({ cam: { id: 3, name: 'Camera 3', x: 0, z: 0, facing: 0 }, sighting: { hour: 21, night: 3 } });
+    expect(lore.clips.map((c) => c.cutscene)).toEqual(['clip.sighting']);
   });
   it('draws the tree and its dead for the camera looking, wherever Tom is', () => {
     const body = { mesh: { visible: false } };

@@ -22,7 +22,7 @@
   ],
   "trailCams": [
     { "id": 6, "near": "stormShelter", "dx": 2.83, "dz": -6.52 },
-    { "id": 7, "near": "familyCemetery", "dx": 10.6, "dz": -5.57, "story": true, "clip": "clip.plot" }
+    { "id": 7, "near": "familyCemetery", "dx": 10.6, "dz": -5.57, "story": true }
   ],
   "gates": [
     { "id": "shelterSpur", "kind": "pipeGate", "path": ["gasStation", "stormShelter"], "t": 0.5, "opensOn": "shelterCall", "rattles": true },

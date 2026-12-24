@@ -150,14 +150,12 @@ export class TrailCams {
     return Boolean(cam.story && this.tc.firstPlotReport && this.progress && !this.progress.has('plotCamSeen') && !this.progress.has('crossedCordon'));
   }
 
-  // Ellen calls it, the camera stays marked longer, and the feed waits on D-pad down (never forced, as camera six's).
+  // Ellen calls it, and the camera stays marked longer. (Dec 24, docs/MEDIA_PLAN.md: its film's gone. The tree's better met
+  // in person.)
   reportPlot(cam, sighting, quiet = false) {
     this.progress.setFlag('plotCamSeen');
     cam.leadUntil = this.time + this.tc.firstPlotReport.lead;
     if (!quiet) this.dialogue?.play('trailcam.plot');
-    const anchors = { trailCam: { x: cam.x, z: cam.z, yaw: cam.facing } };
-    const play = () => this.cutscenes?.play(cam.clip ?? 'clip.sighting', { anchors, osd: { name: cam.name.toUpperCase() } });
-    this.watch?.offer({ id: `trailCam${cam.id}`, pad: `D-pad down: watch ${cam.name.toLowerCase()}`, key: `V: watch ${cam.name.toLowerCase()}`, play });
   }
 
   // ---- debug and overlay ------------------------------------------------------------------

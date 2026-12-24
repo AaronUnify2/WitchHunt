@@ -15,6 +15,7 @@ PALE = srgb(0xbf9d8c); SUIT = srgb(0x202126); SHIRT = srgb(0xb9b9b3); TIE = srgb
 
 sk = Skeleton({'neck': (0, 1.455, 0), 'head': (0, 1.532, 0.01), 'shoulderL': (0.188, 1.415, -0.004), 'elbowL': (0.218, 1.135, -0.006), 'wristL': (0.232, 0.878, 0.016), 'hipL': (0.095, 0.92, 0), 'kneeL': (0.097, 0.5, 0.008), 'ankleL': (0.1, 0.085, -0.02)})
 
+CURL = {}  # name + side: how shut that hand is (staff.py)
 FACES_ = {}
 def faces():
     """The two they're mixed from, in one skin."""
@@ -122,7 +123,7 @@ def pieces(name, H, cut, shades):
     out += [Piece('trousers', trousers.sdf, [-0.22, 0.025, -0.17], [0.22, 0.995, 0.17], 0.0042, 1900, trousers.paint, trousers.weights, 0.75),
             Piece('shoes', shoes, [-0.18, -0.005, -0.12], [0.18, 0.12, 0.24], 0.0031, 700, lambda P, N: shoe_colour(P, N, sk, LEATHER, srgb(0x0c0b0b)) * (1 + 1.3 * step(0.5, 0.95, N[:, 1]))[:, None], lambda P: leg_weights(P, sk), 0.7)]
     for s in 'LR':
-        hd = Hand(sk, s, 0.187, curl=2.1); out.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0017, 800, hand_colour(hd, H.skin * [0.98, 0.97, 0.96]), hand_weights(hd, sk, s), 1.4))
+        hd = Hand(sk, s, 0.187, curl=CURL.get(name + s, 2.1)); out.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0017, 800, hand_colour(hd, H.skin * [0.98, 0.97, 0.96]), hand_weights(hd, sk, s), 1.4))
     return out
 
 if __name__ == '__main__':

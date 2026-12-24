@@ -7,11 +7,11 @@ const clips = cutscenes.cutscenes.filter((c) => c.look === 'trailcam' && c.actor
 
 describe('the witch flits on the trail cams (Nov 24)', () => {
   const find = (id) => clips.find((c) => c.id === id);
-  it('finds the five clips', () => {
-    expect(clips.map((c) => c.id).sort()).toEqual(['clip.fifthSigil', 'clip.night1', 'clip.plot', 'clip.pruittTape', 'clip.sighting']);
+  it('finds the four clips', () => {
+    expect(clips.map((c) => c.id).sort()).toEqual(['clip.fifthSigil', 'clip.night1', 'clip.pruittTape', 'clip.sighting']);
   });
-  // Dec 22 (docs/TRAILCAM_PLAN.md): Night 1 and the plot are pictures with something changed at each click, nobody seen
-  // moving; the frontier's pass-bys and Earl's tape still catch her at it.
+  // Dec 22 (docs/TRAILCAM_PLAN.md): Night 1 is pictures with something changed at each click, nobody seen
+  // moving; the frontier's pass-bys and Earl's tape still catch her at it. Dec 24: the plot's is gone.
   for (const id of ['clip.sighting', 'clip.fifthSigil', 'clip.pruittTape']) {
     it(`${id}: smeared, in bursts`, () => {
       const c = find(id);
@@ -26,6 +26,6 @@ describe('the witch flits on the trail cams (Nov 24)', () => {
     });
   }
   it("a trail cam has no sound of hers (the debug menu's fifth sigil aside)", () => {
-    for (const id of ['clip.night1', 'clip.plot', 'clip.pruittTape', 'clip.sighting']) expect(find(id).tracks.some((t) => t.sfx === 'witchDash'), id).toBe(false);
+    for (const id of ['clip.night1', 'clip.pruittTape', 'clip.sighting']) expect(find(id).tracks.some((t) => t.sfx === 'witchDash'), id).toBe(false);
   });
 });
