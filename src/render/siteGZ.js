@@ -402,6 +402,7 @@ export function buildSite(forestCfg, rng) {
   g.add(pad, parts);
   // Dark behind the ring: what's in it isn't what's behind it.
   const back = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48).translate(RING.x, RING.y, -RING.z - 0.12), new THREE.MeshBasicMaterial({ color: 0x010203, fog: false, side: THREE.DoubleSide }));
+  back.name = 'ringBack';
   g.add(back);
 
   const masts = MASTS.map(([x, z]) => buildMastLight(x, z));

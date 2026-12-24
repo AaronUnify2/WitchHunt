@@ -62,6 +62,21 @@ export function whenPerson(id, fn) {
   waiting.get(id).push(fn);
 }
 
+// One that's only wanted for a while (a film's: render/filmFiles.js): fetched when it's first asked for, let go of after.
+const coming = new Map(); // id -> its fetch under way
+export function wantPerson(id, opts) {
+  if (loaded.has(id)) return Promise.resolve();
+  if (!coming.has(id)) coming.set(id, loadPeople([id], opts).finally(() => coming.delete(id)));
+  return coming.get(id);
+}
+
+export function dropPerson(id) {
+  loaded.get(id)?.map?.dispose();
+  built.get(id)?.geometry.dispose();
+  loaded.delete(id);
+  built.delete(id);
+}
+
 // A .bin: 'WHP1', the header's length, the header (JSON), then positions (u16 x 3, across header.box), normals (i8 x 3),
 // uv (u16 x 2), bones (u8 x 4), their weights (u8 x 4) and the triangles (u16), each padded to four bytes.
 export function readPerson(buffer) {

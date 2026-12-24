@@ -202,6 +202,7 @@ export function buildPortal(spec = {}) {
     poolMat.uniforms.color.value.copy(colour);
     poolMat.uniforms.opacity.value = Math.min(0.5, state.power * 0.28) * flicker;
     moteMat.color.copy(colour);
+    points.visible = state.power > 0.01; // (off, it's only steel: the training film)
     arcMat.color.copy(colour).lerp(new THREE.Color(PORTAL_COLORS.core), 0.3);
     arcMat.opacity = Math.min(1, Math.max(0, state.power - 0.45) * 1.6);
     state.arcTimer -= dt;

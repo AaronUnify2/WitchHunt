@@ -232,7 +232,9 @@ export const config = {
       // run to the right of what they're on, soft, its lines never quite still.
       puppet: { tint: 0xfff4e2, saturation: 1.1, contrast: 1.05, gain: 1.32, noise: 0.055, scanlines: 0.11, lines: 262, bend: 0.03, vignette: 0.32, tear: 0.03, dropout: 0.06, chroma: 2.6, mask: 0, soft: 0.26, wobble: 0.0006 },
       // Dec 24 (the training film): a late-90s corporate video: bright, clean, a little warm, everything in soft focus.
-      training: { tint: 0xfff6ea, saturation: 0.94, contrast: 0.95, gain: 1.12, noise: 0.018, scanlines: 0.05, lines: 480, bend: 0.01, vignette: 0.12, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.42, blow: 0.35, blowAt: 0.72 },
+      training: { tint: 0xfff9f0, saturation: 1.12, contrast: 1.0, gain: 1.1, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.3, blow: 0.3, blowAt: 0.74 },
+      // ...and its shots outdoors: the forest at noon, brighter and greener than it's ever been.
+      trainingOut: { tint: 0xf2fbf4, saturation: 1.4, contrast: 1.0, gain: 1.38, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.28 },
       broadcast: { tint: 0xf4f6ff, saturation: 1.12, contrast: 1.06, gain: 1.15, noise: 0.025, scanlines: 0.07, lines: 480, bend: 0.02, vignette: 0.25, tear: 0, dropout: 0, chroma: 0.9, mask: 0, soft: 0.08 },
       scope: { tint: 0xffffff, saturation: 0.9, contrast: 1.05, gain: 1.3, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.6, mask: 1, sway: 1, milDots: 1, edgeDark: 0.55 },
     },
@@ -3589,6 +3591,7 @@ export const config = {
       dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210, silent: true }, // Dec 21: his voice is in (news1.mp3)
       western: { name: 'The narrator', color: '#ffc84a', blipFreq: 180, silent: true }, // Dec 21: the greys' Western (his voice: western.mp3)
       captain: { name: 'Captain Porchlight', unnamed: true, color: '#ffd05a', blipFreq: 240, silent: true }, // Dec 24 (unnamed: his name's on his sign): the show on the comms room's monitors (Aaron's song: porchlight1.mp3)
+      programme: { name: 'The programme', unnamed: true, color: '#d8e4d0', blipFreq: 300, silent: true }, // Dec 24: the training film's narrator (Aaron's take: training.mp3)
       linda: { name: 'Linda Price, Tri-State 6', color: '#ffc8c0', blipFreq: 320, silent: true }, // Dec 21: report 2's anchor (her voice: news2.mp3)
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
@@ -3629,10 +3632,11 @@ export const config = {
   // quiet seconds into Dawn 1 before Junie calls Tom in; spot: where Tom stands to watch and screens: the middle
   // monitor, both [x east, z north] from the cabin's middle (the newsRoom anchor's frame).
   // Dec 21: tellAfter: seconds outside the cabin before a report's after-line (report 2: Ellen to Tom alone, the radio).
-  // westernHeight: the aliens' Western's sets, above the studio's; porchHeight: Captain Porchlight's stage, above those.
+  // westernHeight: the aliens' Western's sets, above the studio's; porchHeight: Captain Porchlight's stage, above those;
+  // filmHeight: the other films' (the training film's hall, the Unlit Room, Earl's kitchen), above that.
   // Dec 22 (Aaron missed both): lateWithin: gone on without a report, he's called again coming back within this many
   // metres of home; farmWaits: seconds the farm call waits on report 2 unwatched, and tellWaits: on Ellen's radio after it.
-  news: { studioHeight: 400, westernHeight: 600, porchHeight: 760, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 150, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
+  news: { studioHeight: 400, westernHeight: 600, porchHeight: 760, filmHeight: 880, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 150, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
 
   firstDay: {
     // Day 1 can't be failed: Tom's health stops at this share of full.
@@ -4930,6 +4934,7 @@ export const config = {
   cutscenes: {
     fov: 60, // a cutscene camera's field of view unless a key sets one
     skipAfter: 0.5, // seconds before A / Enter can skip (so a held button doesn't)
+    filmWaits: 12, // Dec 24: seconds a film waits for its files before it's given up on
     skipShows: 3, // seconds the words for it stay up (and again when a button's touched)
     lineGrace: 6, // seconds a cutscene waits past its end for its lines to finish
     dateText: 'OCT 2003', // the date on the camera feeds (#151: 2003)

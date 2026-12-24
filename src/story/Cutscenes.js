@@ -41,10 +41,18 @@ import { Rng } from '../core/Rng.js';
 import { buildNewsStudio } from '../render/newsStudio.js';
 import { buildWesternFilm } from '../render/westernFilm.js';
 import { buildPorchlightFilm } from '../render/porchlightFilm.js';
+import { buildTrainingFilm } from '../render/trainingFilm.js';
 import { filmCard } from '../ui/filmCards.js';
 
 // Nov 25: poses that walk in their own way, so a moving actor isn't switched to the plain walk.
 const OWN_GAIT = new Set(['dead', 'shamble', 'lope', 'torchWalk', 'torchRun']);
+
+// Films with a whole set of their own, played from their own clock (actors' kinds; `start`: when their take begins).
+const FILMS = {
+  western: (spec, cfg) => buildWesternFilm(cfg),
+  porchlight: buildPorchlightFilm,
+  training: buildTrainingFilm,
+};
 
 export class Cutscenes {
   constructor(cfg, bus, data = cutsceneData) {
@@ -82,6 +90,7 @@ export class Cutscenes {
     this.el = document.createElement('div');
     this.el.className = 'cutscene hidden';
     this.el.innerHTML = `
+      <canvas class="cs-wipe hidden"></canvas>
       <div class="cs-fade"></div>
       <div class="cs-bar top"></div><div class="cs-bar bottom"></div>
       <div class="cs-osd">
@@ -114,6 +123,7 @@ export class Cutscenes {
     this.captionLeft = 0;
     const q = (s) => this.el.querySelector(s);
     this.fadeEl = q('.cs-fade');
+    this.wipeEl = q('.cs-wipe');
     // Dec 4 (Night 2's Screamer: a red flash as Wyatt fires): a full-screen flash of colour ('flash' events).
     this.flashEl = document.createElement('div');
     this.flashEl.className = 'cs-flash';
@@ -269,6 +279,9 @@ export class Cutscenes {
       // (The clearing's own signpost stands where the pad is.)
       cur.signs = this.world.landmarks?.group ?? null;
       if (cur.signs) cur.signs.visible = false;
+      // (Nor, three weeks earlier, had anything been left parked in it: "clear".)
+      cur.parked = data.clear ? (this.vehicles?.renderer?.group ?? null) : null;
+      if (cur.parked) cur.parked.visible = false;
     }
     for (const a of cur.actors.values()) {
       const held = a.spec.hold;
@@ -298,6 +311,7 @@ export class Cutscenes {
     if (!cur) return;
     this.current = null;
     if (this.flashEl) this.flashEl.style.opacity = '0';
+    this.wipeEl?.classList.add('hidden');
     for (const a of cur.actors.values()) {
       a.mesh.removeFromParent();
       a.smearFx?.dispose();
@@ -305,6 +319,7 @@ export class Cutscenes {
     }
     cur.fx?.dispose();
     if (cur.signs) cur.signs.visible = true;
+    if (cur.parked) cur.parked.visible = true;
     // Nov 2026: its held sounds stop; skipped, everything it started goes quiet (else one-shots ring on).
     for (const held of cur.loops.values()) held.stop(skipped ? 0.25 : 0.05);
     // Skipped: a quick fade. Run to its end, one marked soundsEnd (the cold open: Aaron, nothing of
@@ -350,7 +365,7 @@ export class Cutscenes {
     this.touched = touched;
     const shownFor = cur.t - Math.max(this.cc.skipAfter, cur.skipShownAt ?? 0);
     this.skipEl.classList.toggle('hidden', cur.opts.skippable === false || shownFor <= 0 || shownFor > this.cc.skipShows);
-    if (canSkip && cur.opts.skippable !== false && cur.t > this.cc.skipAfter && input.wasPressed('menuConfirm')) {
+    if (canSkip && cur.opts.skippable !== false && cur.t + (cur.waited ?? 0) > this.cc.skipAfter && input.wasPressed('menuConfirm')) {
       input.swallowHeld?.(); // Session 15b: the skip press doesn't also jump
       this.stop(true);
       return;
@@ -366,6 +381,13 @@ export class Cutscenes {
       this.updateTreatment();
       return;
     }
+    // Dec 24: a film's files are still on their way (render/filmFiles.js): its clock waits for them, on its first black; if
+    // they don't come, it's over.
+    if (cur.t <= 0 && [...cur.actors.values()].some((a) => a.mesh.userData.ready === false)) {
+      cur.waited = (cur.waited ?? 0) + dt;
+      if (cur.waited > this.cc.filmWaits) this.stop(true);
+      return;
+    }
     const from = cur.t;
     cur.t += dt;
     for (const e of eventsDue(cur.data.tracks, from, cur.t)) this.fire(e);
@@ -375,6 +397,7 @@ export class Cutscenes {
     this.updateCamera(dt);
     this.updateFade(dt);
     this.updateFlash(dt);
+    this.updateWipe(dt);
     this.updateOsd();
     this.updateTv(dt);
     this.updateTreatment();
@@ -752,6 +775,9 @@ export class Cutscenes {
       case 'flare':
         if (actor) actor.flare = { amount: e.amount ?? 1, t: 0, seconds: e.seconds ?? 1, hold: Boolean(e.hold) };
         break;
+      case 'wipe':
+        this.startWipe(e.seconds ?? 0.55);
+        break;
       case 'glitch':
         this.postFX.glitch(e.amount ?? 1, e.seconds ?? 0.4);
         if (e.sound !== false) this.sfx?.play('radioStatic', undefined, { bus: cur.bus });
@@ -1039,6 +1065,33 @@ export class Cutscenes {
     this.fadeEl.style.opacity = String(cur.fade);
   }
 
+  // Dec 24 (the training film): a soft-edged wipe to the next shot. The picture as it is now is drawn once more and kept
+  // over the new one, then wiped off it, left to right. (In a scene's events a wipe comes before what its cut changes.)
+  startWipe(seconds) {
+    const screen = this.renderer?.renderer?.domElement;
+    const pen = this.wipeEl?.getContext?.('2d');
+    if (!screen || !pen) return;
+    this.renderer.render(0);
+    this.wipeEl.width = Math.min(960, screen.width);
+    this.wipeEl.height = Math.round((this.wipeEl.width * screen.height) / screen.width);
+    pen.drawImage(screen, 0, 0, this.wipeEl.width, this.wipeEl.height);
+    this.current.wipe = { t: 0, seconds };
+    this.updateWipe(0);
+  }
+
+  updateWipe(dt) {
+    const w = this.current.wipe;
+    if (!w) return;
+    w.t += dt;
+    const k = Math.min(1, w.t / w.seconds);
+    const x = -14 + 128 * (0.35 * k + 0.65 * k * k * (3 - 2 * k));
+    const mask = `linear-gradient(100deg, transparent ${(x - 14).toFixed(1)}%, #000 ${(x + 14).toFixed(1)}%)`;
+    this.wipeEl.style.maskImage = mask;
+    this.wipeEl.style.webkitMaskImage = mask;
+    this.wipeEl.classList.toggle('hidden', k >= 1);
+    if (k >= 1) this.current.wipe = null;
+  }
+
   // ---- actors (placeholders) ----------------------------------------------------------------------------
 
   // Nov 24: an actor turned to face another (e.toward: its id) or a point in its anchor's frame (e.to).
@@ -1064,12 +1117,13 @@ export class Cutscenes {
     const studio = spec.kind === 'studio' ? buildNewsStudio({ dim: spec.dim ?? 1, dead: spec.dead ?? [] }) : null;
     // Dec 21 (the aliens' Western): the film's whole set, played from its own clock (render/westernFilm.js; start: the
     // cutscene's time its take begins).
-    const western = spec.kind === 'western' ? buildWesternFilm(this.cfg) : null;
-    const porchlight = spec.kind === 'porchlight' ? buildPorchlightFilm(spec) : null; // Dec 24: Captain Porchlight's show, the same way
+    // Dec 24: Captain Porchlight's show, and the training film, the same way.
+    const film = FILMS[spec.kind]?.(spec, this.cfg) ?? null;
     // Dec 21 (the opening): Site GZ's compound (render/siteGZ.js), and the radio's microphone in Ellen's hand.
     const site = spec.kind === 'site' ? buildSite(this.cfg.forest, this.rng.fork('siteGZ')) : null;
+    if (site && spec.open) site.getObjectByName('ringBack').visible = false; // Dec 24 (the training film): by day, and off: the forest shows through the ring
     const mic = spec.kind === 'mic' ? buildMic() : null;
-    const mesh = model ? model.mesh : (site ?? mic ?? western ?? porchlight ?? studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
+    const mesh = model ? model.mesh : (site ?? mic ?? film ?? studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
     // Dec 21 (the news: a horde on a road far from its anchor): ground: on the ground where it stands, not the anchor's.
     if (spec.ground) pos.y = this.world.ground.heightAt(pos.x, pos.z) + (spec.pos?.[1] ?? 0);

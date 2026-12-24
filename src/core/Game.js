@@ -549,6 +549,7 @@ export class Game {
     });
     this.cutscenes = new Cutscenes(this.cfg, this.bus);
     this.cutscenes.music = this.music; // Nov 2026: a cutscene's stings
+    this.cutscenes.vehicles = this.vehicles; // Dec 24: out of the way of one set before they were left there
     this.cutscenes.init({
       root,
       scene: this.scene,

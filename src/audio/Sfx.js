@@ -2301,6 +2301,36 @@ const RECIPES = {
     const o = s.out(undefined, undefined, 0.9);
     s.noiseBurst(o, { seconds: 0.45, type: 'bandpass', freq: 2400, endFreq: 900, q: 0.9, gain: 0.8, attack: 0.04 });
   },
+  // Dec 24, the films'. The training film's phone: an office one, two rings of its electronic warble.
+  phoneRing(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.5, 14);
+    for (let i = 0; i < 26; i++) {
+      const at = i * 0.07 + (i > 12 ? 0.95 : 0);
+      setTimeout(() => s.ready && s.tone(o, { seconds: 0.075, wave: 'square', freq: i % 2 ? 1320 : 1060, gain: 0.05, attack: 0.006 }), at * 1000);
+    }
+  },
+  // Scissors as long as an arm, shut on a ribbon: steel sliding on steel, and the two rings knocking together.
+  snip(s) {
+    const o = s.out(undefined, undefined, 0.9);
+    s.noiseBurst(o, { seconds: 0.2, type: 'bandpass', freq: 2600, endFreq: 6200, q: 2.2, gain: 0.5, attack: 0.08 });
+    setTimeout(() => s.ready && s.noiseBurst(o, { seconds: 0.04, type: 'highpass', freq: 3000, gain: 0.8 }), 150);
+    setTimeout(() => s.ready && s.tone(o, { seconds: 0.35, wave: 'triangle', freq: 1480, endFreq: 1420, gain: 0.12 }), 155);
+  },
+  // The Unlit Room's lamp: a chain pulled, a click up and a click back.
+  lampClick(s) {
+    const o = s.out(undefined, undefined, 0.8);
+    s.noiseBurst(o, { seconds: 0.02, type: 'highpass', freq: 2600, gain: 0.7 });
+    s.tone(o, { seconds: 0.03, wave: 'square', freq: 1900, endFreq: 900, gain: 0.05 });
+    setTimeout(() => s.ready && s.noiseBurst(o, { seconds: 0.03, type: 'bandpass', freq: 1700, q: 2, gain: 0.45 }), 90);
+  },
+  // A video recorder's keys and works: a clunk, the tape drawn round the drum, a second clunk.
+  tapeClunk(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.8, 12);
+    s.noiseBurst(o, { seconds: 0.06, type: 'lowpass', freq: 700, gain: 0.9 });
+    s.noiseBurst(o, { seconds: 0.03, type: 'highpass', freq: 2400, gain: 0.3 });
+    setTimeout(() => s.ready && s.tone(o, { seconds: 0.42, wave: 'sawtooth', freq: 92, endFreq: 148, gain: 0.05, attack: 0.05 }), 90);
+    setTimeout(() => s.ready && s.noiseBurst(o, { seconds: 0.07, type: 'lowpass', freq: 520, gain: 0.7 }), 520);
+  },
   death(s) {
     const o = s.out();
     s.tone(o, { seconds: 2.5, wave: 'sawtooth', freq: 90, endFreq: 35, gain: 0.4, attack: 0.1 });

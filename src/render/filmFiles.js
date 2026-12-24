@@ -1,0 +1,51 @@
+// The files a film's made of (Dec 24: the training film, the Unlit Room, the Bigfoot documentary): its rooms (rooms.js) and
+// its people (people.js), fetched when it's wanted, let go of after, and fetched again if it's shown again.
+
+import * as THREE from 'three';
+import { wantRoom, whenRoom, dropRoom } from './rooms.js';
+import { wantPerson, whenPerson, dropPerson } from './people.js';
+
+// files: { rooms: [ids], people: [ids] }. (People the game always has, as Ellen, needn't be in it.)
+export function wantFilm({ rooms = [], people = [] }) {
+  return Promise.all([...rooms.map((id) => wantRoom(id)), ...people.map((id) => wantPerson(id))]);
+}
+
+// fn, once they're all here: now, if they are.
+export function whenFilm({ rooms = [], people = [] }, fn) {
+  let left = rooms.length + people.length;
+  const one = () => !--left && fn();
+  if (!left) return fn();
+  for (const id of rooms) whenRoom(id, one);
+  for (const id of people) whenPerson(id, one);
+}
+
+export function dropFilm({ rooms = [], people = [] }) {
+  rooms.forEach(dropRoom);
+  people.forEach(dropPerson);
+}
+
+// A film, as a cutscene's actor (story/Cutscenes.js): an empty group, not `ready`, till its files are here; then make(stage)
+// fills a group in it and gives back { film(t), dispose() }. The cutscene holds its clock on black till then. (The stage may be
+// hidden between a film's shots; the actor itself mustn't be, or it's never asked for its next.)
+export function filmGroup(files, make) {
+  const group = new THREE.Group();
+  const u = group.userData;
+  let made = null;
+  let gone = false;
+  u.ready = false;
+  u.dispose = () => {
+    gone = true;
+    made?.dispose();
+    dropFilm(files);
+  };
+  whenFilm(files, () => {
+    if (gone) return;
+    const stage = new THREE.Group();
+    group.add(stage);
+    made = make(stage);
+    u.film = made.film;
+    u.ready = true;
+  });
+  wantFilm(files);
+  return group;
+}

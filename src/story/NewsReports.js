@@ -164,6 +164,11 @@ export class NewsReports {
       const c = this.station.layout.centre;
       return { x: c.x, z: c.z, yaw: 0, dy: this.nc.porchHeight };
     });
+    // Dec 24: the other films' (the training film's hall and review; render/filmFiles.js), above that.
+    this.cutscenes?.namedAnchors?.set('filmStage', () => {
+      const c = this.station.layout.centre;
+      return { x: c.x, z: c.z, yaw: 0, dy: this.nc.filmHeight };
+    });
     // Looking into the tunnel from the road: the headwall's face, north ahead (into the rock).
     const rn = this.world?.map?.roadNorth;
     if (rn) this.cutscenes?.namedAnchors?.set('newsTunnel', () => ({ x: rn.portal.x, z: rn.portal.face, yaw: 0 }));

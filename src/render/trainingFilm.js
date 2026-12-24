@@ -12,13 +12,15 @@
 // Its frame, both parts: x right, y up from the floor, z toward the camera.
 
 import * as THREE from 'three';
-import { buildRoom, dropRoom } from './rooms.js';
+import { buildRoom } from './rooms.js';
 import { buildPerson } from './people.js';
 import { FilmActor } from './filmActor.js';
+import { filmGroup } from './filmFiles.js';
 import { config } from '../config.js';
 
 const ID = 'training';
 export const STAFF = ['staff1', 'staff2', 'staff3'];
+export const FILES = { rooms: [ID], people: STAFF }; // (Ellen's always here)
 export const SHOTS = ['air', 'agent', 'wall', 'array', 'hall', 'ellen', 'review', 'basket', 'phone', 'ribbon', 'cut'];
 
 const tall = (id) => (config.people[id] ?? config.family.people[id]).height;
@@ -115,20 +117,41 @@ function shade(rx, rz) {
   return m;
 }
 
+// The grass it all stood on, three weeks ago: mown, green, and gone at its edge into the clearing's own ground.
+function lawn() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext?.('2d');
+  if (g?.createImageData) {
+    const im = g.createImageData(512, 512);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 512 * 512; i++) {
+      const x = (i % 512) / 512 - 0.5;
+      const y = Math.floor(i / 512) / 512 - 0.5;
+      const mown = Math.sin(x * 150) > 0 ? 1.07 : 0.95;
+      const v = mown * (0.72 + 0.5 * rnd());
+      im.data.set([92 * v, 132 * v, 52 * v, 255 * clamp((0.5 - Math.hypot(x, y) - 0.05 * rnd()) * 9)], i * 4);
+    }
+    g.putImageData(im, 0, 0);
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(24, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false }));
+  m.position.set(0, 0.045, -9);
+  return m;
+}
+
 // The array: where each dish stands from the clearing's middle. (All of them look at the ground.)
 export const DISHES = [[-4.6, -4.5], [4.4, -5.2], [-0.4, -10.5], [-9.6, -11.5], [8.8, -12.0], [3.4, -17.5], [-5.4, -18.0]];
 
-export function buildTrainingFilm(spec) {
-  const group = new THREE.Group();
+export const buildTrainingFilm = (spec) => filmGroup(FILES, (group) => assemble(group, spec));
+
+function assemble(group, spec) {
   const cues = spec.cues;
   const outside = spec.part === 'outside';
   const set = buildRoom(ID, { pivots: 'own', soft: null });
-  const have = set && [...STAFF, 'ellen'].every((id) => buildPerson(id, { height: tall(id) }));
-  group.userData.ready = Boolean(have);
-  if (!have) {
-    set?.dispose();
-    return group; // (no files: tests; FirstDay goes straight to the cold open)
-  }
   const { meshes } = set;
   const trash = [];
   const own = (x) => (trash.push(x), x);
@@ -161,7 +184,7 @@ export function buildTrainingFilm(spec) {
     const m = own(outside ? new THREE.MeshLambertMaterial({ map: body.map }) : insideMaterial(body.map, false));
     if (outside) {
       m.emissiveMap = body.map;
-      m.emissive.setScalar(0.16);
+      m.emissive.setScalar(0.30);
     }
     cast[id] = new FilmActor(body, m, group);
   }
@@ -175,14 +198,14 @@ export function buildTrainingFilm(spec) {
     obj.visible = true;
   };
 
-  group.userData.film = outside ? outdoors() : indoors();
-  group.userData.dispose = () => {
-    set.dispose();
-    for (const p of Object.values(cast)) p.mesh.skeleton.dispose();
-    trash.forEach((x) => x.dispose());
-    if (outside) dropRoom(ID); // (both have theirs by now; the last to go lets the file go)
+  return {
+    film: outside ? outdoors() : indoors(),
+    dispose: () => {
+      set.dispose();
+      for (const p of Object.values(cast)) p.mesh.skeleton.dispose();
+      trash.forEach((x) => x.dispose());
+    },
   };
-  return group;
 
   // ---- on the stage ---------------------------------------------------------------------------------
 
@@ -205,9 +228,10 @@ export function buildTrainingFilm(spec) {
       who.set('head', dy, 0, 0);
       wear(sets[i], who, 'head', ...ears(who));
     };
+    const ear = new THREE.Vector3();
     const folded = (who, x, z, y = 0.80) => {
-      who.reach('L', x + 0.06, y, z, [1, -0.6, -0.4]);
-      who.reach('R', x - 0.06, y + 0.01, z + 0.03, [-1, -0.6, -0.4]);
+      who.reach('L', x + 0.06, y, z, [0.45, -1, -0.35]);
+      who.reach('R', x - 0.06, y + 0.01, z + 0.03, [-0.45, -1, -0.35]);
       who.hand('L', [-1, -0.05, 0.35], [0, -1, 0]);
       who.hand('R', [1, -0.05, 0.35], [0, -1, 0]);
     };
@@ -217,7 +241,7 @@ export function buildTrainingFilm(spec) {
       group.visible = ['hall', 'ellen', 'review', 'basket', 'phone'].includes(shot);
       if (!group.visible) return;
       const hall = shot !== 'review';
-      const after = shot === 'basket';
+      const after = shot === 'basket' || shot === 'phone'; // (she's not come back)
       for (const p of Object.values(cast)) p.mesh.visible = false;
       for (const h of sets) h.visible = false;
       reels.forEach((m, i) => (m.rotation.z = -t * (0.9 + 0.17 * (i % 2)) - i));
@@ -243,7 +267,7 @@ export function buildTrainingFilm(spec) {
         folded(ellen, d, -0.02, 0.86);
         return;
       }
-      if (after || !hall) return; // her desk, and nobody at it
+      if (shot === 'basket') return; // her desk, and nobody at it
       // At the front, listening, and pleased with it.
       const ring = shot === 'phone';
       if (!ring) {
@@ -288,6 +312,7 @@ export function buildTrainingFilm(spec) {
         staff2.reach('L', sx + 0.16, 0.74, f0[1] - 0.10, [1, -0.6, -0.4]);
         staff2.hand('L', [-0.8, 0, 0.7], [0, -1, 0]);
       }
+      if (ring) return;
       // At the back, writing. On "singing" her pen stops; and she listens.
       const stopped = ease(t, cues.singing + 0.95, cues.singing + 1.08);
       const up = ease(t, cues.singing + 1.6, cues.singing + 2.6);
@@ -307,8 +332,9 @@ export function buildTrainingFilm(spec) {
       pen.rotation.set(-0.62, 0, 0.42);
       const cup = ease(t, cues.singing + 1.7, cues.singing + 2.5); // her other hand goes to the cup on her ear
       ellen.mesh.updateWorldMatrix(true, true);
-      ellen.reach('L', lerp(ex + 0.24, ex + 0.135, cup), lerp(0.79, 1.285, cup), lerp(ez - 0.13, ez - 0.50, cup), [1, -0.8, -0.1]);
-      ellen.hand('L', cup > 0.5 ? [-0.25, 1, 0.15] : [-0.6, 0, 1], cup > 0.5 ? [-1, -0.1, 0] : [0, -1, 0]);
+      ear.set(0.125, -0.115, 0.045).applyQuaternion(sets[2].quaternion).add(sets[2].position); // (her wrist, with her fingers on the cup)
+      ellen.reach('L', lerp(ex + 0.24, ear.x, cup), lerp(0.79, ear.y, cup), lerp(ez - 0.13, ear.z, cup), [0.7, -1, 0.1]);
+      ellen.hand('L', [lerp(-0.6, -0.16, cup), lerp(0, 1, cup), lerp(1, -0.12, cup)], [lerp(0, -1, cup), lerp(-1, -0.1, cup), 0]);
     };
   }
 
@@ -335,6 +361,11 @@ export function buildTrainingFilm(spec) {
       m.userData.shade = shadeAt(DISHES[i][0] + Math.sin(m.rotation.y) * 1.75, DISHES[i][1] + Math.cos(m.rotation.y) * 1.75, 2.1, 2.1);
     });
     const feet = STAFF.map(() => shadeAt(0, 0, 0.55, 0.45));
+    const grass = lawn();
+    own(grass.geometry);
+    own(grass.material.map);
+    own(grass.material);
+    group.add(grass);
     const dent = new THREE.Mesh(own(new THREE.CircleGeometry(1.25, 48)), own(dentMaterial()));
     dent.renderOrder = 3;
     group.add(dent);
@@ -376,6 +407,7 @@ export function buildTrainingFilm(spec) {
       for (const f of feet) f.visible = false;
       for (const d of dishes) d.visible = d.userData.shade.visible = shot === 'array';
       ceremony.visible = last;
+      grass.visible = !last; // (there it's the pad)
       dent.visible = false;
       const stood = (who, i, x, z, facing) => {
         who.stand(x, 0, z, facing);
@@ -387,14 +419,14 @@ export function buildTrainingFilm(spec) {
       };
       if (wall) {
         // He smiles at us, and lays his palm on nothing.
-        const turned = shot === 'wall' ? 0.62 : 0;
+        const turned = shot === 'wall' ? 0.42 : 0;
         stood(staff1, 0, WALL[0], WALL[1], turned);
         const k = ease(t, cues.thin + 0.35, cues.thin + 1.35);
         const { press, since } = dentAt(t, cues);
         staff1.set('spine', 0.01 + 0.03 * press);
         staff1.set('head', 0, shot === 'wall' ? -turned * 0.92 : 0, 0);
-        const sx = Math.sin(1.15);
-        const cz = Math.cos(1.15);
+        const sx = Math.sin(PUSH);
+        const cz = Math.cos(PUSH);
         const far = lerp(0.42, 0.60 + 0.035 * press, k);
         const hx = WALL[0] + sx * far + 0.02;
         const hz = WALL[1] + cz * far;
@@ -407,7 +439,7 @@ export function buildTrainingFilm(spec) {
         staff1.palm('R', tip);
         dent.visible = shot === 'wall' && press > 0;
         dent.position.set(tip.x + sx * 0.03, tip.y + 0.02, tip.z + cz * 0.03);
-        dent.rotation.y = 1.15;
+        dent.rotation.y = PUSH;
         dent.material.uniforms.uPress.value = press;
         dent.material.uniforms.uSince.value = since;
       } else if (last) {
@@ -439,4 +471,5 @@ export function buildTrainingFilm(spec) {
 }
 
 export const WALL = [0, -9]; // where the man with his hand on it stands
+const PUSH = 0.62; // which way he pushes on it (from the camera's side of straight ahead)
 export const RIBBON = -4.4; // how far ahead of the clearing's middle the ribbon's across (the ring's at -7)

@@ -136,7 +136,7 @@ def hall(R):
     x, z = ELLEN; R.add(desk(), x, 0, z); R.add(office_chair(), x, 0, z - 0.66)
     R.add(scope(), x - 0.52, 0.75, z - 0.06, 14); R.add(goose_lamp(), x + 0.58, 0.75, z - 0.10, 200); R.add(mug(0x3f6e70), x - 0.20, 0.75, z + 0.20, 30)
     for i, (x, z) in enumerate(FRONT):
-        R.add(desk(), x, 0, z); R.add(office_chair(), x, 0, z - 0.66); R.add(console(), x + (-0.02, 0.05)[i], 0.75, z + 0.12); R.add(scope(), x + (0.56, -0.56)[i], 0.75, z - 0.02, (-16, 16)[i]); R.add(papers(3, 4 + i, c=0xdcd8c8), x + (-0.50, 0.52)[i], 0.75, z + 0.05, 8 - 20 * i)
+        R.add(desk(), x, 0, z); R.add(office_chair(), x, 0, z - 0.66); R.add(console(), x + (-0.02, 0.05)[i], 0.75, z + 0.12); R.add(scope(), x - 0.56, 0.75, z - 0.02, 16); R.add(papers(3, 4 + i, c=0xdcd8c8), x + (0.66, 0.52)[i], 0.75, z + (0.16, 0.05)[i], 8 - 20 * i)
     grp(R, 'notes', notebook(), (ELLEN[0] + 0.12, 0.75, ELLEN[1] - 0.10))
     grp(R, 'basket', basket(), (ELLEN[0] + 0.06, 0.75, ELLEN[1] + 0.02))
 

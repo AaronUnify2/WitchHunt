@@ -1648,6 +1648,9 @@ body.hud-up:not(.in-cutscene) .subtitles {
 /* Dec 21 (the news, news.report1): a 2003 cable-news broadcast, cut into from the comms room. Its own 4:3
    picture between the letterbox bars (black either side: the set's frame), the station's graphics over it: a
    title card, LIVE, the box over the anchor's shoulder, the caption bar, the logo, the clock and the ticker. */
+/* Dec 24: the picture before a wipe, being wiped off the next (the training film: story/Cutscenes.js startWipe). */
+.cs-wipe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs-wipe.hidden { display: none; }
 .cs-fade, .cs-flash { z-index: 3; }
 .cs-skip { z-index: 3; }
 .cs-tv {
