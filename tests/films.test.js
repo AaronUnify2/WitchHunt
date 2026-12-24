@@ -58,6 +58,12 @@ describe.each(FILMS)('$id', ({ id, kind, files, build }) => {
     });
   });
 
+  it("keeps the TV's picture up from the first moment to the last (every shot is framed for its window)", () => {
+    const osd = cs.tracks.filter((e) => e.do === 'osd');
+    expect(osd[0].at).toBe(0);
+    for (const e of osd) expect(e.osd?.tv, `at ${e.at}`).toBeTruthy();
+  });
+
   it('runs to any moment, forward or back, and lets go of itself', () => {
     const made = specs.map((s) => build(s));
     for (const g of made) {

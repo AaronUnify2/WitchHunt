@@ -173,6 +173,7 @@
 | 1134 | **Tom's seen from behind on the little set:** a ranger's hat, a work shirt, jeans. He's never been seen before. | "Consider, then, a ranger": the hat's gone by a moment earlier. Easy to change. | `tools/rooms/art/unlit_road.png` |
 | 1135 | **After "But so can anything kind" there are three and a half seconds before "Good night".** | One second for who's in the trees, then back to the man in the chair. If the take's quicker I'll put the pause in. | `tools/cutscenes/unlit.py` |
 | 1136 | **None of the three plays in the game yet,** only from the debug menu. | A film with no voices would be a worse first look than none. | `opening.training`, `bigfoot.tape`, `unlit.room` |
+| 1137 | **The training film keeps the old TV shape** (4:3, black either side) right to the end, though the plan said full screen. | It's a late-90s video, and it makes the hard cut to CAM 02 bigger. | `tv()` in `tools/cutscenes/kit.py`, `osd` in `training.py` |
 
 ## The mothership as a tower climb (Nov 26)
 
