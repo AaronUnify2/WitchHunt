@@ -348,7 +348,7 @@ def bedroom(R):
     for x, g_ in ((dw / 2 + 0.024, 'room'), (dw / 2 - 0.034, 'rdoor')): R.one(box(0.018, 0.034, 0.026, 0.004), m, x=dx + x, y=by - 0.017, z=BACK + 0.026, group=g_)
     # Outside: a sheet of weather, and rain on strings.
     y, x = np.meshgrid(np.linspace(1, 0, 400), np.linspace(-1.7, 1.7, 700), indexing='ij'); sky = lerp(np.broadcast_to(col(0xa8b4bc), (y.size, 3)), col(0x68788a), y.ravel()); h1, h2 = 0.42 + 0.06 * np.sin(x * 3 + 1), 0.30 + 0.05 * np.sin(x * 4.4); sky = np.where((y < h1).ravel()[:, None], col(0x5a7068), sky); sky = np.where((y < h2).ravel()[:, None], col(0x445a4c), sky)
-    group(R, 'out', Thing().add(panel(3.4, 2.0), picture(img(sky.reshape(400, 700, 3)), 3.4, 2.0, old=0), d=0.5), (0, 0, 0), (X - 0.2, 0.62, -2.05)); r = np.random.default_rng(4); w = Thing(); wool = yarn(0x5f86b8, 1, 200)
+    group(R, 'out', Thing().add(panel(3.4, 2.4), picture(img(np.pad(sky.reshape(400, 700, 3), ((0, 80), (0, 0), (0, 0)), mode='edge')), 3.4, 2.4, old=0), d=0.5), (0, 0, 0), (X - 0.2, 0.42, -2.05)); r = np.random.default_rng(4); w = Thing(); wool = yarn(0x5f86b8, 1, 200)
     for i in range(20):
         x = -0.56 + i * 0.066 + r.uniform(-0.012, 0.012); z = -1.02 if i % 3 == 0 else (-1.46 if i % 3 == 1 else -1.62); o = r.uniform(0, 0.20); w.add(rod((x, -0.7, z), (x, 1.9, z), 0.0017, 4), wool, d=0.5)
         for k in range(13): w.add(ball(0.0085, 5, 1.7), wool, x=x, y=-0.7 + o + k * 0.20, z=z, d=0.6)

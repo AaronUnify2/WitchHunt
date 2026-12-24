@@ -144,7 +144,7 @@ describe('the puppets', () => {
     at(cues.count + 0.5);
     expect(part.bolt.position.x).toBeGreaterThan(open + 0.03);
     // The nights go by: Grandma at the window, then the man, then nobody.
-    const step = (cues.daddy - cues.more) / 3;
+    const step = (cues.daddy - cues.more) / 2;
     at(cues.more + 0.2 * step);
     expect(seen()).toEqual(['girl', 'boy', 'gran']);
     at(cues.more + 0.7 * step);

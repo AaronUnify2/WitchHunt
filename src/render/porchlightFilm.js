@@ -493,7 +493,7 @@ export function play(s, t, cues) {
     if (now === 'more') {
       const u = into / (cues.daddy - cues.more);
       clock = 4.6 + 42 * u;
-      const suns = u * 3; // night, day, three times
+      const suns = u * 2; // night, day, twice
       const d = ease(suns % 1, 0.36, 0.50) * (1 - ease(suns % 1, 0.88, 1.0));
       out = mix([0.16, 0.20, 0.34], [1.12, 1.10, 1.0], d);
       tint = mix(NIGHT, DAY, d);
