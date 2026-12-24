@@ -12,7 +12,7 @@ required. Played straight. As many as will fit go in Part One.
 | | What I found | So |
 |---|---|---|
 | **"Tomorrow"** | The film's last line is "Tomorrow, we open the door all the way", and the next thing on screen is the door going wrong | The caption "three weeks earlier" goes, not "Tomorrow". The cut says it better than words would, there's one less piece of text, and his take is used as it is **(mine)** |
-| **"He won't say your name"** | When Junie's taken, the voice in the woods says: "Junie. Come here, Junie." | **The Captain's rule is what gets her taken.** She learnt it, she sang it, and the thing in the woods knows her name. The names don't clash: they're the tragedy, and nobody says so. She sings along to that line, on camera **(mine)** |
+| **"He won't say your name"** | When Junie's taken, the voice in the woods says: "Junie. Come here, Junie." | **The Captain's rule is what gets her taken.** She learnt it at school, and the thing in the woods knows her name. The names don't clash: they're the tragedy, and nobody says so. (She sang that line on camera at first. Aaron, later that day: the family's mouths don't sing, so one of the puppets does) |
 | **"Count to ten, then count some more"** | The dead search for exactly ten seconds where they last saw Tom | Already true |
 | **"Lights down low"** | The torch makes Tom easier to spot | Already true (his) |
 | **"When the dogs go quiet"** | Nothing goes quiet | Make it true: the night's crickets stop a few seconds before each of Night 2's waves. It's then a warning he can use **(mine)** |
@@ -59,7 +59,7 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 | Count to ten, then count some more | Under the bed, counting. The clock goes round and round; it's night, day, night, day; they haven't moved |
 | If it's Daddy's face, but he won't say your name | He waves at the door. The face is a separate piece of felt, sewn on. His mouth opens once, in the take's one quiet beat (34.5 s), and nothing comes out |
 | Leave him on the porch. He's not the same | She shuts the door on him. His shadow goes on waving on the blind |
-| (the child who sings it alone, 39 s) | **Cut to Junie, singing it.** Then the blind, close: the hand stops, flat on the glass |
+| (the child who sings it alone, 39 s) | **The felt girl, close, singing it to us,** a syllable at a time (`SOLO` in the writer: nothing else is playing), with his shadow still waving behind her. Then the blind, close: on the next note the hand stops, flat on the glass |
 | Good job, neighbors | Dusk. The children clap, covered in gold stars |
 | Someone will come for you soon | Headlights go across the porch, and the man's at the front, holding out his hand. The last hit (48.1 s) cuts it off |
 

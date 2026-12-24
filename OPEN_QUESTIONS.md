@@ -163,7 +163,7 @@
 | 1124 | **The man in the suit's in it three times before the end** (the back of the first shot, behind the dog, one day at the window), and has no puppet's rods. | His pick: only he gives away who made it, and nobody mentions him. | `CAST`, `play()` |
 | 1125 | **The Captain stops the girl tapping back, and that's what the first star's for.** | It's the rule children would break first; and it makes him kind. | `pane` |
 | 1126 | **While they count, Grandma's at the window the first night, the man the next day, and after that nobody.** | It says what became of her without a word. | `more` |
-| 1127 | **Dad's shadow stops waving and puts its hand flat on the glass** after Junie sings the line. | The one moment the show does something it shouldn't. | `blind` |
+| 1127 | **Dad's shadow stops waving and puts its hand flat on the glass** after the child's line. | The one moment the show does something it shouldn't. | `blind` |
 | 1128 | **It's a bigger file than the first one** (3.1 MB, was 2.6): it's fetched at dusk on Day 2 while he plays, and let go afterwards. | Two sets and seven puppets. | `public/rooms/porchlight.*` |
 | 1129 | **The documentary's store, sign and shop front are sets of their own,** clean and in daylight, in the store's first years. | The real ones are derelict, dark and in the fog: 1991 wouldn't have been. The kitchen's the real one. | `tools/rooms/bigfoot.py` |
 | 1130 | **The cable show thanks Earl, and that's its only credit.** | The straight version of it is worse than a joke would be. | `bigfootThanks` in `filmCards.js` |
@@ -174,6 +174,7 @@
 | 1135 | **After "But so can anything kind" there are three and a half seconds before "Good night".** | One second for who's in the trees, then back to the man in the chair. If the take's quicker I'll put the pause in. | `tools/cutscenes/unlit.py` |
 | 1136 | **None of the three plays in the game yet,** only from the debug menu. | A film with no voices would be a worse first look than none. | `opening.training`, `bigfoot.tape`, `unlit.room` |
 | 1137 | **The training film keeps the old TV shape** (4:3, black either side) right to the end, though the plan said full screen. | It's a late-90s video, and it makes the hard cut to CAM 02 bigger. | `tv()` in `tools/cutscenes/kit.py`, `osd` in `training.py` |
+| 1138 | **The felt girl sings the child's line** (Aaron: one of the puppets, not Junie). The show stays on her till she's finished, at 42 s: it used to cut away at 40.7, in the middle of the line. | She's the one who's just shut the door on him, and it's a child's voice. | `SOLO` in `tools/cutscenes/porchlight.py`, `child` in `porchlightFilm.js` |
 
 ## The mothership as a tower climb (Nov 26)
 

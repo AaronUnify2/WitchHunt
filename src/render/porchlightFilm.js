@@ -41,6 +41,12 @@ export function flap(t, rate, seed = 0) {
   const n = Math.floor(t * rate);
   return Math.sin(Math.PI * (t * rate - n)) ** 0.7 * (0.45 + 0.55 * hash(n + seed * 17));
 }
+// Singing, a syllable at a time: how wide the mouth is at t (solo: [[from, to, how wide]...]). A held note trembles a little.
+export function sings(t, solo = []) {
+  let open = 0;
+  for (const [a, b, wide] of solo) open = Math.max(open, wide * smooth((t - a + 0.05) / 0.07) * (1 - smooth((t - b + 0.02) / 0.08)));
+  return open * (1 - 0.10 * (0.5 + 0.5 * Math.sin(t * 34)));
+}
 // Something put on with a press: nothing, a little too big, itself.
 export const pop = (u) => (u <= 0 ? 0 : 1 - Math.exp(-11 * u) * Math.cos(15 * u));
 
@@ -506,12 +512,12 @@ export function play(s, t, cues) {
       } else if (suns < 1.0) put('man', { at: [R - 0.03, 0.15, -1.22] });
       mid = [R + 0.45, 0.4];
     }
-  } else if (now === 'daddy' || now === 'face' || now === 'leave' || now === 'child') {
+  } else if (now === 'daddy' || now === 'face' || now === 'leave') {
     // It's Daddy, on the porch, under the light. He waves, so she does. He says nothing. She shuts the door.
     tint = NIGHT;
     key = 0.62;
     out = [0.12, 0.15, 0.27];
-    const shut = now === 'leave' || now === 'child' ? clamp((t - cues.leave - 0.30) / 0.52) ** 1.7 : 0;
+    const shut = now === 'leave' ? clamp((t - cues.leave - 0.30) / 0.52) ** 1.7 : 0;
     part.rdoor.rotation.y = DOOR_OPEN * (1 - shut);
     lamp = [R - 0.66, 0.84, -0.96, 1.9 * (1 - 0.75 * shut)];
     const wave = Math.sin(TAU * 0.92 * Math.min(t, now === 'face' || now === 'daddy' ? cues.nothing : 99) + 0.4);
@@ -533,7 +539,7 @@ export function play(s, t, cues) {
       reach('girlL', mix(mix([0.10, 0.05, 0.075], [0.125 + 0.03 * Math.sin(TAU * 2.1 * t), 0.225, 0.07], hello), push, pushing));
       reach('girlR', [-0.10, 0.05, 0.075]);
     }
-    if (now === 'leave' || now === 'child') {
+    if (now === 'leave') {
       captain({ at: [R - 0.04, 0.13, -0.40], yaw: -0.45 }, [0.05, -0.12], 0.6);
       const nod = ease(t, cues.leave + 1.5, cues.leave + 1.9);
       capHands([-0.20, lerp(0.14, 0.19, nod), 0.13], [0.20, 0.13, 0.13]);
@@ -542,6 +548,24 @@ export function play(s, t, cues) {
     blind = 1.12;
     part.shadowArm.rotation.z = -0.10 + 0.26 * wave;
     mid = [R - 0.72, 0.48];
+  } else if (now === 'child') {
+    // Everything else stops, and she sings it by herself, to us. He's still waving, behind her.
+    tint = NIGHT;
+    key = 0.58;
+    out = [0.12, 0.15, 0.27];
+    blind = 1.12;
+    shadow = true;
+    lamp = [R - 0.16, 0.74, -0.14, 0.75];
+    part.bolt.position.x += 0.046;
+    part.shadowArm.rotation.z = -0.10 + 0.26 * Math.sin(TAU * 0.92 * t + 0.4);
+    const open = sings(t, cues.solo);
+    const last = ease(t, cues.blind - 0.65, cues.blind - 0.25); // (her chin comes up for the last note)
+    put('girl', { at: [R - 0.30, FLOOR, -0.50], yaw: 0.14, roll: 0.045 * Math.sin(t * 2.1), y: 0.004 * Math.sin(t * 4.2) });
+    head('girl', -0.03 - 0.05 * open - 0.09 * last, -0.02 + 0.05 * drift(t, 3), 0.08 * Math.sin(t * 2.1 + 0.6));
+    jaw('girl', 0.10 + 0.95 * open);
+    // (her hands together, as she was taught)
+    both('girl', [-0.020, 0.088 + 0.010 * open, 0.128], [0.020, 0.088 + 0.010 * open, 0.128]);
+    mid = [R - 0.46, 0.45];
   } else if (now === 'blind') {
     // He's still waving. Then he isn't; and he's still there.
     tint = NIGHT;
@@ -550,7 +574,7 @@ export function play(s, t, cues) {
     blind = 1.15;
     shadow = true;
     part.bolt.position.x += 0.046;
-    const stop = ease(into, 1.05, 1.55);
+    const stop = ease(into, 0.16, 0.50); // (on the note that comes after her)
     part.shadowArm.rotation.z = lerp(-0.10 + 0.26 * Math.sin(TAU * 0.92 * t + 0.4), -0.02, stop);
     part.shadowArm.position.x -= 0.012 * stop;
     mid = [R - 0.76, 0.55];

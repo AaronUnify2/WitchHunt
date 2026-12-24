@@ -3598,6 +3598,7 @@ export const config = {
       western: { name: 'The narrator', color: '#ffc84a', blipFreq: 180, silent: true }, // Dec 21: the greys' Western (his voice: western.mp3)
       captain: { name: 'Captain Porchlight', unnamed: true, color: '#ffd05a', blipFreq: 240, silent: true }, // Dec 24 (unnamed: his name's on his sign): the show on the comms room's monitors (Aaron's song: porchlight1.mp3)
       programme: { name: 'The programme', unnamed: true, color: '#d8e4d0', blipFreq: 300, silent: true }, // Dec 24: the training film's narrator (Aaron's take: training.mp3)
+      feltGirl: { name: 'The felt girl', unnamed: true, color: '#ffc2a0', blipFreq: 420, silent: true }, // Dec 24: Captain Porchlight's girl, who sings one line alone
       unlitHost: { name: 'The man in the chair', unnamed: true, color: '#d8dce0', blipFreq: 180, silent: true }, // Dec 24: the Unlit Room's host (Aaron's take: unlit1.mp3)
       bigfootHost: { name: 'Mystery host', unnamed: true, color: '#ffc890', blipFreq: 340, silent: true }, // Dec 24: the Bigfoot documentary's host (Aaron's take: bigfootHost.mp3)
       earl: { name: 'Earl', unnamed: true, color: '#e8a08c', blipFreq: 210, silent: true }, // Dec 24: Earl Pruitt on his tape (Aaron's take: bigfootEarl.mp3)

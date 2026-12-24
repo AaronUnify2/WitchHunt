@@ -5,7 +5,8 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## Next: the in-game media (Dec 24)
 
-**docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). His picks: all A. PLAYTEST rounds 148 and 149, OPEN_QUESTIONS #1123-1137, `tests/films.test.js`. **On the branch, not on main yet: ask him.**
+**docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). His picks: all A. PLAYTEST rounds 148 and 149, OPEN_QUESTIONS #1123-1138, `tests/films.test.js`. **On main** (he said yes, Dec 24); his playtest notes and his audio are next.
+- **None of the family sings on camera** (his note, Dec 24: their mouths don't move like that). A puppet does, or it's off screen.
 - **In the game:** Captain Porchlight 1 (made again to his notes: a safety film, the plan's section 2), the Western played straight, the trail cams cut.
 - **Every shot made, with subtitles and guessed timings, played only from the debug menu's Cutscenes list** (he asked for this the night of Dec 24: "get the shots... And then we can put it all together using the audio and timestamps in the morning"): the training film (`opening.training`), Earl's tape (`bigfoot.tape`), the Unlit Room (`unlit.room`).
 - **To put one together when its audio's in** `public/audio/sfx/`: its times go in `C` at the top of `tools/cutscenes/training.py`, `bigfoot.py` or `unlit.py` (when each line begins, in seconds), then run it from the repo's root. Everything else follows from those: the cameras, the people, their mouths, what drifts by. `CLIPS` plays a take in pieces, where the picture needs a longer pause than the voice leaves.

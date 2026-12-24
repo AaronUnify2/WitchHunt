@@ -1423,6 +1423,7 @@ Captain Porchlight: Day 2, dusk, when you get home with the rifle and Junie call
 - [ ] **Do you get every rule from its picture,** with the words turned off in your head?
 - [ ] **The man in the suit:** did you see him before the end? He's in it three times first (the first shot, by the dog, at the window).
 - [ ] **Creepy enough? Too much for a child who's watching you play?** Dad's face and Grandma are the two I'd turn down.
+- [ ] **The felt girl's line,** on her own ("Leave him on the porch. He's not the same"): does it land now? Is her mouth in time with the voice?
 - [ ] **Do the pictures land on the song?** Anything early or late, tell me the line.
 - [ ] **The words under the picture:** in step with his voice on the tablet, right to the end?
 - [ ] **On the tablet:** does it start at once and run smoothly?

@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { config } from './mapFixture.js';
 import { readRoom, addRoom } from '../src/render/rooms.js';
-import { PARTS, partAt, flap, pop, starAt, buildPorchlightFilm, CAST, CHILDREN, COME } from '../src/render/porchlightFilm.js';
+import { PARTS, partAt, flap, pop, sings, starAt, buildPorchlightFilm, CAST, CHILDREN, COME } from '../src/render/porchlightFilm.js';
 import { REPORTS, reportState, NewsReports } from '../src/story/NewsReports.js';
 import { NightTwo } from '../src/encounters/NightTwo.js';
 import { Ambience, ambienceState } from '../src/audio/Ambience.js';
@@ -60,11 +60,17 @@ describe('show.porchlight1', () => {
     });
   });
 
-  it("the child who sings alone is Junie's to look at, and makes no blips over the voice", () => {
+  it('the child who sings alone is the felt girl: we stay in the show, on her, till she has sung it all', () => {
     const child = sung[10];
-    expect(lines[child.line]).toMatchObject({ speaker: 'junie', silent: true });
-    const cut = cs.camera.filter((k) => k.cut && k.at <= child.at + 0.01).at(-1);
-    expect(cut.anchor).toBe('newsRoom');
+    expect(lines[child.line].speaker).toBe('feltGirl');
+    expect(config.story.speakers.feltGirl).toMatchObject({ silent: true, unnamed: true });
+    const show = cs.camera.filter((k) => k.at >= T0 && k.at < T0 + cues.soon);
+    expect(show.every((k) => k.anchor === 'porchStage')).toBe(true);
+    expect(cs.camera.filter((k) => k.cut && k.at > child.at + 0.01)[0].at).toBeCloseTo(T0 + cues.blind, 2);
+    expect(cues.solo[0][0]).toBeGreaterThan(cues.child);
+    expect(cues.solo.at(-1)[1]).toBeLessThan(cues.blind);
+    // None of the family sings (their mouths don't).
+    for (const e of sung) expect(['captain', 'feltGirl']).toContain(lines[e.line].speaker);
     expect(config.story.speakers.captain).toMatchObject({ silent: true, unnamed: true });
   });
 
@@ -102,6 +108,13 @@ describe('the puppets', () => {
     expect(pop(0)).toBe(0);
     expect(pop(0.2)).toBeGreaterThan(1);
     expect(pop(2)).toBeCloseTo(1);
+  });
+
+  it('the girl sings her line a syllable at a time, and shuts her mouth after it', () => {
+    for (const [a, b, wide] of cues.solo) expect(sings((a + b) / 2, cues.solo)).toBeGreaterThan(wide * 0.6);
+    expect(sings(cues.solo[0][0] - 0.1, cues.solo)).toBe(0);
+    expect(sings(41.4, cues.solo)).toBeLessThan(0.05); // (the breath before the last word)
+    expect(sings(cues.blind + 0.02, cues.solo)).toBe(0);
   });
 
   it('can be run to any moment, forward or back', () => {
@@ -161,7 +174,11 @@ describe('the puppets', () => {
     expect(root.dad.visible).toBe(false);
     expect(part.rdoor.rotation.y).toBeCloseTo(0);
     expect(part.shadow.visible).toBe(true);
-    const arm = [2.0, 2.2, 2.4].map((d) => (at(cues.blind + d), part.shadowArm.rotation.z));
+    at((cues.solo.at(-1)[0] + cues.solo.at(-1)[1]) / 2);
+    expect(seen()).toEqual(['girl']);
+    expect(part.girlJaw.rotation.x).toBeGreaterThan(0.3);
+    expect(part.shadow.visible).toBe(true); // he's behind her
+    const arm = [0.6, 0.8, 1.0].map((d) => (at(cues.blind + d), part.shadowArm.rotation.z));
     for (const z of arm) expect(z).toBeCloseTo(arm[0], 6);
     // Well done: covered in stars. Then the headlights; and he's in front of them all.
     at(cues.good + 0.5);
