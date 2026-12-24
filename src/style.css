@@ -1546,6 +1546,10 @@ body.hud-up:not(.in-cutscene) .subtitles {
 }
 
 /* Over the radio: a faint green cast and a flicker. */
+.subtitles.overheard {
+  opacity: 0.86; /* Dec 24: the radio's advertisements, under what's said to him */
+}
+
 .subtitles.radio .subtitle-text {
   background: rgba(4, 12, 6, 0.76);
   color: #e2eedc;

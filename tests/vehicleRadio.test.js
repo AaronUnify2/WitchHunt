@@ -3,7 +3,10 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { config } from './mapFixture.js';
-import { VehicleRadio } from '../src/world/VehicleRadio.js';
+import { readFileSync } from 'node:fs';
+import { VehicleRadio, spotTimes } from '../src/world/VehicleRadio.js';
+import { Subtitles } from '../src/ui/Subtitles.js';
+import spotData from '../src/data/radioSpots.json';
 import { Quad } from '../src/world/Quad.js';
 import { Player } from '../src/player/Player.js';
 import { ZombieBrain } from '../src/ai/ZombieBrain.js';
@@ -59,7 +62,8 @@ describe("the vehicles' radio", () => {
     const played = [];
     for (let i = 0; i < 4; i++) {
       played.push(r.track);
-      r.next();
+      r.next(); // what's between them,
+      r.next(); // and on
     }
     expect(played).toEqual(['music/radio1.mp3', 'music/radio2.mp3', 'music/radio1.mp3', 'music/radio2.mp3']);
     expect(config.input.gamepadBindings.radio).toEqual(['LB', 'RB']);
@@ -68,11 +72,132 @@ describe("the vehicles' radio", () => {
   it('with a news bulletin and an advertisement in, they go between the songs in turn', () => {
     const { r } = radio(['radio1', 'radio2', 'spot2', 'spot1']);
     const played = [];
-    for (let i = 0; i < 5; i++) {
-      played.push(r.track.slice(6, -4));
+    for (let i = 0; i < 8; i++) {
+      played.push(r.track?.slice(6, -4) ?? r.spots[r.spot].id);
       r.next();
     }
-    expect(played).toEqual(['radio1', 'spot1', 'radio2', 'spot2', 'radio1']);
+    // (The ones whose take isn't in yet have their turn too, in silence.)
+    expect(played).toEqual(['radio1', 'spot1', 'radio2', 'spot2', 'radio1', 'hallorans', 'radio2', 'notice']);
+  });
+
+  it("an advertisement with no take yet: silence, its words read out one after another, then the next song", () => {
+    const { r, dozer, board } = radio(['radio1', 'radio2']);
+    board(dozer);
+    r.update(0.1, press('radio'), live);
+    expect(r.caption).toBeNull(); // a song's on
+    r.next();
+    expect(r.track).toBeNull();
+    const read = [];
+    let secs = 0;
+    while (r.between && secs < 90) {
+      r.update(0.1, NONE, live);
+      secs += 0.1;
+      if (r.caption && r.caption.text !== read.at(-1)) read.push(r.caption.text);
+      if (r.caption) expect(r.caption.unnamed).toBe(false); // nothing else says it's the radio
+    }
+    expect(read).toEqual(spotData.spots[0].lines);
+    expect(secs).toBeLessThan(35);
+    expect(r.track).toBe('music/radio2.mp3');
+    expect(r.caption).toBeNull();
+    // It waits while the game's paused or a cutscene's up, and he can't make it out from far off.
+    r.next();
+    for (let i = 0; i < 20; i++) r.update(0.1, NONE, live);
+    const at = r.spotT;
+    r.update(5, NONE, { playing: false });
+    r.update(5, NONE, { playing: true, quiet: true });
+    expect(r.spotT).toBe(at);
+    expect(r.caption).toBeNull();
+  });
+
+  it('he can only make out the words close to it; and it carries on without him', () => {
+    const { r, dozer, sfx, board } = radio(['radio1', 'radio2']);
+    board(dozer);
+    r.update(0.1, press('radio'), live);
+    r.next();
+    board(null);
+    const near = (x) => {
+      sfx.listener.x = x;
+      r.update(1, NONE, live);
+      return r.caption !== null;
+    };
+    expect(near(5)).toBe(true);
+    expect(near(45)).toBe(false);
+    expect(near(20)).toBe(true);
+    expect(r.spotT).toBeCloseTo(3);
+  });
+
+  it("once a take's in, the words go by its clock: shared out over its length, or on Aaron's own times", () => {
+    const S = R.spots;
+    const spot = spotData.spots[1];
+    const mine = spotTimes(spot, S);
+    const its = spotTimes(spot, S, 40);
+    expect(its.end).toBe(40);
+    its.at.forEach((v, i) => expect(v / 40).toBeCloseTo(mine.at[i] / mine.end));
+    expect(spotTimes({ ...spot, at: [1, 2, 3, 4, 5, 6] }, S, 40).at).toEqual([1, 2, 3, 4, 5, 6]);
+    const { r, dozer, board } = radio(['radio1', 'radio2', 'spot1']);
+    board(dozer);
+    r.update(0.1, press('radio'), live);
+    r.next();
+    const el = { currentTime: 0, duration: 24, pause() {} };
+    r.players.set('music/spot1.mp3', { el, want: true });
+    el.currentTime = 23.5;
+    r.update(0.1, NONE, live);
+    expect(r.caption).toMatchObject({ text: spotData.spots[0].lines.at(-1), unnamed: true });
+    r.update(60, NONE, live);
+    expect(r.between).toBe(true); // it's over when the take is
+  });
+
+  it("the debug menu's: the next one, wherever he is, and then the air's clear again", () => {
+    const { r, player, sfx } = radio(['radio1', 'radio2']);
+    sfx.listener.x = 900;
+    expect(player.riding).toBeNull();
+    expect(r.tryNext().id).toBe('pruitts');
+    r.update(1, NONE, live);
+    expect(r.caption.text).toBe(spotData.spots[0].lines[0]);
+    expect(r.tryNext().id).toBe('news');
+    expect(r.sets.length).toBe(2);
+    for (let i = 0; i < 60; i++) r.update(1, NONE, live);
+    expect(r.between).toBe(false);
+    expect(r.sets.length).toBe(1);
+    expect(r.source).toBeNull();
+  });
+
+  it('every word he is to record is what the game shows, and nothing in them is untrue here', () => {
+    const script = readFileSync('docs/RADIO_SPOTS.md', 'utf8').split('```')[1].replace(/\s+/g, ' ');
+    for (const s of spotData.spots) {
+      expect(script, s.id).toContain(s.lines.join(' '));
+      for (const l of s.lines) expect(l.length, l).toBeLessThan(105);
+    }
+    expect(script).not.toMatch(/radio on the rack|leave the music on/); // the quad has no radio
+  });
+
+  it("the words never hold up anybody who's talking to him: a line takes their place, and they come back after", () => {
+    const el = () => ({ style: {}, textContent: '', className: '' });
+    const s = new Subtitles(config.subtitles, config.story, null);
+    Object.assign(s, { el: el(), nameEl: el(), tagEl: el(), textEl: el(), dirEl: el(), queue: [], current: null, gap: 0, time: 0, quietFor: 99, over: null });
+    const ad = { speaker: 'radioHost', text: 'Hot coffee, night crawlers, propane, batteries.', t: 9, unnamed: false };
+    s.update(0.1);
+    s.overhear(ad);
+    expect(s.textEl.textContent).toBe(ad.text);
+    expect(s.nameEl.textContent).toBe('98.3 FM');
+    expect(s.busy).toBe(false);
+    const said = s.show({ speaker: 'ellen', text: 'Tom, behind you.' });
+    s.update(0.1);
+    s.overhear(ad);
+    expect(s.current).toBe(said);
+    expect(s.nameEl.textContent).toBe('ELLEN');
+    while (!said.done) {
+      s.update(0.1);
+      s.overhear(ad);
+    }
+    expect(s.el.className).toContain('hidden');
+    for (let i = 0; i < 12; i++) {
+      s.update(0.1);
+      s.overhear(ad);
+    }
+    expect(s.nameEl.textContent).toBe('98.3 FM');
+    s.overhear(null);
+    expect(s.el.className).toContain('hidden');
   });
 
   it('works on any of them, and before there is a song to play', () => {

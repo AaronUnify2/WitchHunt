@@ -2,8 +2,11 @@
 // (Dec 24, Aaron: off the quad; Earl Pruitt's stereo brings the radio into the game). A cheap set on a strap: LB or RB
 // while he's aboard turns it on, and off.
 //  - Dec 22 (Aaron: "we'll just have the songs play as a 2-track loop ... LB radio on, LB radio off"): one station. The
-//    songs play one after another, round again; between them, anything put in for it (spot1.mp3, spot2.mp3 ...: the
-//    news, an advertisement). Its name's top left while he's aboard with it on (ui/StationDial.js).
+//    songs play one after another, round again; between them, one of data/radioSpots.json (the news, an advertisement:
+//    its take is spot1.mp3, spot2.mp3 ...). Its name's top left while he's aboard with it on (ui/StationDial.js).
+//  - Dec 24 (Aaron: "just chuck them in as silence with subtitles"): till a spot's take is in, it's silence, read out at
+//    an announcer's pace. Its words come up while he's near enough to make them out and nobody's talking to him
+//    (`caption`; Subtitles.overhear), take or no take.
 //  - The songs: public/audio/music/radio1.mp3, radio2.mp3 ... (streamed, not decoded whole: they're long). With none
 //    there yet it's dead air: a hiss, which does everything else the music does.
 //  - A small speaker: no bottom, no top, a little hiss under it. It's on the music's volume, and down under talk.
@@ -16,6 +19,21 @@
 //
 // Events: 'radio:on' { vehicle, song }, 'radio:off' { vehicle, flat }.
 
+import SPOTS from '../data/radioSpots.json';
+
+// When each of a spot's lines begins, and when it's over, in seconds. length: its take's, once that's in; till then it's at
+// an announcer's pace (S: config.vehicleRadio.spots). Aaron's own times (spot.at) win.
+export function spotTimes(spot, S, length = null) {
+  let t = S.lead;
+  const paced = spot.lines.map((line) => {
+    const at = t;
+    t += line.split(/\s+/).length / S.words + S.pause;
+    return at;
+  });
+  const k = length > 0 ? length / t : 1;
+  return { at: spot.at ?? paced.map((v) => v * k), end: length > 0 ? length : t };
+}
+
 export class VehicleRadio {
   constructor(cfg, bus) {
     this.cfg = cfg.vehicleRadio;
@@ -25,6 +43,8 @@ export class VehicleRadio {
     this.song = 0; // which of the songs (an index)
     this.spot = -1; // which of the bits between them last played (an index), and
     this.between = false; // is it playing now
+    this.spotT = 0; // how far into it, while it has no take to go by
+    this.caption = null; // its words, if he can make them out: { speaker, text, t, unnamed }
     this.leftFor = 0; // seconds it's been playing with nobody aboard
     this.players = new Map(); // song file -> its <audio> and where it's plugged in
     this.level = 0; // what it's set to now (the overlay)
@@ -44,9 +64,11 @@ export class VehicleRadio {
     return this.named('radio');
   }
 
-  // What goes between them: spot1, spot2 ...
+  // What goes between them, in turn: { id, name, lines, at, file (null: its take's not in) }.
   get spots() {
-    return this.named('spot');
+    const music = this.sfx?.files?.music ?? null;
+    if (!this.spotList || this.spotList.of !== music) this.spotList = Object.assign(SPOTS.spots.map((s, i) => ({ ...s, file: music?.[`spot${i + 1}`]?.[0] ?? null })), { of: music });
+    return this.spotList;
   }
 
   named(kind) {
@@ -60,7 +82,7 @@ export class VehicleRadio {
 
   // The file that's on, or null (nothing to play: dead air).
   get track() {
-    const path = this.between ? this.spots[this.spot] : this.songs[this.song];
+    const path = this.between ? this.spots[this.spot].file : this.songs[this.song];
     return path ?? null;
   }
 
@@ -69,9 +91,11 @@ export class VehicleRadio {
     if (!this.between && this.spots.length) {
       this.spot = (this.spot + 1) % this.spots.length;
       this.between = true;
+      this.spotT = 0;
       return;
     }
     this.between = false;
+    this.clearAir();
     this.song = (this.song + 1) % Math.max(1, this.songs.length);
   }
 
@@ -100,6 +124,49 @@ export class VehicleRadio {
     }
     this.enemies.setDecoy(this.decoy());
     this.sound(playing && outside && !quiet, talk);
+    this.read(dt, playing && outside && !quiet);
+  }
+
+  // A spot's words, on its take's own clock (or, with none yet, ours: then it's over when they are).
+  read(dt, live) {
+    this.caption = null;
+    if (!this.between || !live || !this.source) return;
+    const near = this.heard().gain;
+    const spot = this.spots[this.spot];
+    const el = spot.file ? this.players.get(spot.file)?.el : null;
+    if (spot.file && !el) return;
+    if (!el && (this.on || near > 0)) this.spotT += dt;
+    const t = el ? el.currentTime : this.spotT;
+    const { at, end } = spotTimes(spot, this.cfg.spots, el?.duration);
+    if (!el && t >= end) {
+      this.next();
+      return;
+    }
+    let i = -1;
+    while (at[i + 1] <= t) i++;
+    if (i < 0 || near < this.cfg.spots.hear) return;
+    this.caption = { speaker: 'radioHost', text: spot.lines[i], t: t - at[i], unnamed: Boolean(el) }; // (silent, it has to say what it is)
+  }
+
+  // The debug menu's: the next of them, now, on whatever he can hear, or in the air round him if that's nothing.
+  tryNext() {
+    this.clearAir();
+    if (this.heard().gain < this.cfg.spots.hear) {
+      this.turnOff(); // (one he left on, far off)
+      const L = this.sfx.listener;
+      this.air = { get x() { return L.x; }, get z() { return L.z; }, playing: true, indoors: () => true };
+      this.sets.unshift(this.air);
+    }
+    this.between = false;
+    this.next();
+    const el = this.players.get(this.track)?.el;
+    if (el) el.currentTime = 0;
+    return this.spots[this.spot];
+  }
+
+  clearAir() {
+    if (this.air) this.sets.splice(this.sets.indexOf(this.air), 1);
+    this.air = null;
   }
 
   // On, or off. It comes back on where it was.
@@ -180,7 +247,7 @@ export class VehicleRadio {
     N.bottom.frequency.setTargetAtTime(S.bottom, t, 0.1);
     N.box.gain.setTargetAtTime(S.honk, t, 0.1);
     const path = this.source ? this.track : null;
-    N.hiss.gain.setTargetAtTime(path ? S.hiss : S.deadAir, t, 0.1);
+    N.hiss.gain.setTargetAtTime(path || this.between ? S.hiss : S.deadAir, t, 0.1);
     // One song at a time; and it stops where it is while the game's held.
     const running = live && path && (this.on || h.gain > 0);
     if (running) this.load(path);
@@ -244,7 +311,7 @@ export class VehicleRadio {
 
   overlayLine() {
     if (!this.on) return `radio off (${this.songs.length} songs)${this.source ? `; the stereo's on, level ${this.level.toFixed(2)}` : ''}`;
-    return `radio ${this.track ?? 'dead air'} ${this.at.riding ? 'aboard' : `left ${Math.ceil(this.cfg.left - this.leftFor)}s`} level ${this.level.toFixed(2)}`;
+    return `radio ${this.track ?? (this.between ? `${this.spots[this.spot].name} (no take yet)` : 'dead air')} ${this.at.riding ? 'aboard' : `left ${Math.ceil(this.cfg.left - this.leftFor)}s`} level ${this.level.toFixed(2)}`;
   }
 
   dispose() {

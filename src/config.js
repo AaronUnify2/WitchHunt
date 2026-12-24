@@ -3586,6 +3586,7 @@ export const config = {
       junie: { name: 'Junie', color: '#e6a0c4', blipFreq: 760 },
       tom: { name: 'Tom', color: '#c8d0b8', blipFreq: 300 },
       radio: { name: 'Radio', color: '#a8b0a0', blipFreq: 440 },
+      radioHost: { name: '98.3 FM', color: '#d8c890', blipFreq: 200, silent: true }, // Dec 24: the county station's one announcer (Aaron's takes: spot1.mp3 ...)
 // Dec 21 (the opening's upgrade, docs/OPENING_PLAN.md): the technician at Ground Zero, then the same man on the
       // emergency band; and what answers him in his own voice (same name and colour on purpose; lower, slower). Blips
       // until Aaron's take (opening1.mp3) is in.
@@ -4246,6 +4247,10 @@ export const config = {
     // Dec 24 (Aaron: "put a stereo system in Earl Pruitt's house"): the same station over Earl's two big speakers.
     // level: at its side; range: metres; outside: this share of it out of doors; the rest as speaker's.
     stereo: { level: 0.34, range: 26, outside: 0.45, bottom: 55, top: 11000, far: 5000, honk: 0, hiss: 0.004, deadAir: 0.05, underTalk: 0.5 },
+    // Dec 24: what's between the songs (data/radioSpots.json). hear: how loud it has to be where he is for him to make out
+    // the words (about 28 m from a vehicle, 12 m from the stereo indoors). Till a take's in: words a second, the pause after each line, and before the
+    // first (seconds).
+    spots: { hear: 0.1, words: 2.6, pause: 0.7, lead: 0.8 },
   },
 
   // Dec 22 (Aaron): the greys' shield and flit for Tom (combat/AlienShield.js). Debug menu only for now (Player).
@@ -4928,6 +4933,7 @@ export const config = {
     holdMax: 7,
     gapSeconds: 0.25, // between queued lines
     maxQueue: 6, // older queued lines are dropped past this (never the one showing)
+    overhearAfter: 0.8, // seconds nobody's spoken before what's on the radio is shown again
   },
 
   // The radio (M8): calls play as subtitles with a crackle; you keep full

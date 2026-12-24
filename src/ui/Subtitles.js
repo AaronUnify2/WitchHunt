@@ -32,6 +32,8 @@ export class Subtitles {
     this.current = null;
     this.gap = 0;
     this.time = 0;
+    this.quietFor = 99; // seconds since anybody last spoke
+    this.over = null; // what's overheard, if it's up
   }
 
   // entry: { speaker (id), text, radio, urgent, line (the data line, if
@@ -85,10 +87,35 @@ export class Subtitles {
     for (const e of this.queue) this.drop(e);
     this.queue.length = 0;
     if (this.current) this.finish();
+    this.overhear(null);
+  }
+
+  // Dec 24: something overheard (the radio's advertisements): called each frame with it, or null. It's under everything
+  // said to Tom: up only while nobody's speaking, it holds nothing up, and a line takes its place at once.
+  // line: { speaker, text, t (seconds into it), unnamed }.
+  overhear(line) {
+    if (!line || this.busy || this.quietFor < this.cfg.overhearAfter) {
+      if (this.over && !this.current) this.el.className = 'subtitles hidden';
+      this.over = null;
+      return;
+    }
+    const s = this.story.speakers[line.speaker];
+    if (this.over !== line.text) {
+      this.over = line.text;
+      this.nameEl.textContent = s.name.toUpperCase();
+      this.nameEl.style.color = s.color;
+      this.nameEl.style.display = line.unnamed ? 'none' : '';
+      this.tagEl.textContent = '';
+      if (this.dirEl) this.dirEl.style.display = 'none';
+      this.el.className = 'subtitles radio overheard';
+    }
+    const text = line.text.slice(0, Math.floor(line.t * this.cfg.lettersPerSecond));
+    if (this.textEl.textContent !== text) this.textEl.textContent = text;
   }
 
   update(dt) {
     this.time = (this.time ?? 0) + dt;
+    this.quietFor = this.busy ? 0 : this.quietFor + dt;
     if (!this.current) {
       if (this.gap > 0) {
         this.gap -= dt;

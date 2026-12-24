@@ -1393,6 +1393,8 @@ export class Game {
       if (!s.useFiles) this.ambience.stopAll();
       return s.useFiles ? 'Sound files on' : 'Old sounds (files off)';
     });
+    // Dec 24 (Aaron): what's between the radio's songs, wherever he is.
+    audio.addItem(() => `Radio: hear the next ad now (${this.radio.spots[(this.radio.spot + 1) % this.radio.spots.length].name})`, () => `On the radio: ${this.radio.tryNext().name}. Close the menu to hear it`);
     audio.addItem('Ambience: play a call now', () => {
       this.ambience.callIn = 0;
       return 'A call, next frame (outdoors)';
@@ -2705,6 +2707,7 @@ export class Game {
       offered ||= Boolean(v.hud.prompt) && !v.riding;
     }
     if (first) this.radio.update(dt, controls, { playing: playing && this.combat.alive, outside: !this.interiors.inside, quiet: this.cutscenes.active, talk: this.subtitles.busy });
+    if (first) this.subtitles.overhear(this.radio.caption); // Dec 24: what's between its songs
     this.campsite.update(dt, controls, playing && first, !locked && !busy);
     this.gasStation.update(dt, controls, playing && first, !locked && !busy);
     this.shelter.update(dt, controls, playing && first, !locked && !busy && !this.player.riding);

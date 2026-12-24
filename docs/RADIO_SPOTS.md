@@ -42,7 +42,8 @@ Pruitt's. Home of Bigfoot.
 Deer season's coming, and Halloran's Sporting Goods has what you need.
 A good rifle round goes clean through and keeps going. So line up your shot, and mind what's standing behind it.
 For close work in thick brush, take a twelve gauge. Let it come to you.
-And ask about our quad bikes, with a radio on the rack. Park it, leave the music on, and walk in from the other side. Every head in the woods will be turned the wrong way.
+And ask about our quad bikes. They're loud, so here's an old hunter's trick.
+Hop off, let her roll on without you, and walk in from the other side. Every head in the woods will be turned the wrong way.
 Halloran's. Main Street, Alder.
 
 [Pause]
@@ -61,7 +62,7 @@ Stay in your homes.
 |---|---|
 | News | The cover story, from somebody local. It doesn't mention the tunnel, so it's right on any day. |
 | Pruitt's | Puts Earl, Marcy and Bigfoot in Tom's ear before he finds the shelter. |
-| Halloran's | Three things the game never says out loud: rifle rounds go through a line of them, the shotgun's for close in, and the radio left on is a decoy. |
+| Halloran's | Three things the game never says out loud: rifle rounds go through a line of them, the shotgun's for close in, and the quad rolling on by itself is a decoy. (Dec 24: it was the radio left on, till the radio came off the quad.) |
 | Emergency notice | Dread, and it's true: the dead are people from here. |
 
 **If one voice doing the lot doesn't work:** make it two takes, the news and the notice in one, the two ads in the

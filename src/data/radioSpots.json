@@ -1,0 +1,54 @@
+{
+  "_note": "What 98.3 FM plays between the songs, in the order it plays them (Dec 24, 2026, Aaron: \"chuck them in as silence with subtitles at the moment, and then we'll add the audio file\"). The first is public/audio/music/spot1.mp3 when that's in, the second spot2.mp3, and so on; till then it's silence, at an announcer's pace. at: when each line begins in its take, in seconds, once Aaron's given the times; without them the lines are shared out over its length. The script he records from is docs/RADIO_SPOTS.md: change both.",
+  "spots": [
+    {
+      "id": "pruitts",
+      "name": "Pruitt's",
+      "lines": [
+        "Pruitt's. Gas, gifts and bait.",
+        "Earl and Marcy Pruitt have kept the lights on since nineteen eighty-nine.",
+        "Hot coffee, night crawlers, propane, batteries.",
+        "And if you've seen something in those woods you can't explain, Earl would like to hear about it.",
+        "He'll believe you.",
+        "Pruitt's. Home of Bigfoot."
+      ]
+    },
+    {
+      "id": "news",
+      "name": "the news",
+      "lines": [
+        "Ninety-eight three, Alder County Radio. It's a cold one out there.",
+        "Officials say there is no danger outside the county line.",
+        "They haven't said much about inside it.",
+        "Stay indoors. Do not approach anyone who seems confused.",
+        "And if you had family leave by Route 9, and you've heard from them, call the station.",
+        "We'd like to hear from one of them."
+      ]
+    },
+    {
+      "id": "hallorans",
+      "name": "Halloran's Sporting Goods",
+      "lines": [
+        "Deer season's coming, and Halloran's Sporting Goods has what you need.",
+        "A good rifle round goes clean through and keeps going.",
+        "So line up your shot, and mind what's standing behind it.",
+        "For close work in thick brush, take a twelve gauge. Let it come to you.",
+        "And ask about our quad bikes. They're loud, so here's an old hunter's trick.",
+        "Hop off, let her roll on without you, and walk in from the other side.",
+        "Every head in the woods will be turned the wrong way.",
+        "Halloran's. Main Street, Alder."
+      ]
+    },
+    {
+      "id": "notice",
+      "name": "the emergency notice",
+      "lines": [
+        "This is a notice from the Emergency Alert System. This is not a test.",
+        "Stay in your homes. Lock your doors. Keep your lights low after dark.",
+        "If someone you know comes to your door and does not speak, do not let them in.",
+        "Do not go to them. Do not call their name.",
+        "Stay in your homes."
+      ]
+    }
+  ]
+}
