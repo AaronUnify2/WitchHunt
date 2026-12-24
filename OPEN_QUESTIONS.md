@@ -175,6 +175,9 @@
 | 1136 | **None of the three plays in the game yet,** only from the debug menu. | A film with no voices would be a worse first look than none. | `opening.training`, `bigfoot.tape`, `unlit.room` |
 | 1137 | **The training film keeps the old TV shape** (4:3, black either side) right to the end, though the plan said full screen. | It's a late-90s video, and it makes the hard cut to CAM 02 bigger. | `tv()` in `tools/cutscenes/kit.py`, `osd` in `training.py` |
 | 1138 | **The felt girl sings the child's line** (Aaron: one of the puppets, not Junie). The show stays on her till she's finished, at 42 s: it used to cut away at 40.7, in the middle of the line. | She's the one who's just shut the door on him, and it's a child's voice. | `SOLO` in `tools/cutscenes/porchlight.py`, `child` in `porchlightFilm.js` |
+| 1139 | **Halloran's advertisement sells the quad rolling on by itself, not a radio on its rack.** | The radio came off the quad (his call, Dec 24); this trick's true. | docs/RADIO_SPOTS.md, `radioSpots.json` |
+| 1140 | **Pruitt's is the first one on the air.** | The first radio Tom meets is Earl's own stereo: his advertisement, in his empty house. | the order in `radioSpots.json` |
+| 1141 | **The radio's words never hold up the family's.** They show only within earshot (28 m of a vehicle, 12 m of the stereo) and while nobody's speaking. "98.3 FM" over them goes once a take's in. | His rule for text; and nothing in them has to be read. | `Subtitles.overhear`, `config.vehicleRadio.spots` |
 
 ## The mothership as a tower climb (Nov 26)
 

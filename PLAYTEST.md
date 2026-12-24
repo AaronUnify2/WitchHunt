@@ -1454,3 +1454,10 @@ The Unlit Room (a minute and a half):
 
 And in the game now:
 - [ ] **Earl's maps** (his store's office, the farmhouse): the marks are all round the end of the old road. Did you notice?
+
+## Round 150: what's on the radio between the songs (Dec 24)
+
+Silence with subtitles for now. Earl's stereo at the farmhouse, any vehicle's radio, or the debug menu: Audio, "Radio: hear the next ad now".
+- [ ] **Do the four belong** between those two songs? Anything to reword before it's recorded?
+- [ ] **One after each song** (about every three minutes): too few, too many?
+- [ ] **The words on the screen:** in the way while you're searching the house?

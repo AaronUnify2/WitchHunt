@@ -4,13 +4,17 @@ Aaron: "I might use Suno to do a little bit of in-between songs. I might do a ne
 an advertisement or 2. Maybe one for Earl's gas and bait shop, and maybe a sporting goods store, which will allow us to
 give a little bit of exposition on the guns and the quad bike and stuff like that."
 
-The game's ready for them: 98.3 FM plays a song, then the next of these, then the other song, and round again.
+**They're in the game as silence with subtitles (Dec 24),** till the takes are in: 98.3 FM plays a song, then the next of
+these, then the other song, and round again. Debug menu, Audio, "Radio: hear the next ad now" plays one anywhere.
+The words are in `src/data/radioSpots.json`: change them there and here.
 
 ## One take, one download
 
 A county station has one man on in the morning, and he reads everything: the news, the ads, the emergency notice. So it
 can be **one Suno take**, all four with a gap between. Save it as **`public/audio/music/spots_full.mp3`** and I'll cut
-it into `spot1.mp3` to `spot4.mp3`.
+it up. (Or four takes, in the same folder: `spot1.mp3` Pruitt's, `spot2.mp3` the news, `spot3.mp3` Halloran's,
+`spot4.mp3` the notice. Each one takes its placeholder's place by itself, its words shared out over its length till there
+are times for them.)
 
 **Suno settings** (as for Dale and Linda): Speech mode. Vocal Gender male, Background music off, Variety up a step.
 

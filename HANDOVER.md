@@ -3,6 +3,12 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The radio between its songs (Dec 24)
+
+**docs/RADIO_SPOTS.md** (the script and the file names). In as silence with subtitles till his takes come. **On the branch, not on main yet: ask him.** PLAYTEST round 150, OPEN_QUESTIONS #1139-1141.
+- `src/data/radioSpots.json`: the words, in the order they're played; `at` (seconds, one a line) once he's given times. `VehicleRadio.read` runs them; `Subtitles.overhear` shows them, under everything said to Tom.
+- **When `spots_full.mp3` comes:** cut it at its three gaps into `public/audio/music/spot1.mp3` (Pruitt's), `spot2` (news), `spot3` (Halloran's), `spot4` (notice), and take the full one out.
+
 ## Next: the in-game media (Dec 24)
 
 **docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). His picks: all A. PLAYTEST rounds 148 and 149, OPEN_QUESTIONS #1123-1138, `tests/films.test.js`. **On main** (he said yes, Dec 24); his playtest notes and his audio are next.
