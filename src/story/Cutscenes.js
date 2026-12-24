@@ -1134,6 +1134,12 @@ export class Cutscenes {
     const anchor = this.anchor(spec.anchor);
     mesh.position.set(pos.x, pos.y, pos.z);
     mesh.rotation.y = anchor.yaw + ((spec.yaw ?? 0) * Math.PI) / 180;
+    if (film) {
+      // Dec 24: how high the ground is at (x, z) of its own frame, for a film out in the world (no clearing's quite flat).
+      const cos = Math.cos(mesh.rotation.y);
+      const sin = Math.sin(mesh.rotation.y);
+      mesh.userData.groundAt = (x, z) => this.world.ground.heightAt(pos.x + x * cos + z * sin, pos.z - x * sin + z * cos) - pos.y;
+    }
     mesh.visible = !spec.hidden;
     this.scene.add(mesh);
     const materials = [];

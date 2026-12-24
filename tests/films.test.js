@@ -82,6 +82,29 @@ describe.each(FILMS)('$id', ({ id, kind, files, build }) => {
   });
 });
 
+describe('the training film, out in the clearing', () => {
+  it("lays its lawn and its dishes on the ground, however it slopes (no two games' clearings are the same)", () => {
+    const g = training.buildTrainingFilm(scene('opening.training').actors.find((a) => a.part === 'outside'));
+    const high = (x, z) => 0.012 * x - 0.018 * z;
+    g.userData.groundAt = high;
+    g.userData.film(4);
+    g.updateMatrixWorld(true);
+    let lawn = null;
+    g.traverse((o) => o.geometry?.parameters?.widthSegments === 48 && (lawn = o));
+    const p = new THREE.Vector3();
+    const at = lawn.geometry.attributes.position;
+    for (let i = 0; i < at.count; i += 7) {
+      p.fromBufferAttribute(at, i).applyMatrix4(lawn.matrixWorld);
+      expect(p.y - high(p.x, p.z)).toBeCloseTo(0.045, 4);
+    }
+    for (const [x, z] of training.DISHES) {
+      let foot = null;
+      g.traverse((o) => o.isMesh && Math.abs(o.position.x - x) + Math.abs(o.position.z - z) < 1e-6 && (foot = o));
+      expect(foot.position.y).toBeCloseTo(high(x, z), 4);
+    }
+  });
+});
+
 describe("Earl's tape", () => {
   const cs = scene('bigfoot.tape');
   const { cues, start } = cs.actors[0];

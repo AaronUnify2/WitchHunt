@@ -138,8 +138,8 @@ function lawn() {
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
-  const m = new THREE.Mesh(new THREE.CircleGeometry(24, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false }));
-  m.position.set(0, 0.045, -9);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(48, 48, 48, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false }));
+  m.position.set(0, 0, -9); // (laid on the ground by `lay`)
   return m;
 }
 
@@ -398,7 +398,26 @@ function assemble(group, spec) {
     group.add(ceremony);
     const tip = new THREE.Vector3();
 
+    // The clearing's not flat, and no two games' are the same: what's out there is laid on it, once we're told how it lies
+    // (groundAt: story/Cutscenes.js).
+    let laid = false;
+    const high = (x, z) => group.parent?.userData.groundAt?.(x, z) ?? 0;
+    const lay = () => {
+      laid = true;
+      const at = grass.geometry.attributes.position;
+      for (let i = 0; i < at.count; i++) at.setY(i, high(at.getX(i), at.getZ(i) - 9) + 0.045);
+      at.needsUpdate = true;
+      grass.geometry.computeVertexNormals();
+      grass.geometry.computeBoundingSphere();
+      for (const d of dishes) {
+        d.position.y = high(d.position.x, d.position.z);
+        const s = d.userData.shade.position;
+        s.y = high(s.x, s.z) + 0.075;
+      }
+    };
+
     return (t) => {
+      if (!laid) lay();
       const shot = shotAt(t, cues);
       const wall = shot === 'agent' || shot === 'wall';
       const last = shot === 'ribbon' || shot === 'cut';
@@ -416,6 +435,7 @@ function assemble(group, spec) {
         feet[i].visible = true;
         feet[i].position.x = x;
         feet[i].position.z = z;
+        feet[i].position.y = last ? 0.06 : high(x, z) + 0.075;
       };
       if (wall) {
         // He smiles at us, and lays his palm on nothing.
