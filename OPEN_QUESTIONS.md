@@ -159,6 +159,12 @@
 | 1120 | **No station name on the screen for the stereo:** its dial's lit and you can read it. | His rule for text. | the `dial` group |
 | 1121 | **The quad has no radio; rolling on by itself, its engine still draws those within 30 m until it stops.** Before, with the radio on, it went on drawing them for two minutes. | He took the radio off it; the trick he asked for in December still works, for less long. | `rolls` in `Game.js` |
 | 1122 | **The quad on Day 1 stands a metre and a half from where it did,** facing the gate. | From the old spot the straight line out ran through where the turret goes. | `config.station.layout.quadOut` |
+| 1123 | **The Captain's a safety film now, and nobody in it is afraid.** It's kindly meant: rules, smiles, gold stars. What's wrong is only what the rules are for. | His idea; it's worse if the people who made it are being nice. | `render/porchlightFilm.js`, docs/MEDIA_PLAN.md section 2 |
+| 1124 | **The man in the suit's in it three times before the end** (the back of the first shot, behind the dog, one day at the window), and has no puppet's rods. | His pick: only he gives away who made it, and nobody mentions him. | `CAST`, `play()` |
+| 1125 | **The Captain stops the girl tapping back, and that's what the first star's for.** | It's the rule children would break first; and it makes him kind. | `pane` |
+| 1126 | **While they count, Grandma's at the window the first night, the man the next day, and after that nobody.** | It says what became of her without a word. | `more` |
+| 1127 | **Dad's shadow stops waving and puts its hand flat on the glass** after Junie sings the line. | The one moment the show does something it shouldn't. | `blind` |
+| 1128 | **It's a bigger file than the first one** (3.1 MB, was 2.6): it's fetched at dusk on Day 2 while he plays, and let go afterwards. | Two sets and seven puppets. | `public/rooms/porchlight.*` |
 
 ## The mothership as a tower climb (Nov 26)
 

@@ -1,6 +1,6 @@
 # The in-game media: the plan
 
-*Dec 24. Aaron's doc, "Witch Hunt: in-game media ideas" (his; the scripts and Suno prompts are in it word for word, so read them there). His picks: A for all three (the end). Built so far: Captain Porchlight 1.*
+*Dec 24. Aaron's doc, "Witch Hunt: in-game media ideas" (his; the scripts and Suno prompts are in it word for word, so read them there). His picks: A for all three (the end). Built so far: Captain Porchlight 1, the Western made deadpan, the trail cams cut; the training film's part-built.*
 
 **His aim:** players are glad to see another cutscene, and would watch these out of context. Every few seconds it turns into something you didn't expect. Useful, never
 required. Played straight. As many as will fit go in Part One.
@@ -40,30 +40,30 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 
 ## 2. Captain Porchlight 1 (as long as his song; the comms room's monitors; Day 2, dusk)
 
-**Built Dec 24** (`show.porchlight1`; `src/render/porchlightFilm.js`; the stage and puppets are made by `tools/rooms/porchlight.py`). His take is `public/audio/sfx/porchlight1.mp3`, on his timestamps, each moved by up to a second onto the voice itself. What changed in the building:
+**Built Dec 24, twice.** The first was an old episode about brushing your teeth, with the song over it. Aaron: "I think this will play better if we abandon the teeth theme and instead make it like a proper informational video for children, instructing them what to do about zombies... like the Men in Black have created this movie as a piece of social engineering to try to keep the children safe, but the end result is super creepy." His picks, all A: the song stays as it is; only a silent felt man in a dark suit gives away who made it; Junie says "We watched this at school."
 
-- **Wyatt's not in the room:** he's up the tower by then, waiting for the rifle. So Junie says it: "It's the one about teeth." Then it isn't.
-- **Dad's mouth opens once, wide, and nothing comes out,** in the take's one quiet beat (34.5 s), straight after "he won't say your name".
-- **The child who sings alone (39 s)** is heard over Junie singing it; then the smallest one, close, blinks.
-- **The Captain's slumped on the rail** through "Leave him on the porch": there's no hand in him. His voice goes on.
-- **The last hit (48.1 s)** cuts the picture off. In the last shot the smallest one's gone and the door behind is open.
-- **The crickets stop 2.6 s before each wave** of Night 2, the night music too.
+- **When:** Tom comes home with Earl's rifle and Junie calls him in. Dusk waits while it's on. If he goes straight up the tower instead, the night starts as it does now. Wyatt's up the tower already, so it's Junie and Ellen in the room.
+- **The idea:** the programme made it to keep children safe, and mean it kindly. Every line is a rule, and the picture shows how. Nobody in it's afraid, and children who do as they're told get gold stars.
+- **The man in the suit:** at the very back in the first shot, behind the fence with the dog, at the window for one day while the children count. Nobody mentions him. He's the only one with no rods to him. At the end he's at the front.
 
-- **When:** Tom comes home with Earl's rifle and Junie calls him in: she used to watch this. Dusk waits while it's on. If he goes straight up the tower instead, the night starts as it does now.
-- **Everything on screen is an old episode about brushing your teeth.** None of the pictures know what the song's about.
-
-| Song (his, final) | Picture (mine) |
+| Song (his, final) | Picture |
 |---|---|
-| Hello, neighbors! | The show's title, with a strip of white tape over the episode's name. The Captain pops up on his porch with a toothbrush as long as he is |
-| When the dogs go quiet... under the bed | He brushes a big felt dog's teeth. His mouth stops moving halfway through the line |
-| If Grandma's out standing... windowpane | A felt grandma shows us her new teeth, delighted |
-| Lights down low... count some more | A counting song: ten big teeth, a number on each. It's his only picture that fits, and it's by accident |
-| If it's Daddy's face... | A felt dad waves from the porch steps, toothpaste round his mouth. **Cut to the family: Junie's singing it** |
-| Leave him on the porch (the children) | The friends sway in a row behind him. **The smallest one, at the back, blinks.** Wet eyes. Nobody's hand could fit in it |
-| Good job, neighbors... | They ran out of episode: the first shot again, the wave played twice. The little one isn't in its place |
+| Hello, neighbors! It's Captain Porchlight! | A sunny porch, the Captain and two felt children, a printed sign: "When They Come Home" |
+| When the dogs go quiet and the sky goes red | The dog stops in the middle of a bark and stares past us. A painted red sky is wound down on a crank |
+| Come in, come in, and get under the bed | They trot in and slide under it, side by side, smiling |
+| If Grandma's out standing alone in the rain | At the window: gone grey, smiling, one button eye hanging, blue wool rain on strings |
+| Don't tap back on the windowpane | She taps. The girl lifts her hand; he lowers it, gently, and puts a gold star on her |
+| Lights down low and lock the door | The boy turns the lamp down and slides the bolt. A gold star |
+| Count to ten, then count some more | Under the bed, counting. The clock goes round and round; it's night, day, night, day; they haven't moved |
+| If it's Daddy's face, but he won't say your name | He waves at the door. The face is a separate piece of felt, sewn on. His mouth opens once, in the take's one quiet beat (34.5 s), and nothing comes out |
+| Leave him on the porch. He's not the same | She shuts the door on him. His shadow goes on waving on the blind |
+| (the child who sings it alone, 39 s) | **Cut to Junie, singing it.** Then the blind, close: the hand stops, flat on the glass |
+| Good job, neighbors | Dusk. The children clap, covered in gold stars |
+| Someone will come for you soon | Headlights go across the porch, and the man's at the front, holding out his hand. The last hit (48.1 s) cuts it off |
 
-- After it, nobody says a thing about the little one. Junie: "I like the Captain." Nothing else.
-- **The crickets stop** before each wave that night.
+- After it, nobody says a thing about him. Junie: "I like the Captain." Nothing else.
+- **The crickets stop** 2.6 s before each wave that night, the night music too.
+- **Made by:** `tools/rooms/porchlight.py` (the stage and everyone on it, `public/rooms/porchlight.*`), `tools/cutscenes/porchlight.py` (his timestamps, the shots, the lines: run it again to retime), `src/render/porchlightFilm.js` (works them). His take is `public/audio/sfx/porchlight1.mp3`.
 
 ## 3. The Unlit Room (about 80 s; a TV in the road; Day 3; optional)
 
@@ -116,7 +116,7 @@ His ten shots, as written, in the places themselves: Earl's store, the sign on t
 | Piece | Where I'd put it (mine) |
 |---|---|
 | More of the Unlit Room | Part Two, on the way to the stairs (his) |
-| Captain Porchlight 2 | Part Two, as he gets home with the core (his). The little one's nearer the front |
+| Captain Porchlight 2 | Part Two, as he gets home with the core (his). The man in the suit's nearer the front |
 | The witch's tape | Part Three, the dusk before the Mothman's night. That's the night Wyatt won't go up alone. Tri-State 6 never comes back after the Western, so yes, it replaces the news |
 | The interrogation, the astronaut reel | The Men in Black's compound, in Part Four |
 | Captain Porchlight 3 | Part Four, before the hut |
@@ -127,7 +127,7 @@ All in `public/audio/sfx/`. Until a take's in, that piece plays with subtitles.
 
 | File | What | |
 |---|---|---|
-| `porchlight1.mp3` | The Captain's song | Recorded: to upload |
+| `porchlight1.mp3` | The Captain's song | In |
 | `training.mp3` | The training film, the full take. I'll cut it | Recorded: to upload |
 | `unlit1.mp3` | The Unlit Room's host | To make: 1 download |
 | `bigfootHost.mp3` | The film's host | To make: 1 download |
@@ -141,7 +141,7 @@ The scripts in his doc are ready to paste. Where the lines have silence between 
 2. **The Bigfoot documentary,** with Earl's new model. Then **the Unlit Room.**
 3. Full tests, every piece watched frame by frame, docs, the branch; then ask about main.
 
-New work it needs: puppets and people in the people's workshop (the Captain, four friends, the little one, Earl, two hosts); sets for the puppet stage, the training film and the lamp room; the TV and
+New work it needs: puppets and people in the people's workshop (Earl, two hosts); sets for the training film and the lamp room; the TV and
 recorder in `farmhouse.py`; the TV on the road. Each piece's files load while he plays and are let go after it, so the tablet only ever holds one. No new lights in the world: the sets are lit by their own paint.
 
 ## The picks

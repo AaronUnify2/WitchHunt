@@ -270,7 +270,7 @@ class Room:
     def bake(self, out=None, quality=84, ao=0.86, reach=1.1):
         t0 = time.time(); size = self.size; out = out or os.path.join(HERE, '../../public/rooms'); os.makedirs(out, exist_ok=True)
         V = [i[0].shape.v for i in self.items] + [b.v for b in self.blocks]; F = [i[0].shape.f for i in self.items] + [b.f for b in self.blocks]
-        solid = [k for k, i in enumerate(self.items) if i[1] != 'glow' and i[1] != 'pane']; scene = Rays([V[k] for k in solid] + V[len(self.items):], [F[k] for k in solid] + F[len(self.items):])
+        solid = [k for k, i in enumerate(self.items) if i[1] not in ('glow', 'pane') and i[1] not in self.info.get('ghosts', ())]; scene = Rays([V[k] for k in solid] + V[len(self.items):], [F[k] for k in solid] + F[len(self.items):])
         # What nobody can ever see is left out.
         for part, group, *_ in self.items: part.keep = np.ones(len(part.shape.f), bool)
         jobs = [k for k, i in enumerate(self.items) if i[1] == 'room']

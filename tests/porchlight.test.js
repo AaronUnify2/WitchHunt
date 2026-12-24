@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { config } from './mapFixture.js';
 import { readRoom, addRoom } from '../src/render/rooms.js';
-import { PARTS, partAt, flap, blinkAt, repeatAt, buildPorchlightFilm, FRIENDS } from '../src/render/porchlightFilm.js';
+import { PARTS, partAt, flap, pop, starAt, buildPorchlightFilm, CAST, CHILDREN, COME } from '../src/render/porchlightFilm.js';
 import { REPORTS, reportState, NewsReports } from '../src/story/NewsReports.js';
 import { NightTwo } from '../src/encounters/NightTwo.js';
 import { Ambience, ambienceState } from '../src/audio/Ambience.js';
@@ -68,21 +68,25 @@ describe('show.porchlight1', () => {
     expect(config.story.speakers.captain).toMatchObject({ silent: true, unnamed: true });
   });
 
-  it('nobody mentions the smallest one', () => {
+  it('nobody mentions the man in the suit, and nobody in it is afraid', () => {
     const said = dialogueData.lines.filter((l) => l.id.startsWith('porch1.') || l.id === 'board.porchlight1');
-    for (const l of said) expect(l.text).not.toMatch(/little one|smallest|blink|what was that/i);
+    for (const l of said) expect(l.text).not.toMatch(/\bman\b|suit|glasses|who was that|scar(ed|y)|afraid|teeth/i);
+    expect(said.some((l) => l.speaker === 'junie' && l.text === 'We watched this at school.')).toBe(true);
   });
 });
 
 describe('the puppets', () => {
   it('has every piece the show moves, and is no heavier than it was made to be', () => {
     const groups = Object.keys(room.header.groups);
-    const want = ['room', 'glow', 'door', 'more', 'brush', 'capBulb', 'granTop', 'granLow', 'lilBody', 'lilEyeL', 'lilEyeR', 'lilLidL', 'lilLidR'];
-    for (const k of ['cap', 'dog', 'gran', 'dad', ...FRIENDS]) want.push(`${k}Head`, `${k}Jaw`, `${k}Body`);
-    for (let i = 1; i <= 10; i++) want.push(`t${i}`);
+    const want = ['room', 'glow', 'door', 'redsky', 'rdoor', 'blind', 'shadow', 'shadowArm', 'bolt', 'shade', 'hour', 'minute', 'out', 'rain', 'capBulb'];
+    for (const k of CAST) want.push(`${k}Head`, `${k}Body`);
+    for (const k of CAST) if (k !== 'man') want.push(`${k}Jaw`);
+    for (const k of ['cap', ...CHILDREN]) want.push(`${k}ArmR`, `${k}ForeR`, `${k}ArmL`, `${k}ForeL`);
+    for (const k of CHILDREN) want.push(`${k}Star`, `${k}Stars`, `${k}StarsH`);
+    want.push('granArm', 'dadArm', 'dadFore', 'manArm', 'manFore');
     for (const g of want) expect(groups, g).toContain(g);
-    expect(room.header.indices / 3).toBeLessThan(90e3);
-    expect((statSync('public/rooms/porchlight.bin').size + statSync('public/rooms/porchlight.webp').size) / 1e6).toBeLessThan(3);
+    expect(room.header.indices / 3).toBeLessThan(95e3);
+    expect((statSync('public/rooms/porchlight.bin').size + statSync('public/rooms/porchlight.webp').size) / 1e6).toBeLessThan(3.2);
   });
 
   it('knows which part of the song it is in', () => {
@@ -90,14 +94,14 @@ describe('the puppets', () => {
     for (const p of PARTS) expect(partAt(cues[p] + 0.01, cues)[0]).toBe(p);
   });
 
-  it('mouths flap to a beat of their own; the smallest one looks, blinks once, and looks', () => {
+  it('mouths flap to a beat of their own; a star goes on with a press', () => {
     for (let t = 0; t < 5; t += 0.07) {
       expect(flap(t, 3.7)).toBeGreaterThanOrEqual(0);
       expect(flap(t, 3.7)).toBeLessThanOrEqual(1);
     }
-    expect(blinkAt(0)).toBe(1);
-    expect(blinkAt(1.05)).toBe(0);
-    expect(blinkAt(2)).toBe(1);
+    expect(pop(0)).toBe(0);
+    expect(pop(0.2)).toBeGreaterThan(1);
+    expect(pop(2)).toBeCloseTo(1);
   });
 
   it('can be run to any moment, forward or back', () => {
@@ -108,38 +112,72 @@ describe('the puppets', () => {
     const { root, part, rods } = film.show;
     const seen = () => Object.keys(root).filter((k) => root[k].visible);
     const at = (t) => g.userData.film(t);
+    // A fine day; and he's there, at the back, from the first shot.
     at(cues.hello + 1.5);
-    expect(seen()).toEqual(['cap', ...FRIENDS, 'lil']); // it's there from the first shot
+    expect(seen()).toEqual(['cap', 'girl', 'boy', 'man']);
+    expect(root.man.position.z).toBeLessThan(root.cap.position.z - 0.8);
     const y = root.cap.position.y;
-    at(cues.bed + 2.8);
-    for (const k of FRIENDS) expect(root[k].position.y, k).toBeLessThan(root[k].userData.at.y - 0.4); // down they go
-    expect(root.lil.position.y).toBeGreaterThan(root.lil.userData.at.y - 0.01); // but not that one
+    // The bark stops with its mouth open; the sky comes down red.
+    at(cues.quiet - 0.05);
+    expect(part.redsky.visible).toBe(false);
+    at(cues.bed - 0.1);
+    expect(part.redsky.visible).toBe(true);
+    const still = part.dogJaw.rotation.x;
+    expect(still).toBeGreaterThan(0.05);
+    // Under the bed, both of them, lying down.
+    at(cues.bed + 3);
+    for (const k of CHILDREN) expect(root[k].rotation.x, k).toBeCloseTo(Math.PI / 2);
     at(cues.grandma + 1);
     expect(seen()).toEqual(['gran']);
+    expect(part.rain.visible).toBe(true);
+    // A star each, for doing as they were told, and not before.
+    for (const k of CHILDREN) {
+      at(starAt(k, cues) - 0.05);
+      expect(part[`${k}Star`].visible, k).toBe(false);
+      at(starAt(k, cues) + 0.5);
+      expect(part[`${k}Star`].visible, k).toBe(true);
+      expect(part[`${k}Stars`].visible, k).toBe(false);
+    }
+    // The bolt goes across, and stays across while they count.
+    at(cues.lock);
+    const open = part.bolt.position.x;
     at(cues.count + 0.5);
-    expect(part.more.visible).toBe(false);
-    at(cues.more + 0.8);
-    expect(part.more.visible).toBe(true);
+    expect(part.bolt.position.x).toBeGreaterThan(open + 0.03);
+    // The nights go by: Grandma at the window, then the man, then nobody.
+    const step = (cues.daddy - cues.more) / 3;
+    at(cues.more + 0.2 * step);
+    expect(seen()).toEqual(['girl', 'boy', 'gran']);
+    at(cues.more + 0.7 * step);
+    expect(seen()).toEqual(['girl', 'boy', 'man']);
+    at(cues.more + 1.7 * step);
+    expect(seen()).toEqual(['girl', 'boy']);
     // Dad's mouth opens once, in the song's quiet beat, with nothing said.
     at(cues.nothing - 0.5);
     expect(part.dadJaw.rotation.x).toBe(0);
     at(cues.nothing + 0.6);
     expect(part.dadJaw.rotation.x).toBeGreaterThan(0.3);
-    at(cues.leave + 0.6);
-    for (const k of FRIENDS) expect(Math.abs(root[k].rotation.z)).toBeGreaterThan(0.1);
-    expect(root.lil.rotation.z).toBe(0);
-    // The first shot again: the same wave twice, the smallest one gone, the door behind him open.
+    // The door's shut on him; his shadow waves, and stops.
+    at(cues.leave + 1.5);
+    expect(root.dad.visible).toBe(false);
+    expect(part.rdoor.rotation.y).toBeCloseTo(0);
+    expect(part.shadow.visible).toBe(true);
+    const arm = [2.0, 2.2, 2.4].map((d) => (at(cues.blind + d), part.shadowArm.rotation.z));
+    for (const z of arm) expect(z).toBeCloseTo(arm[0], 6);
+    // Well done: covered in stars. Then the headlights; and he's in front of them all.
     at(cues.good + 0.5);
-    const first = part.capArmR.quaternion.clone();
-    expect(seen()).toEqual(['cap', ...FRIENDS]);
-    expect(part.door.rotation.y).toBeLessThan(-0.2);
-    at(cues.good + 0.5 + 1.35);
-    expect(part.capArmR.quaternion.angleTo(first)).toBeLessThan(1e-6);
-    expect(repeatAt(0.5, cues)).toBeCloseTo(repeatAt(1.85, cues));
+    expect(seen()).toEqual(['cap', 'girl', 'boy']);
+    for (const k of CHILDREN) expect(part[`${k}StarsH`].visible, k).toBe(true);
+    at(cues.soon + COME - 0.05);
+    expect(root.man.visible).toBe(false);
+    at(cues.soon + COME + 1.2);
+    expect(root.man.position.z).toBeGreaterThan(root.cap.position.z + 0.5);
+    // And back to the start, as it was.
     at(cues.hello + 1.5);
     expect(root.cap.position.y).toBeCloseTo(y);
-    expect(part.door.rotation.y).toBe(0);
-    expect(Object.keys(rods)).toEqual(['capR', 'capL', 'dad']); // rods to the puppets; none to it
+    expect(part.redsky.visible).toBe(false);
+    for (const k of CHILDREN) expect(part[`${k}Star`].visible).toBe(false);
+    // Rods to every hand; none to his.
+    expect(Object.keys(rods)).toEqual(['capR', 'capL', 'girlR', 'girlL', 'boyR', 'boyL', 'dad']);
     g.userData.dispose();
   });
 });

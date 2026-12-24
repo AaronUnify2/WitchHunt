@@ -3246,7 +3246,7 @@
       "light": 0.1,
       "handBack": 1.0,
       "rewatch": true,
-      "_note": "Dec 24, 2026 (Aaron's idea, song, picks and timestamps, docs/MEDIA_PLAN.md): the song says what to do when the dead come home; the pictures are an old episode about brushing your teeth. The actor 'porchlight' (render/porchlightFilm.js) runs on the take's own clock: start = this cutscene's time as it begins, cues = when each line comes (seconds into it). Ellen and Junie watch with Tom; Wyatt's up the tower. The child who sings alone is heard over Junie singing it. Nobody mentions the smallest one.",
+      "_note": "Dec 24, 2026 (Aaron's idea, song, picks and timestamps, docs/MEDIA_PLAN.md): a safety film for children, what to do when the dead come home, a rule at a time, with gold stars. The Men in Black made it and mean it kindly: the felt man at the back in the dark suit, whom nobody mentions, and who's at the front at the end. The actor 'porchlight' (render/porchlightFilm.js) runs on the take's own clock: start = this cutscene's time as it begins, cues = when each line comes (seconds into it). Ellen and Junie watch with Tom; Wyatt's up the tower. The child who sings alone is heard over Junie singing it.",
       "actors": [
         {
           "id": "show",
@@ -3268,13 +3268,15 @@
             "grandma": 18.3,
             "pane": 21.75,
             "lights": 24.4,
+            "lock": 26.1,
             "count": 27.95,
             "more": 29.45,
             "daddy": 30.8,
+            "face": 32.9,
             "nothing": 34.55,
             "leave": 35.8,
             "child": 38.85,
-            "little": 40.7,
+            "blind": 40.7,
             "good": 43.25,
             "soon": 45.3
           }
@@ -3345,11 +3347,11 @@
             -1.72
           ],
           "look": [
-            0,
-            -0.38,
-            0
+            0.0,
+            -0.515,
+            -0.007
           ],
-          "fov": 40,
+          "fov": 52.3,
           "cut": true
         },
         {
@@ -3361,351 +3363,382 @@
             -1.84
           ],
           "look": [
-            0,
-            -0.36,
-            0
+            0.0,
+            -0.504,
+            -0.007
           ],
-          "fov": 40
+          "fov": 52.3
         },
         {
           "at": 8.85,
           "anchor": "porchStage",
           "pos": [
-            0,
-            0.06,
-            -2.35
+            -0.1,
+            0.1,
+            -2.4
           ],
           "look": [
-            0,
-            0.04,
-            0
+            -0.1,
+            -0.098,
+            -0.008
           ],
-          "fov": 40
+          "fov": 54.8
         },
         {
           "at": 13.9,
           "anchor": "porchStage",
           "pos": [
-            0,
-            0.1,
-            -2.15
+            -0.1,
+            0.13,
+            -2.22
           ],
           "look": [
-            0,
-            0.08,
-            0
+            -0.1,
+            -0.053,
+            -0.008
           ],
-          "fov": 40
+          "fov": 54.8
         },
         {
           "at": 13.95,
           "anchor": "porchStage",
           "pos": [
-            0.05,
-            0.36,
-            -1.3
+            0.03,
+            0.3,
+            -1.62
           ],
           "look": [
-            0.02,
-            0.33,
-            0
+            0.0,
+            0.113,
+            -0.01
           ],
-          "fov": 40,
+          "fov": 52.3,
           "cut": true
         },
         {
           "at": 16.2,
           "anchor": "porchStage",
           "pos": [
-            0.03,
-            0.37,
-            -1.18
+            0.02,
+            0.31,
+            -1.46
           ],
           "look": [
-            0.01,
-            0.345,
-            0
+            0.0,
+            0.141,
+            -0.009
           ],
-          "fov": 40
+          "fov": 52.3
         },
         {
           "at": 16.25,
           "anchor": "porchStage",
           "pos": [
-            0.28,
-            0.3,
-            -1.45
+            1.86,
+            0.24,
+            -1.42
           ],
           "look": [
-            0.24,
-            0.26,
-            0
+            2.02,
+            0.182,
+            0.0
           ],
-          "fov": 38,
+          "fov": 54.8,
           "cut": true
         },
         {
           "at": 19.3,
           "anchor": "porchStage",
           "pos": [
-            0.3,
-            0.3,
-            -1.36
+            1.88,
+            0.25,
+            -1.24
           ],
           "look": [
-            0.26,
-            0.26,
-            0
+            2.02,
+            0.207,
+            0.001
           ],
-          "fov": 38
+          "fov": 54.8
         },
         {
           "at": 19.35,
           "anchor": "porchStage",
           "pos": [
-            0.3,
-            0.34,
-            -1.75
+            6.0,
+            0.6,
+            -1.66
           ],
           "look": [
-            0.27,
-            0.24,
-            0.2
+            5.98,
+            0.214,
+            0.576
           ],
-          "fov": 40,
+          "fov": 54.8,
           "cut": true
         },
         {
           "at": 22.65,
           "anchor": "porchStage",
           "pos": [
-            0.34,
-            0.33,
-            -1.6
+            6.34,
+            0.5,
+            -1.46
           ],
           "look": [
-            0.32,
-            0.23,
-            0.2
+            6.36,
+            0.17,
+            0.58
           ],
-          "fov": 40
+          "fov": 54.8
         },
         {
           "at": 22.7,
           "anchor": "porchStage",
           "pos": [
-            0.44,
-            0.5,
-            -0.62
+            6.0,
+            0.58,
+            -0.06
           ],
           "look": [
-            0.62,
-            0.5,
-            0.85
+            6.01,
+            0.501,
+            1.198
           ],
-          "fov": 38,
+          "fov": 52.3,
           "cut": true
         },
         {
           "at": 26.1,
           "anchor": "porchStage",
           "pos": [
-            0.47,
-            0.5,
-            -0.5
+            5.99,
+            0.59,
+            0.18
           ],
           "look": [
-            0.62,
-            0.5,
-            0.85
+            5.995,
+            0.525,
+            1.198
           ],
-          "fov": 38
+          "fov": 52.3
         },
         {
           "at": 26.15,
           "anchor": "porchStage",
           "pos": [
-            0.58,
-            0.5,
-            -0.06
+            5.98,
+            0.54,
+            -0.62
           ],
           "look": [
-            0.62,
-            0.505,
-            0.85
+            6.0,
+            0.353,
+            0.789
           ],
-          "fov": 38,
+          "fov": 54.8,
           "cut": true
         },
         {
           "at": 28.75,
           "anchor": "porchStage",
           "pos": [
-            0.585,
-            0.5,
-            0.03
+            5.96,
+            0.54,
+            -0.52
           ],
           "look": [
-            0.62,
-            0.51,
-            0.85
+            5.98,
+            0.361,
+            0.79
           ],
-          "fov": 38
+          "fov": 54.8
         },
         {
           "at": 28.8,
           "anchor": "porchStage",
           "pos": [
-            0.02,
-            0.42,
-            -1.55
+            5.7,
+            0.5,
+            -0.78
           ],
           "look": [
-            -0.26,
-            0.44,
-            0.6
+            5.581,
+            0.289,
+            0.788
           ],
-          "fov": 42,
+          "fov": 54.8,
           "cut": true
         },
         {
           "at": 32.3,
           "anchor": "porchStage",
           "pos": [
-            0.0,
-            0.43,
-            -1.45
+            5.66,
+            0.49,
+            -0.64
           ],
           "look": [
-            -0.28,
-            0.44,
-            0.6
+            5.561,
+            0.301,
+            0.789
           ],
-          "fov": 42
+          "fov": 54.8
         },
         {
           "at": 32.35,
           "anchor": "porchStage",
           "pos": [
-            6,
-            0.36,
-            -2.1
+            6.86,
+            0.16,
+            -0.62
           ],
           "look": [
-            6,
-            0.36,
-            0
+            6.87,
+            0.122,
+            0.5
           ],
-          "fov": 38,
+          "fov": 47.4,
+          "cut": true
+        },
+        {
+          "at": 33.8,
+          "anchor": "porchStage",
+          "pos": [
+            6.86,
+            0.16,
+            -0.54
+          ],
+          "look": [
+            6.87,
+            0.127,
+            0.5
+          ],
+          "fov": 47.4
+        },
+        {
+          "at": 33.85,
+          "anchor": "porchStage",
+          "pos": [
+            6.48,
+            0.52,
+            -1.16
+          ],
+          "look": [
+            6.48,
+            0.33,
+            0.791
+          ],
+          "fov": 57.2,
           "cut": true
         },
         {
           "at": 35.15,
           "anchor": "porchStage",
           "pos": [
-            6,
-            0.36,
-            -1.75
+            6.49,
+            0.52,
+            -1.1
           ],
           "look": [
-            6,
-            0.36,
-            0
+            6.49,
+            0.335,
+            0.791
           ],
-          "fov": 38
+          "fov": 57.2
         },
         {
           "at": 35.2,
           "anchor": "porchStage",
           "pos": [
-            -0.12,
-            0.34,
-            -1.3
+            5.64,
+            0.54,
+            -0.56
           ],
           "look": [
-            -0.26,
-            0.31,
-            0.2
+            5.402,
+            0.338,
+            0.888
           ],
-          "fov": 42,
+          "fov": 54.8,
           "cut": true
         },
         {
-          "at": 38.55,
+          "at": 37.25,
           "anchor": "porchStage",
           "pos": [
-            -0.14,
-            0.34,
-            -1.22
+            5.6,
+            0.54,
+            -0.44
           ],
           "look": [
-            -0.28,
-            0.31,
-            0.2
+            5.372,
+            0.358,
+            0.89
           ],
-          "fov": 42
+          "fov": 54.8
         },
         {
-          "at": 38.65,
+          "at": 37.3,
           "anchor": "porchStage",
           "pos": [
-            -0.4,
-            0.36,
-            -0.72
+            5.34,
+            0.55,
+            0.42
           ],
           "look": [
-            -0.46,
-            0.33,
-            0.26
+            5.241,
+            0.454,
+            1.215
           ],
-          "fov": 40,
+          "fov": 54.8,
           "cut": true
         },
         {
           "at": 40.15,
           "anchor": "porchStage",
           "pos": [
-            -0.41,
-            0.36,
-            -0.62
+            5.33,
+            0.55,
+            0.52
           ],
           "look": [
-            -0.47,
-            0.335,
-            0.26
+            5.241,
+            0.467,
+            1.216
           ],
-          "fov": 40
+          "fov": 54.8
         },
         {
           "at": 40.2,
           "anchor": "porchStage",
           "pos": [
-            0.24,
-            0.27,
-            -1.65
+            5.82,
+            0.52,
+            -0.6
           ],
           "look": [
-            0.22,
-            0.2,
-            0.2
+            5.502,
+            0.314,
+            0.888
           ],
-          "fov": 40,
+          "fov": 54.8,
           "cut": true
         },
         {
           "at": 43.2,
           "anchor": "porchStage",
           "pos": [
-            0.3,
-            0.26,
-            -1.5
+            5.8,
+            0.52,
+            -0.5
           ],
           "look": [
-            0.28,
-            0.19,
-            0.2
+            5.482,
+            0.332,
+            0.89
           ],
-          "fov": 40
+          "fov": 54.8
         },
         {
           "at": 43.25,
@@ -3742,47 +3775,78 @@
           "at": 45.1,
           "anchor": "porchStage",
           "pos": [
-            0.51,
-            0.205,
-            -0.62
+            5.28,
+            0.56,
+            -0.02
           ],
           "look": [
-            0.525,
-            0.155,
-            0.38
+            5.24,
+            0.482,
+            0.897
           ],
-          "fov": 34,
+          "fov": 49.8,
           "cut": true
         },
         {
           "at": 47.6,
           "anchor": "porchStage",
           "pos": [
-            0.515,
-            0.195,
-            -0.46
+            5.25,
+            0.56,
+            0.3
           ],
           "look": [
-            0.525,
-            0.152,
-            0.38
+            5.24,
+            0.516,
+            0.898
           ],
-          "fov": 34
+          "fov": 49.8
         },
         {
           "at": 47.65,
           "anchor": "porchStage",
           "pos": [
             0,
-            0.06,
-            -2.35
+            0.24,
+            -1.72
           ],
           "look": [
-            0,
-            0.04,
-            0
+            0.0,
+            0.088,
+            -0.007
           ],
-          "fov": 40,
+          "fov": 54.8,
+          "cut": true
+        },
+        {
+          "at": 49.65,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            0.25,
+            -1.58
+          ],
+          "look": [
+            0.0,
+            0.11,
+            -0.006
+          ],
+          "fov": 54.8
+        },
+        {
+          "at": 49.7,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            0.22,
+            -2.22
+          ],
+          "look": [
+            0.0,
+            0.007,
+            -0.01
+          ],
+          "fov": 54.8,
           "cut": true
         },
         {
@@ -3790,15 +3854,15 @@
           "anchor": "porchStage",
           "pos": [
             0,
-            0.1,
-            -2.15
+            0.24,
+            -2.02
           ],
           "look": [
-            0,
-            0.08,
-            0
+            0.0,
+            0.003,
+            -0.013
           ],
-          "fov": 40
+          "fov": 54.8
         },
         {
           "at": 52.5,
@@ -4005,20 +4069,20 @@
         {
           "at": 47.65,
           "do": "glitch",
-          "amount": 0.4,
-          "seconds": 0.25
-        },
-        {
-          "at": 49.0,
-          "do": "glitch",
-          "amount": 0.6,
-          "seconds": 0.22
+          "amount": 0.12,
+          "seconds": 0.12
         },
         {
           "at": 49.7,
           "do": "line",
           "line": "porch1.13",
           "radio": false
+        },
+        {
+          "at": 50.7,
+          "do": "glitch",
+          "amount": 0.25,
+          "seconds": 0.18
         },
         {
           "at": 52.5,

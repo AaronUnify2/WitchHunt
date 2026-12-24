@@ -1416,3 +1416,18 @@ The quad and the stereo:
 - [ ] **LB or RB on the quad** does nothing now: its radio's gone.
 - [ ] **Earl's stereo** is playing when you get to the farm. Can you hear it before you see it? Does it sound better than the ute's radio, and too loud or too quiet by the porch moths?
 - [ ] **Hold X at it** to turn it off and on. Shutting the generator down stops it too.
+
+## Round 148: Captain Porchlight, the Western and the trail cams (Dec 24)
+
+Captain Porchlight: Day 2, dusk, when you get home with the rifle and Junie calls you in (debug menu, "Captain Porchlight: watch porchlight1 now").
+- [ ] **Do you get every rule from its picture,** with the words turned off in your head?
+- [ ] **The man in the suit:** did you see him before the end? He's in it three times first (the first shot, by the dog, at the window).
+- [ ] **Creepy enough? Too much for a child who's watching you play?** Dad's face and Grandma are the two I'd turn down.
+- [ ] **Do the pictures land on the song?** Anything early or late, tell me the line.
+- [ ] **The words under the picture:** in step with his voice on the tablet, right to the end?
+- [ ] **On the tablet:** does it start at once and run smoothly?
+- [ ] **That night,** the crickets stop just before each wave. Did you notice, and did it help?
+
+The Western (end of Part One) and the trail cams:
+- [ ] **The Western's played straight now:** the gag signs, the flag and the crewman are gone. Funnier, or did it lose something?
+- [ ] **Earl's tape (Day 2)** is shorter. Does it still tell you who he was and what he did?

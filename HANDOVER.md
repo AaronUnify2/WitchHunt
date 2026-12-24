@@ -5,7 +5,11 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## Next: the in-game media (Dec 24)
 
-**docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). A plan only: nothing's built, and it waits on his three picks. Two takes are recorded and three are to make (the plan's table has the file names).
+**docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). His picks: all A. Two takes are recorded and three are to make (the plan's table has the file names). PLAYTEST round 148, OPEN_QUESTIONS #1123-1128. **On the branch, not on main yet: ask him.**
+- **Built:** Captain Porchlight 1 (made again to his notes: a safety film, the plan's section 2), the Western played straight, the trail cams cut.
+- **Part-built, the game can't play it yet:** the training film (`src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`; `tools/cutscenes/training.py` puts its scene and lines in the data).
+- **Not started:** the Bigfoot documentary, the Unlit Room.
+- **A picture on the TV is a 4:3 window,** 74% of the screen's height and a little above its middle (`.cs-tv` in style.css). `tv()` in `tools/cutscenes/porchlight.py` turns a shot framed for the window into the camera that gives it: frame anything new for the monitors with it.
 
 ## The indoor places, made again (Dec 24)
 
