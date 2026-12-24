@@ -1431,3 +1431,25 @@ Captain Porchlight: Day 2, dusk, when you get home with the rifle and Junie call
 The Western (end of Part One) and the trail cams:
 - [ ] **The Western's played straight now:** the gag signs, the flag and the crewman are gone. Funnier, or did it lose something?
 - [ ] **Earl's tape (Day 2)** is shorter. Does it still tell you who he was and what he did?
+
+## Round 149: the training film, Earl's tape and the Unlit Room: the shots (Dec 24)
+
+No sound yet, and the timings are guesses: his takes will move everything. Debug menu, Cutscenes: "Opening: the programme's training film", "Earl's tape...", "The Unlit Room...". Look at the pictures.
+
+The training film (half a minute):
+- [ ] **Does everyone smile a second too long?** And is Ellen the only one who isn't?
+
+Earl's tape (two minutes):
+- [ ] **Is that Earl?** The face, the cap, the shirt: he'll be on the storm shelter's tape too.
+- [ ] **Did you see who's out of the window behind him?** Too easy, too hard, or right?
+- [ ] **The host:** fool enough, without being a joke?
+- [ ] **Earl's own part, in his kitchen:** does the end, with the mug, land with nobody speaking?
+
+The Unlit Room (a minute and a half):
+- [ ] **Does it feel like one long shot in a room with no walls?**
+- [ ] **What drifts by:** is each one plain on the tablet, or too small, or too dark?
+- [ ] **Tom on the little set:** this is the first time he's been seen. Is that him (a ranger's hat, a work shirt, jeans)?
+- [ ] **The one second in the trees:** did you catch it?
+
+And in the game now:
+- [ ] **Earl's maps** (his store's office, the farmhouse): the marks are all round the end of the old road. Did you notice?

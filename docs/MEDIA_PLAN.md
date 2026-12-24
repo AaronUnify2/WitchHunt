@@ -26,6 +26,8 @@ required. Played straight. As many as will fit go in Part One.
 
 ## 1. The training film (about 29 s; full screen; New Run)
 
+*Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. Waiting for `training.mp3` and its timestamps.*
+
 Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens a second too long.
 
 | Words (his) | Picture (mine) |
@@ -67,6 +69,8 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 
 ## 3. The Unlit Room (about 80 s; a TV in the road; Day 3; optional)
 
+*Its shot is made (Dec 24): `src/render/unlitFilm.js`, `tools/rooms/unlit.py`, `lamplit` in `tools/people/films.py`. Two lines had no picture here: "told on porches" brings the little porch back, six of them, far off; on "walk through a door" the coat goes by behind the lamp. Waiting for `unlit1.mp3`; the TV on the road isn't there yet.*
+
 - **Seen from the turning,** it's a grey flicker on the tarmac straight ahead, and music. No marker, no line about it, nothing on the map. It's on from Ellen's tunnel call till it's watched, so it's there on the way back too.
 - **Up close:** an old set standing on the centre line. Its cord lies on the road, plugged into nothing. D-pad down, and the camera goes in through the glass.
 - **The look:** black and white. A lamp clicks on: a chair, a man in a dark suit, his face never quite in the light, and stars where the walls should be. **Our own host and our own room**, nobody else's. It's one long shot, and each thing drifts through the lamplight as he names it.
@@ -86,6 +90,8 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 - Then Tom's back on the road, the set's dead, and there's nobody behind him.
 
 ## 4. The Bigfoot documentary (about 90 s, then Earl's own tape, about 30 s; the farmhouse; Day 3, dusk)
+
+*Its shots are made (Dec 24): `src/render/bigfootFilm.js`, `tools/rooms/bigfoot.py`, `earl` and `mystery` in `tools/people/films.py`. By day the real store and sign were dark, foggy and derelict, so those shots have sets of their own; the kitchen's the real one. Waiting for `bigfootHost.mp3` and `bigfootEarl.mp3`; the TV at the farmhouse isn't there yet.*
 
 His ten shots, as written, in the places themselves: Earl's store, the sign on the road, the Pruitts' kitchen. 1991 cable tape: soft, the reds bleeding.
 

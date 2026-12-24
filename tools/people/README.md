@@ -22,6 +22,7 @@ The game only loads them (`src/render/people.js`); nothing here runs in it. With
 - `ellen.py`, `wyatt.py`, `junie.py`: their measurements, colours, clothes. A new person is a file like these.
 - `agents.py`: the three Men in Black. There's no art of them: their faces are mixed from the family's and reshaped (`head.Blend`, `man`).
 - `townsfolk.py`: the six small people on the Pile (`pile1`..`pile6`, about 2,500 triangles each); their tops are painted pale and dyed in the game.
+- `staff.py`: the men on the training film. `films.py`: Earl in 1991, the cable show's host and the Unlit Room's (`suited` puts one of the agents' suits on somebody else in other colours; `Beard` and `Tache`). `python films.py ../../public/people earl` makes one; `SIZE=512` a smaller picture.
 - `campers.py`: the four campers, alive (the camcorder's tape) and as the Hanged: the same face, hair and clothes both ways. `Coat` makes a checked shirt, a fleece, a field jacket or a work coat; `ripped` ages any cloth; `Noose` ties a rope round a neck and writes where the game's rope goes on (`knot`).
 - `pileheap.py`: the Pile's heap, its wound, its eyes' sockets and the thirty places its people go. Its `EYES` must match `config.pile.seams.at`. `SIZE=1024` makes it quicker.
 - `prickle.py`: the prickle zombie, on the mutant's skeleton (`JOINTS` must match `src/render/mutantModel.js`). It writes where each prickle grows, its sore and its eyes; the prickles themselves are drawn by the game.

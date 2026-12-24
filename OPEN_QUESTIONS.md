@@ -165,6 +165,14 @@
 | 1126 | **While they count, Grandma's at the window the first night, the man the next day, and after that nobody.** | It says what became of her without a word. | `more` |
 | 1127 | **Dad's shadow stops waving and puts its hand flat on the glass** after Junie sings the line. | The one moment the show does something it shouldn't. | `blind` |
 | 1128 | **It's a bigger file than the first one** (3.1 MB, was 2.6): it's fetched at dusk on Day 2 while he plays, and let go afterwards. | Two sets and seven puppets. | `public/rooms/porchlight.*` |
+| 1129 | **The documentary's store, sign and shop front are sets of their own,** clean and in daylight, in the store's first years. | The real ones are derelict, dark and in the fog: 1991 wouldn't have been. The kitchen's the real one. | `tools/rooms/bigfoot.py` |
+| 1130 | **The cable show thanks Earl, and that's its only credit.** | The straight version of it is worse than a joke would be. | `bigfootThanks` in `filmCards.js` |
+| 1131 | **Earl's maps in the store and the farmhouse are marked again:** every one of his marks is round the end of the old road, where the cave is. | So the film's map and the ones Tom can walk up to say the same thing. | `earls_map` in `tools/rooms/prints.py` |
+| 1132 | **Whoever's out of the window is there from "The woods. Got it." to "I won't say who",** and gone when it cuts back to Earl. | His shots five and six. A blur, so the cave's still the first real look at him. | `shapeAt` in `bigfootFilm.js` |
+| 1133 | **In the Unlit Room, "told on porches" brings back the little porch, six of them, far off among the stars; and on "walk through a door" the coat goes by behind the lamp, on its feet.** | The plan had nothing for those two lines. | `film()` in `unlitFilm.js` |
+| 1134 | **Tom's seen from behind on the little set:** a ranger's hat, a work shirt, jeans. He's never been seen before. | "Consider, then, a ranger": the hat's gone by a moment earlier. Easy to change. | `tools/rooms/art/unlit_road.png` |
+| 1135 | **After "But so can anything kind" there are three and a half seconds before "Good night".** | One second for who's in the trees, then back to the man in the chair. If the take's quicker I'll put the pause in. | `tools/cutscenes/unlit.py` |
+| 1136 | **None of the three plays in the game yet,** only from the debug menu. | A film with no voices would be a worse first look than none. | `opening.training`, `bigfoot.tape`, `unlit.room` |
 
 ## The mothership as a tower climb (Nov 26)
 

@@ -5,10 +5,14 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## Next: the in-game media (Dec 24)
 
-**docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). His picks: all A. Two takes are recorded and three are to make (the plan's table has the file names). PLAYTEST round 148, OPEN_QUESTIONS #1123-1128. **On the branch, not on main yet: ask him.**
-- **Built:** Captain Porchlight 1 (made again to his notes: a safety film, the plan's section 2), the Western played straight, the trail cams cut.
-- **Part-built, the game can't play it yet:** the training film (`src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`; `tools/cutscenes/training.py` puts its scene and lines in the data).
-- **Not started:** the Bigfoot documentary, the Unlit Room.
+**docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). His picks: all A. PLAYTEST rounds 148 and 149, OPEN_QUESTIONS #1123-1136, `tests/films.test.js`. **On the branch, not on main yet: ask him.**
+- **In the game:** Captain Porchlight 1 (made again to his notes: a safety film, the plan's section 2), the Western played straight, the trail cams cut.
+- **Every shot made, with subtitles and guessed timings, played only from the debug menu's Cutscenes list** (he asked for this the night of Dec 24: "get the shots... And then we can put it all together using the audio and timestamps in the morning"): the training film (`opening.training`), Earl's tape (`bigfoot.tape`), the Unlit Room (`unlit.room`).
+- **To put one together when its audio's in** `public/audio/sfx/`: its times go in `C` at the top of `tools/cutscenes/training.py`, `bigfoot.py` or `unlit.py` (when each line begins, in seconds), then run it from the repo's root. Everything else follows from those: the cameras, the people, their mouths, what drifts by. `CLIPS` plays a take in pieces, where the picture needs a longer pause than the voice leaves.
+- **Then into the game (not started):** the training film before `opening.coldOpen` in `FirstDay.playOpening`, and Ellen's `tower.light.ellen` line; the TV and recorder at the farmhouse in place of the mailbox look; the TV on the road 60 m past the tunnel's turning (its model's in `tools/rooms/unlit.py`: `tv`, `screen`, and `flex` for the cord).
+- **How the films are made:** sets in `tools/rooms/` (`training.py`, `bigfoot.py`, `unlit.py`), people in `tools/people/` (`staff.py`, `films.py`), and a film each in `src/render/` that stands them in it and works them from the clock. `filmPaint.js` is their light (no lamps of the world's), `filmActor.js` their poses (`hold` puts a hand round something), `filmFiles.js` fetches a film's files and lets them go.
+- **Earl's model is `earl`** (`tools/people/films.py`), in 1991: the storm shelter's tape can use him too.
+- **The picture on the Unlit Room's little set** is `tools/rooms/art/unlit_road.png`: taken in the game, on the road where the TV will stand.
 - **A picture on the TV is a 4:3 window,** 74% of the screen's height and a little above its middle (`.cs-tv` in style.css). `tv()` in `tools/cutscenes/porchlight.py` turns a shot framed for the window into the camera that gives it: frame anything new for the monitors with it.
 
 ## The indoor places, made again (Dec 24)

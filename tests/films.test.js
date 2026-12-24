@@ -1,0 +1,177 @@
+// The three films made on the night of Dec 24 (docs/MEDIA_PLAN.md): the training film, Earl's Bigfoot tape, the Unlit Room.
+// Their files, their lines (Aaron's scripts, whole), the cameras on the same clock as the people, and each run to any moment.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { readFileSync, statSync } from 'node:fs';
+import * as THREE from 'three';
+import { config } from './mapFixture.js';
+import { addRoom, readRoom } from '../src/render/rooms.js';
+import { addPerson, buildPerson, readPerson } from '../src/render/people.js';
+import * as training from '../src/render/trainingFilm.js';
+import * as bigfoot from '../src/render/bigfootFilm.js';
+import * as unlit from '../src/render/unlitFilm.js';
+import { mouthAt, blinkAt } from '../src/render/filmPaint.js';
+import { filmCard } from '../src/ui/filmCards.js';
+import { validateCutscenes, cutsceneLength } from '../src/story/cutsceneTimeline.js';
+import cutsceneData from '../src/data/cutscenes.json';
+import dialogueData from '../src/data/dialogue.json';
+
+const lines = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l]));
+const scene = (id) => cutsceneData.cutscenes.find((c) => c.id === id);
+const read = (path) => {
+  const b = readFileSync(path);
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+};
+const FILMS = [
+  { id: 'opening.training', kind: 'training', files: training.FILES, build: training.buildTrainingFilm },
+  { id: 'bigfoot.tape', kind: 'bigfoot', files: bigfoot.FILES, build: bigfoot.buildBigfootFilm },
+  { id: 'unlit.room', kind: 'unlit', files: unlit.FILES, build: unlit.buildUnlitFilm },
+];
+const said = (cs) => cs.tracks.filter((e) => e.do === 'line');
+const text = (cs, who) => said(cs).map((e) => lines[e.line]).filter((l) => !who || l.speaker === who).map((l) => l.text).join(' ');
+
+beforeAll(() => {
+  globalThis.document ??= { createElement: () => ({ getContext: () => null }) };
+  for (const id of ['training', 'bigfoot', 'farmhouse', 'unlit']) addRoom(id, readRoom(read(`public/rooms/${id}.bin`)), new THREE.Texture());
+  for (const id of ['ellen', 'staff1', 'staff2', 'staff3', 'earl', 'mystery', 'lamplit']) addPerson(id, readPerson(read(`public/people/${id}.bin`)), new THREE.Texture());
+});
+
+describe.each(FILMS)('$id', ({ id, kind, files, build }) => {
+  const cs = scene(id);
+  const specs = cs.actors.filter((a) => a.kind === kind);
+
+  it('is valid, on black till it is ready, and its files are small enough to fetch while he plays', () => {
+    expect(validateCutscenes([cs], { looks: config.postFX.looks, lineIds: new Set(Object.keys(lines)) })).toEqual([]);
+    expect(cs.startBlack).toBe(true);
+    let bytes = 0;
+    for (const r of files.rooms) bytes += statSync(`public/rooms/${r}.bin`).size + statSync(`public/rooms/${r}.webp`).size;
+    for (const p of files.people) bytes += statSync(`public/people/${p}.bin`).size + statSync(`public/people/${p}.webp`).size;
+    expect(bytes).toBeLessThan(4.5e6);
+  });
+
+  it('says every line in turn, each read and gone before the next', () => {
+    const all = said(cs);
+    all.forEach((e, i) => {
+      const l = lines[e.line];
+      expect(e.radio, e.line).toBe(false);
+      expect(l.text, e.line).not.toMatch(/\[|Pause/); // (the script's stage directions aren't said)
+      expect(e.at + l.text.length / 45 + l.hold, e.line).toBeLessThanOrEqual((all[i + 1]?.at ?? cutsceneLength(cs)) + 0.01);
+    });
+  });
+
+  it('runs to any moment, forward or back, and lets go of itself', () => {
+    const made = specs.map((s) => build(s));
+    for (const g of made) {
+      expect(g.userData.ready).toBe(true);
+      for (let t = 0; t < cutsceneLength(cs); t += 0.37) g.userData.film(t);
+      g.userData.film(1);
+      g.traverse((o) => {
+        expect(o.isLight, o.name).toBeFalsy(); // no lamps of its own: a new one recompiles the world's paint
+        for (const v of [...o.position.toArray(), ...o.quaternion.toArray(), ...o.scale.toArray()]) expect(Number.isFinite(v)).toBe(true);
+      });
+    }
+    made.forEach((g) => g.userData.dispose());
+    // (Its own files go with it; put back for the next.)
+    for (const r of files.rooms) addRoom(r, readRoom(read(`public/rooms/${r}.bin`)), new THREE.Texture());
+    for (const p of files.people) addPerson(p, readPerson(read(`public/people/${p}.bin`)), new THREE.Texture());
+  });
+});
+
+describe("Earl's tape", () => {
+  const cs = scene('bigfoot.tape');
+  const { cues, start } = cs.actors[0];
+
+  it("cuts its camera where the film cuts", () => {
+    const cuts = cs.camera.filter((k) => k.cut).map((k) => k.at);
+    const starts = Object.values(bigfoot.shotStarts(cues)).map((t, i) => (i ? t + start : 0));
+    expect(cuts.length).toBe(bigfoot.SHOTS.length);
+    cuts.forEach((at, i) => expect(at).toBeCloseTo(starts[i], 1));
+  });
+
+  it("is Aaron's script, whole", () => {
+    expect(text(cs, 'bigfootHost')).toBe("Bigfoot. Alien? Visitor from another dimension? Or something... even stranger? Meet Earl Pruitt. He pumps gas. He sells worms. And he says he has a very tall neighbor. So, Earl. Settle it for us. Is he an alien, or an interdimensional being? Neither? The woods. Got it. I'm sorry, children's television? Okay! And is Bigfoot dangerous, Earl? Worse things. Sure. And you've got a map! Is Bigfoot real? Earl Pruitt thinks so. Then again, Earl Pruitt thinks this is good coffee. Good night!");
+    expect(text(cs, 'earl')).toBe("You boys want coffee? It's on the house. Neither, sir. He's from here. He was here before the road, and before my people, and we've been here a good while. It's like if the woods got up and walked. Now, I'm not saying there's no such thing as the other kind. There's folks on children's television who aren't wearing costumes. But they're friendly, so I won't say who. No, sir. When he's near, you're not afraid. That's how you know it's him. There's worse things than him out there, and he keeps them off us. See, a thing that's hiding moves around. He doesn't. He stays right by the end of the old road, like he's... They cut the good part. So here it is. Some nights he stands with his back to the house, looking out at the trees. Like a man on his porch who's heard something. He's not what you should be scared of. I'd be scared of whatever he's looking at.");
+  });
+
+  it('has somebody at the trees behind him, and nobody there when it cuts back; nobody says a word about it', () => {
+    expect(bigfoot.shapeAt(cues.other, cues)).toBe(1);
+    expect(bigfoot.shapeAt(cues.no + 1, cues)).toBe(0);
+    expect(bigfoot.shotAt(cues.tv + 1, cues)).toBe('laugh');
+  });
+
+  it('is off the air before his own begins, on his own camera, and his ends on nobody speaking', () => {
+    const looks = cs.tracks.filter((e) => e.look).map((e) => [e.at, e.look]);
+    expect(looks).toEqual([[expect.closeTo(cues.tape + start, 1), 'earlsCamera']]);
+    expect(cues.window).toBeGreaterThan(cues.looking + 2);
+    expect(cues.lift).toBeGreaterThan(cues.window + 1);
+    expect(cs.tracks.filter((e) => e.osd?.tv?.film).every((e) => filmCard(e.osd.tv.film))).toBe(true);
+  });
+
+  it('unrolls his map flat, no part of it stretched', () => {
+    const at = {};
+    for (const u of [0.24, 0.6, 1]) {
+      let last = null;
+      for (let s = 0; s <= 1.0001; s += 1 / 64) {
+        const p = { ...bigfoot.unrolled(s, 1, u, at) };
+        if (last) expect(Math.hypot(p.x - last.x, p.y - last.y)).toBeLessThan(1 / 64 + 0.002);
+        if (u === 1) expect(p.y).toBeLessThan(0.004);
+        last = p;
+      }
+    }
+  });
+});
+
+describe('the Unlit Room', () => {
+  const cs = scene('unlit.room');
+  const { cues } = cs.actors[0];
+
+  it("is Aaron's script, whole, in one long shot", () => {
+    expect(text(cs)).toBe("Good evening. Tonight's question: are there beings in the dimension next to ours? Suppose there are. Suppose they have no shape of their own. And suppose they can hear us through the wall, telling stories in the dark. A witch in the woods. A man with wings. Visitors from the stars. We thought we were inventing them. We were dressing them. Some places are thin. Not because the ground is weak, but because the stories there are strong. Told on porches, told by fires, for three hundred years. Strong enough to give a thing a shape. And a thing with a shape can walk through a door. Consider, then, a ranger. An empty road. A television set that should not be working. He believes he is watching a program. Be careful what you imagine, Ranger. Over there, it can hear you. But so can anything kind. Good night.");
+    expect(cs.camera.filter((k) => k.cut).length).toBe(1);
+  });
+
+  it('brings each thing into the light as he names it, and takes it away before the next', () => {
+    const p = unlit.passing(cues);
+    const named = { porch: 'hear', sticks: 'witch', moth: 'wings', cowboy: 'stars', coatOn: 'dress', antlers: 'thin', ranger: 'consider' };
+    for (const [thing, cue] of Object.entries(named)) {
+      expect(p[thing].there - cues[cue], thing).toBeGreaterThan(-0.5);
+      expect(p[thing].there - cues[cue], thing).toBeLessThan(1.3);
+    }
+    for (const [name, w] of Object.entries(p)) {
+      expect(w.start, name).toBeLessThan(w.there);
+      expect(w.there, name).toBeLessThan(w.go);
+      expect(unlit.drift(w, w.start - 0.1)).toBe(null);
+      expect(unlit.drift(w, w.go + w.last + 0.1)).toBe(null);
+      expect(unlit.drift(w, w.there).at[0]).toBeCloseTo(w.at[0], 3);
+    }
+  });
+
+  it("shows somebody kind on the set after he's said so, before the good night; then he puts out the lamp", () => {
+    expect(cues.tall).toBeGreaterThan(cues.kind);
+    expect(cues.tall + 1.2).toBeLessThan(cues.night);
+    expect(cues.out).toBeGreaterThan(cues.night);
+    expect(cs.tracks.filter((e) => e.sfx === 'lampClick').length).toBe(2);
+  });
+});
+
+describe('the people in them', () => {
+  it('stand as tall as they are said to, with lids that shut and a mouth that opens', () => {
+    for (const id of ['earl', 'mystery', 'lamplit']) {
+      const body = buildPerson(id, { height: config.people[id].height });
+      body.geometry.computeBoundingBox();
+      expect(body.geometry.boundingBox.max.y, id).toBeGreaterThan(config.people[id].height - 0.06);
+      expect(body.geometry.boundingBox.max.y, id).toBeLessThan(config.people[id].height + 0.14); // (a cap; set hair)
+      expect(body.lids, id).toBeTruthy();
+      expect(body.mouth, id).toBeTruthy();
+    }
+  });
+
+  it("only move their mouths while they're talking, and blink", () => {
+    const spans = [[2, 4]];
+    expect(mouthAt(1.9, spans)).toBe(0);
+    expect(mouthAt(4.1, spans)).toBe(0);
+    expect(Math.max(...Array.from({ length: 40 }, (_, i) => mouthAt(2 + i / 20, spans)))).toBeGreaterThan(0.6);
+    const blinks = Array.from({ length: 400 }, (_, i) => blinkAt(i / 40, 1));
+    expect(Math.max(...blinks)).toBeGreaterThan(0.6);
+    expect(blinks.filter((b) => b > 0).length).toBeLessThan(40);
+  });
+});
