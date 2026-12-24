@@ -235,6 +235,8 @@ export const config = {
       training: { tint: 0xfff9f0, saturation: 1.12, contrast: 1.0, gain: 1.1, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.3, blow: 0.3, blowAt: 0.74 },
       // ...and its shots outdoors: the forest at noon, brighter and greener than it's ever been.
       trainingOut: { tint: 0xf2fbf4, saturation: 1.4, contrast: 1.0, gain: 1.38, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.28 },
+      // Dec 24 (the Unlit Room): 1960, live, black and white: deep blacks, soft, its lines showing, a bright edge now and then.
+      unlit: { tint: 0xf4f6fa, saturation: 0, contrast: 1.02, gain: 1.55, noise: 0.04, scanlines: 0.12, lines: 405, bend: 0.03, vignette: 0.36, tear: 0.008, dropout: 0, chroma: 0, mask: 0, soft: 0.2, wobble: 0.0004 },
       // Dec 24 (the Bigfoot documentary): a 1991 cable show off its tape: soft, warm, its reds running to the right.
       cable: { tint: 0xfff4ea, saturation: 1.18, contrast: 0.96, gain: 1.16, noise: 0.045, scanlines: 0.09, lines: 262, bend: 0.025, vignette: 0.24, tear: 0.015, dropout: 0, chroma: 2.8, mask: 0, soft: 0.3, wobble: 0.0004 },
       // ...and Earl's own camera, stood on his kitchen table at night: dim, brown, grainy, hunting for its focus.
@@ -3596,6 +3598,7 @@ export const config = {
       western: { name: 'The narrator', color: '#ffc84a', blipFreq: 180, silent: true }, // Dec 21: the greys' Western (his voice: western.mp3)
       captain: { name: 'Captain Porchlight', unnamed: true, color: '#ffd05a', blipFreq: 240, silent: true }, // Dec 24 (unnamed: his name's on his sign): the show on the comms room's monitors (Aaron's song: porchlight1.mp3)
       programme: { name: 'The programme', unnamed: true, color: '#d8e4d0', blipFreq: 300, silent: true }, // Dec 24: the training film's narrator (Aaron's take: training.mp3)
+      unlitHost: { name: 'The man in the chair', unnamed: true, color: '#d8dce0', blipFreq: 180, silent: true }, // Dec 24: the Unlit Room's host (Aaron's take: unlit1.mp3)
       bigfootHost: { name: 'Mystery host', unnamed: true, color: '#ffc890', blipFreq: 340, silent: true }, // Dec 24: the Bigfoot documentary's host (Aaron's take: bigfootHost.mp3)
       earl: { name: 'Earl', unnamed: true, color: '#e8a08c', blipFreq: 210, silent: true }, // Dec 24: Earl Pruitt on his tape (Aaron's take: bigfootEarl.mp3)
       linda: { name: 'Linda Price, Tri-State 6', color: '#ffc8c0', blipFreq: 320, silent: true }, // Dec 21: report 2's anchor (her voice: news2.mp3)
