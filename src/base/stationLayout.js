@@ -241,7 +241,7 @@ function cabinLayout(centre, c, deskCfg) {
       { id: 'couch', x: cx + hw - 0.56, z: cz + 1.85, w: 0.84, d: 1.8, h: 0.8 }, // (where the bunks were)
       { id: 'cabinets', x: cx + 1.5, z: cz - hd + 0.4, w: 1.45, d: 0.6, h: 1.32 },
       ...(board ? [board.desk] : []),
-      { id: 'trunk', x: cx + hw - 1.0, z: cz + hd - 0.42, w: 1.1, d: 0.5, h: 0.46 }, // Round 2 (the polish pass): under the south-east window
+      { id: 'armchair', x: cx + 4.02, z: cz + 3.24, w: 0.9, d: 0.8, h: 0.9 }, // Dec 24: the family's corner (tools/rooms/station.py)
       ...(c.workbench ? [{ id: 'workbench', x: cx + c.workbench.x, z: cz + partZ + 0.08 + c.workbench.d / 2, w: c.workbench.w, d: c.workbench.d, h: c.workbench.h }] : []), // Session 28
     ],
     // Where the family wait out the night (placeholders until M8).

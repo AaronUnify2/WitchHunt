@@ -11,7 +11,7 @@
 //  - The turret turns, pitches and kicks back as it fires.
 //  - Windows and the CCTV monitors glow at night; the family (placeholder
 //    figures) wait in the comms room.
-//  - Session 13 (#147): the furnished interior (render/stationInterior.js),
+//  - Session 13 (#147): the furnished interior (Dec 24: made ahead of time, render/rooms.js),
 //    merged into the static mesh; lit warm inside by a point light a room
 //    (dimmer while the fence has no charge), the woodstove's fire
 //    flickering through its door, static on the monitors.
@@ -19,7 +19,8 @@
 import * as THREE from 'three';
 import { FamilyRenderer } from './FamilyRenderer.js';
 import { AlertCrawl } from './alertCrawl.js';
-import { buildInterior } from './stationInterior.js';
+import { stationSpots } from './stationInterior.js';
+import { buildRoom, whenRoom, windowLight } from './rooms.js';
 import { rackGunParts, rackSlot } from './rackGuns.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pillowGeometry, weatherFor } from './propKit.js';
@@ -183,9 +184,7 @@ export class StationRenderer {
     }
     // Corner posts and a trim line under the eaves.
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(this.box(0.3, H, 0.3, c.x + sx * c.halfW, fy, c.z + sz * c.halfD, k.woodDark));
-    // Session 13 (#147): the furnished interior; what glows is kept for buildGlow().
-    this.interior = buildInterior(c, fy, k, (...a) => this.box(...a), this.rng);
-    parts.push(...this.interior.parts);
+    this.interior = stationSpots(c, fy); // (what's in the rooms: furnish())
     // The lookout tower: four legs, cross braces, the platform, rails, a cab roof, a ladder.
     const t = L.tower;
     const gy = this.ground.heightAt(t.x, t.z);
@@ -781,13 +780,11 @@ export class StationRenderer {
     const fy = this.floorY;
     const k = this.look;
     const parts = [];
-    // Windows: either side of the front door, and in the east and west walls.
-    for (const sx of [-1, 1]) parts.push(this.box(1.1, 0.8, 0.24, c.x + sx * 3.2, fy + 1.3, c.z + c.halfD, k.windowGlow));
+    // Windows, lit, from outside: either side of the front door, and in the east and west walls.
+    for (const sx of [-1, 1]) parts.push(this.box(1.1, 0.8, 0.12, c.x + sx * 3.2, fy + 1.3, c.z + c.halfD + 0.06, k.windowGlow));
     // Nov 25 (the concept art): the lamp over the front door, its bulb.
     parts.push(this.box(0.22, 0.14, 0.2, c.x, fy + c.wallHeight - 0.32, c.z + c.halfD + 0.32, k.windowGlow));
-    for (const sx of [-1, 1]) parts.push(this.box(0.24, 0.8, 1.1, c.x + sx * c.halfW, fy + 1.3, c.z + c.halfD - 2.2, k.windowGlow));
-    // The interior's bulbs, the lantern, the radio's meter.
-    parts.push(...this.interior.glow);
+    for (const sx of [-1, 1]) parts.push(this.box(0.12, 0.8, 1.1, c.x + sx * (c.halfW + 0.06), fy + 1.3, c.z + c.halfD - 2.2, k.windowGlow));
     this.glowMaterial = this.keep(new THREE.MeshBasicMaterial({ vertexColors: true }));
     this.glow = this.merged(parts, this.glowMaterial, false);
     // The door lamp's light on the porch and the ground before it (one small light, no shadows), and its bracket.
@@ -799,9 +796,6 @@ export class StationRenderer {
     const arm = new THREE.Mesh(this.keep(new THREE.BoxGeometry(0.05, 0.05, 0.36)), bracket);
     arm.position.set(c.x, lampY + 0.1, c.z + c.halfD + 0.18);
     this.group.add(arm);
-    // The woodstove's fire, through its door: flickers (update()).
-    this.fireMaterial = this.keep(new THREE.MeshBasicMaterial({ vertexColors: true }));
-    this.merged(this.interior.fire, this.fireMaterial, false);
     // The monitors: static, rolling (update()).
     this.staticUniforms = { uTime: { value: 0 }, uTint: { value: new THREE.Color(k.monitorGlow) }, uLevel: { value: 1 } };
     const screens = this.keep(
@@ -813,10 +807,17 @@ export class StationRenderer {
     );
     this.screens = this.merged(this.interior.screens, screens, false);
     this.screens.receiveShadow = false;
-    // Dec 21: the desk chair's seat, turned with whoever sits in it (chairSitter: their facing, or null: at the desk).
-    this.chairSeat = this.merged(this.interior.seat, this.lambert);
-    this.chairSeat.position.set(this.interior.seatAt.x, this.floorY, this.interior.seatAt.z);
-    this.chairSitter = null;
+    this.chairSitter = null; // Dec 21: whoever's in the desk's chair (their facing), or null: its seat's turned to the desk
+    // Dec 24: the rooms' furniture, made ahead of time (tools/rooms/station.py): its lamps and the fire in its stove, the
+    // windows' glass, the chair's seat.
+    whenRoom('station', () => {
+      const [x, y, z] = [c.x, fy, c.z];
+      const room = buildRoom('station', { pivots: { seat: [c.chair.x - c.x, 0, c.chair.z - c.z] } });
+      room.group.position.set(x, y, z);
+      this.group.add(room.group);
+      this.disposables.push(room);
+      this.room = room;
+    });
     // The rooms' light: a warm point light at each room's lamp (the main
     // room's bulb, the comms room's desk lamp), no shadows.
     const il = this.look.interiorLight;
@@ -911,14 +912,19 @@ export class StationRenderer {
     this.glowMaterial.color.setScalar(0.3 + 0.7 * night);
     // The fire flickers; the room's light breathes with it, dimmer without the fence's charge.
     const flame = 0.75 + 0.15 * Math.sin(this.time * 9.1) + 0.1 * Math.sin(this.time * 23.7 + 1.3);
-    this.fireMaterial.color.setScalar(flame);
+    if (this.room) {
+      const { fire, seat } = this.room.meshes;
+      fire.material.color.setScalar(flame);
+      this.room.glow.color.setScalar(this.state.powered ? 1 : 0.8);
+      windowLight(this.room.pane, daylight);
+      seat.rotation.y = (this.chairSitter?.() ?? Math.PI) - Math.PI;
+    }
     const il = this.look.interiorLight;
     for (const light of this.interiorLights) light.intensity = il.intensity * (this.state.powered ? 1 : il.unpowered) * (0.95 + 0.05 * flame);
     this.staticUniforms.uTime.value = this.time;
     this.staticUniforms.uLevel.value = 0.55 + 0.45 * night;
     this.crawl?.update(dt, 0.7 + 0.3 * night);
     this.familyRenderer.update(dt, cameraPosition);
-    this.chairSeat.rotation.y = (this.chairSitter?.() ?? Math.PI) - Math.PI;
     // The wires glow while charged, flickering, and flare when a battery goes in.
     this.wirePulse = Math.max(0, this.wirePulse - dt * 0.8);
     this.wireHush += ((this.wireHushed ? 0.97 : 0) - this.wireHush) * Math.min(1, dt * 5);
