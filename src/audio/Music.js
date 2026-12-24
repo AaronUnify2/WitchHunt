@@ -65,6 +65,18 @@ export class Music {
     return this.current?.name ?? this.wanted ?? null;
   }
 
+  // Dec 24: what's playing held down to a share of its level (0: silent, still running), over `seconds`; 1 lets it back up.
+  hold(share, seconds) {
+    const t = this.current;
+    if (!t || (t.held ?? 1) === share) return;
+    t.held = share;
+    const now = this.ctx.currentTime;
+    const g = t.gain.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(Math.max(0.0001, g.value), now);
+    g.exponentialRampToValueAtTime(Math.max(0.0001, this.trackCfg(t.name).volume * share), now + seconds);
+  }
+
   // Start a track (from silence, fading in). Already playing: nothing.
   play(name) {
     if (!this.cfg.enabled || !this.has(name)) return;

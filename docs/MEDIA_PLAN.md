@@ -1,6 +1,6 @@
 # The in-game media: the plan
 
-*Dec 24. Aaron's doc, "Witch Hunt: in-game media ideas" (his; the scripts and Suno prompts are in it word for word, so read them there). **Nothing here is built.** Waiting on three picks (the end).*
+*Dec 24. Aaron's doc, "Witch Hunt: in-game media ideas" (his; the scripts and Suno prompts are in it word for word, so read them there). His picks: A for all three (the end). Built so far: Captain Porchlight 1.*
 
 **His aim:** players are glad to see another cutscene, and would watch these out of context. Every few seconds it turns into something you didn't expect. Useful, never
 required. Played straight. As many as will fit go in Part One.
@@ -39,6 +39,15 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 **Ellen, on the ride out after the tower (his):** "A training exercise, they told everyone. I sat on their review team for two years. Every report I wrote said stop listening. They thanked me for my input."
 
 ## 2. Captain Porchlight 1 (as long as his song; the comms room's monitors; Day 2, dusk)
+
+**Built Dec 24** (`show.porchlight1`; `src/render/porchlightFilm.js`; the stage and puppets are made by `tools/rooms/porchlight.py`). His take is `public/audio/sfx/porchlight1.mp3`, on his timestamps, each moved by up to a second onto the voice itself. What changed in the building:
+
+- **Wyatt's not in the room:** he's up the tower by then, waiting for the rifle. So Junie says it: "It's the one about teeth." Then it isn't.
+- **Dad's mouth opens once, wide, and nothing comes out,** in the take's one quiet beat (34.5 s), straight after "he won't say your name".
+- **The child who sings alone (39 s)** is heard over Junie singing it; then the smallest one, close, blinks.
+- **The Captain's slumped on the rail** through "Leave him on the porch": there's no hand in him. His voice goes on.
+- **The last hit (48.1 s)** cuts the picture off. In the last shot the smallest one's gone and the door behind is open.
+- **The crickets stop 2.6 s before each wave** of Night 2, the night music too.
 
 - **When:** Tom comes home with Earl's rifle and Junie calls him in: she used to watch this. Dusk waits while it's on. If he goes straight up the tower instead, the night starts as it does now.
 - **Everything on screen is an old episode about brushing your teeth.** None of the pictures know what the song's about.

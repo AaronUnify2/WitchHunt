@@ -40,6 +40,7 @@ import { makeGlyphTexture } from '../render/SigilRenderer.js';
 import { Rng } from '../core/Rng.js';
 import { buildNewsStudio } from '../render/newsStudio.js';
 import { buildWesternFilm } from '../render/westernFilm.js';
+import { buildPorchlightFilm } from '../render/porchlightFilm.js';
 import { filmCard } from '../ui/filmCards.js';
 
 // Nov 25: poses that walk in their own way, so a moving actor isn't switched to the plain walk.
@@ -1064,10 +1065,11 @@ export class Cutscenes {
     // Dec 21 (the aliens' Western): the film's whole set, played from its own clock (render/westernFilm.js; start: the
     // cutscene's time its take begins).
     const western = spec.kind === 'western' ? buildWesternFilm(this.cfg) : null;
+    const porchlight = spec.kind === 'porchlight' ? buildPorchlightFilm(spec) : null; // Dec 24: Captain Porchlight's show, the same way
     // Dec 21 (the opening): Site GZ's compound (render/siteGZ.js), and the radio's microphone in Ellen's hand.
     const site = spec.kind === 'site' ? buildSite(this.cfg.forest, this.rng.fork('siteGZ')) : null;
     const mic = spec.kind === 'mic' ? buildMic() : null;
-    const mesh = model ? model.mesh : (site ?? mic ?? western ?? studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
+    const mesh = model ? model.mesh : (site ?? mic ?? western ?? porchlight ?? studio ?? sigil?.mesh ?? buildSkyActor(spec) ?? buildActor(spec, this.cc)); // Session 17: the plane and the craft
     const pos = this.at(spec.anchor, spec.pos ?? [0, 0, 0]);
     // Dec 21 (the news: a horde on a road far from its anchor): ground: on the ground where it stands, not the anchor's.
     if (spec.ground) pos.y = this.world.ground.heightAt(pos.x, pos.z) + (spec.pos?.[1] ?? 0);

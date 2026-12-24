@@ -32,19 +32,23 @@ export class Ambience {
   }
 
   // Each frame. state: { running, night (0..1), inShop, muffled (0..1), quiet (a footage cutscene),
-  // hushed (by a sigil), listener: { x, z, yaw } }.
+  // hushed (by a sigil), stopped (Night 2, a wave about to come), listener: { x, z, yaw } }.
   update(dt, state) {
     if (!this.cfg.enabled || !this.sfx.ready) return;
     const live = state.running && !state.quiet;
     const outside = live && !state.inShop ? state.muffled ?? 1 : 0;
     const outsideLevel = outside < 1 ? outside * this.cfg.muffledBed : 1;
-    const level = live ? this.cfg.bedVolume * (state.hushed && !state.inShop ? this.cfg.sigilHush.level : 1) : 0;
+    // Dec 24 (Captain Porchlight: "When the dogs go quiet"): something's about to come: everything stops, all at once.
+    const stopped = Boolean(state.stopped) && !state.inShop;
+    this.fade = stopped ? this.cfg.stop.seconds : this.wasStopped ? this.cfg.stop.back : this.cfg.fadeSeconds;
+    this.wasStopped = stopped;
+    const level = live && !stopped ? this.cfg.bedVolume * (state.hushed && !state.inShop ? this.cfg.sigilHush.level : 1) : 0;
     this.setBed('day', level * (state.inShop ? 0 : outsideLevel) * (1 - state.night));
     this.setBed('night', level * (state.inShop ? 0 : outsideLevel) * state.night);
     this.setBed('shop', level * (state.inShop && live ? 1 : 0));
 
     // The calls and the gusts: outdoors only, not in the shop or an interior.
-    const open = live && !state.inShop && (state.muffled ?? 1) >= 1;
+    const open = live && !stopped && !state.inShop && (state.muffled ?? 1) >= 1;
     if (open) {
       this.callIn -= dt;
       this.gustIn -= dt;
@@ -65,6 +69,7 @@ export class Ambience {
       const want = live && state.night >= nm.from && !state.inShop && !state.radio; // Dec 22: not under a radio he can hear
       if (want && this.music.playing === null) this.music.play(nm.track);
       else if (!want && this.music.playing === nm.track) this.music.stop(this.music.trackCfg(nm.track).fadeOut);
+      if (this.music.playing === nm.track) this.music.hold?.(stopped ? 0 : 1, stopped ? this.cfg.stop.seconds : this.cfg.stop.back);
     }
   }
 
@@ -95,7 +100,7 @@ export class Ambience {
     }
     if (Math.abs(bed.level - level) < 0.001) return;
     bed.level = level;
-    bed.held.level(level, this.cfg.fadeSeconds);
+    bed.held.level(level, this.fade ?? this.cfg.fadeSeconds);
   }
 
   stopAll() {
@@ -105,7 +110,7 @@ export class Ambience {
 }
 
 // The state from the game, each frame (kept apart from the class for the tests).
-export function ambienceState({ running, clock, inShop, muffled, cutscene, quietStyles, listener, radio, hushed }) {
+export function ambienceState({ running, clock, inShop, muffled, cutscene, quietStyles, listener, radio, hushed, stopped }) {
   return {
     running,
     night: clock ? nightness(clock.phase, clock.phaseProgress) : 0,
@@ -113,6 +118,7 @@ export function ambienceState({ running, clock, inShop, muffled, cutscene, quiet
     muffled: muffled ?? 1,
     radio: Boolean(radio),
     hushed: Boolean(hushed), // Dec 22: by a sigil: nothing sings
+    stopped: Boolean(stopped), // Dec 24: before each of Night 2's waves (encounters/NightTwo.js)
     quiet: Boolean(cutscene && quietStyles.includes(cutscene.data?.style)),
     listener,
   };

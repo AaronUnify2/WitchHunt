@@ -15,6 +15,7 @@ const SOFT = { knee: 0.3, top: 0.72, spread: 1.8 }; // how the torch is held dow
 
 const loaded = new Map(); // id -> { header, arrays, map }
 const waiting = new Map(); // id -> what to do when it comes
+const coming = new Map(); // id -> its fetch under way (wantRoom)
 
 export async function loadRooms(ids = ROOMS, { base = import.meta.env?.BASE_URL ?? '/', waits = [1, 3, 8, 20, 40] } = {}) {
   await Promise.all(
@@ -42,6 +43,19 @@ export function addRoom(id, room, map = null) {
   loaded.set(id, { ...room, map });
   waiting.get(id)?.forEach((fn) => fn());
   waiting.delete(id);
+}
+
+// One that's only wanted for a while (Captain Porchlight's stage): fetched the first time it's asked for, and let go of
+// after (its picture's memory with it), to be fetched again if it's wanted again.
+export function wantRoom(id, opts) {
+  if (loaded.has(id)) return Promise.resolve();
+  if (!coming.has(id)) coming.set(id, loadRooms([id], opts).finally(() => coming.delete(id)));
+  return coming.get(id);
+}
+
+export function dropRoom(id) {
+  loaded.get(id)?.map?.dispose();
+  loaded.delete(id);
 }
 
 export function whenRoom(id, fn) {
@@ -79,7 +93,7 @@ export function windowLight(pane, daylight) {
 }
 
 // { group, meshes: { room, glow, pane, ... }, material, glow, pane, header, dispose() }, in the room's own frame. pivots:
-// { group: [x, y, z] }: that one turns about there (its mesh stands there).
+// { group: [x, y, z] }: that one turns about there (its mesh stands there); 'own': the file's own (header.pivots).
 export function buildRoom(id, { pivots = {}, soft = SOFT } = {}) {
   const src = loaded.get(id);
   if (!src) return null;
@@ -108,7 +122,7 @@ export function buildRoom(id, { pivots = {}, soft = SOFT } = {}) {
     const unlit = name.startsWith('glow') || name === 'pane' || name === 'fire';
     const mesh = new THREE.Mesh(geometry, name === 'pane' ? pane : unlit ? glow : material);
     if (name === 'fire') mesh.material = new THREE.MeshBasicMaterial({ map });
-    const p = pivots[name];
+    const p = (pivots === 'own' ? header.pivots : pivots)[name];
     if (p) {
       geometry.translate(-p[0], -p[1], -p[2]);
       mesh.position.set(...p);

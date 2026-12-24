@@ -41,16 +41,24 @@
 //    the family say it straight (Dec 22, Aaron: they've just seen it was the army); once Tom steps out of the cabin Ellen says who the Pile was, to him alone, over the radio (news2.ellen.radio,
 //    news2Told: a report's after line, nc.tellAfter seconds outside).
 //
+//  - Dec 24 (Aaron's song and picks, docs/MEDIA_PLAN.md): Captain Porchlight, on the same rails: a children's puppet show
+//    (render/porchlightFilm.js), on as Tom's home at dusk on Day 2 with the rifle still to hand over (night2Prep) and
+//    Junie calls him in. It's hers and Ellen's to watch with him: Wyatt's up the tower. The dusk waits for it
+//    (encounters/NightTwo.js showWaits); if he goes straight up the tower the night falls, and it's missed.
+//
 // Saved through its flag (news1Seen, data/progress.json). Events: 'news:offered' { id }, 'news:seen' { id },
 // 'news:missed' { id, cutscene } (each load too, while it's missed).
 
 import { holdFamily, restoreFamily, wakeAnchors } from './openingWake.js';
 import { DEBUG } from '../debug/DebugMenu.js';
+import { wantRoom } from '../render/rooms.js';
 
 // The reports, in order. flag: set as it's watched; from: the flag that puts it on; until: the flag that ends its turn as the
 // objective; gone: the flags that end it (missed); call: the line that calls Tom in; cutscene: what plays; goal: the
 // objective's words; night: the night it can be on at all (else none); after: a line once it's
 // seen and Tom's stepped out of the cabin (its flag set as it plays). callAfter: its own quiet seconds (else nc.callAfter).
+// watch: what the watch button says (else 'watch the news'); screen: what's on the monitors while it waits (else the
+// station's card); room: its set's file, fetched as it comes on (render/rooms.js).
 export const REPORTS = [
   {
     id: 'news1',
@@ -62,6 +70,21 @@ export const REPORTS = [
     call: 'news1.call',
     cutscene: 'news.report1',
     goal: 'Watch the news in the comms room.',
+  },
+  {
+    id: 'porchlight1',
+    flag: 'porchlight1Seen',
+    from: 'night2Prep',
+    night: 2, // (the dusk's gone while he took his time)
+    until: 'wyattArmed',
+    gone: ['wyattArmed', 'night2Started', 'night2Done'],
+    call: 'porch1.call',
+    callAfter: 2.5,
+    cutscene: 'show.porchlight1',
+    goal: 'Watch the show with Junie in the comms room.',
+    watch: 'watch the show',
+    screen: 'captain',
+    room: 'porchlight',
   },
   {
     id: 'news2',
@@ -120,7 +143,7 @@ export class NewsReports {
     this.called = new Set(); // the calls made: a report's id, and `${id}:late` (this session: a load calls again)
     this.wentOut = false; // he's been away from home since its turn was over
     this.missed = new Set(); // reports told of as missed ('news:missed')
-    this.onScreens = false; // the station's card is on the comms room's monitors
+    this.onScreens = null; // the station's card is on the comms room's monitors
     this.offered = null; // the report waiting on the watch button
     this.familyHeld = null;
     this.playing = null;
@@ -136,6 +159,11 @@ export class NewsReports {
       const c = this.station.layout.centre;
       return { x: c.x, z: c.z, yaw: 0, dy: this.nc.westernHeight };
     });
+    // Dec 24: Captain Porchlight's stage, above those.
+    this.cutscenes?.namedAnchors?.set('porchStage', () => {
+      const c = this.station.layout.centre;
+      return { x: c.x, z: c.z, yaw: 0, dy: this.nc.porchHeight };
+    });
     // Looking into the tunnel from the road: the headwall's face, north ahead (into the rock).
     const rn = this.world?.map?.roadNorth;
     if (rn) this.cutscenes?.namedAnchors?.set('newsTunnel', () => ({ x: rn.portal.x, z: rn.portal.face, yaw: 0 }));
@@ -143,14 +171,14 @@ export class NewsReports {
     this.unsubscribers = [
       this.bus.on('news:tunnel', ({ intact }) => this.world?.roadNorthProps?.setIntact?.(Boolean(intact))),
       this.bus.on('cutscene:started', ({ id }) => {
-        this.onScreens = false; // the monitors are the cutscene's, and static again after it (base/Station.js)
+        this.onScreens = null; // the monitors are the cutscene's, and static again after it (base/Station.js)
         if (!ids.has(id)) return;
         this.playing = id;
         if (!this.familyHeld) this.familyHeld = holdFamily(this.station.renderer?.family);
         if (id !== FINALE) this.standTom();
       }),
       this.bus.on('cutscene:ended', ({ id }) => {
-        this.onScreens = false;
+        this.onScreens = null;
         if (!ids.has(id)) return;
         this.playing = null;
         this.world?.roadNorthProps?.setIntact?.(false); // skipped mid-shot: the tunnel's fallen in again
@@ -193,10 +221,14 @@ export class NewsReports {
     const report = this.current();
     if (playing && report?.id === 'news2') this.onFor += dt;
     else if (playing && has('news2Seen') && !has('news2Told')) this.seenFor += dt;
-    this.showScreens(Boolean(report && this.wasCalled(report) && this.inCabin?.()));
+    this.showScreens(report && this.wasCalled(report) && this.inCabin?.() ? (report.screen ?? 'card') : null);
     if (!report) {
       this.withdraw();
       return;
+    }
+    if (report.room && this.fetched !== report.id) {
+      this.fetched = report.id;
+      wantRoom(report.room);
     }
     // Someone calls Tom in, once, a few quiet seconds after it comes on; and once more, if he's gone on without it, as
     // he's next near home.
@@ -229,7 +261,8 @@ export class NewsReports {
   current() {
     const night = this.clock?.phase === 'night' ? this.clock.day : null;
     const has = (f) => this.progress.has(f);
-    return REPORTS.find((r) => (night === null || r.night === night) && reportState(r, has) === 'on') ?? null;
+    const on = REPORTS.filter((r) => (night === null || r.night === night) && reportState(r, has) === 'on');
+    return on.find((r) => !isLate(r, has)) ?? on[0] ?? null; // (one whose turn it is before one he's gone on without)
   }
 
   wasCalled(report) {
@@ -245,6 +278,12 @@ export class NewsReports {
     return { id: report.id, text: report.goal, at: desk ? { x: desk.x, z: desk.z } : null };
   }
 
+  // Night 2's prep waits while this is true: Captain Porchlight's on, he's been called in, and he's not seen it.
+  showOn() {
+    const r = this.current();
+    return !this.demo?.active && r?.id === 'porchlight1';
+  }
+
   // The farm call waits while this is true: report 2's on and Tom's not seen it (news.farmWaits seconds at most), or he
   // has and Ellen's radio after it is still to come (news.tellWaits at most).
   holding() {
@@ -253,11 +292,11 @@ export class NewsReports {
     return this.progress.has('news2Seen') && !this.progress.has('news2Told') && this.seenFor < this.nc.tellWaits;
   }
 
-  // The station's card on the comms room's monitors, or their static.
+  // What's on the comms room's monitors while a report waits ('card': the station's), or their static (null).
   showScreens(on) {
     if (on === this.onScreens || this.cutscenes?.active) return;
     this.onScreens = on;
-    this.bus.emit('station:crawl', on ? { news: 'card' } : { on: false });
+    this.bus.emit('station:crawl', on ? { news: on } : { on: false });
   }
 
   // A report's after line (report 2: Ellen, to Tom alone): once it's seen and he's been out of the cabin
@@ -279,8 +318,8 @@ export class NewsReports {
   offer(report) {
     const ok = this.watch?.offer({
       id: report.id,
-      pad: 'D-pad down: watch the news',
-      key: 'V: watch the news',
+      pad: `D-pad down: ${report.watch ?? 'watch the news'}`,
+      key: `V: ${report.watch ?? 'watch the news'}`,
       first: true, // before any other clip waiting: it's only on in here
       play: () => this.cutscenes.play(report.cutscene),
     });
@@ -298,7 +337,7 @@ export class NewsReports {
   addDebugItems(menu) {
     const cat = menu.category(DEBUG.firstDay);
     for (const r of REPORTS) {
-      cat.addItem(() => `News: watch ${r.id} now, from the comms room (${reportState(r, (f) => this.progress.has(f))})`, () => this.debugWatch(r));
+      cat.addItem(() => `${r.id === 'porchlight1' ? 'Captain Porchlight' : 'News'}: watch ${r.id} now, from the comms room (${reportState(r, (f) => this.progress.has(f))})`, () => this.debugWatch(r));
     }
     cat.addItem("The aliens' Western: watch it now (Part One's last scene)", () => this.playFinale());
   }
@@ -328,6 +367,6 @@ export class NewsReports {
   dispose() {
     for (const off of this.unsubscribers ?? []) off();
     this.withdraw();
-    this.showScreens(false);
+    this.showScreens(null);
   }
 }

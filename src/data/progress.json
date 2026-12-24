@@ -16,6 +16,7 @@
     {"id": "day2", "about": "Day 2, after the campsite: the first dawn once Tom has been there (M9.2). Opens the trail to the gas station.", "standIn": false, "trigger": {"on": "dawn", "after": ["campsiteVisited"]}},
     {"id": "news1Seen", "about": "Dec 21 (the news, Aaron's picks): Tom has watched Tri-State 6's report on the comms room's monitors, on Night 1 (Dec 22; story/NewsReports.js sets it as news.report1 ends, skipped or not). Ellen's tunnel call then remembers the road north was said to be open (tunnel.call.ellen.news)."},
     {"id": "news2Seen", "about": "Dec 21: Tom has watched report 2 (news.report2: Linda Price, the rockslide, the hotline)."},
+    {"id": "porchlight1Seen", "about": "Dec 24: Tom has watched Captain Porchlight with Junie at dusk on Day 2, before Night 2 (show.porchlight1; story/NewsReports.js)."},
     {"id": "news2Told", "about": "Dec 21: after report 2, Ellen has told Tom alone, over the radio, what she thinks (news2.ellen.radio)."},
     {"id": "gasStationVisited", "about": "Tom has been to the gas station (M9.3: encounters/GasStation.js sets it on arrival; the visit trigger stays as a back-up).", "standIn": false, "trigger": {"on": "visit", "clearing": "gasStation"}},
     {"id": "gasMutantKilled", "about": "The gas station's authored first mutant is down (M9.3, GasStation)."},

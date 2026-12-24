@@ -228,6 +228,9 @@ export const config = {
       technicolor: { tint: 0xfff2dc, saturation: 1, contrast: 1.16, gain: 1.1, noise: 0.035, scanlines: 0.02, lines: 480, bend: 0.01, vignette: 0.34, tear: 0, dropout: 0, chroma: 1.1, mask: 0, soft: 0.12, wobble: 0.0009 },
       // ...and what they see when the film stops: the station from above, now. Cold, clean, closer than it should be.
       fromAbove: { tint: 0xc4d8ff, saturation: 0.62, contrast: 1.08, gain: 3.2, noise: 0.05, scanlines: 0.05, lines: 480, bend: 0.03, vignette: 0.4, tear: 0.04, dropout: 0, chroma: 0.6, mask: 0, soft: 0 },
+      // Dec 24 (Captain Porchlight): a children's show off an old tape, taped over and played too often: warm, its colours
+      // run to the right of what they're on, soft, its lines never quite still.
+      puppet: { tint: 0xfff4e2, saturation: 1.1, contrast: 1.05, gain: 1.32, noise: 0.055, scanlines: 0.11, lines: 262, bend: 0.03, vignette: 0.32, tear: 0.03, dropout: 0.06, chroma: 2.6, mask: 0, soft: 0.26, wobble: 0.0006 },
       broadcast: { tint: 0xf4f6ff, saturation: 1.12, contrast: 1.06, gain: 1.15, noise: 0.025, scanlines: 0.07, lines: 480, bend: 0.02, vignette: 0.25, tear: 0, dropout: 0, chroma: 0.9, mask: 0, soft: 0.08 },
       scope: { tint: 0xffffff, saturation: 0.9, contrast: 1.05, gain: 1.3, noise: 0.03, scanlines: 0, lines: 240, bend: 0, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.6, mask: 1, sway: 1, milDots: 1, edgeDark: 0.55 },
     },
@@ -3477,6 +3480,7 @@ export const config = {
     fadeSeconds: 2.5, // a bed's crossfade (day to night, in and out of the shop)
     muffledBed: 0.35, // the outside beds' level heard from inside an interior
     sigilHush: { range: 28, level: 0.25 }, // Dec 22 (the text audit): this near a sigil standing (metres) the beds drop to this share; dug up, they come back
+    stop: { seconds: 0.35, back: 5 }, // Dec 24: Night 2, a wave about to come: every bed and the night music out in this long; back in after it
     cabinMuffled: 0.4, // Aaron: inside the station's cabin, outdoors comes through the walls (0.4 x muffledBed: about 14%); no calls or gusts
     // Nov 23 (Aaron, playing: the night's screams far too often): seconds between calls, by day and by night.
     calls: { day: 'dayCall', night: 'nightCall', every: [60, 150], everyNight: [150, 360], distance: [25, 60], volume: [0.35, 0.7] },
@@ -3582,6 +3586,7 @@ export const config = {
       // seven lines and the intro music in one), so no blips.
       dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210, silent: true }, // Dec 21: his voice is in (news1.mp3)
       western: { name: 'The narrator', color: '#ffc84a', blipFreq: 180, silent: true }, // Dec 21: the greys' Western (his voice: western.mp3)
+      captain: { name: 'Captain Porchlight', unnamed: true, color: '#ffd05a', blipFreq: 240, silent: true }, // Dec 24 (unnamed: his name's on his sign): the show on the comms room's monitors (Aaron's song: porchlight1.mp3)
       linda: { name: 'Linda Price, Tri-State 6', color: '#ffc8c0', blipFreq: 320, silent: true }, // Dec 21: report 2's anchor (her voice: news2.mp3)
       clown: { name: 'The clown', color: '#d8b8c8', blipFreq: 880 }, // Milo in character: high, musical, bouncing (the story)
       milo: { name: 'Milo', color: '#c8b49a', blipFreq: 250 }, // Milo out of character: his own voice, warm
@@ -3622,10 +3627,10 @@ export const config = {
   // quiet seconds into Dawn 1 before Junie calls Tom in; spot: where Tom stands to watch and screens: the middle
   // monitor, both [x east, z north] from the cabin's middle (the newsRoom anchor's frame).
   // Dec 21: tellAfter: seconds outside the cabin before a report's after-line (report 2: Ellen to Tom alone, the radio).
-  // westernHeight: the aliens' Western's sets, above the studio's.
+  // westernHeight: the aliens' Western's sets, above the studio's; porchHeight: Captain Porchlight's stage, above those.
   // Dec 22 (Aaron missed both): lateWithin: gone on without a report, he's called again coming back within this many
   // metres of home; farmWaits: seconds the farm call waits on report 2 unwatched, and tellWaits: on Ellen's radio after it.
-  news: { studioHeight: 400, westernHeight: 600, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 150, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
+  news: { studioHeight: 400, westernHeight: 600, porchHeight: 760, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 150, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
 
   firstDay: {
     // Day 1 can't be failed: Tom's health stops at this share of full.
@@ -7126,10 +7131,14 @@ export const config = {
   //  The night's over when the Screamer's down and `endLeft` or fewer are left within `nearHome` of home
   //  (or `timeout`). cantFall: the station can't be overrun tonight (scaffolding for the first play-tests).
   night2: {
+    // Dec 24 (Captain Porchlight's first line comes true): hush: the crickets stop this long before each wave and stay
+    // stopped `after` seconds more. Where a wave comes by the clock the hush is inside its time; else it's added.
+    hush: { before: 2.6, after: 3 },
+    // Dec 24: showWaits: the prep's clock stands still while Captain Porchlight's on and Tom's not seen it, this long at most.
     // Aaron (Nov 14): the night falls when Tom hands Wyatt the lever gun on the tower. askAfter: seconds into
     // the prep before Wyatt calls down for it; prepMax: he comes for it himself and the night begins anyway
     // (prepLate: the same, if it's night already); handSeconds: the hold on the platform.
-    holdMax: 240, askAfter: 40, prepMax: 150, prepLate: 10, handSeconds: 1.0, reserveRounds: 20, holdBeforeDawn: 25, cantFall: true,
+    holdMax: 240, askAfter: 40, prepMax: 150, showWaits: 120, prepLate: 10, handSeconds: 1.0, reserveRounds: 20, holdBeforeDawn: 25, cantFall: true,
     horde: { first: 6, count: 10, out: 42, secondAfter: 22, second: 6 },
     // Dec 22 (Aaron: "I was running a bit ahead, and it felt like it took a while for the screamer to spawn"): quicker
     // all through (after was 75, gap 22, the Screamer's after 80), and nothing waits its time out once what's before

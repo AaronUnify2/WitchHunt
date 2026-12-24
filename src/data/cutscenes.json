@@ -3240,6 +3240,829 @@
       "duration": 58.9
     },
     {
+      "id": "show.porchlight1",
+      "name": "Day 2, dusk: Captain Porchlight, on the comms room's monitors",
+      "style": "news",
+      "light": 0.1,
+      "handBack": 1.0,
+      "rewatch": true,
+      "_note": "Dec 24, 2026 (Aaron's idea, song, picks and timestamps, docs/MEDIA_PLAN.md): the song says what to do when the dead come home; the pictures are an old episode about brushing your teeth. The actor 'porchlight' (render/porchlightFilm.js) runs on the take's own clock: start = this cutscene's time as it begins, cues = when each line comes (seconds into it). Ellen and Junie watch with Tom; Wyatt's up the tower. The child who sings alone is heard over Junie singing it. Nobody mentions the smallest one.",
+      "actors": [
+        {
+          "id": "show",
+          "kind": "porchlight",
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "start": 4.4,
+          "cues": {
+            "hello": 4.2,
+            "captain": 9.55,
+            "dogs": 11.85,
+            "quiet": 13.0,
+            "red": 13.9,
+            "bed": 14.95,
+            "grandma": 18.3,
+            "pane": 21.75,
+            "lights": 24.4,
+            "count": 27.95,
+            "more": 29.45,
+            "daddy": 30.8,
+            "nothing": 34.55,
+            "leave": 35.8,
+            "child": 38.85,
+            "little": 40.7,
+            "good": 43.25,
+            "soon": 45.3
+          }
+        },
+        {
+          "id": "ellen",
+          "kind": "figure",
+          "look": "ellen",
+          "anchor": "newsRoom",
+          "pos": [
+            -2.2,
+            0,
+            1.9
+          ],
+          "yaw": -170.0
+        },
+        {
+          "id": "junie",
+          "kind": "figure",
+          "look": "junie",
+          "anchor": "newsRoom",
+          "pos": [
+            -2.95,
+            0,
+            2.75
+          ],
+          "yaw": 152.1
+        }
+      ],
+      "camera": [
+        {
+          "at": 0,
+          "anchor": "newsRoom",
+          "pos": [
+            -0.75,
+            1.62,
+            0.75
+          ],
+          "look": [
+            -2.55,
+            1.25,
+            3.6
+          ],
+          "fov": 46,
+          "cut": true
+        },
+        {
+          "at": 4.35,
+          "anchor": "newsRoom",
+          "pos": [
+            -1.0,
+            1.58,
+            1.05
+          ],
+          "look": [
+            -2.55,
+            1.25,
+            3.6
+          ],
+          "fov": 42
+        },
+        {
+          "at": 4.4,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            -0.36,
+            -1.72
+          ],
+          "look": [
+            0,
+            -0.38,
+            0
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 7.95,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            -0.34,
+            -1.84
+          ],
+          "look": [
+            0,
+            -0.36,
+            0
+          ],
+          "fov": 40
+        },
+        {
+          "at": 8.85,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            0.06,
+            -2.35
+          ],
+          "look": [
+            0,
+            0.04,
+            0
+          ],
+          "fov": 40
+        },
+        {
+          "at": 13.9,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            0.1,
+            -2.15
+          ],
+          "look": [
+            0,
+            0.08,
+            0
+          ],
+          "fov": 40
+        },
+        {
+          "at": 13.95,
+          "anchor": "porchStage",
+          "pos": [
+            0.05,
+            0.36,
+            -1.3
+          ],
+          "look": [
+            0.02,
+            0.33,
+            0
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 16.2,
+          "anchor": "porchStage",
+          "pos": [
+            0.03,
+            0.37,
+            -1.18
+          ],
+          "look": [
+            0.01,
+            0.345,
+            0
+          ],
+          "fov": 40
+        },
+        {
+          "at": 16.25,
+          "anchor": "porchStage",
+          "pos": [
+            0.28,
+            0.3,
+            -1.45
+          ],
+          "look": [
+            0.24,
+            0.26,
+            0
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 19.3,
+          "anchor": "porchStage",
+          "pos": [
+            0.3,
+            0.3,
+            -1.36
+          ],
+          "look": [
+            0.26,
+            0.26,
+            0
+          ],
+          "fov": 38
+        },
+        {
+          "at": 19.35,
+          "anchor": "porchStage",
+          "pos": [
+            0.3,
+            0.34,
+            -1.75
+          ],
+          "look": [
+            0.27,
+            0.24,
+            0.2
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 22.65,
+          "anchor": "porchStage",
+          "pos": [
+            0.34,
+            0.33,
+            -1.6
+          ],
+          "look": [
+            0.32,
+            0.23,
+            0.2
+          ],
+          "fov": 40
+        },
+        {
+          "at": 22.7,
+          "anchor": "porchStage",
+          "pos": [
+            0.44,
+            0.5,
+            -0.62
+          ],
+          "look": [
+            0.62,
+            0.5,
+            0.85
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 26.1,
+          "anchor": "porchStage",
+          "pos": [
+            0.47,
+            0.5,
+            -0.5
+          ],
+          "look": [
+            0.62,
+            0.5,
+            0.85
+          ],
+          "fov": 38
+        },
+        {
+          "at": 26.15,
+          "anchor": "porchStage",
+          "pos": [
+            0.58,
+            0.5,
+            -0.06
+          ],
+          "look": [
+            0.62,
+            0.505,
+            0.85
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 28.75,
+          "anchor": "porchStage",
+          "pos": [
+            0.585,
+            0.5,
+            0.03
+          ],
+          "look": [
+            0.62,
+            0.51,
+            0.85
+          ],
+          "fov": 38
+        },
+        {
+          "at": 28.8,
+          "anchor": "porchStage",
+          "pos": [
+            0.02,
+            0.42,
+            -1.55
+          ],
+          "look": [
+            -0.26,
+            0.44,
+            0.6
+          ],
+          "fov": 42,
+          "cut": true
+        },
+        {
+          "at": 32.3,
+          "anchor": "porchStage",
+          "pos": [
+            0.0,
+            0.43,
+            -1.45
+          ],
+          "look": [
+            -0.28,
+            0.44,
+            0.6
+          ],
+          "fov": 42
+        },
+        {
+          "at": 32.35,
+          "anchor": "porchStage",
+          "pos": [
+            6,
+            0.36,
+            -2.1
+          ],
+          "look": [
+            6,
+            0.36,
+            0
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 35.15,
+          "anchor": "porchStage",
+          "pos": [
+            6,
+            0.36,
+            -1.75
+          ],
+          "look": [
+            6,
+            0.36,
+            0
+          ],
+          "fov": 38
+        },
+        {
+          "at": 35.2,
+          "anchor": "porchStage",
+          "pos": [
+            -0.12,
+            0.34,
+            -1.3
+          ],
+          "look": [
+            -0.26,
+            0.31,
+            0.2
+          ],
+          "fov": 42,
+          "cut": true
+        },
+        {
+          "at": 38.55,
+          "anchor": "porchStage",
+          "pos": [
+            -0.14,
+            0.34,
+            -1.22
+          ],
+          "look": [
+            -0.28,
+            0.31,
+            0.2
+          ],
+          "fov": 42
+        },
+        {
+          "at": 38.65,
+          "anchor": "porchStage",
+          "pos": [
+            -0.4,
+            0.36,
+            -0.72
+          ],
+          "look": [
+            -0.46,
+            0.33,
+            0.26
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 40.15,
+          "anchor": "porchStage",
+          "pos": [
+            -0.41,
+            0.36,
+            -0.62
+          ],
+          "look": [
+            -0.47,
+            0.335,
+            0.26
+          ],
+          "fov": 40
+        },
+        {
+          "at": 40.2,
+          "anchor": "porchStage",
+          "pos": [
+            0.24,
+            0.27,
+            -1.65
+          ],
+          "look": [
+            0.22,
+            0.2,
+            0.2
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 43.2,
+          "anchor": "porchStage",
+          "pos": [
+            0.3,
+            0.26,
+            -1.5
+          ],
+          "look": [
+            0.28,
+            0.19,
+            0.2
+          ],
+          "fov": 40
+        },
+        {
+          "at": 43.25,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.45,
+            1.2,
+            3.3
+          ],
+          "look": [
+            -2.93,
+            1.1,
+            2.75
+          ],
+          "fov": 38,
+          "cut": true
+        },
+        {
+          "at": 45.05,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.47,
+            1.19,
+            3.22
+          ],
+          "look": [
+            -2.93,
+            1.1,
+            2.75
+          ],
+          "fov": 37
+        },
+        {
+          "at": 45.1,
+          "anchor": "porchStage",
+          "pos": [
+            0.51,
+            0.205,
+            -0.62
+          ],
+          "look": [
+            0.525,
+            0.155,
+            0.38
+          ],
+          "fov": 34,
+          "cut": true
+        },
+        {
+          "at": 47.6,
+          "anchor": "porchStage",
+          "pos": [
+            0.515,
+            0.195,
+            -0.46
+          ],
+          "look": [
+            0.525,
+            0.152,
+            0.38
+          ],
+          "fov": 34
+        },
+        {
+          "at": 47.65,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            0.06,
+            -2.35
+          ],
+          "look": [
+            0,
+            0.04,
+            0
+          ],
+          "fov": 40,
+          "cut": true
+        },
+        {
+          "at": 52.45,
+          "anchor": "porchStage",
+          "pos": [
+            0,
+            0.1,
+            -2.15
+          ],
+          "look": [
+            0,
+            0.08,
+            0
+          ],
+          "fov": 40
+        },
+        {
+          "at": 52.5,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.05,
+            1.38,
+            3.5
+          ],
+          "look": [
+            -2.55,
+            1.3,
+            2.2
+          ],
+          "fov": 56,
+          "cut": true
+        },
+        {
+          "at": 58.1,
+          "anchor": "newsRoom",
+          "pos": [
+            -2.1,
+            1.36,
+            3.38
+          ],
+          "look": [
+            -2.57,
+            1.28,
+            2.2
+          ],
+          "fov": 55
+        }
+      ],
+      "tracks": [
+        {
+          "at": 0,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "news": "captain"
+          }
+        },
+        {
+          "at": 0,
+          "do": "sfx",
+          "sfx": "tvOn"
+        },
+        {
+          "at": 0.7,
+          "do": "line",
+          "line": "porch1.junie.1",
+          "radio": false
+        },
+        {
+          "at": 4.4,
+          "do": "osd",
+          "look": "puppet",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": ""
+            }
+          }
+        },
+        {
+          "at": 4.4,
+          "do": "sfx",
+          "sfx": "porchlight1",
+          "offset": 0
+        },
+        {
+          "at": 4.4,
+          "do": "glitch",
+          "amount": 0.35,
+          "seconds": 0.3
+        },
+        {
+          "at": 8.6,
+          "do": "line",
+          "line": "porch1.1",
+          "radio": false
+        },
+        {
+          "at": 13.95,
+          "do": "line",
+          "line": "porch1.2",
+          "radio": false
+        },
+        {
+          "at": 13.95,
+          "do": "glitch",
+          "amount": 0.12,
+          "seconds": 0.12
+        },
+        {
+          "at": 16.25,
+          "do": "line",
+          "line": "porch1.3",
+          "radio": false
+        },
+        {
+          "at": 19.35,
+          "do": "line",
+          "line": "porch1.4",
+          "radio": false
+        },
+        {
+          "at": 19.35,
+          "do": "glitch",
+          "amount": 0.12,
+          "seconds": 0.12
+        },
+        {
+          "at": 22.7,
+          "do": "line",
+          "line": "porch1.5",
+          "radio": false
+        },
+        {
+          "at": 26.15,
+          "do": "line",
+          "line": "porch1.6",
+          "radio": false
+        },
+        {
+          "at": 28.8,
+          "do": "line",
+          "line": "porch1.7",
+          "radio": false
+        },
+        {
+          "at": 28.8,
+          "do": "glitch",
+          "amount": 0.12,
+          "seconds": 0.12
+        },
+        {
+          "at": 32.35,
+          "do": "line",
+          "line": "porch1.8",
+          "radio": false
+        },
+        {
+          "at": 35.2,
+          "do": "line",
+          "line": "porch1.9",
+          "radio": false
+        },
+        {
+          "at": 35.2,
+          "do": "glitch",
+          "amount": 0.12,
+          "seconds": 0.12
+        },
+        {
+          "at": 38.65,
+          "do": "glitch",
+          "amount": 0.1,
+          "seconds": 0.1
+        },
+        {
+          "at": 40.2,
+          "do": "line",
+          "line": "porch1.10",
+          "radio": false
+        },
+        {
+          "at": 43.25,
+          "do": "line",
+          "line": "porch1.11",
+          "radio": false
+        },
+        {
+          "at": 43.25,
+          "do": "osd",
+          "look": null,
+          "hour": null,
+          "osd": null
+        },
+        {
+          "at": 44.15,
+          "do": "gaze",
+          "actor": "ellen",
+          "toward": "junie",
+          "y": 1.1
+        },
+        {
+          "at": 45.1,
+          "do": "osd",
+          "look": "puppet",
+          "hour": 12,
+          "osd": {
+            "tv": {
+              "film": ""
+            }
+          }
+        },
+        {
+          "at": 47.65,
+          "do": "line",
+          "line": "porch1.12",
+          "radio": false
+        },
+        {
+          "at": 47.65,
+          "do": "glitch",
+          "amount": 0.4,
+          "seconds": 0.25
+        },
+        {
+          "at": 49.0,
+          "do": "glitch",
+          "amount": 0.6,
+          "seconds": 0.22
+        },
+        {
+          "at": 49.7,
+          "do": "line",
+          "line": "porch1.13",
+          "radio": false
+        },
+        {
+          "at": 52.5,
+          "do": "osd",
+          "look": null,
+          "hour": null,
+          "osd": null
+        },
+        {
+          "at": 52.5,
+          "do": "emit",
+          "event": "station:crawl",
+          "payload": {
+            "on": false
+          }
+        },
+        {
+          "at": 52.7,
+          "do": "gaze",
+          "actor": "ellen"
+        },
+        {
+          "at": 54.7,
+          "do": "line",
+          "line": "porch1.junie.2",
+          "radio": false
+        },
+        {
+          "at": 55.7,
+          "do": "gaze",
+          "actor": "ellen",
+          "toward": "junie",
+          "y": 1.1
+        },
+        {
+          "at": 57.5,
+          "do": "fade",
+          "to": 1,
+          "seconds": 0.8
+        }
+      ],
+      "duration": 58.4
+    },
+    {
       "id": "news.report2",
       "name": "Day 3, home from the tunnel: Tri-State 6's morning report, repeated on the comms room's monitors",
       "style": "news",

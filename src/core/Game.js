@@ -1148,7 +1148,7 @@ export class Game {
     this.siegeDead = new SiegeDead(this.cfg, this.bus);
     this.siegeDead.init({ scene: this.scene, enemies: this.combat.enemies, player: this.player, combat: this.combat, station: this.station, sniper: this.sniper, colliders: this.colliders, ground: this.world.ground, sfx: this.combat.sfx, rng: this.rng.fork('siegeDead') });
     this.nightTwo = new NightTwo(this.cfg, this.bus);
-    this.nightTwo.init({ director: this.director, lore: this.lore, station: this.station, enemies: this.combat.enemies, world: this.world, player: this.player, clock: this.clock, combat: this.combat, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, screamers: this.screamers, sniper: this.sniper, trailCams: this.trailCams, nightWatch: this.nightWatch, demo: this.demo, sfx: this.combat.sfx, notify, skipToPhase: (name) => this.skipToPhase(name) });
+    this.nightTwo.init({ director: this.director, lore: this.lore, station: this.station, enemies: this.combat.enemies, world: this.world, player: this.player, clock: this.clock, combat: this.combat, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, screamers: this.screamers, sniper: this.sniper, trailCams: this.trailCams, nightWatch: this.nightWatch, demo: this.demo, sfx: this.combat.sfx, notify, skipToPhase: (name) => this.skipToPhase(name), showOn: () => Boolean(this.news?.showOn()) });
     // Part Two's end: the mega night (encounters/MegaNight.js).
     this.megaNight = new MegaNight(this.cfg, this.bus);
     this.megaNight.init({ sky: this.sky, cutscenes: this.cutscenes, screamers: this.screamers, siegeDead: this.siegeDead, siegePile: this.siegePile, player: this.player, station: this.station, enemies: this.combat.enemies, world: this.world, combat: this.combat, clock: this.clock, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify, skipToNight: () => { this.skipToPhase('night'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); }, skipToDawn: () => { this.skipToPhase('dawn'); this.nightWatch.forecastDue = false; this.nightWatch.closeForecast?.(); } });
@@ -2642,6 +2642,7 @@ export class Game {
       quietStyles: this.cfg.ambience.quietStyles,
       listener: this.combat.sfx.listener,
       hushed: Boolean(this.director.sigils?.nearest(this.player.position.x, this.player.position.z, this.cfg.ambience.sigilHush.range)),
+      stopped: Boolean(this.nightTwo?.quiet),
       // Dec 22: the night music steps aside for the radio, and doesn't start up again under END OF PART ONE.
       radio: this.radio.level > 0.02 || this.runEnd.isOpen,
     }));

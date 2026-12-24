@@ -123,6 +123,10 @@ export class AlertCrawl {
     const H = CRAWL_H;
     g.textBaseline = 'middle';
     g.textAlign = 'center';
+    if (shot === 'captain') {
+      this.drawCaptain();
+      return;
+    }
     if (shot === 'standby' || shot === 'hat') {
       this.drawOffAir(shot);
       return;
@@ -218,6 +222,52 @@ export class AlertCrawl {
 
   // Dec 21 (the aliens' Western, Part One's end): Tri-State 6 off the air (bars, PLEASE STAND BY); then, in the
   // snow, a shape: a big smooth head with two black eyes, and a cowboy hat on it.
+  // Dec 24: Captain Porchlight's show, the size of a stamp: the house front, him behind his rail, his sign.
+  drawCaptain() {
+    const g = this.ctx;
+    const W = CRAWL_W;
+    const H = CRAWL_H;
+    const t = this.time;
+    const box = (c, x, y, w, h) => {
+      g.fillStyle = c;
+      g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+    const disc = (c, x, y, r, ry = r) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.ellipse(x, y, r, ry, 0, 0, Math.PI * 2);
+      g.fill();
+    };
+    box('#c8b688', 0, 0, W, H);
+    for (let y = 6; y < 74; y += 8) box('#a8966c', 0, y, W, 1);
+    box('#2c7a78', 14, 18, 34, 60);
+    box('#a83a30', 18, 22, 26, 56);
+    box('#2c7a78', 104, 22, 44, 34);
+    box('#7a3e32', 108, 26, 36, 26);
+    const x = W / 2 + Math.sin(t * 2.3) * 3;
+    const y = 42 + Math.sin(t * 3.7) * 1.5;
+    box('#24408c', x - 16, y + 14, 32, 34);
+    box('#e0a830', x - 1, y + 18, 2, 24);
+    disc('#eab02c', x, y, 15, 16);
+    box('#24408c', x - 18, y - 20, 36, 9);
+    box('#e0a830', x - 14, y - 12, 28, 3);
+    disc(Math.sin(t * 9) > 0 ? '#fff6c8' : '#8a8060', x, y - 18, 3);
+    disc('#f4f0e4', x - 6, y - 3, 4);
+    disc('#f4f0e4', x + 6, y - 3, 4);
+    disc('#0c0c10', x - 6, y - 3, 2);
+    disc('#0c0c10', x + 6, y - 3, 2);
+    disc('#e8e4da', x, y + 8, 14, 5);
+    disc('#e06a28', x, y + 3, 3.5);
+    box('#2c7a78', 0, 76, W, 7);
+    box('#d8cca8', 0, 83, W, H - 83);
+    box('#23468c', 22, 90, W - 44, 28);
+    g.font = 'bold 11px monospace';
+    g.fillStyle = '#f0c848';
+    g.fillText('CAPTAIN', W / 2, 98);
+    g.fillStyle = '#f4e8c8';
+    g.fillText('PORCHLIGHT', W / 2, 110);
+  }
+
   drawOffAir(shot) {
     const g = this.ctx;
     const W = CRAWL_W;

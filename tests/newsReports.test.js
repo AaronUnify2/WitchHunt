@@ -287,7 +287,8 @@ describe('NewsReports (the game side)', () => {
     n.addDebugItems({ category: () => ({ addItem: (label, run) => items.push({ label, run }) }) });
     expect(items.length).toBe(REPORTS.length + 1); // and the aliens' Western (westernFinale.test.js)
     expect(items[0].label()).toMatch(/News: watch news1 now/);
-    expect(items[1].label()).toMatch(/News: watch news2 now/);
+    expect(items[1].label()).toMatch(/Captain Porchlight: watch porchlight1 now/); // (Dec 24)
+    expect(items[2].label()).toMatch(/News: watch news2 now/);
     items[0].run();
     expect(played).toEqual(['news.report1']);
     const s = viewSpot(config.news);

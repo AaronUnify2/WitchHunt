@@ -117,6 +117,7 @@ export class Subtitles {
     const s = this.story.speakers[e.speaker] ?? { name: e.speaker, color: '#ffffff' };
     this.nameEl.textContent = (e.name ?? s.name).toUpperCase();
     this.nameEl.style.color = s.color;
+    this.nameEl.style.display = s.unnamed ? 'none' : ''; // Dec 24: a voice that says who it is itself
     this.tagEl.textContent = e.radio ? 'RADIO' : '';
     this.textEl.textContent = '';
     const words = e.text.split(/\s+/).filter(Boolean).length;
@@ -148,7 +149,7 @@ export class Subtitles {
     e.blipCount++;
     if (e.blipCount % this.story.blipEvery !== 1 % this.story.blipEvery) return;
     const s = this.story.speakers[e.speaker];
-    if (!s || !this.sfx || s.silent) return; // Session 15b: a note is read, not heard
+    if (!s || !this.sfx || s.silent || e.silent) return; // Session 15b: a note is read, not heard
     const jitter = 1 + (Math.random() * 2 - 1) * this.story.blipJitter; // cosmetic: not gameplay
     // Session 26: the Caller's blips sit a little flat and quiet, as if the voice were remembered rather than heard.
     this.sfx.blip(s.blipFreq * jitter * (e.caller ? 0.9 : 1), this.story.blipSeconds, this.story.blipGain * (e.radio ? 0.7 : 1) * (e.caller ? 0.7 : 1));

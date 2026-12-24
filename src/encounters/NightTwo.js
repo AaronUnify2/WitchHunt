@@ -121,6 +121,10 @@ export class NightTwo {
     this.act = 0;
     this.actT = 0;
     this.prepT = 0;
+    this.showT = 0; // seconds the prep's waited for Captain Porchlight (nc.showWaits at most)
+    this.hushFor = null; // the wave the crickets have stopped for,
+    this.hushT = 0; // how long ago,
+    this.quietLeft = 0; // and how long they stay stopped
     this.held = 0;
     this.first = [];
     this.mutants = [];
@@ -250,10 +254,12 @@ export class NightTwo {
   // hands (handOver, from the tower's top: Station.towerOffer). Left too long (prepMax, or prepLate if it's
   // night already), Wyatt comes for it himself and the night begins anyway.
   updatePrep(dt) {
+    const n = this.nc;
+    // Dec 24: Junie's called him in to Captain Porchlight (story/NewsReports.js): the dusk waits for it, up to a point.
+    if (this.showOn?.() && (this.showT += dt) < n.showWaits) this.prepT -= dt;
     this.prepT += dt;
     this.holdPhase('dusk', 2);
     if (this.cutscenes?.active || this.fading) return;
-    const n = this.nc;
     if (!this.said.has('ask') && this.prepT > n.askAfter && !this.subtitles?.busy) {
       this.said.add('ask');
       this.dialogue?.play('night2.prep.ask');
@@ -299,21 +305,40 @@ export class NightTwo {
     this.bus.emit('night2:started');
   }
 
+  // Dec 24 (Aaron's song: "When the dogs go quiet..."): a wave that's due comes n.hush.before seconds later, and till then,
+  // and a little after, nothing sings (audio/Ambience.js). wave: which one. True when it's time.
+  soon(wave, due, dt) {
+    if (!due) return false;
+    if (this.hushFor !== wave) {
+      this.hushFor = wave;
+      this.hushT = 0;
+    }
+    this.hushT += dt;
+    this.quietLeft = this.nc.hush.after;
+    return this.hushT >= this.nc.hush.before;
+  }
+
+  get quiet() {
+    return this.state === 'night' && this.quietLeft > 0;
+  }
+
   updateNight(dt) {
     const n = this.nc;
+    const before = n.hush.before;
+    this.quietLeft = Math.max(0, this.quietLeft - dt);
     this.t += dt;
     this.actT += dt;
     this.holdPhase('night', n.holdBeforeDawn);
     this.pinScreamer();
     const up = (list) => list.filter(stillUp).length;
-    if (this.act === 0 && this.t >= n.horde.first) {
+    if (this.act === 0 && this.soon('horde', this.t >= n.horde.first - before, dt)) {
       this.act = 1;
       this.actT = 0;
       this.first.push(...this.sendGroup(this.pathAngle(), n.horde.out, n.horde.count));
       this.dialogue?.play('night2.horde.wyatt');
       this.bus.emit('night2:act', { index: 1 });
     }
-    if (this.act === 1 && !this.said.has('second') && secondDue(up(this.first), this.actT, n)) {
+    if (this.act === 1 && !this.said.has('second') && this.soon('second', secondDue(up(this.first), this.actT + before, n), dt)) {
       this.said.add('second');
       this.first.push(...this.sendGroup(0, n.horde.out, n.horde.second));
       this.secondT = 0;
@@ -330,9 +355,9 @@ export class NightTwo {
     }
     if (this.act === 2) {
       const m = n.mutants;
-      const due = this.mutantIndex === 0 || this.sinceMutant >= m.gap || (up(this.mutants) === 0 && this.sinceMutant >= m.atOnce);
+      const due = this.mutantIndex === 0 || this.sinceMutant >= m.gap - before || (up(this.mutants) === 0 && this.sinceMutant >= m.atOnce - before);
       this.sinceMutant += dt;
-      if (this.mutantIndex < m.sides.length && due) {
+      if (this.mutantIndex < m.sides.length && this.soon(`mutant${this.mutantIndex}`, due, dt)) {
         this.sinceMutant = 0;
         const side = m.sides[this.mutantIndex];
         const a = (side * Math.PI) / 180;
@@ -353,7 +378,7 @@ export class NightTwo {
       }
       if (this.mutantIndex >= m.sides.length) {
         this.lastMutantT += dt;
-        if (act3Due(up(this.mutants), this.lastMutantT, n) && !this.cutscenes?.active) this.callScreamer();
+        if (!this.cutscenes?.active && this.soon('screamer', act3Due(up(this.mutants), this.lastMutantT + before, n), dt)) this.callScreamer();
       }
     }
     const L = this.station.layout;
