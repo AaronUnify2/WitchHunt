@@ -2,11 +2,15 @@
 // welcome their own, in a late-90s corporate video, before a new run's cold open. Everybody smiles at the lens a second
 // too long. Nobody on it knows there's anything wrong; Ellen's the one who isn't smiling.
 //
+// Dec 25 (Aaron's notes, docs/TRAINING_FILM_NOTES.md): they found it could hear them, so they set up a call centre; the review
+// team's as frightened as Ellen is; and behind the glass the Men in Black are getting on with it: what goes through a small ring
+// on a table is an apple, out of her basket.
+//
 //  - Its sets and props are made ahead of time (tools/rooms/training.py, public/rooms/training.*), its people too
 //    (tools/people/staff.py; Ellen's her own). This stands them in it and works them.
 //  - Everything's worked out from the film's own time and the cues (the actor's `cues`: when each line begins), so it's
 //    retimed by changing them, and can be run to any moment.
-//  - Two parts, an actor each (kind 'training'): `inside`, the hall and the review on a stage of their own, lit by their
+//  - Three parts, an actor each (kind 'training'): `calls`, the call centre and the break room (render/trainingCalls.js); `inside`, the hall and the review on a stage of their own, lit by their
 //    own paint; and `outside`, in the real clearing at Ground Zero by day: the man at the wall, the array, the ribbon.
 //
 // Its frame, both parts: x right, y up from the floor, z toward the camera.
@@ -16,12 +20,16 @@ import { buildRoom } from './rooms.js';
 import { buildPerson } from './people.js';
 import { FilmActor } from './filmActor.js';
 import { filmGroup } from './filmFiles.js';
+import { filmPaint, mouthAt, blinkAt } from './filmPaint.js';
+import { assembleCalls, INDOORS } from './trainingCalls.js';
 import { config } from '../config.js';
 
 const ID = 'training';
 export const STAFF = ['staff1', 'staff2', 'staff3'];
-export const FILES = { rooms: [ID], people: STAFF }; // (Ellen's always here)
-export const SHOTS = ['air', 'agent', 'wall', 'array', 'hall', 'ellen', 'review', 'basket', 'phone', 'ribbon', 'cut'];
+export const TEAM = ['ellen', 'rev1', 'rev2']; // the reviewers
+export const CROWD = ['caller1', 'caller2', 'caller3', 'caller4', 'guard']; // in the call centre
+export const FILES = { rooms: [ID, 'calls'], people: [...STAFF, 'rev1', 'rev2', ...CROWD] }; // (Ellen and the agents are always here)
+export const SHOTS = ['air', 'agent', 'wall', 'array', 'hall', 'ellen', 'heard', 'calls', 'voice', 'rest', 'review', 'basket', 'model', 'ribbon', 'cut'];
 
 const tall = (id) => (config.people[id] ?? config.family.people[id]).height;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -35,7 +43,8 @@ const ease = (t, a, b) => {
 export function shotStarts(c) {
   return {
     air: 0, agent: c.why - 0.15, wall: c.thin - 0.15, array: c.array - 0.2, hall: c.singing - 0.6, ellen: c.singing + 0.55,
-    review: c.review - 0.2, basket: c.thank - 0.1, phone: c.voice - 0.6, ribbon: c.tomorrow - 0.2, cut: c.snip - 1.55,
+    heard: c.heard - 0.2, calls: c.calls - 0.2, voice: c.voice - 0.35, rest: c.rest - 0.1,
+    review: c.review - 0.2, basket: c.thank - 0.1, model: c.only - 0.15, ribbon: c.tomorrow - 0.2, cut: c.snip - 1.55,
   };
 }
 export function shotAt(t, cues) {
@@ -51,22 +60,10 @@ export function dentAt(t, cues) {
   return { press: ease(t, on, on + 0.35), since: Math.max(0, t - on) };
 }
 
-// Indoors: a bright, flat, even light, a little from the front and above. (Its own: no lamp of the world's.)
-function insideMaterial(map, vertexColors) {
-  const m = new THREE.MeshBasicMaterial({ map, vertexColors, fog: false });
-  m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vFilmN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\nvFilmN = mat3( modelMatrix ) * objectNormal;\n#else\nvFilmN = mat3( modelMatrix ) * normal;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFilmN;').replace(
-      '#include <color_fragment>',
-      `#include <color_fragment>
-      vec3 fn = normalize( vFilmN );
-      diffuseColor.rgb *= vec3( 0.62, 0.63, 0.66 ) + vec3( 0.60, 0.57, 0.50 ) * max( 0.0, dot( fn, normalize( vec3( -0.45, 0.75, 0.70 ) ) ) ) + vec3( 0.10, 0.13, 0.16 ) * max( 0.0, dot( fn, normalize( vec3( 0.9, 0.2, 0.3 ) ) ) );`,
-    );
-  };
-  m.customProgramCacheKey = () => 'training-inside';
-  return m;
+// What comes in, on the scope on the desk, x metres along it (-1..1): next to nothing while he talks to it. Then it answers.
+export function answerAt(x, t, cues) {
+  const on = ease(t, cues.heard + 1.2, cues.heard + 1.4) * (0.35 + 0.65 * Math.abs(Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1)));
+  return 0.012 * Math.sin(x * 23 + t * 31) + on * 0.95 * Math.sin(x * 12 + t * 19) * Math.sin(x * 5.1 - t * 9) * (1 - x * x);
 }
 
 // The dent: rings pushed into nothing, seen by the light they turn: bright on one side of each, dark on the other.
@@ -146,7 +143,7 @@ function lawn() {
 // The array: where each dish stands from the clearing's middle. (All of them look at the ground.)
 export const DISHES = [[-4.6, -4.5], [4.4, -5.2], [-0.4, -10.5], [-9.6, -11.5], [8.8, -12.0], [3.4, -17.5], [-5.4, -18.0]];
 
-export const buildTrainingFilm = (spec) => filmGroup(FILES, (group) => assemble(group, spec));
+export const buildTrainingFilm = (spec) => filmGroup(FILES, (group) => (spec.part === 'calls' ? assembleCalls(group, spec, { shotAt, tall }) : assemble(group, spec)));
 
 function assemble(group, spec) {
   const cues = spec.cues;
@@ -156,10 +153,10 @@ function assemble(group, spec) {
   const trash = [];
   const own = (x) => (trash.push(x), x);
   // Only this part's of the set is kept; the rest was only read.
-  const mine = outside ? ['dish', 'blade1', 'blade2'] : ['room', 'glow', 'basket', 'notes', 'phone', 'pen', 'headset', 'reel'];
+  const mine = outside ? ['dish', 'blade1', 'blade2'] : ['room', 'glow', 'basket', 'notes', 'mic', 'apple', 'pen', 'headset', 'reel'];
   for (const [name, m] of Object.entries(meshes)) if (!mine.includes(name)) m.removeFromParent();
   group.add(set.group);
-  const paint = outside ? set.material : own(insideMaterial(set.material.map, true));
+  const paint = outside ? set.material : own(filmPaint({ map: set.material.map, vertexColors: true, ...INDOORS }));
   if (outside) paint.fog = true;
   for (const name of mine) {
     const m = meshes[name];
@@ -179,9 +176,9 @@ function assemble(group, spec) {
   };
 
   const cast = {};
-  for (const id of outside ? STAFF : [...STAFF, 'ellen']) {
+  for (const id of outside ? STAFF : [...STAFF, ...TEAM, 'agent1', 'agent2']) {
     const body = buildPerson(id, { height: tall(id) });
-    const m = own(outside ? new THREE.MeshLambertMaterial({ map: body.map }) : insideMaterial(body.map, false));
+    const m = own(outside ? new THREE.MeshLambertMaterial({ map: body.map }) : filmPaint({ map: body.map, person: body, ...INDOORS }));
     if (outside) {
       m.emissiveMap = body.map;
       m.emissive.setScalar(0.30);
@@ -210,16 +207,37 @@ function assemble(group, spec) {
   // ---- on the stage ---------------------------------------------------------------------------------
 
   function indoors() {
-    const { staff1, staff2, staff3, ellen } = cast;
+    const { staff1, staff2, staff3, ellen, rev1, rev2, agent1, agent2 } = cast;
     const info = set.header;
     const [ex, ez] = info.ellen;
     const [f0, f1] = info.front;
     const reels = more('reel', info.reels.length);
     reels.forEach((m, i) => m.position.set(...info.reels[i]));
     const sets = more('headset', 3);
-    const { phone, pen, basket, notes } = meshes;
-    phone.position.set(f0[0] + 0.40, 0.75, f0[1] + 0.12);
-    phone.rotation.y = -0.12;
+    const { mic, apple, pen, basket, notes } = meshes;
+    mic.position.set(f0[0] + 0.40, 0.75, f0[1] + 0.06);
+    // The line on his scope (tools/rooms/training.py scope(): its tube's middle, off its foot).
+    const trace = new THREE.Mesh(own(new THREE.BufferGeometry()), own(new THREE.MeshBasicMaterial({ color: 0x9affb0, fog: false, side: THREE.DoubleSide })));
+    const N = 72;
+    const line = new THREE.BufferAttribute(new Float32Array(N * 6), 3);
+    trace.geometry.setAttribute('position', line);
+    trace.geometry.setIndex(Array.from({ length: N - 1 }, (_, i) => [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2]).flat());
+    trace.frustumCulled = false;
+    const scope = new THREE.Group();
+    scope.position.set(f0[0] - 0.56, 0.75, f0[1] - 0.02);
+    scope.rotation.y = THREE.MathUtils.degToRad(16);
+    trace.position.set(-0.05, 0.1404, 0.180);
+    scope.add(trace);
+    group.add(scope);
+    const says = (who, t, spans, seed) => {
+      const { open, shut } = who.mesh.material.userData.face;
+      open.value = 0.85 * mouthAt(t, spans, seed);
+      shut.value = blinkAt(t, seed);
+    };
+    const X = info.table;
+    const O = info.office;
+    const RING = [X, 0.78 + 0.245, O]; // the small one's middle
+    const tip = new THREE.Vector3();
     // Where the head's middle between the ears is, over the head's joint.
     const ears = (who) => [0, 0.075 * (who === ellen ? 1 : 1.04), 0.0];
     const listening = (who, i, x, z, dy = 0) => {
@@ -238,81 +256,62 @@ function assemble(group, spec) {
 
     return (t) => {
       const shot = shotAt(t, cues);
-      group.visible = ['hall', 'ellen', 'review', 'basket', 'phone'].includes(shot);
+      group.visible = ['hall', 'ellen', 'heard', 'review', 'basket', 'model'].includes(shot);
       if (!group.visible) return;
-      const hall = shot !== 'review';
-      const after = shot === 'basket' || shot === 'phone'; // (she's not come back)
+      const after = shot === 'basket'; // (she's not come back)
       for (const p of Object.values(cast)) p.mesh.visible = false;
       for (const h of sets) h.visible = false;
       reels.forEach((m, i) => (m.rotation.z = -t * (0.9 + 0.17 * (i % 2)) - i));
       basket.visible = after;
       notes.visible = pen.visible = !after;
+      mic.visible = shot === 'heard';
+      scope.visible = !after;
+      apple.visible = shot === 'model';
       const breath = Math.sin(t * 1.5) * 0.006;
-      if (shot === 'review') {
-        // Four of them at the table. Three are delighted.
-        const [a, b, c, d] = info.seats.map((x) => x + info.table);
-        const nod = 0.07 * ease(t, cues.review + 1.3, cues.review + 1.6) * (1 - ease(t, cues.review + 1.7, cues.review + 2.1));
-        for (const [who, x, turn] of [[staff1, a, 0.10], [staff3, b, 0.03], [staff2, c, -0.03]]) {
-          who.sit(x, 0.5, -0.56, 0);
-          who.set('spine', 0.06 + breath);
-          who.set('head', (who === staff3 ? nod : 0) - 0.02, turn, who === staff2 ? 0.07 : 0);
-          folded(who, x, 0.0, 0.79);
-        }
-        // She looks along the table at them, then down at what she wrote.
-        ellen.sit(d, 0.5, -0.56, 0);
-        const down = ease(t, cues.review + 1.9, cues.review + 2.5);
-        ellen.set('spine', 0.05 + breath);
-        ellen.set('neck', 0.06 * down, lerp(-0.45, -0.05, down), 0);
-        ellen.set('head', lerp(0.02, 0.34, down), lerp(-0.5, 0, down), 0);
-        folded(ellen, d, -0.02, 0.86);
-        return;
+      // (Each point's pushed out square to the line, so it's as thick going up as along.)
+      const px = (i) => ((i / (N - 1)) * 2 - 1) * 0.060;
+      const py = (i) => answerAt((i / (N - 1)) * 2 - 1, t, cues) * 0.052;
+      for (let i = 0; i < N; i++) {
+        const [x, y] = [px(i), py(i)];
+        const [dx, dy] = [px(i + 1) - px(i - 1), py(i + 1) - py(i - 1)];
+        const k = 0.0024 / Math.hypot(dx, dy);
+        line.setXYZ(i * 2, x + dy * k, y - dx * k, 0);
+        line.setXYZ(i * 2 + 1, x - dy * k, y + dx * k, 0);
       }
-      if (shot === 'basket') return; // her desk, and nobody at it
+      line.needsUpdate = true;
+      if (shot === 'review') return review(t, breath);
+      if (shot === 'model') return model(t, breath);
+      if (after) return; // her desk, and nobody at it
       // At the front, listening, and pleased with it.
-      const ring = shot === 'phone';
-      if (!ring) {
-        listening(staff3, 0, f0[0], f0[1] - 0.60);
+      const talks = shot === 'heard';
+      listening(staff3, 0, f0[0], f0[1] - 0.60);
+      if (!talks) {
         staff3.set('head', -0.02, 0.10, -0.05);
         wear(sets[0], staff3, 'head', ...ears(staff3));
         staff3.reach('R', f0[0] - 0.22, 0.90, f0[1] + 0.02, [-1, -0.8, -0.3]);
         staff3.hand('R', [0.1, -0.3, 1], [0, -1, -0.2]);
         staff3.reach('L', f0[0] + 0.30, 0.79, f0[1] - 0.06, [1, -0.8, -0.3]);
         staff3.hand('L', [-0.5, -0.05, 1], [0, -1, 0]);
-        listening(staff2, 1, f1[0], f1[1] - 0.60);
-        staff2.set('head', 0, -0.10, 0.07);
-        wear(sets[1], staff2, 'head', ...ears(staff2));
-        folded(staff2, f1[0] - 0.05, f1[1] - 0.10, 0.79);
+        says(staff3, t, null, 3);
       } else {
-        // It's ringing. He'd like to answer. She'd rather he didn't.
-        const go = ease(t, cues.voice + 0.5, cues.voice + 1.5);
-        const stop = ease(t, cues.answer - 0.55, cues.answer + 0.05);
-        const press = ease(t, cues.answer + 0.1, cues.answer + 0.7);
-        const px = phone.position.x;
-        const pz = phone.position.z;
-        staff3.sit(f0[0], 0.5, f0[1] - 0.60, 0);
-        staff3.set('spine', 0.07 + breath);
-        const look = ease(t, cues.voice + 0.2, cues.voice + 0.6) * (1 - ease(t, cues.answer, cues.answer + 0.35));
-        staff3.set('neck', 0.05 * look, 0.22 * look, 0);
-        staff3.set('head', 0.20 * look - 0.02, 0.26 * look, 0);
-        const hx = lerp(f0[0] + 0.18, px - 0.06, go);
-        const hy = lerp(lerp(0.80, 0.95, Math.sin(go * Math.PI * 0.62)), 0.815, press);
-        const hz = lerp(f0[1] - 0.12, lerp(pz - 0.07, pz - 0.16, press), go);
-        staff3.reach('L', hx, hy, hz, [1, -0.5, -0.6]);
-        staff3.hand('L', [0.05, lerp(-0.15, 0, press), 1], [0, -1, 0]);
-        staff3.reach('R', f0[0] - 0.24, 0.80, f0[1] - 0.08, [-1, -0.6, -0.4]);
-        staff3.hand('R', [0.6, -0.05, 1], [0, -1, 0]);
-        const sx = f0[0] + 0.86;
-        staff2.sit(sx, 0.52, f0[1] - 0.56, -0.10);
-        staff2.set('spine', 0.06 + breath, 0, 0.05 * stop);
-        staff2.set('head', -0.01, 0.10, 0.09 * stop);
-        const rx = lerp(sx - 0.16, hx + 0.035, stop);
-        const ry = lerp(0.72, hy + 0.055, stop) + 0.10 * Math.sin(stop * Math.PI);
-        staff2.reach('R', rx, ry, lerp(f0[1] - 0.12, hz - 0.055, stop), [-0.3, -0.8, -0.6]);
-        staff2.hand('R', [-0.75, -0.2, 0.7], [0, -1, 0]);
-        staff2.reach('L', sx + 0.16, 0.74, f0[1] - 0.10, [1, -0.6, -0.4]);
-        staff2.hand('L', [-0.8, 0, 0.7], [0, -1, 0]);
+        // He leans in, and says something to it. Then it's the scope's turn. He looks at it as you'd look at a child who's done well.
+        const back = ease(t, cues.heard + 1.0, cues.heard + 1.5);
+        says(staff3, t, [[cues.heard - 0.15, cues.heard + 1.05]], 3);
+        staff3.set('spine', lerp(0.26, 0.12, back) + breath, 0, 0);
+        staff3.set('neck', lerp(-0.05, 0.02, back), -0.24 * back, 0);
+        staff3.set('head', lerp(-0.16 + 0.03 * Math.sin(t * 6), 0.06, back), lerp(0.16, -0.36, back), 0.06 * back);
+        wear(sets[0], staff3, 'head', ...ears(staff3));
+        staff3.reach('R', f0[0] - 0.26, 0.80, f0[1] - 0.12, [-1, -0.7, -0.4]);
+        staff3.hand('R', [0.35, -0.05, 1], [0, -1, 0]);
+        staff3.reach('L', f0[0] + 0.36, 0.80, f0[1] - 0.10, [1, -0.7, -0.4]);
+        staff3.hand('L', [0.05, -0.12, 1], [0, -1, 0]);
       }
-      if (ring) return;
+      listening(staff2, 1, f1[0], f1[1] - 0.60);
+      staff2.set('head', 0, -0.10, 0.07);
+      wear(sets[1], staff2, 'head', ...ears(staff2));
+      folded(staff2, f1[0] - 0.05, f1[1] - 0.10, 0.79);
+      says(staff2, t, null, 5);
+      says(ellen, t, null, 8);
       // At the back, writing. On "singing" her pen stops; and she listens.
       const stopped = ease(t, cues.singing + 0.95, cues.singing + 1.08);
       const up = ease(t, cues.singing + 1.6, cues.singing + 2.6);
@@ -336,6 +335,87 @@ function assemble(group, spec) {
       ellen.reach('L', lerp(ex + 0.24, ear.x, cup), lerp(0.79, ear.y, cup), lerp(ez - 0.13, ear.z, cup), [0.7, -1, 0.1]);
       ellen.hand('L', [lerp(-0.6, -0.16, cup), lerp(0, 1, cup), lerp(1, -0.12, cup)], [lerp(0, -1, cup), lerp(-1, -0.1, cup), 0]);
     };
+
+    // The review team. Nobody's letting anybody finish. Behind the glass, two men who've not asked them are shaking hands.
+    function review(t, breath) {
+      const c = cues.review;
+      const jab = Math.max(0, Math.sin((t - c) * 8.5)) * ease(t, c - 0.3, c) * (1 - ease(t, c + 1.7, c + 2.2));
+      // On his feet, leaning over the table at the other two.
+      rev2.stand(X - 0.92, 0, -0.47, 0.30);
+      const out = ease(t, c + 1.8, c + 2.3);
+      rev2.set('spine', 0.70 - 0.22 * out + breath + 0.03 * jab, 0.10, 0);
+      rev2.set('neck', -0.30, 0.10, 0);
+      rev2.set('head', -0.36 + 0.10 * out + 0.06 * jab, 0.30, 0.03 * Math.sin(t * 5));
+      rev2.reach('R', X - 1.14, 0.815, 0.0, [-1, -0.1, -0.3]);
+      rev2.hand('R', [0.15, -0.12, 1], [0, -1, 0]);
+      rev2.reach('L', X - 0.52 + 0.08 * out, 0.86 + 0.12 * jab + 0.32 * out, 0.10 - 0.12 * out, [0.9, -0.6, -0.3]);
+      rev2.hand('L', [0.5, lerp(-0.45, 0.35, out), 0.8], [lerp(-0.3, 0.2, out), lerp(-0.9, 0.9, out), 0]);
+      says(rev2, t, [[c - 0.3, c + 1.9], [c + 2.5, c + 4]], 1);
+      // Sat down, and at the end of it: her forehead in her hand; then both hands up.
+      const up = ease(t, c + 1.25, c + 1.65);
+      const wave = up * Math.sin(t * 7) * 0.03;
+      rev1.sit(X + 0.44, 0.5, -0.58, -0.12);
+      rev1.set('spine', lerp(0.24, 0.10, up) + breath);
+      rev1.set('neck', lerp(0.14, 0, up), -0.2 * up, 0);
+      rev1.set('head', lerp(0.30, -0.06, up) + 0.04 * up * Math.sin(t * 8), lerp(0, -0.42, up), 0);
+      rev1.reach('R', lerp(X + 0.42, X + 0.12, up), lerp(1.16, 1.12, up) + wave, lerp(-0.26, -0.16, up), [-0.9, -1, 0.2]);
+      rev1.hand('R', [lerp(0.15, -0.35, up), lerp(1, 0.5, up), lerp(-0.2, 0.6, up)], [lerp(0.1, 0.5, up), lerp(0.1, 0.8, up), lerp(-1, 0, up)]);
+      rev1.reach('L', lerp(X + 0.62, X + 0.74, up), lerp(0.80, 1.08, up) - wave, lerp(-0.12, -0.16, up), [0.9, -1, 0.1]);
+      rev1.hand('L', [lerp(-0.6, 0.35, up), lerp(0, 0.5, up), 0.6], [0, lerp(-1, 0.8, up), 0]);
+      says(rev1, t, [[c + 1.35, c + 4]], 2);
+      // Ellen, at the last of the pictures, her finger on what's standing in it.
+      const tap = Math.max(0, Math.sin((t - c) * 11)) * ease(t, c + 0.5, c + 0.7) * (1 - ease(t, c + 1.5, c + 1.8));
+      ellen.stand(X + 1.24, 0, -1.02, -0.22);
+      ellen.set('spine', 0.05 + breath, 0.05, 0);
+      ellen.set('neck', 0, -0.16, 0);
+      ellen.set('head', -0.02 + 0.03 * Math.sin(t * 6), -0.42, 0);
+      ellen.reach('L', X + 1.90, 1.20 + 0.02 * tap, -1.34 + 0.04 * tap, [0.6, -1, 0.3]);
+      ellen.hand('L', [0.82, -0.02, -0.5], [0.3, -0.9, 0.1]);
+      ellen.reach('R', X + 0.98, 1.06, -0.62, [-1, -0.8, 0]);
+      ellen.hand('R', [-0.4, 0.3, 0.8], [0.4, 0.9, 0]);
+      says(ellen, t, [[c + 0.35, c + 2.6]], 4);
+      // Through the glass.
+      const shake = 0.028 * Math.sin(t * 9);
+      for (const [who, s] of [[agent1, -1], [agent2, 1]]) {
+        who.stand(X + s * 0.47, 0, O + 0.72, (-s * Math.PI) / 2);
+        who.set('spine', 0.05);
+        who.reach('R', X + s * 0.055, 1.12 + shake, O + 0.72, [0, -1, -s * 0.5]);
+        who.hand('R', [-s, 0.05, 0], [0, 0, s]);
+        who.set('head', 0.03, 0, 0);
+      }
+    }
+
+    // The small ring, and an apple. It goes in at one side and comes out at the other, and there's a hand there to take it.
+    function model(t, breath) {
+      const c = cues.only;
+      const go = ease(t, c + 0.2, c + 1.45);
+      const took = ease(t, c + 1.55, c + 1.8);
+      const lift = ease(t, c + 1.8, c + 2.5);
+      const A = THREE.MathUtils.degToRad(info.turned);
+      const [ax, az] = [Math.cos(A), Math.sin(A)]; // the way through it: from his side at the back to the other's at the front
+      const along = (d, up, across = 0) => [RING[0] + ax * d - az * across, RING[1] + up, RING[2] + az * d + ax * across];
+      const d = lerp(-0.27, 0.10, go) + 0.08 * lift;
+      const up = -0.015 + 0.16 * lift;
+      apple.position.set(...along(d, up));
+      apple.rotation.set(0, 0.6, -0.25 * lift);
+      const [x1, , z1] = along(-0.59, 0);
+      staff1.stand(x1, 0, z1 - 0.06, Math.PI / 2 - A);
+      staff1.set('spine', 0.24 + 0.24 * go * (1 - lift) + breath);
+      staff1.set('neck', 0.10 * (1 - lift));
+      staff1.set('head', 0.08 * (1 - lift), -0.05 - 0.75 * ease(t, c + 2.0, c + 2.6), 0);
+      const mine = lerp(d, 0.10, took) - 0.10 - 0.20 * lift;
+      staff1.reach('R', ...along(mine, -0.015 - 0.058 - 0.03 * lift), [-0.4 * ax, -1, 0.5]);
+      staff1.hand('R', [ax, 0.02, az], [0, 1, 0]);
+      const [x2, , z2] = along(0.72, 0);
+      agent2.stand(x2, 0, z2 - 0.06, -Math.PI / 2 - A);
+      agent2.set('spine', 0.22 - 0.08 * lift + breath);
+      agent2.set('neck', 0.08);
+      agent2.set('head', 0.16 - 0.08 * lift, 0.04, 0);
+      const near = ease(t, c + 0.9, c + 1.6);
+      const theirs = lerp(0.40, d + 0.105, near);
+      agent2.reach('R', ...along(theirs, lerp(0.02, up + 0.052, near)), [0.4, -1, -0.5]);
+      agent2.hand('R', [-ax, -0.12, -az], [0, -1, 0]);
+    }
   }
 
   // ---- in the clearing ------------------------------------------------------------------------------

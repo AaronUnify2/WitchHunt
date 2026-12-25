@@ -9,6 +9,7 @@ import { addPerson, buildPerson, readPerson } from '../src/render/people.js';
 import * as training from '../src/render/trainingFilm.js';
 import * as bigfoot from '../src/render/bigfootFilm.js';
 import * as unlit from '../src/render/unlitFilm.js';
+import { HERS, LAMP, seatOf } from '../src/render/trainingCalls.js';
 import { mouthAt, blinkAt } from '../src/render/filmPaint.js';
 import { filmCard } from '../src/ui/filmCards.js';
 import { validateCutscenes, cutsceneLength } from '../src/story/cutsceneTimeline.js';
@@ -31,8 +32,8 @@ const text = (cs, who) => said(cs).map((e) => lines[e.line]).filter((l) => !who 
 
 beforeAll(() => {
   globalThis.document ??= { createElement: () => ({ getContext: () => null }) };
-  for (const id of ['training', 'bigfoot', 'farmhouse', 'unlit']) addRoom(id, readRoom(read(`public/rooms/${id}.bin`)), new THREE.Texture());
-  for (const id of ['ellen', 'staff1', 'staff2', 'staff3', 'earl', 'mystery', 'lamplit']) addPerson(id, readPerson(read(`public/people/${id}.bin`)), new THREE.Texture());
+  for (const id of ['training', 'calls', 'bigfoot', 'farmhouse', 'unlit']) addRoom(id, readRoom(read(`public/rooms/${id}.bin`)), new THREE.Texture());
+  for (const id of ['ellen', 'agent1', 'agent2', 'agent3', ...training.FILES.people, 'earl', 'mystery', 'lamplit']) addPerson(id, readPerson(read(`public/people/${id}.bin`)), new THREE.Texture());
 });
 
 describe.each(FILMS)('$id', ({ id, kind, files, build }) => {
@@ -45,7 +46,8 @@ describe.each(FILMS)('$id', ({ id, kind, files, build }) => {
     let bytes = 0;
     for (const r of files.rooms) bytes += statSync(`public/rooms/${r}.bin`).size + statSync(`public/rooms/${r}.webp`).size;
     for (const p of files.people) bytes += statSync(`public/people/${p}.bin`).size + statSync(`public/people/${p}.webp`).size;
-    expect(bytes).toBeLessThan(4.5e6);
+    // (The training film's the biggest, Dec 25: two sets and ten people, 4.9 MB; the start screen's up while they come.)
+    expect(bytes).toBeLessThan(5e6);
   });
 
   it('says every line in turn, each read and gone before the next', () => {
@@ -102,6 +104,67 @@ describe('the training film, out in the clearing', () => {
       g.traverse((o) => o.isMesh && Math.abs(o.position.x - x) + Math.abs(o.position.z - z) < 1e-6 && (foot = o));
       expect(foot.position.y).toBeCloseTo(high(x, z), 4);
     }
+  });
+});
+
+describe('the training film, indoors', () => {
+  const cs = scene('opening.training');
+  const { cues, start } = cs.actors.find((a) => a.part === 'calls');
+  const make = (part) => training.buildTrainingFilm(cs.actors.find((a) => a.part === part));
+
+  it('cuts its camera where the film cuts', () => {
+    const cuts = cs.camera.filter((k) => k.cut).map((k) => k.at);
+    const starts = Object.values(training.shotStarts(cues));
+    expect(starts.length).toBe(training.SHOTS.length);
+    for (const at of starts.slice(1)) expect(cuts.some((c) => Math.abs(c - at - start) < 0.06), `a cut at ${at + start}`).toBe(true);
+  });
+
+  it("says the script in docs/TRAINING_FILM_NOTES.md, whole, the reviewers' two lines as Ellen throws them back", () => {
+    expect(text(cs)).toBe('Welcome to the programme. Why this forest? Because here, the wall is thin. We built the listening array. And we heard singing. Then we found they could hear us. So now, we take their calls. If a caller has the voice of a loved one, and knows your name, take a break. Our reviewers have advised us to stop listening. We thank them for their input. So far, only sound comes through. Tomorrow, we open the door all the way.');
+  });
+
+  it('shows the call centre and the break room only in their own shots', () => {
+    const g = make('calls');
+    const starts = training.shotStarts(cues);
+    for (const shot of training.SHOTS) {
+      g.userData.film(starts[shot] + 0.05);
+      expect(training.shotAt(starts[shot] + 0.05, cues), shot).toBe(shot);
+      expect(g.children[0].visible, shot).toBe(['calls', 'voice', 'rest'].includes(shot)); // (the stage in it; the actor's never hidden)
+    }
+  });
+
+  it("turns her lamp red when it says her name, not before; and nobody's sat at hers in the crowd", () => {
+    const g = make('calls');
+    let lamps = null;
+    g.traverse((o) => o.isInstancedMesh && o.geometry.type === 'SphereGeometry' && (lamps = o));
+    const c = new THREE.Color();
+    const at = (t) => (g.userData.film(t), lamps.getColorAt(HERS, c), c.getHex());
+    expect(at(cues.name - 0.1)).toBe(LAMP.green);
+    expect(at(cues.name + 0.1)).toBe(LAMP.red);
+    expect(seatOf(HERS)).toBe(null);
+  });
+
+  it("has nothing on the scope to speak of till he's stopped talking to it; then it answers", () => {
+    const loud = (t) => Math.max(...Array.from({ length: 60 }, (_, i) => Math.abs(training.answerAt(i / 30 - 1, t, cues))));
+    const most = (a, b) => Math.max(...Array.from({ length: 30 }, (_, i) => loud(a + ((b - a) * i) / 30)));
+    expect(most(cues.heard, cues.heard + 1.1)).toBeLessThan(0.02);
+    expect(most(cues.heard + 1.5, cues.calls - 0.3)).toBeGreaterThan(0.4);
+  });
+
+  it('passes the apple through the ring from one side to the other', () => {
+    const g = make('inside');
+    const apple = () => {
+      let a = null;
+      g.traverse((o) => o.isMesh && o.name === 'apple' && (a = o));
+      return a;
+    };
+    g.userData.film(cues.only);
+    expect(apple()?.visible).toBe(true);
+    const x0 = apple().position.x;
+    g.userData.film(cues.only + 2.6);
+    expect(apple().position.x - x0).toBeGreaterThan(0.25);
+    g.userData.film(cues.review + 1);
+    expect(apple().visible).toBe(false);
   });
 });
 

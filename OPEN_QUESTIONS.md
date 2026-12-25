@@ -202,6 +202,17 @@
 | 1153 | **By day the floodlights don't draw the moths.** | They'd hardly show. If it plays better, it's one number. | `Outpost.litLamps` |
 | 1154 | **He can shoot all 24 instead.** Slower than they hatch by the end, but there are only 24. | Never stuck without a charge. | `config.outpost.brood.health` |
 
+## The training film's new shots (Dec 25)
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1155 | **A lamp on each desk: green on a call, red when it knows your name.** Never explained. | The rule's shown before it's said. | `trainingCalls.js` `reds` |
+| 1156 | **The break room is full,** and they've still got their headsets on. | "Take a break" is the joke nobody in it is making. | `trainingCalls.js` `resting` |
+| 1157 | **The phone shot's gone.** | Its line's gone, and the rule has two shots of its own. | `trainingFilm.js` `SHOTS` |
+| 1158 | **The Men in Black get a shot of their own too:** an apple, handed through a small ring. | His fifth point, physical things, in one picture. It looks like one out of her basket. | `trainingFilm.js` `model` |
+| 1159 | **A woman in her fifties and a man in tweed on the review team** beside Ellen (three, not four). | Three can all be read at once in four seconds. | `tools/people/staff.py` `team` |
+| 1160 | **It's 4.9 MB of files,** the most of any film (the limit in the test went from 4.5 to 5). | Two sets and ten people; it comes while the start screen's up, and is let go after. | `tests/films.test.js` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.

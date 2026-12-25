@@ -1485,3 +1485,13 @@ In by the tear in the fence, crouched, torch off. (Debug menu, Outpost: "telepor
 - [ ] **The scream from the south.** Did you hear it?
 - [ ] **The loud way:** go in shooting. Still a good fight?
 - [ ] **How it runs** on the tablet with eight moths up, and when it all burns.
+
+## Round 153: the training film's new shots (Dec 25)
+
+Debug menu, Cutscenes: "Opening: the programme's training film". Subtitles only, and the timings are guesses till the new take's in.
+- [ ] **At a glance:** do you see what's wrong in the call centre before you've been told anything?
+- [ ] **The rule:** her smile, the red lamp, the hand on her shoulder, then the full break room. Does "take a break" land?
+- [ ] **The review team:** worried enough? Did you see the two men behind the glass?
+- [ ] **The apple through the ring:** clear that next time it's something physical?
+- [ ] **Length:** about 43 seconds. Any shot too long, or gone too soon?
+- [ ] **How it runs** on the tablet, in the wide shot of the call centre most of all.

@@ -2,7 +2,23 @@
 
 **Read this first (Aaron):** some of this the cutscene already does quite well, so this isn't a complete rewrite or edit. They're notes on the script. If it hits all these points, we're well positioned going into the next parts of the story.
 
-Nothing's been changed yet. The film as it stands: docs/MEDIA_PLAN.md, section 1.
+**The shots are built (Dec 25), on subtitles and guessed timings,** while he records. Watch it from the debug menu: Cutscenes, "Opening: the programme's training film". It isn't in a New Run yet.
+
+## The shots, as built (42.6 s till his take gives the real times)
+
+| Words | Picture |
+|---|---|
+| Welcome to the programme ... And we heard singing. | As before: the forest from the air, the hand on nothing, the dishes, the office, Ellen's pen stopping |
+| Then we found they could hear us. | A scientist leans in to a microphone and talks. The line on his screen lies flat. He stops, and it answers. Ellen watches from the back |
+| So now, we take their calls. | The call centre: forty desks climbing a steel hall, soldiers on the steps, a great screen with one voice on it. A lamp on each desk, green on a call. Two go red. One man has his head in his hands, one has stood up and is staring, two chairs are empty |
+| If a caller has the voice of a loved one, and knows your name, | One of them, chatting away. She stops, still smiling. Her hand goes to her ear, her lamp goes red, and an agent's hand comes down on her shoulder |
+| take a break. | The break room. It's full. Everybody has a coffee and still has a headset on, and the telephone on the wall is lit |
+| Our reviewers have advised us to stop listening. | The team, all shouting at once, Ellen's finger on the shape standing in the last chart. Behind the glass, two Men in Black shake hands |
+| We thank them for their input. | Her empty desk and the fruit basket, as before |
+| So far, only sound comes through. | The two men and a small ring on a table. One passes an apple through it to the other |
+| Tomorrow, we open the door all the way. | The ribbon and the scissors, as before, and straight into the portal |
+
+The phone shot (a hand held down) is gone: the rule has its own two shots now.
 
 ## The points to hit
 
@@ -21,7 +37,7 @@ Nothing's been changed yet. The film as it stands: docs/MEDIA_PLAN.md, section 1
 - **The feeling:** looking into a workplace and seeing what's wrong at a glance, while the people in it are in so deep they can't see it themselves.
 - **It stays short.**
 
-## What the film already does, and what these add
+## What the film did before, and what these add
 
 | Point | In it now | Still to come |
 |---|---|---|
@@ -60,6 +76,6 @@ So far, only sound comes through. Tomorrow, we open the door all the way.
 - **Length:** 80 words against 55 before, so about 45 seconds at the old pace, up from about 30.
 - **The file:** `public/audio/sfx/training.mp3`, then the time each line begins.
 
-## The Men in Black (Claude's pick unless he says otherwise)
+## The Men in Black (Claude's pick unless he says otherwise; built)
 
-In the same shot as the review team: the team arguing in front of their charts, and through the glass behind them, two men in black suits calmly shaking hands over a drawing of the ring. (The other way: a shot of their own.)
+They have a shot of their own as well, with the ring and the apple. First, in the same shot as the review team: the team arguing in front of their charts, and through the glass behind them, two men in black suits calmly shaking hands over a drawing of the ring.

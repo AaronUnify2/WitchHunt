@@ -2,7 +2,11 @@
 long. staff1: one of the Men in Black (agent1), pleased; staff2: a woman in a grey suit; staff3: an older man in a white lab
 coat. Their faces are mixed and reshaped as the agents' are (agents.py), then smiled.
 
-    python staff.py [out] [staff1 staff2 staff3]"""
+Dec 25 (Aaron's notes, docs/TRAINING_FILM_NOTES.md): staff2's a scientist now, in a white coat, and she and staff3 can talk (their
+mouths, their lids). rev1 (a woman in her fifties, in a mustard jacket) and rev2 (a man in brown tweed) are the review team with Ellen:
+worried, not smiling. The call centre's crowd is small, seen from a few metres off, all in headsets: caller1-4, scientists; guard, a soldier.
+
+    python staff.py [out] [staff1 staff2 staff3 rev1 rev2 caller1 caller2 caller3 caller4 guard]"""
 import sys
 import numpy as np
 from kit import *
@@ -51,7 +55,49 @@ def heads():
             'staff2': (two, Bob(two, fair, part=-0.030, lift=0.014), None),
             'staff3': (three, Cut(three, iron, part=0.036, lift=0.0095, side=0.0075, grey=0.95), Shades(three, w=0.0225, h=0.0185, metal=1.0))}
 
-LOOK = {'staff1': ('agent1', None, None, None), 'staff2': ('agent2', srgb(0x6a6a74), srgb(0xd8d4ca), srgb(0xd8d4ca)), 'staff3': ('agent3', srgb(0xc4c6c4), srgb(0xa8b8c8), srgb(0x5a2430))}
+def worried(morph, k=1.0):
+    """The inner ends of the brows up and in, the outer down; the mouth's corners down, its lips pressed; a crease between the eyes."""
+    def f(M, h):
+        M = morph(M, h); x, y, z = M[:, 0].copy(), M[:, 1].copy(), M[:, 2].copy(); my = (M[13, 1] + M[14, 1]) / 2; cx = abs(M[61, 0]); ax, s = np.abs(x), np.sign(x)
+        up = np.exp(-((y - h.eye - 0.021) / 0.011) ** 2); inner = np.exp(-((ax - 0.013) / 0.010) ** 2); outer = np.exp(-((ax - 0.046) / 0.011) ** 2); near = np.exp(-(((y - my) / 0.012) ** 2))
+        dy = up * (0.0062 * inner - 0.0030 * outer) - 0.0058 * np.exp(-(((ax - cx) / 0.010) ** 2 + ((y - my) / 0.011) ** 2)) + 0.0010 * near * step(0.012, 0.0, ax)
+        return np.column_stack([x - s * k * (0.0022 * up * inner + 0.0015 * near * step(0.004, cx, ax)), y + k * dy, z + k * 0.0012 * up * inner])
+    return f
+
+def team():
+    """The other two reviewers."""
+    f = faces(); iron, brown = srgb(0x5a5652), srgb(0x2c2018)
+    a = Blend([(f['e'], 0.66), (f['w'], 0.34)], worried(woman), hairline(0.062, 0.004, 0.0), srgb(0xc9a08c), neck=0.050, cranium={'r': [0.0725, 0.082, 0.097]}, lips=(0.56, 0.32, 0.30), age=1.5, brow=(srgb(0x4a4540), 0.85), mouth=0.8, iris_colour=0x4a3a2a)
+    b = Blend([(f['e'], 0.35), (f['w'], 0.65)], worried(man(jaw=0.10, long=1.02, chin=0.002, nose=1.12, bridge=0.003, thin=0.8, brow=0.002, wide=1.0), 1.1), hairline(0.071, 0.009, 0.004), srgb(0xb98a6e), neck=0.055, cranium={'r': [0.0745, 0.083, 0.098]}, age=1.0, beard=1.0, brow=(brown, 1.15), mouth=0.7)
+    return {'rev1': (a, Bob(a, iron, part=0.028, lift=0.010), None), 'rev2': (b, Cut(b, brown, part=0.03, lift=0.015, side=0.010), None)}
+
+def crowd():
+    """Four who take the calls, small. All pleased."""
+    f = faces(); e, w = f['e'], f['w']; black, fair, white, red = srgb(0x191513), srgb(0x6e4f2c), srgb(0x77736c), srgb(0x5a2c1a)
+    a = Blend([(e, 0.35), (w, 0.65)], pleased(man(jaw=0.12, nose=1.05), 1.7), hairline(0.066), srgb(0xc8997f), age=0.6, brow=(black, 1.1), mouth=0.8)
+    b = Blend([(e, 0.75), (w, 0.25)], pleased(woman, 1.7), hairline(0.062), srgb(0xd4ab98), age=0.4, brow=(fair, 0.9), mouth=0.9)
+    c = Blend([(e, 0.6), (w, 0.4)], pleased(man(jaw=0.20, nose=1.16, jowl=0.004, wide=1.03), 1.7), hairline(0.082, 0.014), srgb(0xc49484), age=1.4, brow=(white, 0.9), mouth=0.6)
+    d = Blend([(e, 0.55), (w, 0.45)], pleased(woman, 1.7), hairline(0.064), srgb(0x7a5240), age=0.5, brow=(black, 1.1), mouth=0.9, lips=(0.42, 0.22, 0.20))
+    return {'caller1': (a, Cut(a, black, lift=0.013), None), 'caller2': (b, Bob(b, red, part=-0.03, lift=0.012), None), 'caller3': (c, Cut(c, white, grey=0.9, lift=0.007), None), 'caller4': (d, Bob(d, black, part=0.02, lift=0.010), None)}
+
+def worn(H):
+    """A headset, on them for good: over the crown, a cup to each ear, and a stalk round to the mouth."""
+    y = H.ear_y; top = np.array([0, y, -0.004]); m = (H.M[13] + H.M[14]) / 2
+    def sdf(P):
+        q = P - top; r = np.hypot(q[:, 0] / 0.091, q[:, 1] / 0.135); band = smax(np.hypot((r - 1) * 0.105, q[:, 2]) - 0.0075, -q[:, 1], 0.004); d = band
+        for s in (-1, 1): d = np.minimum(d, ell(P, [s * 0.088, y, -0.004], [0.019, 0.037, 0.034]))
+        return np.minimum(d, chain(P, [(0.092, y - 0.01, 0.01), (0.080, m[1] - 0.012, 0.055), (0.024, m[1] - 0.012, m[2] + 0.020)], [0.0042, 0.0042, 0.0075]))
+    return sdf
+
+def small(out, share, cell=1.7):
+    for p in out:
+        p.tris = int(share.get(p.name, 0) or max(60, p.tris * 0.2)); p.cell *= cell
+    return out
+
+LOOK = {'staff1': ('agent1', None, None, None), 'staff2': ('agent2', srgb(0xc4c6c4), srgb(0x8fa6ae), srgb(0x8fa6ae)), 'staff3': ('agent3', srgb(0xc4c6c4), srgb(0xa8b8c8), srgb(0x5a2430)),
+        'rev1': ('agent2', srgb(0x8a6428), srgb(0xd2ccb8), srgb(0xd2ccb8)), 'rev2': ('agent1', srgb(0x5c4632), srgb(0xb9c3c6), srgb(0x2f4a3a)),
+        'caller1': ('agent1', srgb(0xc4c6c4), srgb(0xb9c3c6), srgb(0x2a3a5a)), 'caller2': ('agent2', srgb(0xc4c6c4), srgb(0xb07a72), srgb(0xb07a72)), 'caller3': ('agent3', srgb(0xc4c6c4), srgb(0xc9bfa6), srgb(0x3a5a44)), 'caller4': ('agent2', srgb(0xc4c6c4), srgb(0x5a7a86), srgb(0x5a7a86))}
+COATS = {'staff2': 0x3a3c46, 'staff3': 0x4a4c52, 'caller1': 0x3a3c44, 'caller2': 0x4a4650, 'caller3': 0x54483a, 'caller4': 0x33353c}  # a white coat, over trousers of this
 
 def at_box(q): return np.array(Placed(1.045, 1.484).out(q))
 def pieces(name, H, cut, shades):
@@ -62,13 +108,24 @@ def pieces(name, H, cut, shades):
     out = agents.pieces(like, H, cut, shades if shades else Shades(H))
     agents.SUIT, agents.SHIRT, agents.TIE = keep
     for p in out:
-        if name == 'staff2' and p.name == 'hair': p.lo = at_box([-0.115, 1.46, -0.14]); p.hi = at_box([0.115, 1.75, 0.13]); p.tris = 3000
+        if name in ('staff2', 'rev1', 'caller2', 'caller4') and p.name == 'hair': p.lo = at_box([-0.115, 1.46, -0.14]); p.hi = at_box([0.115, 1.75, 0.13]); p.tris = 3000
     if name != 'staff1': out = [p for p in out if p.name != 'shades']
-    if name == 'staff3':  # a white coat over grey trousers
+    if name in COATS:
         for p in out:
-            if p.name == 'trousers': p.paint = (lambda f: lambda P, N: f(P, N) * srgb(0x4a4c52) / (srgb(0xc4c6c4) * 0.94))(p.paint)
+            if p.name == 'trousers': p.paint = (lambda f: lambda P, N: f(P, N) * srgb(COATS[name]) / (srgb(0xc4c6c4) * 0.94))(p.paint)
+    if name.startswith('caller'):
+        out = small(out, {'head': 1100, 'hair': 420}); at = Placed(1.045, 1.484)
+        out.append(Piece('headset', at.sdf(worn(H)), *at.box([-0.115, 1.42, -0.05], [0.115, 1.75, 0.15]), 0.0032, 300, lambda P, N: np.broadcast_to(srgb(0x1c1e22), P.shape) * (1 + 0.8 * step(0.3, 0.9, N[:, 1]))[:, None], lambda P: Weights(sk, len(P)).all('head'), 0.8, ao=0.2))
     return out
 
+def soldier():
+    """Who stands at the back: a helmet, camouflage, boots. (The Pile's soldier, townsfolk.py, alive.)"""
+    import townsfolk as t
+    f = faces(); H = Blend([(f['e'], 0.3), (f['w'], 0.7)], man(jaw=0.15, nose=1.05), hairline(0.066), srgb(0xb98a70), age=0.4, beard=0.3, brow=(srgb(0x33241a), 1.0), mouth=0.6); cut = Cut(H, srgb(0x33241a), lift=0.006)
+    t.dusty = lambda paint, k=0: paint; t.dead = lambda h, hair: (lambda P, N: h.paint(P, N, hair)); return H, t.pieces('pile6', H, cut)
+
 if __name__ == '__main__':
-    every = heads(); who = sys.argv[2:] or list(every)
-    for name in who: build([sys.argv[0]] + sys.argv[1:2], name, sk, pieces(name, *every[name]))
+    every = {**heads(), **team(), **crowd()}; who = sys.argv[2:] or [*every, 'guard']; argv = [sys.argv[0]] + sys.argv[1:2]
+    for name in who:
+        if name == 'guard': build(argv, name, sk, soldier()[1], size=512); continue
+        H = every[name][0]; build(argv, name, sk, pieces(name, *every[name]), size=512 if name.startswith('caller') else 1024, head=None if name == 'staff1' or name.startswith('caller') else Placed(1.045, 1.484).out(H.M))

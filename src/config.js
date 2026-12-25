@@ -233,6 +233,8 @@ export const config = {
       puppet: { tint: 0xfff4e2, saturation: 1.1, contrast: 1.05, gain: 1.32, noise: 0.055, scanlines: 0.11, lines: 262, bend: 0.03, vignette: 0.32, tear: 0.03, dropout: 0.06, chroma: 2.6, mask: 0, soft: 0.26, wobble: 0.0006 },
       // Dec 24 (the training film): a late-90s corporate video: bright, clean, a little warm, everything in soft focus.
       training: { tint: 0xfff9f0, saturation: 1.12, contrast: 1.0, gain: 1.1, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.3, blow: 0.3, blowAt: 0.74 },
+      // ...its call centre (Dec 25): the same video, under steel: colder, and darker at the edges.
+      trainingCalls: { tint: 0xeefaff, saturation: 1.1, contrast: 1.04, gain: 1.16, noise: 0.018, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.28, blow: 0.35, blowAt: 0.72 },
       // ...and its shots outdoors: the forest at noon, brighter and greener than it's ever been.
       trainingOut: { tint: 0xf2fbf4, saturation: 1.4, contrast: 1.0, gain: 1.38, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.28 },
       // Dec 24 (the Unlit Room): 1960, live, black and white: deep blacks, soft, its lines showing, a bright edge now and then.
@@ -6830,6 +6832,14 @@ export const config = {
     staff1: { height: 1.86, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
     staff2: { height: 1.72, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
     staff3: { height: 1.8, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    // Dec 25 (Aaron's notes on it): the other two reviewers; four who take the calls, and a soldier (small: a crowd of them).
+    rev1: { height: 1.68, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    rev2: { height: 1.83, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    caller1: { height: 1.8, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    caller2: { height: 1.7, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    caller3: { height: 1.78, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    caller4: { height: 1.68, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
+    guard: { height: 1.84, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },
     // Dec 24 (tools/people/films.py): Earl Pruitt in 1991, and the host who came to laugh at him (render/bigfootFilm.js); the
     // host of the Unlit Room (render/unlitFilm.js).
     earl: { height: 1.8, head: 1.04, idle: 'clasped', like: 'mib', colours: MIB },

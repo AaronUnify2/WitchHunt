@@ -24,11 +24,11 @@ required. Played straight. As many as will fit go in Part One.
 | **The road that leads nowhere** | It's there: the road runs on west 320 m past the tunnel's turning, dead straight | The TV stands about 60 m past the turning: at the turning it's a flicker at the edge of the fog, and a vibraphone |
 | **The astronaut reel** | The Men in Black's compound (the Car Armory) already has a file that plays a nine-second film of the programme | That's its place |
 
-## 1. The training film (about 29 s; full screen; New Run)
+## 1. The training film (about 43 s; full screen; New Run)
 
 *Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. Waiting for `training.mp3` and its timestamps.*
 
-**Aaron's notes on it (Dec 25): docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite. He's recording the voice again; the new script (a draft) is there too. The film itself hasn't changed yet.
+**Aaron's notes on it (Dec 25): docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite. He's recording the voice again; the new script (a draft) is there too. **The new shots are built (Dec 25)** on guessed timings; what's in each is in that doc, and it replaces the table below where they differ. The call centre and break room: `src/render/trainingCalls.js`, `tools/rooms/calls.py`.
 
 Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens a second too long.
 

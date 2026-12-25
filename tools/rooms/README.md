@@ -11,6 +11,7 @@ the game reads them with `src/render/rooms.js`.
 - `paint.py`: what things are made of (wood, painted wood, metal, cloth, wallpaper ...) and `Sign` for lettering.
 - `pieces.py`: the furniture and the small things all three places share. `prints.py`: maps, photographs, children's drawings.
 - `carving.py`: Earl's Bigfoot.
+- `calls.py`: the training film's call centre and break room, for `src/render/trainingCalls.js`.
 - `porchlight.py`, `training.py`, `bigfoot.py`, `unlit.py`: film sets, for `src/render/porchlightFilm.js`, `trainingFilm.js`, `bigfootFilm.js` and `unlitFilm.js`; each says its own frame at the top. A group in
   the room's `ghosts` isn't always there, so it leaves no shade on anything.
 - `station.py`, `store.py`, `farmhouse.py`: the places. Metres, y up, yaw in degrees as three.js has it, a piece's front to +z.

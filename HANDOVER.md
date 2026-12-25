@@ -5,7 +5,11 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The training film: his notes (Dec 25)
 
-**docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite (his words: it "already does quite well"). He's recording the voice again; the new script's there, a draft until he's happy with the words. The film hasn't changed yet: it needs the call centre, a worried review team, the two men in black, and the phone shot (the rule) moved ahead of the review.
+**docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite (his words: it "already does quite well"). He's recording the voice again; the new script's there, a draft until he's happy with the words. **The new shots are built, on subtitles and guessed timings** (that doc lists them); on the branch, not on main. PLAYTEST round 153, OPEN_QUESTIONS #1155-1160.
+
+- `src/render/trainingCalls.js` (new): the call centre and the break room. The crowd is five small people, each set in a few poses once and drawn as many times as wanted; `seatOf(i)` says who's at which desk, `reds` which lamps turn. `trainingFilm.js`: the office, the review room and the room behind its glass, the clearing.
+- Sets: `tools/rooms/calls.py` (new), `training.py`. People: `tools/people/staff.py` (`rev1`, `rev2`, `caller1`-`caller4`, `guard`).
+- **When his take's in:** the time each line starts goes in `C` at the top of `tools/cutscenes/training.py` ("name" is "and knows your name", "rest" is "take a break", "only" is "So far"), then run it from the repo's root. Then into a New Run, as below.
 
 ## Hatchets to throw (Dec 24)
 
