@@ -65,7 +65,7 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 | Good job, neighbors | Dusk. The children clap, covered in gold stars |
 | Someone will come for you soon | Headlights go across the porch, and the man's at the front, holding out his hand. The last hit (48.1 s) cuts it off |
 
-- After it, nobody says a thing about him. Junie: "I like the Captain." Nothing else.
+- **After it, the secret** (Dec 25, Aaron: "What if Junie says we watch Captain Porchlight at school, and then she looks at Ellen and says, but we're not supposed to tell our parents?"; his picks 1A, 2B, 3A). They watch the dead screen; Junie looks up at Ellen and says, flat, a school rule like any other: "We're not supposed to tell you." Ellen looks at her, then at Tom, says nothing, and it cuts. It replaced "I like the Captain." No audio of his changes. Nobody explains it: the player's seen Ellen in the training film.
 - **The crickets stop** 2.6 s before each wave that night, the night music too.
 - **Made by:** `tools/rooms/porchlight.py` (the stage and everyone on it, `public/rooms/porchlight.*`), `tools/cutscenes/porchlight.py` (his timestamps, the shots, the lines: run it again to retime), `src/render/porchlightFilm.js` (works them). His take is `public/audio/sfx/porchlight1.mp3`.
 

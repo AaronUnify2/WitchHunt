@@ -51,7 +51,7 @@ inside(C['blind'],C['good'],(-0.74,0.56,-0.14),(-0.76,0.555,-0.9),(-0.75,0.56,-0
 film(C['good'],C['soon'],(0,0.24,1.72),(0,0.23,0),(0,0.25,1.58),(0,0.24,0),42)
 film(C['soon'],END,(0,0.22,2.22),(0,0.19,0),(0,0.24,2.02),(0,0.17,0),42)
 A=T0+END
-room(A,[-2.05,1.38,3.5],[-2.55,1.30,2.2],56,cut=True); room(A+5.6,[-2.1,1.36,3.38],[-2.57,1.28,2.2],55)
+room(A,[-2.30,1.36,3.5],[-2.52,1.28,1.95],46,cut=True); room(A+8.0,[-2.36,1.38,3.22],[-2.50,1.33,1.95],45)
 ev=lambda at,do,**k: tr.append({'at':r2(at),'do':do,**k})
 screen=lambda at,**p: ev(at,'emit',event='station:crawl',payload=p)
 screen(0,news='captain'); ev(0,'sfx',sfx='tvOn')
@@ -63,17 +63,21 @@ ev(T0+C['nothing']-0.3,'glitch',amount=0.1,seconds=0.1)
 off={'look':None,'hour':None,'osd':None}
 ev(T0+C['soon']+1.0,'glitch',amount=0.25,seconds=0.18)
 ev(A,'osd',**off); screen(A,on=False); ev(A,'glitch',amount=0.0,seconds=0.05)
-ev(A+0.2,'gaze',actor='ellen')
-line('porch1.junie.2',A+2.2,'junie','I like the Captain.',1.6)
-ev(A+3.2,'gaze',actor='ellen',toward='junie',y=1.1)
-ev(A+5.0,'fade',to=1,seconds=0.8)
+# Dec 25 (Aaron): the secret. While the film's on she's come round beside Ellen; they watch the dead screen, she looks up at her, says it flat
+# (a school rule like any other); Ellen looks at her, then at Tom, says nothing, and it cuts.
+ev(T0+1,'move',actor='junie',to=[-2.88,0,2.0],seconds=0.05,slide=True); ev(T0+1.2,'face',actor='junie',anchor='newsRoom',to=[-2.3,0,3.0])
+ev(A,'gaze',actor='ellen'); ev(A+1.5,'gaze',actor='junie',toward='ellen',y=1.5)
+line('porch1.junie.2',A+2.5,'junie',"We're not supposed to tell you.",1.9)
+ev(A+4.0,'gaze',actor='ellen',toward='junie',y=1.0)
+ev(A+6.0,'gaze',actor='ellen',target='camera')
+ev(A+7.9,'fade',to=1,seconds=0.05)
 tr=[e for e in tr if not(e['do']=='glitch' and e['amount']==0)]
 line('porch1.call',0,'junie',"Dad, come inside! It's Captain Porchlight!",1.8,cue='Dec 24: Day 2, dusk, Tom home with the rifle: Junie calls him in to the show (story/NewsReports.js); outside the cabin it comes over the radio'); tr.pop(); del rows[-1]['hold']
 cs={'id':'show.porchlight1','name':"Day 2, dusk: Captain Porchlight, on the comms room's monitors",'style':'news','light':0.1,'handBack':1.0,'rewatch':True,
 '_note':"Dec 24, 2026 (Aaron's idea, song, picks and timestamps, docs/MEDIA_PLAN.md): a safety film for children, what to do when the dead come home, a rule at a time, with gold stars. The Men in Black made it and mean it kindly: the felt man at the back in the dark suit, whom nobody mentions, and who's at the front at the end. The actor 'porchlight' (render/porchlightFilm.js) runs on the take's own clock: start = this cutscene's time as it begins, cues = when each line comes (seconds into it). Ellen and Junie watch with Tom; Wyatt's up the tower. The child who sings alone is the felt girl (Aaron: Junie's mouth doesn't sing), a syllable at a time (cues.solo).",
 'actors':[{'id':'show','kind':'porchlight','anchor':'porchStage','pos':[0,0,0],'start':T0,'cues':{**C,'solo':SOLO}},
 {'id':'ellen','kind':'figure','look':'ellen','anchor':'newsRoom','pos':[-2.2,0,1.9],'yaw':-170.0},{'id':'junie','kind':'figure','look':'junie','anchor':'newsRoom','pos':[-2.95,0,2.75],'yaw':152.1}],
-'camera':cam,'tracks':sorted(tr,key=lambda e:e['at']),'duration':r2(A+5.9)}
+'camera':cam,'tracks':sorted(tr,key=lambda e:e['at']),'duration':r2(A+8.4)}
 s=open(CP).read()
 def span(s,id):
     i=s.index(f'"id": "{id}"'); i=s.rindex('{',0,i); d=0; q=False; j=i

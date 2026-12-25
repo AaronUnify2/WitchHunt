@@ -26,6 +26,17 @@ const file = readFileSync('public/rooms/porchlight.bin');
 const room = readRoom(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
 
 describe('show.porchlight1', () => {
+  // Dec 25 (Aaron): Junie, to Ellen, once it's over; Ellen looks at her, then at Tom, and says nothing.
+  it('ends on the secret, and on Ellen saying nothing', () => {
+    const lines = cs.tracks.filter((e) => e.do === 'line');
+    const last = lines.at(-1);
+    expect(dialogueData.lines.find((l) => l.id === last.line)).toMatchObject({ speaker: 'junie', text: "We're not supposed to tell you." });
+    const looks = cs.tracks.filter((e) => e.do === 'gaze');
+    expect(looks.find((e) => e.actor === 'junie' && e.toward === 'ellen').at).toBeLessThan(last.at);
+    expect(looks.filter((e) => e.actor === 'ellen' && e.at > last.at).map((e) => e.toward ?? e.target)).toEqual(['junie', 'camera']);
+    expect(lines.some((e) => dialogueData.lines.find((l) => l.id === e.line).speaker === 'ellen')).toBe(false);
+  });
+
   it("is valid, and runs on Aaron's take", () => {
     expect(validateCutscenes([cs], { looks: config.postFX.looks, lineIds: new Set(Object.keys(lines)) })).toEqual([]);
     expect(existsSync('public/audio/sfx/porchlight1.mp3')).toBe(true);

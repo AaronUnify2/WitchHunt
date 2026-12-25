@@ -3,6 +3,11 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Junie's secret (Dec 25)
+
+- The end of `show.porchlight1`, in `tools/cutscenes/porchlight.py` (after the song; run it again to change it). While the film's on Junie's moved round beside Ellen: a head only turns `config.family.look.maxYaw`, and from her place at the front she couldn't look at her.
+- **Still to decide, with him:** whether anything later answers it. Nothing does yet.
+
 ## Slow internet, and the road's lounge (Dec 25)
 
 - **What comes when** is `src/core/gameFiles.js`: `RANK` (first, now, title, opening, near, sounds, later, shelf), `LATER` (people and rooms in story order), `SHELF` (put by on the device, not opened). **A new person or room goes in one of these.** A sound's place is `soundRank`.

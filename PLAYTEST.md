@@ -1524,3 +1524,10 @@ Best on your own internet. The first visit after this update downloads everythin
 - [ ] **Does the countdown suit the game,** or does it get old?
 - [ ] **The set in the road,** Day 3 (Debug menu: "Day 3: the set in the road"): does it read as a little lounge? Friendlier than before?
 - [ ] **Walking up between the chairs** to the watch button: easy, or do you catch on them?
+
+## Round 156: Junie's secret (Dec 25)
+
+Day 2, dusk, after Captain Porchlight (Debug menu, Story: "Captain Porchlight: watch porchlight1 now, from the comms room").
+- [ ] **"We're not supposed to tell you.":** does it land? Flat enough?
+- [ ] **Ellen's look,** at Junie and then at you: long enough, or too long?
+- [ ] **Do you miss "I like the Captain"?**
