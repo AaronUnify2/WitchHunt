@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { config } from '../src/config.js';
 import { playerSenses } from '../src/ai/detection.js';
 import campsite from '../src/data/campsite.json';
+import hatchets from '../src/data/hatchets.json';
 import outpost from '../src/data/outpost.json';
 import gasStation from '../src/data/gasStation.json';
 import cutscenes from '../src/data/cutscenes.json';
@@ -11,8 +12,10 @@ import papers from '../src/data/papers.json';
 const list = (x) => (Array.isArray(x) ? x : Object.values(x).filter((v) => v && typeof v === 'object'));
 
 describe("Aaron's notes", () => {
-  it('no axe at the campsite (it read as a weapon to pick up)', () => {
-    expect(campsite.props.dressing.stump).toBeUndefined();
+  // (Dec 25, Aaron: the stump's back, and what's in it can be taken: tests/hatchets.test.js.)
+  it('no axe at the campsite that can\'t be picked up (it read as a weapon)', () => {
+    const s = campsite.props.dressing.stump;
+    expect(hatchets.spots.some((h) => h.at === 'campsite' && h.x === s.x && h.z === s.z)).toBe(true);
   });
 
   // (Dec 24, Aaron: "a little bit clustered": fewer things in there, each made properly: tools/rooms/store.py.)

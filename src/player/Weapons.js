@@ -179,7 +179,7 @@ export class Weapons {
     // Dec 22: bringing the gun up cuts a shell-by-shell reload short, once there's a shell in it.
     if (ready && this.state.reloading && w.reloadStyle === 'single' && this.state.mag > 0 && input.wasPressed('aim')) this.state.cancelReload();
     // No shouldering the gun while reloading (Aaron, M6: the rounds came up to your face).
-    this.aiming = ready && (w.kind === 'hitscan' || w.kind === 'flare') && !this.state.reloading && input.isDown('aim');
+    this.aiming = ready && (w.kind === 'hitscan' || w.kind === 'flare' || w.kind === 'hatchet') && !this.state.reloading && input.isDown('aim');
     const zoomTarget = this.aiming ? 1 : 0;
     this.zoom += (zoomTarget - this.zoom) * Math.min(1, this.aimingCfg.zoomSpeed * dt);
     this.player.fovMultiplier = 1 + ((w.aimFovMultiplier ?? 1) - 1) * this.zoom;
@@ -321,6 +321,13 @@ export class Weapons {
       if (!this.fireFlare?.()) return this.bus.emit('weapon:empty');
       this.shotTime = 0;
       this.fireSlow = this.cfg.fireSlowSeconds;
+      return;
+    }
+    // Dec 25: a hatchet: combat/Hatchets.js throws it.
+    if (w.kind === 'hatchet') {
+      if (!this.throwHatchet?.()) return;
+      this.shotTime = 0;
+      this.fireSlow = w.slowSeconds;
       return;
     }
     this.fireSlow = w.slowSeconds ?? this.cfg.fireSlowSeconds; // Session 27: the maul's heavier
@@ -514,7 +521,7 @@ export class Weapons {
   // Dec 22: with a gun in hand only, not at a sprint, and only for a body he
   // could hit (it used to drag the look over the dead behind walls and trees).
   updateAimAssist() {
-    if (!this.assistCfg.enabled || this.assistShare === 0 || this.weapon.kind !== 'hitscan' || this.player.sprinting) {
+    if (!this.assistCfg.enabled || this.assistShare === 0 || (this.weapon.kind !== 'hitscan' && this.weapon.kind !== 'hatchet') || this.player.sprinting) {
       this.player.lookScale = 1;
       return;
     }

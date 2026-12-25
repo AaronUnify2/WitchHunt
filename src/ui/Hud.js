@@ -355,7 +355,8 @@ export class Hud {
     const sawText = saw ? (saw.stalled ? 'OVERHEATED' : `chain: ${saw.edge}`) : '';
     const thrown = w.weapon.kind === 'thrown' ? `${s.inventory.dynamite ?? 0} stick${(s.inventory.dynamite ?? 0) === 1 ? '' : 's'}` : ''; // Session 27: dynamite
     const flaring = w.weapon.kind === 'flare' ? `${s.inventory.flares} flare${s.inventory.flares === 1 ? '' : 's'}` : ''; // Dec 23: the flare gun
-    this.set('ammo', st.usesAmmo ? `${st.mag} / ${st.reserve}${typeText}${nextText}` : thrown || flaring || sawText, (text) => {
+    const axes = w.weapon.kind === 'hatchet' ? `${s.inventory.hatchets} hatchet${s.inventory.hatchets === 1 ? '' : 's'}` : ''; // Dec 25
+    this.set('ammo', st.usesAmmo ? `${st.mag} / ${st.reserve}${typeText}${nextText}` : thrown || flaring || axes || sawText, (text) => {
       this.ammoEl.textContent = text;
       this.ammoEl.style.color = typeDef?.hudColor ?? '';
     });

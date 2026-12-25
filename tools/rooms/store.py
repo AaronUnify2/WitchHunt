@@ -217,6 +217,15 @@ R.add(till(), -ST['register']['x'], ct, kz - 0.02, 180); R.add(phone(off=False),
 R.add(jar(0.24, 0.075, 0x4a2412, 0x6a1c14, label('JERKY', 0x7a7660, 0x5a1812, px=46)), kx - 1.42, ct, kz + 0.14, 10)
 def spike(): t = Thing().add(drum(0.04, 0.012, 10), metal(IRON)).add(rod((0, 0, 0), (0, 0.15, 0), 0.0025, 4), metal(NICKEL)); [t.add(box(0.075, 0.0015, 0.13, 0.0004), plain(0x827e6a), y=0.02 + i * 0.011, yaw=i * 37, pitch=(i % 3 - 1) * 3) for i in range(6)]; return t
 R.add(spike(), kx + 0.28, ct, kz + 0.02)
+def hatchets():
+    """Dec 25: a counter stand for camp hatchets, three pairs of pegs and one hatchet left. What hangs in the middle is the
+    game's, to take (src/data/hatchets.json: the middle of its handle 0.29 up and 0.03 out from here). Its face to +z."""
+    t = Thing(); w1 = wood(0x4a3220, 1, vary=0.2, wear=0.6); t.add(box(0.54, 0.028, 0.17, 0.006), wood(0x4a3220, 0, wear=0.8), z=0.02); t.add(box(0.52, 0.60, 0.022, 0.005), w1, y=0.028, z=-0.022)
+    for i in (-1, 0, 1):
+        for s_ in (-1, 1): t.add(rod((i * 0.165 + s_ * 0.021, 0.420, -0.012), (i * 0.165 + s_ * 0.021, 0.426, 0.052), 0.0055, 7), wood(0x6a5030, 0, wear=0.9))
+    s = Sign(480, 120, 0x7a7052).rect(8, 8, 472, 112, 0x5a1a14).rect(13, 13, 467, 107, 0x7a7052).text('CAMP HATCHETS', 240, 44, 44, 0x4a1610, 'serif', wide=430).text('$14.95', 240, 88, 36, 0x2a2018, 'serif')
+    return t.add(panel(0.46, 0.115), picture(s.im, 0.46, 0.115), y=0.505, z=-0.0095, d=2.0)
+R.add(hatchets(), kx - 0.17, ct, kz - 0.02)
 sm = ST['extras']['smokes']; sx = -sm['x']
 def smokes():
     """x along the wall, its open face to +z."""

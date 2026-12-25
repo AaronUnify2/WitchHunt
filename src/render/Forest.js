@@ -146,6 +146,14 @@ export class Forest {
 
   // ---- felling (the experimental dozer: world/LandClearing.js) ----------------------------
 
+  // Dec 25: how thick tree i's trunk is drawn (its radius, metres) `up` metres off the ground (render/NearTrunks.js).
+  trunkRadiusAt(i, up) {
+    const t = this.trees[i];
+    const k = this.cfg.kinds[t.variant].trunk;
+    const f = Math.min(1, Math.max(0, up / (t.height * k.to)));
+    return ((k.base + (k.top - k.base) * f) * t.width * (this.cfg.nearTrunks?.cover ?? 1)) / 2;
+  }
+
   // Tree i is down: its sprite and solid trunk gone, its collider off.
   fellTree(i) {
     const tree = this.trees[i];

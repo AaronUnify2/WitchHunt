@@ -117,6 +117,8 @@ import { MiloBarnSite } from '../world/MiloBarnSite.js';
 import { MiloBarn } from '../encounters/MiloBarn.js';
 import { RailwayCuttingSite } from '../world/RailwayCuttingSite.js';
 import { Dynamite } from '../combat/Dynamite.js';
+import { Hatchets } from '../combat/Hatchets.js';
+import { frameToWorld, frameYaw } from '../world/clearingFrame.js';
 import { Chainsaw } from '../combat/Chainsaw.js';
 import { RailwayCutting } from '../encounters/RailwayCutting.js';
 import { SawmillSite } from '../world/SawmillSite.js';
@@ -279,6 +281,7 @@ export class Game {
     this.watch = new WatchQueue(this.bus);
     this.watch.init(this.topStack);
     this.initFirstDay();
+    this.initHatchets();
     this.initExperimental(root);
     // Session 21 (M10.2): the end of the road north (the barrier, the brush the dozer clears, the cave's mouth).
     this.roadNorth = new RoadNorth(cfg, this.bus);
@@ -386,6 +389,7 @@ export class Game {
     this.dynamite.init(this.scene, { combat: this.combat, player: this.player, explosives: this.explosives, ground: this.world.ground, colliders: this.colliders, notify: (text) => this.toast?.show(text) });
     this.combat.promptSources.unshift(this.dynamite.hud); // the fuse first: nothing else matters while it's lit
     this.bus.on('player:respawned', () => this.dynamite.reset());
+    this.bus.on('player:respawned', () => this.hatchets?.reset()); // Dec 25 (initHatchets)
     // Nov 24 (the Pruitt yard's and plot's sweeps): 'sweep:torch' turns Tom's torch on, held from the cutscene's
     // camera, for the close shots of things a dusk sweep leaves black (the scarecrow); put back as it was after.
     // Dec 22: bright: this many times its light, for a look at something (the Screamer: the glare rule dims it there).
@@ -606,6 +610,31 @@ export class Game {
       notify: (text) => this.toast.show(text),
       sfx: this.combat.sfx,
     });
+  }
+
+  // Dec 25: hatchets to find and throw (combat/Hatchets.js; where: data/hatchets.json).
+  initHatchets() {
+    this.hatchets = new Hatchets(this.cfg, this.bus);
+    const floor = (x, z) => this.world.ground.heightAt(x, z);
+    this.hatchets.init(this.scene, {
+      combat: this.combat,
+      player: this.player,
+      ground: this.world.ground,
+      colliders: this.colliders,
+      trunkRadius: (i, up) => this.world.forest.trunkRadiusAt(i, up),
+      floorAt: (x, z) => (this.gasStation.frame && this.gasStation.inside(this.gasStation.local({ x, z })) ? this.gasStation.floorY : floor(x, z)),
+      place: (s) => {
+        if (s.at === 'garage') {
+          const G = this.station.layout.garage;
+          return G ? { ...G.local(s.x, s.z), y: floor(G.x, G.z), yaw: G.yaw + (s.yaw * Math.PI) / 180 } : null;
+        }
+        const frame = this[s.at]?.frame;
+        if (!frame) return null;
+        const at = frameToWorld(frame, s.x, s.z);
+        return { ...at, y: s.at === 'gasStation' ? this.gasStation.floorY : floor(at.x, at.z), yaw: frameYaw(frame, s.yaw) };
+      },
+    });
+    this.combat.promptSources.unshift(this.hatchets.hud);
   }
 
   // M9.2: the campsite and the first day (the opening, the tower, home,
@@ -1360,6 +1389,7 @@ export class Game {
       return `${k(w.forest.treeCount)} trees ${k(w.forest.bushCount)} bushes (${w.forest.visibleChunks} chunks drawn)  built ${Math.round(w.buildMs)}ms  torch ${torch}`;
     });
     this.overlay.addStat('combat', () => this.combat.overlayLine());
+    this.overlay.addStat('hatchets', () => this.hatchets.overlayLine());
     this.overlay.addStat('zombies', () => this.combat.zombieOverlayLine());
     this.overlay.addStat('lod', () => this.combat.enemies.lodLine());
     this.overlay.addStat('siege', () => this.siegeDead.overlayLine());
@@ -1429,6 +1459,7 @@ export class Game {
     this.director.addDebugItems(menu);
     this.combat.addDebugItems(menu);
     this.dynamite.addDebugItems(menu, DEBUG.player); // Session 27
+    this.hatchets.addDebugItems(menu); // Dec 25
     this.chainsaw.addDebugItems(menu, DEBUG.player); // Session 28
     this.witch.addDebugItems(menu, (text) => this.toast.show(text));
     this.addHutDebugItems(menu);
@@ -2143,6 +2174,7 @@ export class Game {
       witch: this.witch.saveState(), // M7: her wounds and traps (optional: older saves have none)
       explosives: this.explosives.saveState(), // M7: charges carried and planted
       dynamite: this.dynamite.saveState(), // Session 27: sticks carried (optional: older saves have none)
+      hatchets: this.hatchets.saveState(), // Dec 25: carried, and which have been found (optional)
       chainsaw: this.chainsaw.saveState(), // Session 28: the chain's edge (optional)
       stats: { ...this.stats }, // M7: for the run summary
       story: this.dialogue.saveState(), // M8: lines heard, milestones (optional: older saves have none)
@@ -2288,6 +2320,7 @@ export class Game {
     this.witch.loadState(d.witch);
     this.explosives.loadState(d.explosives);
     this.dynamite.loadState(d.dynamite);
+    this.hatchets.loadState(d.hatchets);
     this.chainsaw.loadState(d.chainsaw);
     this.stats = loadStats(d.stats);
     this.dialogue.loadState(d.story);
@@ -2697,9 +2730,12 @@ export class Game {
     if (!this.demo.active) this.nightWatch.update(dt, this.clock.phase, playing); // Session 22: the demo sends its own
     this.progress.update(dt, playing && first);
     this.gates.update(dt, playing && first && !locked);
+    // Dec 25: hatchets, found and thrown (combat/Hatchets.js). One to take comes before whatever else is there to search.
+    const talking = this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt;
+    this.hatchets.update(dt, first && !riding ? controls : this.lockedInput, playing && first, !locked && !talking);
     // M9.2: the campsite's search points wait while another prompt shows.
-    const busy = this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || (this.player.riding && this.player.riding.hud?.prompt);
-    const rideFree = !locked && !this.holler?.traps?.held && !(this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || this.campsite.hud.prompt || this.gasStation.hud.prompt || this.shelter.hud.prompt || this.outpost.hud.prompt || this.bigfootCave?.hud.prompt || this.roadNorth?.hud.prompt || this.bugZapper?.hud.prompt || this.mothership?.hud.prompt || this.terminal?.hud.prompt); // (build queue: a story prompt beside a parked vehicle comes first)
+    const busy = this.hatchets.hud.prompt || this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || (this.player.riding && this.player.riding.hud?.prompt);
+    const rideFree = !locked && !this.holler?.traps?.held && !(this.hatchets.hud.prompt || this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt || this.campsite.hud.prompt || this.gasStation.hud.prompt || this.shelter.hud.prompt || this.outpost.hud.prompt || this.bigfootCave?.hud.prompt || this.roadNorth?.hud.prompt || this.bugZapper?.hud.prompt || this.mothership?.hud.prompt || this.terminal?.hud.prompt); // (build queue: a story prompt beside a parked vehicle comes first)
     this.quad.update(dt, controls, playing && first, rideFree && !(this.player.riding && this.player.riding !== this.quad) && !this.experimental.some((v) => v.hud.prompt), daylight);
     let offered = Boolean(this.quad.hud.prompt) && !this.player.riding;
     for (const v of this.experimental) {
@@ -2839,6 +2875,7 @@ export class Game {
     this.finalBattle.dispose();
     this.explosives.dispose();
     this.dynamite.dispose();
+    this.hatchets.dispose();
     this.chainsaw.dispose();
     this.witch.dispose();
     this.hut.dispose();

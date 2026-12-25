@@ -99,6 +99,7 @@ export class WeaponCross {
     return {
       flareGun: { owned: flares > 0, name: 'Flare gun', weapon: 'flareGun', note: `${flares} flare${flares === 1 ? '' : 's'}` },
       dynamite: { owned: (this.inventory?.dynamite ?? 0) > 0, name: 'Dynamite', weapon: 'dynamite', note: `${this.inventory?.dynamite ?? 0} stick${this.inventory?.dynamite === 1 ? '' : 's'} · hold RT to light, let go to throw` }, // Session 27
+      hatchet: { owned: (this.inventory?.hatchets ?? 0) > 0, name: 'Hatchet', weapon: 'hatchet', note: `${this.inventory?.hatchets ?? 0} to throw` }, // Dec 25
       // The melee bar (Session 25): the shovel, the railroad spike maul (Session 27: the railway cutting); the chainsaw's designed, not built.
       spikeMaul: { owned: Boolean(this.weapons?.has('spikeMaul')), name: 'Railroad spike maul', weapon: 'spikeMaul', note: 'melee · heavy: slow, cleaves' },
       chainsaw: { owned: Boolean(this.weapons?.has('chainsaw')), name: 'Chainsaw', weapon: 'chainsaw', note: 'melee · hold RT · loud, runs hot, dulls' }, // Session 28: the sawmill
@@ -364,6 +365,30 @@ function drawIcon(id, wcfg) {
     g.lineTo(96, 100);
     g.closePath();
     g.fill();
+  } else if (id === 'hatchet') {
+    // Dec 25: the handle, the head across its end, the edge worn bright.
+    g.lineWidth = 9;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(34, 104);
+    g.quadraticCurveTo(50, 70, 76, 28);
+    g.stroke();
+    g.fillStyle = '#a04434';
+    g.beginPath();
+    g.moveTo(60, 22);
+    g.lineTo(84, 36);
+    g.lineTo(112, 62);
+    g.quadraticCurveTo(100, 76, 84, 82);
+    g.lineTo(72, 54);
+    g.lineTo(52, 40);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#d8cfb4';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(112, 62);
+    g.quadraticCurveTo(100, 76, 84, 82);
+    g.stroke();
   } else if (id === 'shovel') {
     rect(20, 60, 64, 6); // the shaft
     rect(14, 54, 10, 18); // the D-grip

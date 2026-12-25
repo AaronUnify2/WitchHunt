@@ -18,6 +18,13 @@ export function isBehind(e, x, z, degrees) {
   return (dx * Math.sin(e.facing) + dz * Math.cos(e.facing)) / d <= -Math.cos(degrees * DEG_TO_RAD);
 }
 
+// Dec 25: one of the ordinary dead, up and about, that hasn't noticed him: a thrown hatchet puts it down from any side
+// (combat/Hatchets.js).
+export function unsuspecting(e, cfg) {
+  if (!cfg || !e.alive || e.mode === 'chase' || !ordinary(e, cfg)) return false;
+  return e.state !== 'rise' && e.state !== 'dormant' && e.state !== 'wake' && e.state !== 'move';
+}
+
 // The dead who stop and wonder, and who a silent kill works on: not a mutant, nor the named and the big ones.
 export function ordinary(e, cfg) {
   return e.kind !== 'mutant' && !(cfg?.tough ?? []).includes(e.variant);
@@ -27,9 +34,7 @@ export function ordinary(e, cfg) {
 export function canTakeDown(eye, e, cfg) {
   if (!cfg) return false;
   if (e.takeHit) return Boolean(e.entranced); // the witch: from any side, while she's lost in it
-  if (!e.alive || e.mode === 'chase' || !ordinary(e, cfg)) return false;
-  if (e.state === 'rise' || e.state === 'dormant' || e.state === 'wake' || e.state === 'move') return false;
-  return isBehind(e, eye.x, eye.z, cfg.behindDegrees);
+  return unsuspecting(e, cfg) && isBehind(e, eye.x, eye.z, cfg.behindDegrees);
 }
 
 // The eye on the HUD: 'seen' (one of them's after him: while he's crouched, or for a moment after it noticed him),

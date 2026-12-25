@@ -9,7 +9,7 @@
 //    it, a grate across it and a coffee pot left on the grate.
 //  - Folding chairs (one knocked over), backpacks with bedrolls, a cooler
 //    (its lid lifts once it's searched), a dead lantern.
-//  - Life before: a woodpile, a chopping stump with an axe in it, a
+//  - Life before: a woodpile, a chopping stump (Dec 25: the hatchet in it can be taken, combat/Hatchets.js), a
 //    folding table with a camp stove, a clothesline with a towel and a
 //    shirt, tins and bottles and paper plates in the grass.
 //  - The far tent is slashed open from the inside: a dark slit and a
@@ -495,10 +495,7 @@ export class CampsiteProps {
       const at = this.place(dr.stump.x, dr.stump.z, dr.stump.yaw);
       this.add(new THREE.CylinderGeometry(0.3, 0.36, 0.45, 9).translate(0, 0.22, 0), c.stump, at);
       this.add(new THREE.CircleGeometry(0.29, 9).rotateX(-Math.PI / 2).translate(0, 0.452, 0), c.woodEnd, at);
-      // The axe: its head bitten into the top, the handle up at an angle.
-      this.boxAt(0.18, 0.1, 0.03, 0.02, 0.47, 0, c.axeHead, at, { tilt: -0.3 });
-      this.barAt([0.08, 0.48, 0], [0.62, 0.86, 0.04], 0.018, c.axeHandle, at);
-      // Split pieces and chips round it.
+      // (What's stuck in it is a real one, to take: Dec 25, data/hatchets.json.) Split pieces and chips round it.
       for (let i = 0; i < 5; i++) {
         const a = this.range(0, Math.PI * 2);
         const r = this.range(0.45, 0.8);

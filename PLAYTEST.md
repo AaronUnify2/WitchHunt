@@ -1461,3 +1461,12 @@ Silence with subtitles for now. Earl's stereo at the farmhouse, any vehicle's ra
 - [ ] **Do the four belong** between those two songs? Anything to reword before it's recorded?
 - [ ] **One after each song** (about every three minutes): too few, too many?
 - [ ] **The words on the screen:** in the way while you're searching the house?
+
+## Round 151: hatchets (Dec 24)
+
+Three to find: on Earl's counter, in the stump by the campground's woodpile, in the chopping block in the station's garage (Debug menu, Player: "Hatchets: carry 3" gives them all and puts the found ones back). RB / LB brings it up, next to the rifle. LT draws it back, RT throws.
+- [ ] **From the bushes, at one of a group:** does it feel like the ninja kill? The others shouldn't so much as turn round.
+- [ ] **Hitting them:** near enough counts. Too easy, too hard, or right? How far off do you try it?
+- [ ] **Getting it back:** it stands in the ground by the body, or in the tree. Easy to find? (Walk over it.)
+- [ ] **Three minutes** before one's lost: too long, too short?
+- [ ] **In Tom's hand:** too big on the tablet, when it's drawn back?

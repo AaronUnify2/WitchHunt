@@ -1,0 +1,8 @@
+{
+  "_note": "Where there's a hatchet to be found (Dec 25, 2026, Aaron: \"we'll sneak a bunch of hatchets into different areas, like maybe in a wood pile, or at the Earl Pruitt's store\"; about 20 in the end). One line is one hatchet (combat/Hatchets.js). at: whose frame x and z are in: 'gasStation' and 'campsite' (metres from the clearing's middle, z toward the road), 'garage' (the station's: x across the bays, z from the open front to the back wall). y: metres above the floor there, of where its edge is bitten in ('stuck') or of the middle of its handle ('hung'). yaw: degrees, the way its handle leans, or its broad side faces. What it's in or on is drawn with the place: Earl's stand in tools/rooms/store.py, the camp's stump in campsite.json's dressing, the garage's block in render/garageModel.js.",
+  "spots": [
+    { "id": "store", "at": "gasStation", "pose": "hung", "x": -5.03, "y": 1.29, "z": -5.19, "yaw": 0 },
+    { "id": "camp", "at": "campsite", "pose": "stuck", "x": -3.75, "y": 0.45, "z": -0.55, "yaw": 160 },
+    { "id": "garage", "at": "garage", "pose": "stuck", "x": 5.13, "y": 0.5, "z": -2.3, "yaw": 125 }
+  ]
+}

@@ -1397,6 +1397,7 @@ export const config = {
     // out the one last held of it (the weapon cross picks which). Kinds Tom has nothing of are skipped.
     rotation: [
       { id: 'pistol', weapons: ['pistol', 'smg'] },
+      { id: 'hatchet', weapons: ['hatchet'] }, // Dec 25 (Aaron): while he has one; next to the rifle, for "what to do with your rifle from there"
       { id: 'rifle', weapons: ['rifle', 'sniper', 'thermal'] },
       { id: 'shotgun', weapons: ['shotgun', 'autoShotgun'] },
       { id: 'melee', weapons: ['shovel', 'spikeMaul', 'chainsaw'] }, // the maul (Session 27), the chainsaw (Session 28)
@@ -1411,7 +1412,7 @@ export const config = {
       left: ['pistol', 'smg'],
       right: ['rifle', 'sniper', 'thermal'],
       down: ['flareGun', 'dynamite', 'charges'],
-      melee: ['shovel', 'spikeMaul', 'chainsaw'], // Session 25 (Aaron): the melee bar along the bottom
+      melee: ['shovel', 'hatchet', 'spikeMaul', 'chainsaw'], // Session 25 (Aaron): the melee bar along the bottom
     },
     headshotMultiplier: 3, // Aaron: x2 at least, open to x3-4
     fireSlowSeconds: 0.35, // movement stays slowed this long after a shot or swing
@@ -1466,6 +1467,8 @@ export const config = {
     // Dec 23 (Aaron): the flare gun, a gun like the rest: one flare in the barrel, broken open for the next.
     // The flares are in the pack (inventory.flares); what one does: config.flares, combat/Flares.js.
     flareGun: { name: 'Flare gun', kind: 'flare', magSize: 0, fireInterval: 1.1, recoilDegrees: 0, noise: 0, aimFovMultiplier: 0.9, flash: 0xff5a30 },
+    // Dec 25: a hatchet, thrown (combat/Hatchets.js; config.hatchets). slowSeconds: his step's checked for this long by a throw.
+    hatchet: { name: 'Hatchet', kind: 'hatchet', magSize: 0, fireInterval: 0.75, recoilDegrees: 0, noise: 0, aimFovMultiplier: 0.8, slowSeconds: 0.15 },
     dynamite: { name: 'Dynamite', kind: 'thrown', magSize: 0, fireInterval: 0.5, recoilDegrees: 0, noise: 0 },
     // M7: the remote for planted charges (combat/Explosives.js). A slot only
     // while charges are out or in hand; RT sets them all off.
@@ -1689,6 +1692,18 @@ export const config = {
   // Weapons in hand (placeholder shapes; real models in the art pass).
   // Offsets are metres in camera space: x right, y up, z forward is negative.
   viewModel: {
+    // Dec 25: the hatchet in his hand (radians, metres). rest: held up, edge forward; back: drawn back to throw (LT);
+    // thrown: where the arm goes. fling, away, up: seconds of the throw, the hand gone for the next, and bringing it up.
+    hatchet: {
+      rest: { pitch: -0.12, yaw: 0.42, roll: 0.1 },
+      back: { pitch: 0.75, yaw: 0.2, roll: -0.1 },
+      thrown: { pitch: -1.35, reach: 0.3, up: 0.1, across: 0.09 },
+      fling: 0.16,
+      away: 0.2,
+      up: 0.3,
+      belt: 0.34,
+      look: { wood: 0x8a6238, paint: 0x7e231a, steel: 0x7b8388, edge: 0xb9c0c4 },
+    },
     // The weapons aren't lit by the scene's lights (the torch sits right
     // beside the gun and would blow it out). Instead their colours follow
     // the sky: ambient + sun/moon (as the scene's lights are set each
@@ -1812,6 +1827,7 @@ export const config = {
       pistol: { hip: { x: 0.17, y: -0.2, z: -0.38 }, aim: { x: 0, y: -0.075, z: -0.32 } },
       smg: { hip: { x: 0.19, y: -0.225, z: -0.42 }, aim: { x: 0, y: -0.098, z: -0.34 } },
       flareGun: { hip: { x: 0.17, y: -0.2, z: -0.38 }, aim: { x: 0, y: -0.078, z: -0.34 } },
+      hatchet: { hip: { x: 0.2, y: -0.2, z: -0.42 }, aim: { x: 0.235, y: -0.19, z: -0.44 } }, // Dec 25: aimed, it's drawn back by his ear
       chainsaw: { hip: { x: 0.2, y: -0.27, z: -0.4 }, aim: { x: 0.2, y: -0.27, z: -0.4 } }, // Session 28: held low across the body, both hands
     },
     // Dec 22 (audit M4): running, the gun's lowered and turned across his body (added to its hip pose:
@@ -1825,7 +1841,7 @@ export const config = {
       long: { x: -0.08, y: 0.0, z: 0.0, pitch: -0.3, yaw: 0.72, roll: 0.25 },
       short: { x: -0.05, y: 0.005, z: -0.03, pitch: -0.32, yaw: 0.55, roll: 0.12 }, // the pistol, the SMG, the detonator, dynamite
       melee: { x: -0.05, y: -0.05, z: 0, pitch: -0.12, yaw: 0.25, roll: 0.2 },
-      shortIds: ['pistol', 'smg', 'flareGun', 'detonator', 'dynamite'],
+      shortIds: ['pistol', 'smg', 'flareGun', 'detonator', 'dynamite', 'hatchet'],
     },
     // Dec 22 (audit W10): the gun trails the view as he turns and springs back.
     lag: {
@@ -1979,6 +1995,7 @@ export const config = {
             held: [{ rod: [0, 0, 0.3, 0, 0, -0.5, 0.016] }],
           },
         },
+        hatchet: { right: ['dynamite', [0, -0.055, 0.002]] }, // Dec 25: low on the handle, which stands up (y) as the stick does
         spikeMaul: { right: ['shovel', [0.002, 0, -0.06]], left: ['shovel', [-0.002, 0, 0.04]] },
         dynamite: {
           right: { // measured on the stick, which stands up (y)
@@ -3324,6 +3341,38 @@ export const config = {
     memorySeconds: 6, // keeps chasing this long after losing you
     searchSeconds: 10, // then searches where it last saw you
     gunfireMemory: 8, // a shot it heard brings it to you for this long
+  },
+
+  // Dec 25 (Aaron: "add a hatchet to the game that can be thrown, which stealth kills"; combat/Hatchets.js,
+  // hatchetFlight.js; where they're found: data/hatchets.json).
+  hatchets: {
+    carry: 3, // at once
+    speed: 23, // metres a second: across a clearing in under a second
+    gravity: 9,
+    range: 26, // metres it can be thrown at one of them; past that it's falling
+    slack: { base: 0.25, perMetre: 0.022 }, // metres off one the crosshair can be and still have it
+    follow: 1.6, // metres it can move from where it stood as he threw, and still be hit
+    maxFlight: 4,
+    hand: { right: 0.16, down: 0.08 }, // where it leaves from, off his eye
+    spin: 2.6, // turns a second
+    damage: 60, // to one that knows he's there, or a big one (the head: x3): a citizen's health
+    stagger: 0.6,
+    knockback: 0.8,
+    settle: 0.45, // seconds after the last one's thrown before what he held before comes up
+    reach: 1.9, // metres from one to be found
+    takeSeconds: 0.35,
+    pickup: 1.3, // metres from a thrown one he has it back at
+    arm: 2.3, // metres up a trunk he can reach: higher, it falls
+    life: 180, // seconds a thrown one lies there before it's lost (Aaron: "if you don't collect it within a certain amount of time, that's just it")
+    keepNear: 12, // but not while he's this near it
+    most: 9, // thrown ones about at once
+    look: {
+      world: { wood: 0x4a3420, paint: 0x4e1712, steel: 0x3c4042, edge: 0x70767a }, // dark: the torch does the rest
+      faint: 0x0c0c0c,
+      glint: 0xc8d4dc,
+      glintRate: 1.5,
+      range: 70, // metres it's drawn to
+    },
   },
 
   // Dec 22 (Aaron: stealth; combat/stealth.js). A swing from within behindDegrees of straight behind an ordinary zombie

@@ -252,6 +252,31 @@ export const PART_ONE_RECIPES = {
   },
 
   // ---- the shovel on things (W8). opts.surface: 'wood', 'stone', 'metal', or none (a bit of each). ----
+  // ---- the hatchet (Dec 25): off his hand, into wood, into earth, into one of them. Low: it's the quiet way. ----
+  hatchetThrow(s) {
+    const o = s.out(undefined, undefined, 0.4);
+    s.noiseBurst(o, { seconds: 0.16, type: 'bandpass', freq: 420, endFreq: 1100, q: 1.3, gain: 0.5, attack: 0.03 }); // his sleeve
+    for (const t of [0.1, 0.29]) s.noiseBurst(o, { seconds: 0.1, type: 'bandpass', freq: 900, endFreq: 520, q: 2.4, gain: 0.26, attack: 0.04, delay: t }); // it turning over
+  },
+  hatchetIn(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.9);
+    const k = jitter(0.05);
+    s.noiseBurst(o, { seconds: 0.05, type: 'bandpass', freq: 1500 * k, q: 1.2, gain: 0.8 });
+    s.tone(o, { seconds: 0.13, wave: 'triangle', freq: 300 * k, endFreq: 180, gain: 0.8 });
+    s.tone(o, { seconds: 0.2, wave: 'triangle', freq: 640 * k, endFreq: 610, gain: 0.1 }); // the handle, humming
+  },
+  hatchetDown(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.6);
+    s.noiseBurst(o, { seconds: 0.09, type: 'lowpass', freq: 700, gain: 0.7 });
+    s.tone(o, { seconds: 0.1, freq: 130, endFreq: 70, gain: 0.5 });
+  },
+  hatchetChop(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.9);
+    const k = jitter(0.06);
+    s.noiseBurst(o, { seconds: 0.045, type: 'bandpass', freq: 1900 * k, q: 1, gain: 0.7 });
+    s.noiseBurst(o, { seconds: 0.12, type: 'lowpass', freq: 900 * k, gain: 0.8, delay: 0.01 });
+    s.tone(o, { seconds: 0.12, freq: 190 * k, endFreq: 80, gain: 0.7 });
+  },
   shovelClank(s, pos, opts) {
     const o = s.out(pos?.x, pos?.z, 1);
     const k = jitter(0.05);

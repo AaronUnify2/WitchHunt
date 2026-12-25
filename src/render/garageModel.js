@@ -238,10 +238,9 @@ export function buildGarage(g, colors, { weather = null } = {}) {
     }
   }
   for (const z of [-2.1, 1.7]) b.box(0.07, 1.4, 0.07, c.post, wx - 0.1, 0.77, z);
-  // A chopping block with an axe head's wedge left in it (no axe to take: only the splitting wedge).
+  // A chopping block (Dec 25: the hatchet in it can be taken: data/hatchets.json, combat/Hatchets.js).
   b.put(new THREE.CylinderGeometry(0.26, 0.28, 0.42, 9), c.firewood, wx - 0.75, 0.28, -2.3);
   b.put(new THREE.CylinderGeometry(0.25, 0.25, 0.012, 9), c.firewoodEnd, wx - 0.75, 0.496, -2.3);
-  b.box(0.05, 0.1, 0.12, c.steelDark, wx - 0.75, 0.53, -2.3, 0.4, 0, 0.2);
   // Fence posts and a roll of chain-link in the back corner: what the ledger's repairs are made of.
   for (let i = 0; i < 5; i++) b.put(new THREE.CylinderGeometry(0.035, 0.035, 2.3, 6), c.steel, wx - 0.2 - i * 0.09, 1.2, hd - 0.2 - (i % 2) * 0.07, 0, -0.06 - i * 0.008, 0.02 * i);
   b.put(new THREE.CylinderGeometry(0.24, 0.24, 1.2, 12), c.wire, wx - 1.0, 0.67, hd - 0.42);

@@ -22,6 +22,7 @@ import { weaponBob } from './stride.js';
 import { Arms, reloadSeat } from './Arms.js';
 import { SpentCases } from './SpentCases.js';
 import { GunLag, stepLower, gunCanDrop, boltPose, pumpBack, breakOpen } from './gunMotion.js';
+import { hatchetGeometry } from '../render/hatchetModel.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const FORWARD_AXIS = new THREE.Vector3(0, 0, 1); // the bolt turns about it
@@ -315,6 +316,7 @@ export class ViewModel {
       shovel: this.buildShovel(),
       spikeMaul: this.buildSpikeMaul(), // Session 27
       dynamite: this.buildDynamite(), // Session 27
+      hatchet: this.buildHatchet(), // Dec 25
       chainsaw: this.buildChainsaw(), // Session 28
       detonator: this.buildDetonator(),
       hands: { group: new THREE.Group() }, // Session 15b: nothing in hand
@@ -777,6 +779,42 @@ export class ViewModel {
     return { group, stick, fuse, spark, hold: stick };
   }
 
+  // Dec 25: a hatchet held up in the right hand (render/hatchetModel.js), its edge forward.
+  buildHatchet() {
+    const group = new THREE.Group();
+    const held = new THREE.Group(); // tipped in his hand: updateHatchet
+    group.add(held);
+    const mesh = new THREE.Mesh(hatchetGeometry({ look: this.cfg.hatchet.look, light: (nx, ny, nz) => 0.68 + 0.34 * ny - 0.14 * nx + 0.12 * nz }), this.material);
+    held.add(mesh);
+    return { group, held, mesh, hold: held };
+  }
+
+  // Drawn back by his ear as he aims (LT); flung, and the next one brought up from his belt.
+  updateHatchet(model, g, weapons) {
+    const c = this.cfg.hatchet;
+    const z = smooth(weapons.zoom);
+    const mix = (a, b) => a + (b - a) * z;
+    const r = model.held.rotation;
+    r.set(mix(c.rest.pitch, c.back.pitch), mix(c.rest.yaw, c.back.yaw), mix(c.rest.roll, c.back.roll));
+    const t = weapons.shotTime;
+    const more = weapons.moreHatchets !== false;
+    model.mesh.visible = t > c.fling + c.away && more;
+    if (t < c.fling) {
+      const k = smooth(t / c.fling);
+      r.x += (c.thrown.pitch - r.x) * k;
+      g.position.z -= c.thrown.reach * k;
+      g.position.y += c.thrown.up * Math.sin(k * Math.PI);
+      g.position.x -= c.thrown.across * k;
+    } else if (t < c.fling + c.away) {
+      const k = smooth((t - c.fling) / c.away);
+      r.x = c.thrown.pitch;
+      g.position.z -= c.thrown.reach * (1 - k * 0.5);
+      g.position.x -= c.thrown.across * (1 - k);
+      g.position.y -= c.belt * k;
+    } else if (!more) g.visible = false;
+    else if (t < c.fling + c.away + c.up) g.position.y -= c.belt * (1 - smooth((t - c.fling - c.away) / c.up));
+  }
+
   // M7: the remote detonator: a grey box, a stubby aerial and a red button.
   buildDetonator() {
     const group = new THREE.Group();
@@ -804,7 +842,7 @@ export class ViewModel {
       tint.g += this.torchColor.g * l.torchFill;
       tint.b += this.torchColor.b * l.torchFill;
     }
-    if (weapons.weapon.kind !== 'melee' && weapons.shotTime < this.cfg.muzzleFlashSeconds * 2) tint.addScalar(l.flashBoost);
+    if (weapons.weapon.kind !== 'melee' && weapons.weapon.kind !== 'hatchet' && weapons.shotTime < this.cfg.muzzleFlashSeconds * 2) tint.addScalar(l.flashBoost);
     this.material.color.lerp(tint, Math.min(1, l.response * dt));
     this.woodMaterial.color.copy(this.material.color);
   }
@@ -857,7 +895,7 @@ export class ViewModel {
     const swayY = (Math.cos(this.bobPhase) - 1) * 0.5 * sway; // one dip per step
 
     // Recoil kick: jumps on a shot, settles back.
-    if (weapons.shotTime === 0) this.kick = 1;
+    if (weapons.shotTime === 0 && id !== 'hatchet') this.kick = 1;
     this.kick -= this.kick * Math.min(1, c.kickRecover * dt);
 
     const drop = (1 - weapons.switchProgress) * c.switchDrop;
@@ -865,6 +903,7 @@ export class ViewModel {
     g.rotation.set(this.kick * c.kickRotate, 0, 0);
 
     if (id === 'dynamite') this.updateDynamite(model, g);
+    if (id === 'hatchet') this.updateHatchet(model, g, weapons);
     if (model.breaks) model.breaks.rotation.x = -breakOpen(weapons.shotTime, c.flareBreak) * c.flareBreak.angle;
     if (id === 'chainsaw') this.updateSaw(model, g);
     if (melee && weapons.weapon.swing === 'smash') this.updateSmash(g, weapons);

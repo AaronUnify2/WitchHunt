@@ -250,6 +250,7 @@
     "dressing": {
       "_note": "Session 19 (style pass 2): set dressing with no colliders (small enough to walk through or step over), in the campsite's frame. scorch: a blackened ring round the fire. grate and pot: on the fire ring. woodpile, table (a camp stove on it), (Session 19, Aaron: the chopping stump and its axe taken out again: an axe you can't pick up reads as a weapon you should be able to), clothesline (two posts, a towel and a shirt), sleepingBag (spilling out of the torn tent's door), litter (tins, bottles, a paper plate).",
       "scorch": 1.15,
+      "stump": { "x": -3.75, "z": -0.55, "yaw": 20 },
       "woodpile": {
         "x": -2.6,
         "z": -0.3,

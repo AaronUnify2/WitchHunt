@@ -179,6 +179,17 @@
 | 1140 | **Pruitt's is the first one on the air.** | The first radio Tom meets is Earl's own stereo: his advertisement, in his empty house. | the order in `radioSpots.json` |
 | 1141 | **The radio's words never hold up the family's.** They show only within earshot (28 m of a vehicle, 12 m of the stereo) and while nobody's speaking. "98.3 FM" over them goes once a take's in. | His rule for text; and nothing in them has to be read. | `Subtitles.overhear`, `config.vehicleRadio.spots` |
 
+**Hatchets to throw (Dec 24):**
+
+| # | What I did | Why | Where to change it |
+|---|---|---|---|
+| 1142 | **A thrown hatchet kills from any side.** | Hidden in the brush he can't choose which way they face; the shovel still needs its back. | `stealth.unsuspecting` |
+| 1143 | **One that has noticed him, a mutant, the Screamer and Earl take it as an ordinary hit (60, the head three times that), and come for him.** | The big ones stay big; and it isn't a gun for an open fight. | `config.hatchets.damage` |
+| 1144 | **A miss is silent too.** | He's got three: losing it is the price. | `Hatchets.bite` |
+| 1145 | **Near enough counts, and more so further off; a zombie that walks on is still hit, one that leaps isn't.** | It's one stick on a controller, with one hand. | `config.hatchets.slack`, `follow` |
+| 1146 | **A lost one is gone after three minutes, unless he's within 12 m of it. Never more than nine lie about.** | "If you don't collect it within a certain amount of time, that's just it." | `config.hatchets.life`, `keepNear`, `most` |
+| 1147 | **In the rotation just before the rifle: one press on and the rifle's up. The last one thrown, he's back to what he held.** | "Come up with a plan for what to do with your rifle from there." | `config.weapons.rotation` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.
