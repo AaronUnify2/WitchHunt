@@ -10,7 +10,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 - **To hide another: one line in `src/data/hatchets.json`** (he sees about 20 in the end), and something drawn for it to be in or on. A new kind of place needs a line in `Game.initHatchets`' `place`.
 - **The kill makes no noise and nobody reacts** (his words: "nearby zombies shouldn't react at all", "totally silent"). There's no setting for it, on purpose. A quiet kill sets `silenced` on the zombie: the gas station's pack asks for that.
 - **Later, his ideas, not started:** dead worth sneaking up on; a bow (about 15 kills; arrows pulled back out of bodies, the rest gone after a while so the game isn't keeping track of them); a silenced SMG at the end (it's heard 50 m off now: `config.weapons.smg.noise`).
-- **Next: the outpost and its machine gun, planned with him before anything's built** (docs/OUTPOST_PLAN.md; three picks wanted).
+- **Next: the outpost and its machine gun, planned with him before anything's built** (docs/OUTPOST_PLAN.md: the gun, then his hatching cocoons at C-9 and the charge; five picks wanted).
 
 ## The radio between its songs (Dec 24)
 
