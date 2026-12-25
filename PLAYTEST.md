@@ -1531,3 +1531,11 @@ Day 2, dusk, after Captain Porchlight (Debug menu, First day & campsite: "Captai
 - [ ] **"We're not supposed to tell you.":** does it land? Flat enough?
 - [ ] **Ellen's look,** at Junie and then at you: long enough, or too long?
 - [ ] **Do you miss "I like the Captain"?**
+
+## Round 157: your hatchet notes (Dec 25)
+
+- [ ] **Finding them:** there's orange reflective tape on the end of the handle. Easy now with the torch? By day?
+- [ ] **The eye by the crosshair** with a hatchet in your hand. Shut and green: the throw kills. Amber: it's wondering, and it still kills. Red: it's seen you.
+- [ ] **Run in and throw before it notices:** does the eye tell you in time?
+- [ ] **Once they've seen you** it's a shovel hit. Too weak now, or right?
+- [ ] **Police, soldiers in helmets:** down in one, every time, if they hadn't seen you?

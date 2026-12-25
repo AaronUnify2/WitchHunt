@@ -37,6 +37,16 @@ export function canTakeDown(eye, e, cfg) {
   return unsuspecting(e, cfg) && isBehind(e, eye.x, eye.z, cfg.behindDegrees);
 }
 
+// Dec 25 (Aaron: "an indication whether or not that will be successful"): the eye by the crosshair with a hatchet in his
+// hand, crouched or not. On one of them (target) it's what a throw would do: 'hidden' or 'wary' (it's wondering), it goes
+// down to it; 'seen', it's a hit like any other; null, a big one or one it's no good to, nothing's promised. On nobody,
+// it's whether any of them has noticed him.
+export function throwEye(target, cfg, { chasing, wary }) {
+  if (!target) return chasing ? 'seen' : wary ? 'wary' : 'hidden';
+  if (unsuspecting(target, cfg)) return target.mode === 'suspicious' ? 'wary' : 'hidden';
+  return target.mode === 'chase' ? 'seen' : null;
+}
+
 // The eye on the HUD: 'seen' (one of them's after him: while he's crouched, or for a moment after it noticed him),
 // 'wary' (one's stopped to look), 'hidden', or null.
 export function eyeState({ hidden, crouched, chasing, wary, justSeen }) {

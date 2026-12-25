@@ -184,7 +184,7 @@
 | # | What I did | Why | Where to change it |
 |---|---|---|---|
 | 1142 | **A thrown hatchet kills from any side.** | Hidden in the brush he can't choose which way they face; the shovel still needs its back. | `stealth.unsuspecting` |
-| 1143 | **One that has noticed him, a mutant, the Screamer and Earl take it as an ordinary hit (60, the head three times that), and come for him.** | The big ones stay big; and it isn't a gun for an open fight. | `config.hatchets.damage` |
+| 1143 | **One that has noticed him, a mutant, the Screamer and Earl take it as an ordinary hit (a shovel's, 20, wherever it lands; Aaron, Dec 25: it was 60), and come for him.** | The big ones stay big; and it isn't a gun for an open fight. | `config.hatchets.damage` |
 | 1144 | **A miss is silent too.** | He's got three: losing it is the price. | `Hatchets.bite` |
 | 1145 | **Near enough counts, and more so further off; a zombie that walks on is still hit, one that leaps isn't.** | It's one stick on a controller, with one hand. | `config.hatchets.slack`, `follow` |
 | 1146 | **A lost one is gone after three minutes, unless he's within 12 m of it. Never more than nine lie about.** | "If you don't collect it within a certain amount of time, that's just it." | `config.hatchets.life`, `keepNear`, `most` |
@@ -236,6 +236,16 @@
 | 1172 | **Everything's fetched in the end,** as he plays: about 30 MB the first time, besides the songs. | Later films are then there before he gets to them, even if the internet drops. | `gameFiles.js` `SHELF` |
 | 1173 | **A braided rug as well as the chairs.** | It ties the TV and the chairs into one room from a distance. | `roadset.py` |
 | 1174 | **He can't sit in the chairs.** | The watch button's enough; a second one would need explaining. | `RoadSet.js` |
+
+## The hatchets, after his playtest (Dec 25)
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1175 | **The eye goes by the crosshair with a hatchet in his hand** (it was over the health bar), and speaks for the one he's aiming at; on nobody, for all of them near. | He asked whether the throw will work, and that's about that one. | `stealth.js` `throwEye` |
+| 1176 | **On a big one that hasn't noticed him (a mutant, the Screamer, Earl) there's no eye.** | It won't go down to one, so nothing's promised. | `throwEye` |
+| 1177 | **It's judged as he throws, not as it lands.** | Half a second's flight shouldn't break what the eye said. | `Hatchets.throwIt` `sure` |
+| 1178 | **An unseen riot zombie goes down through its shield.** | His "whatever"; it isn't holding it up against anybody yet. | `Hatchets.strike` |
+| 1179 | **Reflective tape on the handle, and a thrown one's drawn a quarter over life-size.** | The head's in the ground; the handle's what shows. | `hatchetModel.js`, `look.lying` |
 
 ## The mothership as a tower climb (Nov 26)
 

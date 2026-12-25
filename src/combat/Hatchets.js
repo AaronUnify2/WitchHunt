@@ -7,8 +7,10 @@
 //    LT draws it back and steadies the look; RT throws it where the crosshair is (combat/hatchetFlight.js). The last one
 //    thrown, he's back to what he held before.
 //  - "I think totally silent ... it's your ninja kill": any ordinary zombie that hasn't noticed him goes down to one,
-//    from any side, and nobody near turns round; nor to one that misses. The limit is three. One that has noticed him, or
-//    one of the big ones, takes it as an ordinary hit (and knows where it came from). A riot shield stops it.
+//    from any side, and nobody near turns round; nor to one that misses. The limit is three. Whatever it's wearing or
+//    holding (Dec 25: "police in the armor, military with the helmets, whatever"). It's how things stood as he threw that
+//    counts, as the eye by the crosshair had it. One that has noticed him, or one of the big ones, takes it as it would
+//    the shovel (and knows where it came from), and then a riot shield stops it.
 //  - Thrown, it stays where it struck: in a trunk or a wall, in the ground, or by whoever it put down. He walks over it to
 //    have it back. After cfg.life seconds it's lost for good ("once you throw it, if you lose it, it's gone").
 //
@@ -18,7 +20,7 @@
 import * as THREE from 'three';
 import data from '../data/hatchets.json';
 import { throwTarget, throwAt, stepHatchet } from './hatchetFlight.js';
-import { unsuspecting } from './stealth.js';
+import { throwEye, unsuspecting } from './stealth.js';
 import { rayBlockers, surfaceAlong, shieldStops, helmetPart, partMultiplier } from './hitscan.js';
 import { HoldAction } from '../player/HoldAction.js';
 import { hatchetPose } from '../render/hatchetModel.js';
@@ -28,7 +30,6 @@ import { DEBUG } from '../debug/DebugMenu.js';
 export class Hatchets {
   constructor(cfg, bus, spots = data.spots) {
     this.cfg = cfg.hatchets;
-    this.headshot = cfg.weapons.headshotMultiplier;
     this.stealth = cfg.stealth;
     this.drain = cfg.station.hold.releaseDrain;
     this.bus = bus;
@@ -36,13 +37,15 @@ export class Hatchets {
   }
 
   // ctx: { combat, player, ground, colliders, place(spot) => { x, y (the floor), z, yaw } or null (not in this map),
-  // floorAt(x, z), trunkRadius(tree, up) }.
+  // floorAt(x, z), trunkRadius(tree, up), torch() => is Tom's lit }.
   init(scene, ctx) {
     Object.assign(this, ctx);
     this.weapons = this.combat.weapons;
     this.inventory = this.combat.inventory;
     this.inventory.hatchets ??= 0;
     this.weapons.throwHatchet = () => this.throwIt();
+    this.combat.throwEye = (watching, dt) => this.eyeNow(watching, dt);
+    this.eyeT = 0;
     this.hud = { prompt: '', progress: 0 };
     this.hold = new HoldAction(this.drain);
     this.hold.init();
@@ -94,7 +97,7 @@ export class Hatchets {
       for (const h of [...this.out]) (h.state === 'flying' ? this.fly(h, dt) : this.lie(h, dt));
       this.updateFinds(dt, input, free && this.combat.alive);
     }
-    this.renderer?.update(dt, this.shown(), this.player.camera);
+    this.renderer?.update(dt, this.shown(), this.player.camera, Boolean(this.torch?.()));
   }
 
   // In the rotation while he has one (and until the last throw's settled).
@@ -145,18 +148,37 @@ export class Hatchets {
 
   // ---- throwing them -------------------------------------------------------------------------
 
+  // Who a throw would go to now: throwTarget's answer.
+  aim() {
+    const w = this.weapons;
+    this.player.camera.getWorldPosition(this.eye);
+    this.player.camera.getWorldDirection(this.fwd);
+    w.eye.copy(this.eye); // (clearWay and solidAlong look from it)
+    return throwTarget(this.eye, this.fwd, w.targets(), this.cfg, (x, y, z, reach) => w.clearWay(x, y, z, reach));
+  }
+
+  // The eye by the crosshair (combat/stealth.js throwEye), looked at a few times a second; undefined: no hatchet in his hand.
+  eyeNow(watching, dt = 0) {
+    if (this.weapons.id !== 'hatchet' || this.count <= 0) {
+      this.eyeT = 0;
+      return undefined;
+    }
+    this.eyeT -= dt;
+    if (this.eyeT <= 0) {
+      this.eyeT = this.cfg.eyeEvery;
+      this.eyeOn = this.aim()?.target ?? null;
+    }
+    return throwEye(this.eyeOn, this.stealth, watching);
+  }
+
   // The trigger pulled: did one go?
   throwIt() {
     if (this.count <= 0) return false;
     const c = this.cfg;
-    const cam = this.player.camera;
-    cam.getWorldPosition(this.eye);
-    cam.getWorldDirection(this.fwd);
-    this.weapons.eye.copy(this.eye); // (clearWay and solidAlong look from it)
-    this.right.crossVectors(this.fwd, cam.up).normalize();
-    const { eye, fwd } = this;
     const w = this.weapons;
-    const aimed = throwTarget(eye, fwd, w.targets(), c, (x, y, z, reach) => w.clearWay(x, y, z, reach));
+    const aimed = this.aim();
+    const { eye, fwd } = this;
+    this.right.crossVectors(fwd, this.player.camera.up).normalize();
     const from = { x: eye.x + this.right.x * c.hand.right, y: eye.y - c.hand.down, z: eye.z + this.right.z * c.hand.right };
     let goal;
     if (aimed) goal = { x: aimed.target.x, y: (aimed.target.y ?? 0) + aimed.up, z: aimed.target.z };
@@ -168,6 +190,7 @@ export class Hatchets {
     if (aimed) {
       h.target = aimed.target;
       h.up = aimed.up;
+      if (unsuspecting(aimed.target, this.stealth)) h.sure = aimed.target; // it's as good as down
     }
     Object.assign(h, { state: 'flying', eye: { x: eye.x, y: eye.y, z: eye.z }, space: this.player.space ?? null, pos: new THREE.Vector3(h.x, h.y, h.z), quat: new THREE.Quaternion(), spin: 0 });
     while (this.out.length >= c.most) this.out.shift(); // the oldest's lost
@@ -208,16 +231,16 @@ export class Hatchets {
   // Into one of them.
   strike(h, hit, yaw) {
     const t = hit.target;
-    const stopped = shieldStops(t, hit, h.eye);
-    const quiet = !stopped && !t.takeHit && unsuspecting(t, this.stealth);
+    const quiet = !t.takeHit && (h.sure === t || unsuspecting(t, this.stealth));
+    const stopped = !quiet && shieldStops(t, hit, h.eye);
     let part = stopped ? 'shield' : helmetPart(t, hit.part, this.weapon);
     let killed;
     if (quiet) {
       part = 'weak';
       t.silenced = true;
-      killed = this.weapons.applyHit(t, t.health, part, this.weapon, hit, h.eye);
+      killed = this.weapons.applyHit(t, t.health, part, this.weapon, hit, { x: h.eye.x, z: h.eye.z }); // (no height to it: a shield's no help)
       this.bus.emit('stealth:takedown', { target: t, witch: false, thrown: true });
-    } else killed = this.weapons.applyHit(t, stopped ? 0 : this.cfg.damage * partMultiplier(t, part, this.headshot), part, this.weapon, hit, h.eye);
+    } else killed = this.weapons.applyHit(t, stopped ? 0 : this.cfg.damage * (part === 'weak' ? partMultiplier(t, part, 1) : 1), part, this.weapon, hit, h.eye);
     if (!t.shrugs) this.bus.emit('weapon:hit', { killed, part, melee: false });
     if (!stopped) this.combat.sfx?.play('hatchetChop', hit);
     // Down beside it, on the side it came from.

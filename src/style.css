@@ -1394,6 +1394,18 @@ body.in-viewer .final-battle {
   display: block;
 }
 
+/* Dec 25: by the crosshair, with a hatchet in his hand. */
+.hud-eye.at-cross {
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  top: calc(50% + 18px);
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.7em;
+  filter: drop-shadow(0 0 1px #000);
+}
+
 /* Session 9 (#130): the point-of-no-return pop-up (a placeholder; the look is Session 19's). */
 .no-return {
   position: absolute;
@@ -2127,6 +2139,7 @@ body.cs-quiet .subtitles {
 /* ---- Experimental vehicles (the ute, the alien quad): ui/VehicleHud.js ---- */
 
 body.in-vehicle .hud-crosshair,
+body.in-vehicle .hud-eye.at-cross,
 body.in-vehicle .hud-weapon {
   visibility: hidden; /* the gun's slung: the vehicle's own sight and panel stand in */
 }

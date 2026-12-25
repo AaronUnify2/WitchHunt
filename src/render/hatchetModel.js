@@ -1,12 +1,14 @@
 // The hatchet (Dec 25): a camp hatchet, a hickory handle with a bit of a curve to it and a drop-forged head, its paint red
-// once, the edge and the poll worn back to steel. One shape for Tom's hand, the air, and wherever one's stuck.
+// once, the edge and the poll worn back to steel; and round the end of the handle (what's left sticking out, wherever it
+// lands) a band of blaze-orange reflective tape, as people do who've lost one. One shape for Tom's hand, the air, and
+// wherever one's stuck.
 //
 // Its frame: the handle up y, the head at the top, the edge toward -z; the middle of the handle at the origin. Metres.
 // Colours are baked in; `light` bakes the light in too (Tom's hand has no lights: player/ViewModel.js).
 
 import * as THREE from 'three';
 
-export const HATCHET = { edge: { x: 0, y: 0.158, z: -0.108 }, hang: 0.137, butt: -0.18 }; // the middle of its edge; the head's underside; the handle's end
+export const HATCHET = { edge: { x: 0, y: 0.158, z: -0.108 }, hang: 0.137, butt: -0.18, tape: { from: -0.168, to: -0.108 } }; // the middle of its edge; the head's underside; the handle's end
 
 const fract = (v) => v - Math.floor(v);
 const noise = (a, b, c = 0) => fract(Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453);
@@ -61,6 +63,20 @@ export function hatchetGeometry({ light = null, look }) {
     const k = grain * (1 - 0.38 * hand);
     return [c.wood.r * k, c.wood.g * k, c.wood.b * k];
   }, out);
+
+  // ---- the tape: a sleeve, a hair prouder than the wood ----
+  const sleeve = [];
+  for (let i = 0; i <= 2; i++) {
+    const y = lerp(HATCHET.tape.from, HATCHET.tape.to, i / 2);
+    const t = (y - HATCHET.butt) / (0.196 - HATCHET.butt);
+    const bend = 0.010 * Math.sin((t - 0.12) * Math.PI * 1.5);
+    const swell = 1.1 * (1 + 0.42 * (1 - smooth(Math.min(1, t / 0.14))) - 0.1 * Math.sin(Math.min(1, t / 0.75) * Math.PI));
+    sleeve.push(Array.from({ length: sides }, (_, j) => {
+      const a = (j / sides) * Math.PI * 2;
+      return [Math.cos(a) * 0.0122 * swell, y, -Math.sin(a) * 0.0185 * swell + bend];
+    }));
+  }
+  loft(sleeve, () => [c.tape.r, c.tape.g, c.tape.b], out);
 
   // ---- the head, from the poll to the edge ----
   const head = [];

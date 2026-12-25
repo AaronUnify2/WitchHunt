@@ -623,6 +623,7 @@ export class Game {
       ground: this.world.ground,
       colliders: this.colliders,
       trunkRadius: (i, up) => this.world.forest.trunkRadiusAt(i, up),
+      torch: () => this.flashlight.shining,
       floorAt: (x, z) => (this.gasStation.frame && this.gasStation.inside(this.gasStation.local({ x, z })) ? this.gasStation.floorY : floor(x, z)),
       place: (s) => {
         if (s.at === 'garage') {

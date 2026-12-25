@@ -26,6 +26,12 @@ export function ammoLevel(mag, magSize, low) {
   return magSize > 2 && mag <= Math.max(1, magSize * low) ? 'low' : '';
 }
 
+// Dec 22 (stealth): the eye, shut, half open and wide.
+const EYES = `
+  <svg class="hud-eye-hidden" viewBox="0 0 32 18" aria-hidden="true"><path d="M3 7 Q16 17 29 7"/><path d="M8 11.5 L6 15 M16 13 L16 17 M24 11.5 L26 15"/></svg>
+  <svg class="hud-eye-wary" viewBox="0 0 32 18" aria-hidden="true"><path d="M3 9 Q16 4 29 9 Q16 16 3 9 Z"/><circle cx="16" cy="9.6" r="2.6"/></svg>
+  <svg class="hud-eye-seen" viewBox="0 0 32 18" aria-hidden="true"><path d="M2 9 Q16 -5 30 9 Q16 23 2 9 Z"/><circle cx="16" cy="9" r="4.6"/></svg>`;
+
 // Pixels from the middle to the crosshair's ticks: the hip spread (degrees) on a screen `height` px high.
 export function crosshairGap(weapon, fov, height, cfg) {
   if (weapon.kind !== 'hitscan') return cfg.gap;
@@ -55,6 +61,7 @@ export class Hud {
       <div class="hud-shield-hit"></div>
       <div class="hud-crosshair"></div>
       <div class="hud-hitmarker"></div>
+      <div class="hud-eye at-cross">${EYES}</div>
       <div class="hud-prompt"></div>
       <div class="hud-dig"><span></span></div>
       <div class="hud-pickups"></div>
@@ -63,11 +70,7 @@ export class Hud {
       <div class="hud-scramble hidden"><div class="hud-scramble-text">SCRAMBLED</div><div class="hud-scramble-bar"><span></span></div></div>
       <div class="hud-alarm hidden"><span class="hud-alarm-arrow">&#9650;</span><span class="hud-alarm-text"></span></div>
       <div class="hud-vitals">
-        <div class="hud-eye">
-          <svg class="hud-eye-hidden" viewBox="0 0 32 18" aria-hidden="true"><path d="M3 7 Q16 17 29 7"/><path d="M8 11.5 L6 15 M16 13 L16 17 M24 11.5 L26 15"/></svg>
-          <svg class="hud-eye-wary" viewBox="0 0 32 18" aria-hidden="true"><path d="M3 9 Q16 4 29 9 Q16 16 3 9 Z"/><circle cx="16" cy="9.6" r="2.6"/></svg>
-          <svg class="hud-eye-seen" viewBox="0 0 32 18" aria-hidden="true"><path d="M2 9 Q16 -5 30 9 Q16 23 2 9 Z"/><circle cx="16" cy="9" r="4.6"/></svg>
-        </div>
+        <div class="hud-eye">${EYES}</div>
         <div class="hud-heal">+</div>
         <div class="hud-health">${segments}</div>
         ${armour}
@@ -115,7 +118,8 @@ export class Hud {
     this.alarmTextEl = q('.hud-alarm-text');
     this.pickupLines = []; // { text, timer }
     this.healEl = q('.hud-heal');
-    this.eyeEl = q('.hud-eye'); // Dec 22 (stealth): hidden, one of them wondering, seen
+    this.eyeEl = q('.hud-vitals .hud-eye'); // Dec 22 (stealth): hidden, one of them wondering, seen
+    this.crossEyeEl = q('.hud-eye.at-cross');
     this.healthEl = q('.hud-health');
     this.segEls = [...this.el.querySelectorAll('.hud-seg')];
     this.armourEls = Object.fromEntries(ARMOUR_TYPES.map((t) => [t, q(`.hud-armour-${t} span`)]));
@@ -325,7 +329,10 @@ export class Hud {
     this.set('healing', s.health.healing, (h) => this.healEl.classList.toggle('on', h));
     // M6: the stealth eye (DESIGN.md "HUD": bottom left, when hidden).
     // Dec 22: it closes while he's hidden, half opens as one stops to look, and opens wide when it's seen him.
-    this.set('eye', s.eye ?? '', (e) => (this.eyeEl.dataset.eye = e));
+    // Dec 25: with a hatchet in his hand it's by the crosshair instead, crouched or not (combat/stealth.js throwEye).
+    const atCross = s.throwEye !== undefined;
+    this.set('eye', atCross ? '' : s.eye ?? '', (e) => (this.eyeEl.dataset.eye = e));
+    this.set('throwEye', s.throwEye ?? '', (e) => (this.crossEyeEl.dataset.eye = e));
     for (const t of ARMOUR_TYPES) {
       this.set(`armour-${t}`, Math.round(s.armour.fraction(t) * 100), (pct) => (this.armourEls[t].style.width = `${pct}%`));
     }

@@ -6,7 +6,8 @@ import { EventBus } from '../src/core/EventBus.js';
 import { Rng } from '../src/core/Rng.js';
 import { Hatchets } from '../src/combat/Hatchets.js';
 import { throwTarget, throwAt, stepHatchet } from '../src/combat/hatchetFlight.js';
-import { unsuspecting, canTakeDown } from '../src/combat/stealth.js';
+import { throwEye, unsuspecting, canTakeDown } from '../src/combat/stealth.js';
+import { inBeam } from '../src/render/HatchetRenderer.js';
 import { hatchetGeometry, hatchetPose, HATCHET } from '../src/render/hatchetModel.js';
 import { Weapons } from '../src/player/Weapons.js';
 import data from '../src/data/hatchets.json';
@@ -158,6 +159,85 @@ describe('the kill', () => {
       expect(z.health).toBeLessThan(was);
       expect(z.silenced).toBeUndefined();
       expect(s.calls.provoke).toEqual([z]);
+    }
+  });
+
+  // Dec 25 (Aaron, his playtest).
+  it('puts it down whatever it is wearing or holding, if it has not seen him', () => {
+    const shield = { up: true, aside: 0, cos: Math.cos(1), ahead: 0.4, bottom: 0.2, top: 1.9, rockFor: 0.3 };
+    for (const more of [{ variant: 'police', health: 400 }, { variant: 'army', helmet: 60 }, { variant: 'riot', shield: { ...shield }, health: 500 }]) {
+      const z = zombie(0, 10, { facing: Math.PI, ...more });
+      const s = scene([z]);
+      s.h.count = 1;
+      s.h.throwIt();
+      s.run(1.2);
+      expect(z.alive, more.variant).toBe(false);
+      expect(s.calls.provoke).toEqual([]);
+    }
+  });
+
+  it('once seen, is worth a hit from the shovel, the head no more, and a riot shield stops it', () => {
+    expect(H.damage).toBe(config.weapons.shovel.damage);
+    for (const at of [1.6, 1.0]) {
+      const z = zombie(0, 10, { mode: 'chase' });
+      const s = scene([z]);
+      s.player.camera.lookAt(0, at, 10);
+      s.player.camera.updateMatrixWorld();
+      s.h.count = 1;
+      s.h.throwIt();
+      s.run(1.2);
+      expect(z.health).toBe(90 - config.weapons.shovel.damage);
+    }
+    const z = zombie(0, 10, { mode: 'chase', facing: Math.PI, shield: { up: true, aside: 0, cos: Math.cos(1), ahead: 0.4, bottom: 0.2, top: 1.9, rockFor: 0.3 } });
+    const s = scene([z]);
+    s.h.count = 1;
+    s.h.throwIt();
+    s.run(1.2);
+    expect(z.health).toBe(90);
+  });
+
+  it('goes by how things stood as he threw: one that notices with it in the air still goes down', () => {
+    const z = zombie(0, 16);
+    const s = scene([z]);
+    s.player.camera.lookAt(0, 1.2, 16);
+    s.player.camera.updateMatrixWorld();
+    s.h.count = 1;
+    s.h.throwIt();
+    s.run(0.2);
+    z.mode = 'chase';
+    s.run(1);
+    expect(z.alive).toBe(false);
+  });
+
+  it('the eye by the crosshair says what a throw would do, crouched or not, only with one in his hand', () => {
+    const calm = { chasing: false, wary: false };
+    const z = zombie(0, 10);
+    const s = scene([z]);
+    s.weapons.setSlot('rifle', true);
+    s.weapons.selectId('rifle');
+    s.h.count = 1;
+    s.run(0.1);
+    const eye = (w = calm) => s.combat.throwEye(w, 1);
+    expect(eye()).toBeUndefined();
+    s.weapons.selectId('hatchet');
+    s.player.crouched = false;
+    expect(eye()).toBe('hidden');
+    z.mode = 'suspicious';
+    expect(eye()).toBe('wary');
+    z.mode = 'chase';
+    expect(eye()).toBe('seen');
+    // One after him, but it's another he's looking at.
+    z.mode = 'wander';
+    expect(eye({ chasing: true, wary: false })).toBe('hidden');
+    z.x = 30;
+    expect(eye({ chasing: true, wary: false })).toBe('seen');
+    expect(eye()).toBe('hidden');
+    s.h.count = 0;
+    expect(eye()).toBeUndefined();
+    // It never says a throw will do what it won't.
+    for (const more of [{}, { mode: 'suspicious' }, { mode: 'chase' }, { variant: 'screamer' }, { variant: 'earl' }, { kind: 'mutant' }, { kind: 'mutant', mode: 'chase' }, { state: 'rise' }]) {
+      const e = zombie(0, 5, more);
+      expect(['hidden', 'wary'].includes(throwEye(e, config.stealth, calm)), JSON.stringify(more)).toBe(unsuspecting(e, config.stealth));
     }
   });
 
@@ -315,6 +395,15 @@ describe('where they are, and how they look', () => {
     hatchetPose('wall', new THREE.Vector3(0, 1.3, 5), 0, pos, quat); // thrown toward +z
     expect(at(HATCHET.edge.y, HATCHET.edge.z).z).toBeGreaterThan(5);
     expect(at(HATCHET.butt, 0).z).toBeLessThan(5);
+  });
+
+  it('catches the torch: all of it in the middle of the beam, nothing off to the side or a long way off', () => {
+    const t = H.look.torch;
+    expect(inBeam(8, 0, t)).toBe(1);
+    expect(inBeam(8, 0.3, t)).toBeGreaterThan(0);
+    expect(inBeam(8, 0.3, t)).toBeLessThan(1);
+    expect(inBeam(8, 0.6, t)).toBe(0);
+    expect(inBeam(t.reach + 1, 0, t)).toBe(0);
   });
 
   it('is a small shape with every face the right way out', () => {

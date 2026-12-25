@@ -35,8 +35,9 @@ explained through an affordance, consider revising the mechanic before adding ex
 - Sets: `tools/rooms/calls.py` (new), `training.py`. People: `tools/people/staff.py` (`rev1`, `rev2`, `caller1`-`caller4`, `guard`).
 - **When his take's in:** the time each line starts goes in `C` at the top of `tools/cutscenes/training.py` ("name" is "and knows your name", "rest" is "take a break", "only" is "So far"), then run it from the repo's root. It's in a New Run already.
 
-## Hatchets to throw (Dec 24)
+## Hatchets to throw (Dec 24; his notes on them Dec 25)
 
+- **His notes, built (Dec 25):** `config.hatchets.damage` is the shovel's (a test holds them together); a throw at one that hasn't noticed him is a sure kill whatever it wears or holds, judged as he throws (`h.sure`); the eye by the crosshair is `stealth.js` `throwEye` through `Combat.throwEye`, and never promises what a throw won't do; the tape is in `hatchetModel.js`, its shine in the torch `HatchetRenderer.inBeam` and `config.hatchets.look.torch`.
 **On main since Dec 25.** PLAYTEST round 151, OPEN_QUESTIONS #1142-1147, `tests/hatchets.test.js`.
 - `src/combat/Hatchets.js` (finding, throwing, striking, picking up, saving), `src/combat/hatchetFlight.js` (pure), `src/render/hatchetModel.js` (one shape for the hand and the world), `src/render/HatchetRenderer.js`; numbers in `config.hatchets`, in the hand `config.viewModel.hatchet`.
 - **To hide another: one line in `src/data/hatchets.json`** (he sees about 20 in the end), and something drawn for it to be in or on. A new kind of place needs a line in `Game.initHatchets`' `place`.

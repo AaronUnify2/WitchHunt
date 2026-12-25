@@ -1704,7 +1704,7 @@ export const config = {
       away: 0.2,
       up: 0.3,
       belt: 0.34,
-      look: { wood: 0x8a6238, paint: 0x7e231a, steel: 0x7b8388, edge: 0xb9c0c4 },
+      look: { wood: 0x8a6238, paint: 0x7e231a, steel: 0x7b8388, edge: 0xb9c0c4, tape: 0xd8571e },
     },
     // The weapons aren't lit by the scene's lights (the torch sits right
     // beside the gun and would blow it out). Instead their colours follow
@@ -3357,8 +3357,9 @@ export const config = {
     maxFlight: 4,
     hand: { right: 0.16, down: 0.08 }, // where it leaves from, off his eye
     spin: 2.6, // turns a second
-    damage: 60, // to one that knows he's there, or a big one (the head: x3): a citizen's health
-    stagger: 0.6,
+    damage: 20, // to one that knows he's there, or a big one, wherever it lands: a hit from the shovel (Aaron, Dec 25; it was 60, the head x3)
+    stagger: 0.55, // (the shovel's)
+    eyeEvery: 0.1, // seconds between looks at who a throw would go to, for the eye by the crosshair
     knockback: 0.8,
     settle: 0.45, // seconds after the last one's thrown before what he held before comes up
     reach: 1.9, // metres from one to be found
@@ -3369,10 +3370,16 @@ export const config = {
     keepNear: 12, // but not while he's this near it
     most: 9, // thrown ones about at once
     look: {
-      world: { wood: 0x4a3420, paint: 0x4e1712, steel: 0x3c4042, edge: 0x70767a }, // dark: the torch does the rest
+      world: { wood: 0x6e4e2c, paint: 0x7a1c12, steel: 0x5c6366, edge: 0x9aa2a6, tape: 0xe0561a },
       faint: 0x0c0c0c,
-      glint: 0xc8d4dc,
-      glintRate: 1.5,
+      glint: 0xe0a070,
+      lying: 1.25, // times life-size, once thrown
+      glintRate: 2,
+      // Dec 25 (Aaron: "a little hard to find when they're on the ground ... catch the torchlight a little better"): in
+      // his torch's beam the whole of it's this much brighter, from `near` metres to `far` coming on, and the tape on its
+      // handle shines back, out to `reach`. inner, outer: degrees off the middle of the beam. size: of the glint, metres a
+      // metre off (so it's as easy to see far as near).
+      torch: { bright: 2.6, near: 2, far: 6, reach: 38, inner: 13, outer: 25, glint: 0.9, colour: 0xffa050, size: 0.013 },
       range: 70, // metres it's drawn to
     },
   },

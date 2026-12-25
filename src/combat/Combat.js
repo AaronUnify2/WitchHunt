@@ -529,12 +529,19 @@ export class Combat {
       device: input.activeDevice,
       dig: this.alive && !locked ? this.activePrompt() : null,
       eye: this.alive ? this.updateEye(playing ? dt : 0) : null,
+      throwEye: this.alive && !locked && !player.riding ? this.throwEye?.(this.watched(), dt) : undefined, // Dec 25: set by Hatchets
       chargesPlaced: this.chargesPlaced ?? 0, // M7: set by Explosives
       saw: this.chainsaw?.gauges ?? null, // Session 28: set by Game (combat/Chainsaw.js)
       stamina: player.stamina,
       shield: this.alienShield?.view ?? null, // Dec 22: the alien shield's battery, and the shield round him
       view: { x: player.position.x, z: player.position.z, yaw: player.yaw, fov: player.camera.fov, onFoot: !player.riding },
     });
+  }
+
+  // Is any of them after him, or wondering?
+  watched() {
+    const w = this.enemies.watching;
+    return Object.assign(this.watchedNow ??= {}, { chasing: w.chasing > 0, wary: w.wary > 0 });
   }
 
   // Dec 22 (stealth): what the HUD's eye shows (combat/stealth.js eyeState).
