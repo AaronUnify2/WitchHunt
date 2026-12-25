@@ -1,5 +1,5 @@
 // Session 17 (M9.4): the overrun military outpost: its layout, the helmets,
-// the call, the approach waves, the watchtower's rounds, the barricade's peak.
+// the call, the soldiers at their posts, the watchtower's rounds, the all-clear.
 import { describe, it, expect } from 'vitest';
 import { Outpost } from '../src/encounters/Outpost.js';
 import { helmetPart, wearHelmet, partMultiplier } from '../src/combat/hitscan.js';
@@ -32,13 +32,17 @@ function rig({ phase = 'day' } = {}) {
   const spawned = [];
   const enemies = {
     living: [],
+    din: null,
+    setDin(d) {
+      this.din = d;
+    },
     spawnZombie(x, z, opts) {
       const zb = { x, z, alive: true, variant: opts.variant, authored: opts.authored, mode: opts.mode, helmet: 50 };
       spawned.push(zb);
       this.living.push(zb);
       return zb;
     },
-    brain: { chase() {} },
+    brain: { chase(z) { z.mode = 'chase'; } },
     damage(zb) {
       zb.alive = false;
       this.living = this.living.filter((q) => q !== zb);
@@ -84,7 +88,10 @@ function rig({ phase = 'day' } = {}) {
       bus.emit('story:flag', { id: f, on });
     },
   };
-  const charges = { n: 0, give: (k) => ((charges.n += k), k), blasts: [], blast: (x, y, z, e) => charges.blasts.push({ x, z, e }) };
+  const charges = { n: 0, give: (k) => ((charges.n += k), k), blasts: [], spots: [], blast(x, y, z, e) {
+    charges.blasts.push({ x, z, e });
+    bus.emit('explosion', { x, y, z, radius: e.radius });
+  } };
   const o = new Outpost(config, bus);
   o.init(null, {
     world: { map, ground },
@@ -126,11 +133,9 @@ describe('the military outpost: the set', () => {
   it('puts the barricade across the clearing, the tower on the near side, the compound between it and the cordon', () => {
     const B = outpost.barricade;
     expect(outpost.tower.z + outpost.tower.legs).toBeLessThan(B.z - 3);
-    for (const [x, z] of outpost.peak) {
-      expect(z).toBeGreaterThan(B.z + 3);
-      expect(z).toBeLessThan(29);
-      expect(Math.hypot(x, z)).toBeLessThan(f.radius);
-    }
+    const inside = outpost.garrison.posts.filter(([, z]) => z > B.z);
+    expect(inside.length).toBeGreaterThanOrEqual(10);
+    for (const [, z] of inside) expect(z).toBeLessThan(29);
     // Session 18 (Aaron): C-7 (the Mothman's) lies by the road in, ~35 m north-east of the tower; the rest are in the compound.
     for (const c of outpost.compound.containers.filter((q) => q.kind !== 'mothman')) {
       expect(c.z).toBeGreaterThan(B.z + 3);
@@ -246,89 +251,48 @@ describe('the military outpost: the beats', () => {
     expect(r.o.approachStarted).toBe(false);
   });
 
-  it('walks out: the first helmet standing on the road, then waves of 2, 4 and 6 army zombies (Session 17, Aaron: was too long) with the radio in the lulls', () => {
+  it('has every soldier standing at his post from the start: no waves (Dec 25, docs/OUTPOST_PLAN.md)', () => {
     const r = rig();
     r.flags.add('outpostCall');
-    r.at(40, -50); // (Plan #16: the sweep's from sweepDistance now)
+    r.at(40, -50);
     r.step(0.2);
     expect(r.o.approachStarted).toBe(true);
-    expect(r.spawned).toHaveLength(1);
-    expect(r.spawned[0]).toMatchObject({ variant: 'army', mode: 'linger', authored: 'outpost' });
+    expect(r.spawned).toHaveLength(outpost.garrison.posts.length);
+    expect(r.spawned.every((z) => z.variant === 'army' && z.mode === 'linger' && z.authored === 'outpost')).toBe(true);
     expect(r.played).toContain('outpost.helmet');
-    const sizes = [];
-    for (let i = 0; i < 4; i++) {
-      const before = r.spawned.length;
-      r.killAll();
-      r.step(0.2);
-      r.step(oc.approach.lull + 0.5);
-      sizes.push(r.spawned.length - before);
-    }
-    expect(sizes).toEqual([...oc.approach.waves, 0]);
-    expect(oc.approach.waves).toEqual([2, 4, 6]);
-    expect(r.spawned.slice(1).every((z) => z.variant === 'army')).toBe(true);
-    // Plan #15: wave 2 found standing at its post (lingering); waves 1 and 3 come at him.
-    const w1 = r.spawned.slice(1, 3), w2 = r.spawned.slice(3, 7), w3 = r.spawned.slice(7, 13);
-    expect(w1.every((z) => z.mode === 'chase')).toBe(true);
-    expect(w2.every((z) => z.mode === 'linger')).toBe(true);
-    expect(w3.every((z) => z.mode === 'chase')).toBe(true);
-    expect(r.o.approachDone).toBe(true);
-    for (const id of ['outpost.helmetDown', 'outpost.lull2', 'outpost.lull2b', 'outpost.lull3']) expect(r.played).toContain(id);
-    expect(r.played).not.toContain('outpost.tower'); // (Wyatt asks about the gun pit once: outpost.gunPitAsk)
-    expect(r.played).not.toContain('outpost.lull1'); // Aaron (Nov 14): less talk between the waves
+    r.step(60);
+    expect(r.spawned).toHaveLength(outpost.garrison.posts.length); // and nobody after them
+    expect(r.spawned.every((z) => z.mode === 'linger')).toBe(true); // nor one of them stirring
   });
 
-  it('sends bigger waves by night', () => {
-    const r = rig({ phase: 'night' });
-    r.flags.add('outpostCall');
-    r.at(40, -50); // (Plan #16: the sweep's from sweepDistance now)
-    r.step(0.2);
-    r.killAll();
-    r.step(oc.approach.lull + 1);
-    expect(r.spawned.length - 1).toBe(Math.round(oc.approach.waves[0] * oc.approach.nightScale));
-  });
-
-  it("doesn't send a wave again when Tom retreats and comes back (Session 17: that doubled the fight); one that's lost him or gone on too long counts as down", () => {
+  it('is cleared by the soldiers and the cocoons both, with the scream from the south between (Dec 25)', () => {
     const r = rig();
+    const sounds = [];
+    r.o.combat.sfx.play = (id) => sounds.push(id);
     r.flags.add('outpostCall');
-    r.at(40, -50); // (Plan #16: the sweep's from sweepDistance now)
+    r.at(40, -50);
     r.step(0.2);
     r.killAll();
-    r.step(oc.approach.lull + 1);
-    const out = r.enemies.living.slice();
-    expect(out).toHaveLength(oc.approach.waves[0]);
-    r.at(0, -oc.approach.retreat - 20);
-    r.step(0.5);
-    const before = r.spawned.length;
-    r.at(40, -50); // (Plan #16: the sweep's from sweepDistance now)
-    r.step(0.5);
-    expect(r.spawned.length).toBe(before);
-    expect(r.o.wavesCleared).toBe(0);
-    // Gone far off, not chasing: strays now, and the wave counts as down.
-    for (const z of out) {
-      const w = frameToWorld(r.o.frame, 0, -oc.approach.lostAt - 30);
-      z.x = w.x;
-      z.z = w.z;
-      z.mode = 'wander';
-    }
-    r.step(0.3);
-    expect(r.o.wavesCleared).toBe(1);
-    expect(out.every((z) => z.authored === null)).toBe(true);
-    // A wave that goes on too long counts as down too.
-    r.step(oc.approach.lull + 1);
-    expect(r.o.waveOut).toBe(1);
-    // (Plan #15: wave 2's post waits for him; its clock starts once one's on to him.)
-    r.step(oc.approach.waveTimeout + 1);
-    expect(r.o.wavesCleared).toBe(1);
-    r.o.wave[0].mode = 'chase';
-    r.step(oc.approach.waveTimeout + 1);
-    expect(r.o.wavesCleared).toBe(2);
+    r.step(30);
+    expect(r.o.menDown).toBe(true);
+    expect(r.flags.has('outpostCleared')).toBe(false); // the brood's still there
+    r.o.brood.burn();
+    r.step(1);
+    expect(r.played).not.toContain('outpost.cleared.ellen');
+    r.step(oc.brood.screamAfter);
+    expect(sounds).toContain('mothmanFar');
+    expect(r.flags.has('outpostCleared')).toBe(false);
+    r.step(oc.brood.clearAfter + 0.5);
+    expect(r.flags.has('outpostCleared')).toBe(true);
+    expect(r.o.peakState).toBe('done');
+    expect(r.played).toContain('outpost.cleared.ellen');
+    expect(sounds.filter((id) => id === 'mothmanFar')).toHaveLength(1);
   });
 
-  it('keeps the rounds in the comms hut with the report and the charge, a card for those two (Dec 22: the rounds are a line in the feed), and the tower is just for climbing', () => {
+  it('keeps the rounds in the comms hut with the report, the charge by its door (Dec 25: no card), and the tower is just for climbing', () => {
     const r = rig();
     const cards = [];
     r.o.card = { show: (id, h) => (cards.push(id), true) };
-    expect(r.o.points.some((p) => p.id === 'armoury')).toBe(false);
     const hut = r.o.points.find((p) => p.id === 'report');
     expect(hut.label).toMatch(/comms hut/);
     r.player.position.x = hut.x;
@@ -338,9 +302,19 @@ describe('the military outpost: the beats', () => {
     pick.act();
     expect(r.ammo.sniper).toBe(oc.tower.rounds);
     expect(r.o.roundsTaken).toBe(true);
-    expect(r.charges.n).toBe(1);
-    expect(cards).toEqual(['fieldReport', 'outpostCharge']);
+    expect(r.charges.n).toBe(0);
+    expect(cards).toEqual(['fieldReport']);
     expect(r.o.pick('X')?.key).not.toBe('report');
+    const charge = r.o.points.find((p) => p.id === 'armoury');
+    r.player.position.x = charge.x;
+    r.player.position.z = charge.z;
+    const take = r.o.pick('X');
+    expect(take.key).toBe('armoury');
+    expect(take.busy).toBeNull(); // one short hold: there may be moths about
+    take.act();
+    expect(r.charges.n).toBe(1);
+    expect(cards).toHaveLength(1);
+    expect(r.o.pick('X')?.key).not.toBe('armoury');
     // Nothing to take at the gun pit's ammo box any more.
     const at = r.o.roundsAt();
     r.player.position.x = at.x;
@@ -353,47 +327,43 @@ describe('the military outpost: the beats', () => {
     r.o.climbDown();
     expect(r.o.onTower).toBe(false);
   });
-  it("brings the barricade's peak once the approach and the rounds are done (Session 18: up the tower too)", () => {
+  it('saves who is down and which cocoons are left, and loads them', () => {
     const r = rig();
     r.flags.add('outpostCall');
-    r.o.approachStarted = true;
-    r.o.helmetDone = true;
-    r.o.wavesCleared = oc.approach.waves.length;
-    r.o.climbUp();
-    r.o.takeRounds();
+    r.at(40, -50);
     r.step(0.2);
-    expect(r.o.peakState).toBe('running');
-    expect(r.played).toContain('outpost.peak');
-    r.step(oc.peak.burstEvery * oc.peak.bursts + 1);
-    expect(r.spawned.filter((z) => z.authored === 'outpost')).toHaveLength(oc.peak.count);
-    // Spawned in the compound, south of the barricade.
-    r.killAll();
-    r.step(0.3);
-    expect(r.o.peakState).toBe('done');
-    expect(r.flags.has('outpostCleared')).toBe(true);
-    expect(r.played).toContain('outpost.cleared.ellen');
-  });
-
-  it('brings the peak on anyway if Tom rushes the barricade before the approach is done', () => {
-    const r = rig();
-    r.flags.add('outpostCall');
-    r.at(2, outpost.barricade.z - 2);
-    r.step(0.3);
-    expect(r.o.peakState).toBe('running');
-  });
-
-  it('gives one explosive charge from the comms hut, and saves and loads its beats', () => {
-    const r = rig();
+    for (const z of r.enemies.living.slice(0, 5)) r.enemies.damage(z);
     r.o.search(r.o.points.find((p) => p.id === 'report'));
-    expect(r.charges.n).toBe(1);
-    r.o.helmetDone = true;
-    r.o.wavesCleared = 2;
+    r.o.search(r.o.points.find((p) => p.id === 'armoury'));
+    r.o.brood.cocoons[3].target.takeHit(1000);
     const s = JSON.parse(JSON.stringify(r.o.saveState()));
     const q = rig();
+    q.flags.add('outpostCall');
     q.o.loadState(s);
     expect(q.o.roundsTaken).toBe(true);
-    expect(q.o.wavesCleared).toBe(2);
     expect(q.o.searched.has('armoury')).toBe(true);
+    expect(q.o.brood.whole).toBe(r.o.brood.whole);
+    q.at(40, -50);
+    q.step(0.2);
+    expect(q.spawned).toHaveLength(outpost.garrison.posts.length - 5);
+  });
+
+  it('takes a save from before Dec 25: cleared stays cleared, and half-fought starts at the posts', () => {
+    const r = rig();
+    r.o.loadState({ approach: true, helmet: true, waves: 3, rounds: true, peak: 'done', searched: [], told: [], turret: 'spent' });
+    expect(r.o.menDown).toBe(true);
+    expect(r.o.brood.done).toBe(true);
+    r.flags.add('outpostCall');
+    r.at(2, 12);
+    r.step(3);
+    expect(r.spawned).toHaveLength(0);
+    const q = rig();
+    q.o.loadState({ approach: true, helmet: true, waves: 2, rounds: false, peak: 'none', searched: [], told: [], turret: 'dead' });
+    q.flags.add('outpostCall');
+    q.at(2, -20);
+    q.step(0.3);
+    expect(q.spawned).toHaveLength(outpost.garrison.posts.length);
+    expect(q.o.brood.whole).toBe(q.o.brood.cocoons.length);
   });
 });
 
@@ -592,9 +562,7 @@ describe("Aaron's second round of notes (the outpost)", () => {
     const r = rig();
     r.o.told.add('beetlesDone'); // Session 18: the beetles down first
     r.o.approachStarted = true;
-    r.o.peakState = 'running';
-    r.o.peakLeft = 0;
-    r.o.peak = [];
+    r.o.allClear();
     r.step(0.3);
     // Session 18 (Aaron): not straight away: once it's gone quiet after the all-clear.
     expect(r.played).not.toContain('outpost.scope');
@@ -622,11 +590,10 @@ describe("Aaron's second round of notes (the outpost)", () => {
     expect(played).toContain('sweep.outpostC7');
   });
 
-  it('has C-9 busted open now (the brood), and the charge line says to save it', () => {
+  it('has C-9 busted open now (the brood)', () => {
     expect(outpost.compound.containers.some((c) => c.kind === 'brood')).toBe(true);
     expect(outpost.compound.containers.some((c) => c.kind === 'sealed')).toBe(false);
-    const by = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l.text]));
-    expect(by['outpost.charge']).toMatch(/save it/i);
+    expect(dialogueData.lines.find((l) => l.id === 'outpost.charge').cut).toBe(true); // Dec 25: the charge is for the cocoons
   });
 });
 
@@ -643,6 +610,8 @@ describe("the gun pit's machine gun (Session 17, Aaron)", () => {
     const p = r.o.pick('X');
     expect(p.key).toBe('turret');
     p.act();
+    expect(r.o.turret.state).toBe('whine'); // Dec 25: a few seconds of it, to get clear
+    r.step(tc.whine + 0.3);
     expect(r.o.turret.state).toBe('live');
     expect(r.o.combat.inventory.batteries).toBe(0);
     expect(r.played).not.toContain('outpost.turret.on'); // Aaron (Nov 14): cut (it can be seen shooting)
@@ -658,12 +627,15 @@ describe("the gun pit's machine gun (Session 17, Aaron)", () => {
     // A line of them in range, one beyond.
     for (let i = 0; i < tc.rounds + 5; i++) r.enemies.spawnZombie(at.x + 6 + i * 0.3, at.z + 8, { variant: 'army' });
     const far = r.enemies.spawnZombie(at.x + tc.range + 10, at.z, { variant: 'army' });
-    r.step(tc.rounds * tc.every + 6);
+    r.step(tc.whine + 1);
+    expect(r.enemies.din).toMatchObject({ x: at.x, z: at.z }); // every one of them hears it, and comes
+    r.step(tc.rounds * tc.every + 2);
     expect(r.o.turret.rounds).toBe(0);
     expect(r.spawned.filter((z) => !z.alive)).toHaveLength(tc.rounds);
     expect(far.alive).toBe(true);
     r.step(tc.overheat + 0.5);
     expect(r.o.turret.state).toBe('spent');
+    expect(r.enemies.din).toBeNull();
     expect(r.charges.blasts).toHaveLength(1);
     expect(r.charges.blasts[0].e.radius).toBe(tc.blast.radius);
     expect(r.played).not.toContain('outpost.turret.hot'); // Aaron (Nov 14): cut (its smoke says it)
@@ -686,9 +658,7 @@ describe("Session 18 (Aaron's notes): the outpost's beats given time to breathe"
   it('waits a quiet spell after the all-clear before the next beat comes by itself', () => {
     const r = rig();
     r.o.approachStarted = true;
-    r.o.peakState = 'running';
-    r.o.peakLeft = 0;
-    r.o.peak = [];
+    r.o.allClear();
     r.step(0.3);
     expect(r.o.beatGap).toBeGreaterThan(config.outpost.beatGap - 1);
     expect(r.o.quiet()).toBe(false);
@@ -705,46 +675,6 @@ describe("Session 18 (Aaron's notes): the outpost's beats given time to breathe"
 
 describe('the military outpost: the first-third plan, batch 1', () => {
   const oc = config.outpost;
-  it("waits for the lull after wave 3 before the peak, so Ellen's quarantine line isn't talked over (plan #1)", () => {
-    const r = rig();
-    r.flags.add('outpostCall');
-    r.o.approachStarted = true;
-    r.o.helmetDone = true;
-    r.o.wavesCleared = oc.approach.waves.length - 1;
-    r.o.roundsTaken = true;
-    r.at(2, outpost.barricade.z - 15); // inside the trigger, outside the rush
-    r.o.waveOut = oc.approach.waves.length - 1;
-    r.o.wave = [];
-    r.step(0.2); // wave 3 down
-    expect(r.o.approachDone).toBe(true);
-    expect(r.o.peakState).toBe('none');
-    r.step(oc.approach.lull + 0.5);
-    expect(r.o.peakState).toBe('running');
-  });
-
-  it('still starts the peak at once if Tom rushes the line (plan #1)', () => {
-    const r = rig();
-    r.flags.add('outpostCall');
-    r.o.lull = 9;
-    r.at(2, outpost.barricade.z - 2);
-    r.step(0.2);
-    expect(r.o.peakState).toBe('running');
-  });
-
-  it('sets the fight to day or night size once, when the approach starts, and saves it (plan #3)', () => {
-    const r = rig({ phase: 'day' });
-    r.flags.add('outpostCall');
-    r.o.startApproach();
-    expect(r.o.night).toBe(false);
-    r.o.clock.phase = 'night';
-    expect(r.o.night).toBe(false);
-    const saved = r.o.saveState();
-    expect(saved.night).toBe(false);
-    const r2 = rig({ phase: 'night' });
-    r2.o.loadState(saved);
-    expect(r2.o.night).toBe(false);
-  });
-
   it('lets the gun pit be searched while its machine gun is still dead (plan #2)', () => {
     const r = rig();
     const gp = outpost.searches.find((s) => s.id === 'gunPit');
@@ -754,16 +684,16 @@ describe('the military outpost: the first-third plan, batch 1', () => {
     expect(pick?.key).toBe('gunPit');
   });
 
-  it("counts the peak's last stuck ones as strays after a while, so the checkpoint can't stay shut (plan #8)", () => {
+  it("lets the last stuck ones go after a while, so the checkpoint can't stay shut (plan #8)", () => {
     const r = rig();
-    r.o.peakState = 'running';
-    r.o.peakLeft = 0;
-    r.o.approachStarted = true;
-    const stuck = { alive: true, x: r.o.frame.x, z: r.o.frame.z, mode: 'chase', authored: 'outpost' };
-    r.o.peak = [stuck];
+    r.flags.add('outpostCall');
     r.at(0, -20);
-    r.step(oc.peak.timeout + 1);
-    expect(r.o.peakState).toBe('done');
+    r.step(0.3);
+    const [stuck, ...rest] = [...r.enemies.living];
+    for (const z of rest) r.enemies.damage(z);
+    r.o.garrison.loud = true;
+    r.step(oc.garrison.last.timeout + 1);
+    expect(r.o.menDown).toBe(true);
     expect(stuck.authored).toBe(null);
   });
 });

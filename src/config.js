@@ -3927,46 +3927,58 @@ export const config = {
   // outpost"). The gateway south: the approach waves, the watchtower and its
   // rounds, the barricade's peak, the compound, the checkpoint.
   outpost: {
-    // The approach (Aaron, Session 17: start at 3, 5, 8, then the barricade
-    // at 14; tune in play). It starts once Ellen's sent Tom (outpostCall) and
-    // he's within `start` metres of the outpost's centre: the arrival sweep,
-    // then the first helmet (one army zombie on the road ahead, standing),
-    // then the waves, each `lull` seconds after the last is down (the radio
-    // talks in the lulls). A wave stands up `spawnAhead` metres ahead of Tom
-    // toward the barricade (`spread` either side), and comes at him. By night
-    // each is `nightScale` bigger. Retreat more than `retreat` metres from
-    // the centre mid-wave and the waves go back to the last one cleared
-    // (DESIGN edge case); the ones out are left as strays.
-    approach: {
-      start: 105,
-      firstHelmetAhead: 30, // metres ahead of Tom, on the road
-      waves: [2, 4, 6], // Session 17 (Aaron: too many, a long drawn-out fight): was 3, 5, 8
-      shapes: ['ahead', 'post', 'file'], // Plan #15: 'ahead' as built; 'post': standing at their post round the gun pit; 'file': a column out of the road gap
-      postRing: 7, // Plan #15: metres round the gun pit the post lingers in
-      lull: 9,
-      spawnAhead: 42,
-      spread: 14,
-      memory: 30, // seconds a wave's zombies keep after Tom once they've lost sight of him
-      nightScale: 1.5,
-      retreat: 170, // (Session 17: no longer resets the waves)
-      waveTimeout: 120, // seconds: a wave still out this long counts as down (its stragglers are strays)
-      lostAt: 150, // metres from the outpost: one of a wave out this far, not chasing, has lost him (a stray)
+    // The dead at their posts (Dec 25, docs/OUTPOST_PLAN.md; encounters/OutpostGarrison.js; where they stand:
+    // data/outpost.json garrison). All of them from the start, no waves.
+    garrison: {
+      near: 110, // metres from the middle: they're there, and looked after, within this
+      unaware: 0.5, // their eyes, as a share, till one first goes for him
+      earshot: 26, // metres: a shot this near brings one at once; from further, they come on in lots...
+      lot: { size: 4, every: 6 }, // ...this many, this many seconds apart, the nearest first
+      memory: 30, // seconds one sent after him keeps after him
+      last: { count: 3, every: 10, timeout: 120 }, // this few left, and there's been a noise: they come looking for him (every seconds); after timeout, any stuck somewhere don't count
+      lostAt: 150, // metres from the outpost: one out this far, not chasing, has lost him (a stray)
+      din: { radius: 130, mill: 2.2, breakDistance: 2.5 }, // the machine gun going: who hears it, how close in they crowd, and how near Tom has to be to be noticed instead
     },
-    // The barricade's peak (DESIGN beat 7): the biggest wave, standing up in
-    // the compound (data/outpost.json peak) and coming through the gaps.
-    // It starts once the approach is done and Tom's within `trigger` metres of
-    // the barricade line, or as soon as he's at the line whatever the
-    // approach. In `bursts` a few seconds apart. Down: outpostCleared (the
-    // checkpoint opens).
-    peak: { count: 12, nightScale: 1.25, trigger: 28, rush: 6, bursts: 3, burstEvery: 2.5, memory: 60, timeout: 180 }, // Plan #8: timeout: seconds after the last burst before any left count as strays
+    // The brood at C-9 (Dec 25; encounters/Brood.js; where they hang: world/broodLayout.js).
+    brood: {
+      health: 20, // a service rifle round bursts one
+      hitRadius: 0.36,
+      quiet: 5, // seconds of nothing after they're woken before the first tears
+      after: { few: 4, latest: 20 }, // the gun's gone up: they're woken once this few soldiers are left, or this many seconds later
+      every: [6, 3], // seconds from one to the next: at first, and once `over` have hatched
+      over: 7,
+      shake: 2.6, // seconds the next one shakes for
+      most: 8, // in the air at once
+      wakeWithin: 16, // metres: a shot this near them wakes them...
+      blastWakes: 30, // ...or a blast (the machine gun's is 39 m off: `after` is its own)
+      holdBeyond: 90, // metres: with him further than this, nothing hatches
+      plantRange: 2.4, // metres from a cocoon a charge can be set in the heap
+      heapRadius: 5,
+      pace: { dartEvery: [2, 3.4], dartCount: [1, 1] }, // they come at him less often than a swarm does: it's the number that grows
+      lamps: { share: 0.85, torchShare: 0.4 }, // the floodlights lit: how many of them go to those instead, and with his torch on
+      screamAfter: 3, // seconds after the last of them: the Mothman, a long way south
+      clearAfter: 5.5, // ...and after that, the all-clear
+      look: {
+        albedo: 0.62, // the torch is strong up close
+        colours: { silk: 0x4a3f30, silkDark: 0x1c1712, inside: 0x0c0806 },
+        glow: 0xff7a22, // what's in them
+        asleep: 0.34,
+        stirring: 2.4,
+        ember: 0xff3a08,
+        emberGlow: 1.5,
+        emberSeconds: 45,
+        burnSeconds: 26,
+        bits: 0x4a3626,
+        seen: 170, // metres: further off, they aren't drawn
+      },
+    },
     // The watchtower: rounds in the snipers' nest (DESIGN: guaranteed), the climb.
     tower: { rounds: 10 },
-    // The gun pit's machine gun (Session 17, Aaron: a taste of the turret
-    // without overpowering the early game): dead until Tom fits a battery
-    // (hold X with one in his pack); then it swings onto the nearest of the
-    // dead within `range` and fires `rounds`, one every `every` seconds
-    // (`damage` each, to the body), overheats for `overheat` seconds (smoke,
-    // a warning) and blows up (`blast`: Explosives.blast, smaller than a charge).
+    // The gun pit's machine gun (Session 17, Aaron: a taste of the turret without overpowering the early game): dead until
+    // Tom fits a battery (hold X with one in his pack). Dec 25: it whines for `whine` seconds, then swings onto the nearest
+    // of the dead within `range` and fires `rounds`, one every `every` seconds, and all of them come to it; it jams for
+    // `overheat` seconds (up to hold.seconds more, while any within hold.within are still on their way) and blows up, with
+    // the ammunition stacked round it.
     turret: {
       rounds: 25, // Session 18 (Aaron: underpowered, over too fast): was 15 every 0.42 s
       every: 0.6,
@@ -3974,10 +3986,13 @@ export const config = {
       range: 40,
       turnRate: 3.2, // radians a second
       aimed: 0.1, // radians off: it fires
-      overheat: 2.6,
+      whine: 5,
+      blind: 1.2, // seconds with nobody to shoot at before it fires anyway
+      overheat: 3,
+      hold: { seconds: 7, within: 32 },
       fitSeconds: 1.2,
       fitRange: 2.4,
-      blast: { radius: 5, damage: 160, playerDamage: 20, edge: 0.3, knockback: 2.5, shake: 1, alert: 80 }, // Session 18: 20 to Tom (was 35; Aaron caught himself in it)
+      blast: { radius: 8, damage: 360, playerDamage: 34, edge: 0.38, knockback: 3.5, shake: 1.4, alert: 60 },
     },
     // The beetles' crates (pass 4): the first time Tom comes within autoBreak
     // of one (past the barricade, no fight on) it breaks open by itself.
@@ -3986,15 +4001,13 @@ export const config = {
     crates: { autoBreak: 8, pryRange: 1.5, hearScratch: 10, stagger: [1, 2] },
     c7Distance: 9, // metres from the Mothman's container's torn-open end: its sweep (Session 18: it's by the road in, 35 m north-east of the tower)
     c7MaxNear: 0, // Plan #3: was 2 (wave 1 by day is 2, so C-7 could play mid-wave). Session 18 (Aaron): the sweep plays with at most this many of the dead about (never from the quad)
-    gunPitAskAfter: 14, // Plan #3: was 6 (12 s between radio subjects). Session 18 (Aaron): seconds after the first helmet's down: Wyatt asks if the machine gun's rounds fit Earl's rifle
     // Session 18 (Aaron: after the fight it all "layers on top of each other"): after each of the
     // compound's beats (the all-clear, the beetles, C-4, C-7, the dogfight) the next one that comes by
     // itself (the beetles' crates, Wyatt's ask to scope, C-7's sweep) waits this many quiet seconds
     // (no cutscene, no one talking). What Tom does himself (hauling C-4, raising the scope) never waits.
     beatGap: 15,
-    c7Lull: 8, // seconds added to the approach's lull after C-7's lines (the next wave waits for them)
     resinOpenSeconds: 2.2, // Session 17: C-4's doors swinging open (the reveal)
-    sweepDistance: 76, // metres from the centre: the arrival sweep (once the call's come). Plan #16: read again (was approach.start), 76 (was 70)
+    sweepDistance: 76, // metres from the centre: the arrival sweep (once the call's come)
     eastBeyond: 18, // Round 2: Tom this far east of the middle when the approach starts: he's come in by the tear in the fence (the cemetery track)
     sweepLatest: 62, // Plan #16: the sweep waits for Ellen's line, but not past this close
     gateLineDistance: 88, // Plan #16: 'come home if it goes bad' this close to the centre (the road gate is about 85)
@@ -4775,6 +4788,7 @@ export const config = {
       flinchSeconds: 0.3,
       fallGravity: 9,
       corpseSeconds: 6,
+      hatchSeconds: 1.2, // Dec 25: climbing out of a cocoon, its wings opening
       leaveSpeed: 9,
       leaveDistance: 70,
       flutterEvery: 0.32, // one quiet flutter for the whole swarm this often

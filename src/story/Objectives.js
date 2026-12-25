@@ -231,8 +231,15 @@ export class Objectives {
       if (!op.floodsOn && op.generatorAt?.()) extras.push(op.generatorAt());
       if (op.turret?.state === 'dead') extras.push(op.turretAt());
       if (!op.roundsTaken) extras.push(op.points.find((x) => x.id === 'report') ?? op.roundsAt());
-      if (op.peakState === 'none') return steps('outpostFight', 'Clear the outpost.', [op.gapAt, ...extras]);
-      return steps('outpostPeak', 'Hold the barricade.', extras);
+      // Dec 25 (docs/OUTPOST_PLAN.md): the soldiers, then the cocoons: the one goal till both are done.
+      const list = op.menDown ? [] : [op.gapAt, ...extras];
+      if (!op.menDown && op.garrison.left <= 3) for (const { z } of op.garrison.men) list.push({ x: z.x, z: z.z });
+      if (!op.brood.done && (op.menDown || op.brood.state === 'awake')) {
+        const charge = op.points.find((x) => x.id === 'armoury');
+        if (charge && !op.searched.has('armoury')) list.push(charge);
+        list.push(op.brood.middle);
+      }
+      return steps('outpostFight', 'Clear the outpost.', list);
     }
     if (op?.frame && has('outpostCleared') && !has('crossedCordon')) {
       const pt = (id) => op.points.find((x) => x.id === id);

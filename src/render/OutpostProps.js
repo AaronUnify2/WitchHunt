@@ -35,6 +35,7 @@
 
 import { BatteryTray } from './batteryTray.js';
 import * as THREE from 'three';
+import { BROOD_CRATES } from '../world/broodLayout.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { frameToWorld, frameYaw } from '../world/clearingFrame.js';
 import { css, makeCanvas, toTexture } from './proceduralTextures.js';
@@ -946,6 +947,25 @@ export class OutpostProps {
         const q = this.local(c, this.range(-hw, hw), this.range(-hl, hl));
         this.box(this.range(0.4, 0.9), 0.02, this.range(0.4, 0.9), q.x, q.z, base + 0.09, k.blood, this.range(0, 180));
       }
+      // Dec 25: the crates that stood on them, spilled out in front and split open (the cocoons hang over them).
+      for (const [x, z, yaw, up] of BROOD_CRATES) {
+        const q = this.local(c, x, z);
+        const { w, h, d } = CRATE;
+        const gy = this.groundAt(q.x, q.z) - 0.02 + up;
+        const a = c.yaw + yaw;
+        this.box(w - 0.12, h - 0.12, d - 0.12, q.x, q.z, gy + 0.04, k.void, a);
+        // Its planks, some of them out.
+        for (const face of [[0, 0, d / 2, 0], [0, 0, -d / 2, 0], [1, w / 2, 0, 90], [1, -w / 2, 0, 90]]) {
+          const [side, ox, oz, turn] = face;
+          const wide = side ? d : w;
+          for (let i = 0; i < 5; i++) {
+            if (this.rand() < 0.22) continue;
+            this.box(wide * (this.rand() < 0.15 ? 0.6 : 1), 0.19, 0.04, q.x, q.z, gy + 0.03 + i * 0.215, k.crate, a + turn, turn ? { oz: ox } : { ox, oz });
+          }
+        }
+        for (let i = 0; i < 5; i++) if (this.rand() > 0.2) this.box(w, 0.04, 0.2, q.x, q.z, gy + h - 0.04, k.crate, a, { oz: (i - 2) * 0.22 });
+        for (const ox of [-w / 2 + 0.06, w / 2 - 0.06]) for (const oz of [-d / 2, d / 2]) this.box(0.1, h, 0.06, q.x, q.z, gy, k.crateBand, a, { ox, oz });
+      }
     } else if (kind === 'empty') {
       // Blown outward: both doors flung back past square, buckled; soot round the opening.
       for (const s of [-1, 1]) {
@@ -1154,6 +1174,12 @@ export class OutpostProps {
     for (let i = 0; i < 3; i++) this.stain(g.x + this.range(-0.6, 0.6), g.z + this.range(-0.6, 0.6), 1.6, k.scorch);
     this.box(0.2, 0.15, 0.7, g.x + 0.5, g.z + 0.3, this.groundAt(g.x, g.z) + 0.02, k.rifle, 35, { rotZ: 0.4 });
     this.box(0.08, 0.08, 0.8, g.x - 0.4, g.z - 0.5, this.groundAt(g.x, g.z) + 0.04, k.rifle, -60);
+    // Dec 25: and what's left of the ammunition that was stacked round it.
+    for (const [x, z, yaw] of this.data.staging.ammo ?? []) {
+      this.stain(x, z, 1.1, k.scorch);
+      this.box(0.5, 0.05, 0.3, x, z, this.groundAt(x, z) + 0.02, k.scorch, yaw + 40, { rotZ: 0.2 });
+      this.box(0.28, 0.04, 0.12, x + 0.5, z - 0.4, this.groundAt(x, z) + 0.02, k.scorch, yaw);
+    }
     this.turretWreck = this.ownGroup('turretWreck');
     this.turretWreck.visible = false;
     // Its battery tray, strapped to the mount on the road's side, over the top of the sandbags.
@@ -1165,13 +1191,15 @@ export class OutpostProps {
     const t = this.turret;
     if (!t) return;
     t.pivot.visible = state !== 'spent';
-    this.gunTray.setFitted(state === 'live' || state === 'hot');
+    this.gunTray.setFitted(state === 'whine' || state === 'live' || state === 'hot');
+    const ammo = this.own.get('ammo');
+    if (ammo) ammo.visible = state !== 'spent';
     this.gunTray.group.visible = state !== 'spent';
     this.turretWreck.visible = state === 'spent';
     if (yaw !== null) t.pivot.rotation.y = yaw;
     t.gun.position.z = -0.06 * kick;
     t.gun.rotation.x = -0.05 * kick;
-    const c = state === 'live' ? 0x40ff60 : state === 'hot' ? (blink ? 0xffa020 : 0x401808) : 0x401010;
+    const c = state === 'whine' ? (blink ? 0x40ff60 : 0x0c3014) : state === 'live' ? 0x40ff60 : state === 'hot' ? (blink ? 0xffa020 : 0x401808) : 0x401010;
     this.turretLight.material.color.setHex(c);
   }
 
@@ -1190,12 +1218,29 @@ export class OutpostProps {
     this.box(0.24, 0.02, 0.32, c.x + c.w / 2 - 0.55, c.z + 0.35, this.floorY + 0.765, k.paper, 10);
     this.box(0.22, 0.01, 0.06, c.x + c.w / 2 - 0.55, c.z + 0.2, this.floorY + 0.78, k.blood, 10);
     this.ownGroup('report');
-    const a = this.data.compound.armoury;
-    const z = a.z + 0.64;
-    const af = a.face ?? -1;
-    this.box(0.3, 0.18, 0.2, a.x + af * 0.05, z, this.groundAt(a.x, z) + 0.95, k.oliveDark, af < 0 ? -90 : 90);
-    this.box(0.08, 0.04, 0.04, a.x + af * 0.2, z + 0.06, this.groundAt(a.x, z) + 1.13, k.blood, af < 0 ? -90 : 90);
-    this.ownGroup('charge');
+    // Dec 25: the explosive charge, on a crate by the comms hut's door, its little red light blinking.
+    const ch = this.data.compound.charge;
+    if (ch) {
+      const y = this.groundAt(ch.x, ch.z);
+      this.box(0.8, 0.5, 0.5, ch.x, ch.z, y - 0.02, k.oliveDark, ch.yaw);
+      for (const oy of [0.1, 0.36]) this.box(0.82, 0.05, 0.52, ch.x, ch.z, y + oy, k.crateBand, ch.yaw);
+      this.box(0.34, 0.16, 0.24, ch.x, ch.z, y + 0.48, k.olive ?? k.can, ch.yaw + 12);
+      this.box(0.36, 0.03, 0.05, ch.x, ch.z, y + 0.55, k.void, ch.yaw + 12);
+      const own = this.ownGroup('charge');
+      const w = frameToWorld(this.frame, ch.x, ch.z);
+      this.chargeLight = new THREE.Mesh(this.hold(new THREE.SphereGeometry(0.03, 8, 6)), this.hold(new THREE.MeshBasicMaterial({ color: 0xff2010, fog: false })));
+      this.chargeLight.position.set(w.x, y + 0.67, w.z);
+      own.add(this.chargeLight);
+    }
+    // The ammunition stacked round the gun pit: olive boxes with rounds in the open one; the machine gun takes them with it.
+    for (const [x, z, yaw, up = 0] of this.data.staging.ammo ?? []) {
+      const y = this.groundAt(x, z) + up;
+      this.box(0.7, 0.4, 0.42, x, z, y - 0.01, k.oliveDark, yaw);
+      this.box(0.72, 0.05, 0.44, x, z, y + 0.33, k.crateBand, yaw);
+      this.box(0.36, 0.1, 0.02, x, z, y + 0.14, k.casing, yaw, { oz: 0.215 });
+      for (const s of [-1, 1]) this.box(0.03, 0.05, 0.16, x, z, y + 0.24, k.steelDark, yaw, { ox: s * 0.36 });
+    }
+    if (this.data.staging.ammo) this.ownGroup('ammo');
     // Session 18 (Aaron): the manifest's sheet comes off its clipboard when Tom takes it.
     const m = this.data.compound.manifest;
     this.box(0.2, 0.01, 0.27, m.x, m.z, this.groundAt(m.x, m.z) + 0.765, k.paper, 30);
@@ -1347,6 +1392,8 @@ export class OutpostProps {
 
   update(dt = 0) {
     this.updateSmoke(dt);
+    this.ledTime = ((this.ledTime ?? 0) + dt) % 1.1;
+    if (this.chargeLight) this.chargeLight.visible = this.ledTime < 0.5;
   }
 
   dispose() {

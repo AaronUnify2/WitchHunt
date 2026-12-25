@@ -1470,3 +1470,18 @@ Three to find: on Earl's counter, in the stump by the campground's woodpile, in 
 - [ ] **Getting it back:** it stands in the ground by the body, or in the tree. Easy to find? (Walk over it.)
 - [ ] **Three minutes** before one's lost: too long, too short?
 - [ ] **In Tom's hand:** too big on the tablet, when it's drawn back?
+
+## Round 152: the outpost (Dec 25)
+
+In by the tear in the fence, crouched, torch off. (Debug menu, Outpost: "teleport to the tear in the fence"; also "wake the cocoons" and "burn the cocoons".) An empty battery slot is fine: the truck by the gun has one.
+- [ ] **The creep:** through the long grass to the truck, round to the gun. Four soldiers matter. Too easy, too hard, or right?
+- [ ] **The two at the gun** have their backs to you. Hatchet, hatchet?
+- [ ] **The whine:** five seconds to get clear. Enough?
+- [ ] **The gun:** did they all go for it, and did the blast get a good crowd? Shoot a few from the grass while it's firing: nobody should turn.
+- [ ] **The quiet after, then the first one tearing.** Did you know what was happening, and what to do about it?
+- [ ] **How fast they come:** does it feel like it's getting away from you?
+- [ ] **The charge:** its red light by the comms hut. Did you find it without being told?
+- [ ] **Burning them:** big enough?
+- [ ] **The scream from the south.** Did you hear it?
+- [ ] **The loud way:** go in shooting. Still a good fight?
+- [ ] **How it runs** on the tablet with eight moths up, and when it all burns.

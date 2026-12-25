@@ -190,6 +190,18 @@
 | 1146 | **A lost one is gone after three minutes, unless he's within 12 m of it. Never more than nine lie about.** | "If you don't collect it within a certain amount of time, that's just it." | `config.hatchets.life`, `keepNear`, `most` |
 | 1147 | **In the rotation just before the rifle: one press on and the rifle's up. The last one thrown, he's back to what he held.** | "Come up with a plan for what to do with your rifle from there." | `config.weapons.rotation` |
 
+**The outpost rebuilt (Dec 25; docs/OUTPOST_PLAN.md):**
+
+| # | What I did | Why | Where to change it |
+|---|---|---|---|
+| 1148 | **The truck by the gun gives up its battery without a sound.** | Its noise anywhere else (22 m) would turn the two at the gun, for doing the right thing. | `Outpost.sureBattery` |
+| 1149 | **The gun waits up to 7 seconds more before it blows, while any are still coming.** | The blast is the point of it; the ones from the compound have the furthest to walk. | `config.outpost.turret.hold` |
+| 1150 | **All of them put down quietly, the cocoons don't wake.** He still has to burn or shoot them. | A silent run should stay silent till he chooses. | `Outpost.updateBrood` |
+| 1151 | **Wyatt's "Save it for something big." at the charge is cut.** | The something big is 15 m away. | dialogue `outpost.charge` |
+| 1152 | **A charge can be set in the heap with any weapon up, and the detonator's in his hand straight after.** Once it's gone off, he's back to what he held. | One hand, and moths about. | `Explosives.spots` |
+| 1153 | **By day the floodlights don't draw the moths.** | They'd hardly show. If it plays better, it's one number. | `Outpost.litLamps` |
+| 1154 | **He can shoot all 24 instead.** Slower than they hatch by the end, but there are only 24. | Never stuck without a charge. | `config.outpost.brood.health` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.

@@ -144,6 +144,7 @@ export class EnemyManager {
   // Dec 22: Tom's hit it and it's still standing: it comes for him, however far off he was (a shot from past its
   // hearing left it strolling). Not one that's held, folded up, rising, or already after him.
   provoke(z, x, zz) {
+    if (this.brain.din && z.mode === 'lured') return; // Dec 25
     if (this.quiet || !z.alive || z.mode === 'held' || z.state === 'rise' || z.state === 'dormant' || z.state === 'wake' || z.move?.scripted) return;
     this.brain.chase(z, x, zz, this.detCfg.gunfireMemory);
   }
@@ -260,6 +261,8 @@ export class EnemyManager {
     slot.helmetOff = false;
     // Round 1 plan #12 / #14: an encounter's dulled senses; a reused slot starts clear.
     slot.sightScale = 1;
+    slot.earshot = 0; // Dec 25: metres: a noise from further than this doesn't bring it at once (0: every noise does)
+    slot.heard = null; // ...only says where it was
     slot.screamT = 0; // Round 2: the Screamer's scream pose (ai/Screamers.js)
     // Dec 22: a Screamer killed mid-strike left its stretched neck (and its scene's light) on the next one to use its place.
     slot.stretch = 1;
@@ -725,6 +728,12 @@ export class EnemyManager {
     this.brain.lure = lure;
   }
 
+  // Dec 25: the outpost's machine gun firing (encounters/OutpostGarrison.js): the same shape and `via(z)` (the way round to
+  // it, or null), or null. While it goes, the ones it's drawn hear nothing else, hurt or not.
+  setDin(din) {
+    this.brain.din = din;
+  }
+
   // Dec 22: a vehicle's radio left on (world/VehicleRadio.js): the same shape, or null.
   setDecoy(decoy) {
     this.brain.decoy = decoy;
@@ -739,7 +748,14 @@ export class EnemyManager {
     const r = radius * this.stats.notice;
     let n = 0;
     for (const zb of this.living) {
-      if (zb.state === 'rise' || zb.mode === 'held' || Math.hypot(zb.x - x, zb.z - z) > r) continue;
+      const d = Math.hypot(zb.x - x, zb.z - z);
+      if (zb.state === 'rise' || zb.mode === 'held' || d > r) continue;
+      if (this.brain.din && zb.mode === 'lured') continue; // Dec 25: lost in the gun's own noise
+      // Dec 25: a guard at a post far off heard it, but doesn't leave it yet (its encounter sends them on in lots).
+      if (zb.earshot && d > zb.earshot) {
+        if (zb.mode !== 'chase') zb.heard = { x, z };
+        continue;
+      }
       this.brain.chase(zb, x, z, this.detCfg.gunfireMemory);
       n++;
     }

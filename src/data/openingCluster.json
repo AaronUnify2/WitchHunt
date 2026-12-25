@@ -7,7 +7,7 @@
     { "key": "pruittFarm", "dx": 150, "dz": 90, "radius": 22, "clearingType": "homeWoods" },
     { "key": "familyCemetery", "kind": "sigilGround", "dx": 220, "dz": 200, "radius": 18, "clearingType": "homeWoods" },
     { "key": "gasStation", "dx": -100, "dz": 200, "radius": 24, "clearingType": "homeWoods" },
-    { "key": "outpost", "dx": 10, "dz": 260, "radius": 30, "clearingType": "homeWoods" },
+    { "key": "outpost", "dx": 10, "dz": 260, "radius": 30, "clearingType": "homeWoods", "brush": [[28, -23, 4.5], [22.6, -20.6, 3.8], [18.6, -17.4, 3], [19.4, -24, 3.2], [15, -25.8, 3.6]] },
     { "key": "bigfootCave", "dx": -240, "dz": -4, "radius": 25, "clearingType": "homeWoods" }
   ],
   "paths": [

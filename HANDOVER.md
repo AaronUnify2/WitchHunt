@@ -5,16 +5,16 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## Hatchets to throw (Dec 24)
 
-**On the branch, not on main yet: ask him.** PLAYTEST round 151, OPEN_QUESTIONS #1142-1147, `tests/hatchets.test.js`.
+**On main since Dec 25.** PLAYTEST round 151, OPEN_QUESTIONS #1142-1147, `tests/hatchets.test.js`.
 - `src/combat/Hatchets.js` (finding, throwing, striking, picking up, saving), `src/combat/hatchetFlight.js` (pure), `src/render/hatchetModel.js` (one shape for the hand and the world), `src/render/HatchetRenderer.js`; numbers in `config.hatchets`, in the hand `config.viewModel.hatchet`.
 - **To hide another: one line in `src/data/hatchets.json`** (he sees about 20 in the end), and something drawn for it to be in or on. A new kind of place needs a line in `Game.initHatchets`' `place`.
 - **The kill makes no noise and nobody reacts** (his words: "nearby zombies shouldn't react at all", "totally silent"). There's no setting for it, on purpose. A quiet kill sets `silenced` on the zombie: the gas station's pack asks for that.
 - **Later, his ideas, not started:** dead worth sneaking up on; a bow (about 15 kills; arrows pulled back out of bodies, the rest gone after a while so the game isn't keeping track of them); a silenced SMG at the end (it's heard 50 m off now: `config.weapons.smg.noise`).
-- **Next: the outpost and its machine gun, planned with him before anything's built** (docs/OUTPOST_PLAN.md: the gun, then his hatching cocoons at C-9 and the charge; five picks wanted).
+- **The outpost is rebuilt (Dec 25; docs/OUTPOST_PLAN.md, his picks, all A), on main:** 22 soldiers standing at their posts and no waves; the machine gun draws every one of them in and blows up; two dozen cocoons at C-9 hatch till the charge burns them. PLAYTEST round 152: his notes wanted.
 
 ## The radio between its songs (Dec 24)
 
-**docs/RADIO_SPOTS.md** (the script and the file names). In as silence with subtitles till his takes come. **On the branch, not on main yet: ask him.** PLAYTEST round 150, OPEN_QUESTIONS #1139-1141.
+**docs/RADIO_SPOTS.md** (the script and the file names). In as silence with subtitles till his takes come. **On main since Dec 25.** PLAYTEST round 150, OPEN_QUESTIONS #1139-1141.
 - `src/data/radioSpots.json`: the words, in the order they're played; `at` (seconds, one a line) once he's given times. `VehicleRadio.read` runs them; `Subtitles.overhear` shows them, under everything said to Tom.
 - **When `spots_full.mp3` comes:** cut it at its three gaps into `public/audio/music/spot1.mp3` (Pruitt's), `spot2` (news), `spot3` (Halloran's), `spot4` (notice), and take the full one out.
 

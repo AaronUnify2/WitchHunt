@@ -105,7 +105,7 @@ export function layoutUndergrowth(cfg, ground, rng, densityScale) {
   const bushes = [];
   jitteredGrid(geo, cfg.cellSize, 1, rng, fixedStream(ground, 'undergrowth'), (z) => ground.isFixed(z), 3, (x, z, r) => {
     const keep = cfg.densityMin + (1 - cfg.densityMin) * ground.densityAt(x, z, densityScale);
-    const open = ground.openAt(x, z);
+    const open = (ground.brushAt?.(x, z) ?? 0) > 0.4 ? 0 : ground.openAt(x, z); // (Dec 25: brush grown into a clearing)
     if (open > cfg.maxOpen) {
       // Session 21: brush on the 1903 railway's bed.
       const sap = regrowth(ground, x, z, open);

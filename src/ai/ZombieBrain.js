@@ -53,6 +53,7 @@ export class ZombieBrain {
     this.rng = rng;
     this.time = 0;
     this.lure = null; // a burning flare
+    this.din = null; // Dec 25: a machine gun hammering away by itself (the outpost's): before anything else, and Tom's own shots are lost in it
     this.decoy = null; // Dec 22: a vehicle's radio left playing (the same shape, and `stand`: they gather and stare at it)
     this.stealth = null; // config.stealth (EnemyManager): who never stops to wonder
     this.onSuspicious = null; // (zombie): it's stopped to look
@@ -278,9 +279,9 @@ export class ZombieBrain {
     }
   }
 
-  // What's drawing it: the flare first, then a radio left on; null if neither's near enough.
+  // What's drawing it: a gun going first, the flare, then a radio left on; null if none's near enough.
   lureFor(z) {
-    for (const l of [this.lure, this.decoy]) if (l && Math.hypot(l.x - z.x, l.z - z.z) <= l.radius) return l;
+    for (const l of [this.din, this.lure, this.decoy]) if (l && Math.hypot(l.x - z.x, l.z - z.z) <= l.radius) return l;
     return null;
   }
 
@@ -343,6 +344,16 @@ export class ZombieBrain {
     }
     if (lure.stand) {
       this.stare(z, lure, dt);
+      return;
+    }
+    // Dec 25: the way round to it (a barricade between): the gap first.
+    const via = lure.via?.(z);
+    if (via) {
+      z.goalX = via.x;
+      z.goalZ = via.z;
+      z.hasGoal = true;
+      z.route = null;
+      z.marchLink = null;
       return;
     }
     const dx = z.goalX - lure.x;

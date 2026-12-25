@@ -135,6 +135,11 @@ export class MothRenderer {
         return { lift: 0.25 + 0.5 * Math.sin(hz(1.6)), fold: 0, pitch: -0.55, roll: Math.sin(t * 2.1) * 0.08, bob: Math.sin(t * 3.3) * 0.04, glow: 1 };
       case 'dart':
         return { lift: 0.35 + 0.3 * Math.sin(hz(2.2)), fold: 0.35, pitch: 0.25, roll: 0, bob: 0, glow: 1 };
+      case 'hatch': {
+        // Dec 25: climbing out of its cocoon: folded, then shaking its wings open.
+        const k = Math.min(1, (m.timer ?? 0) / 1.1);
+        return { lift: -0.5 + 0.75 * k + Math.sin(t * 31) * 0.22 * k, fold: 1 - k, pitch: -0.7 * (1 - k * 0.5), roll: Math.sin(t * 13) * 0.12, bob: 0, glow: 1 };
+      }
       case 'rest':
         return { lift: -0.5 + Math.sin(t * 0.9) * 0.04, fold: 1, pitch: 0, roll: 0, bob: 0, glow: 1 };
       case 'flinch':

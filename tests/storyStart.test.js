@@ -22,16 +22,17 @@ describe('starting from the outpost cleared', () => {
   });
 
   it('the encounters end where the opening leaves them; explored does the compound too', () => {
-    const plain = openingStates(config, { waves: 3, crates: 4 });
+    const plain = openingStates(config, { crates: 4 });
     expect(plain.gasStation.safe).toBe(true);
     expect(plain.gasStation.mutant).toBe('down');
     expect(plain.shelter.sigilDug).toBe(true);
     expect(plain.shelter.hatch).toBe('open');
     expect(plain.outpost.peak).toBe('done');
-    expect(plain.outpost.waves).toBe(3);
+    expect(plain.outpost.men.length).toBeGreaterThan(15); // Dec 25: every soldier down, the cocoons burnt
+    expect(plain.outpost.brood.state).toBe('done');
     expect(plain.outpost.dogfight).toBe(false);
     expect(plain.outpost.crates).toEqual([0, 0, 0, 0]);
-    const done = openingStates(config, { explored: true, waves: 3, crates: 4 });
+    const done = openingStates(config, { explored: true, crates: 4 });
     expect(done.outpost.dogfight).toBe(true);
     expect(done.outpost.crates).toEqual([1, 1, 1, 1]);
     for (const k of ['beetlesDone', 'resinOpen', 'c7']) expect(done.outpost.told).toContain(k);

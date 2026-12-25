@@ -522,7 +522,7 @@ export class Vehicles {
     this.combat.inventory.addBattery(1);
     this.combat.hud.pickup(`+1 battery (${this.combat.inventory.batteries} carried)`);
     this.combat.sfx.play('batteryOut', v);
-    this.enemies.alert(v.x, v.z, this.vc.batteryNoise);
+    if (!v.quietBattery) this.enemies.alert(v.x, v.z, this.vc.batteryNoise); // (Dec 25: the outpost's near truck: its leads are off already)
     if (v.ringing) {
       v.ringing = false;
       this.renderer.setLamps(v, false);

@@ -148,6 +148,7 @@ export class Weapons {
     const next = (index + this.order.length) % this.order.length;
     if (next === this.index) return;
     this.state.cancelReload();
+    this.before = this.id; // Dec 25: what he had in his hands before this
     this.index = next;
     this.reloadHeld = null;
     this.choosing = null;
@@ -602,7 +603,9 @@ export class Weapons {
     }
     this.order = this.order.filter((x) => x !== id);
     if (current === id) {
-      this.index = Math.max(0, this.order.indexOf(this.cfg.startingWeapon));
+      // Dec 25: back to what he had before it (the detonator, once it's gone off), not the shovel.
+      const back = this.order.indexOf(this.before);
+      this.index = back >= 0 ? back : Math.max(0, this.order.indexOf(this.cfg.startingWeapon));
       this.switchTimer = this.cfg.switchSeconds;
       this.bus.emit('weapon:switched', { id: this.id });
     } else {

@@ -43,6 +43,7 @@ export class GroundField {
     this.edgeSeed = noiseSeed(this.seed, 'edges');
     this.fixedEdgeSeed = noiseSeed(this.fixedSeed, 'edges');
     for (const c of this.map.clearings) this.rasterClearing(c);
+    this.brush = this.map.clearings.flatMap((c) => (c.brush ?? []).map(([dx, dz, r]) => ({ x: c.x + dx, z: c.z + dz, r })));
     // Session 21: the 1903 railway first (its bed is only partly open: saplings
     // and brush have come back onto it), so a pathway crossing it is open over it.
     this.rail = this.map.railway ? railLookup(this.map.railway, this.geo) : null;
@@ -209,7 +210,18 @@ export class GroundField {
 
   // How much undergrowth is underfoot: 0 on open ground, 1 in the forest.
   undergrowthAt(x, z) {
-    return 1 - this.openAt(x, z);
+    return Math.max(1 - this.openAt(x, z), this.brushAt(x, z));
+  }
+
+  // Dec 25: long grass and brush come back into a clearing (openingCluster.json: a clearing's brush): cover to creep
+  // through. 0..1. It's still open ground to everything else: no trees, the same height, a truck can stand by it.
+  brushAt(x, z) {
+    let most = 0;
+    for (const b of this.brush) {
+      const d = Math.hypot(x - b.x, z - b.z);
+      if (d < b.r) most = Math.max(most, 1 - smoothstep(b.r - 1.2, b.r, d));
+    }
+    return most;
   }
 
   // The experimental dozer (world/LandClearing.js): open ground (and dirt,

@@ -52,8 +52,10 @@ describe("Aaron's notes", () => {
     const c = outpost.compound.comms;
     expect(a.face).toBe(1);
     expect(Math.abs(a.x - (c.x + c.w / 2 + 0.36))).toBeLessThan(0.05);
-    // (Nov 15: the lockers are empty now: the charge is in the comms hut, with the report.)
-    expect(outpost.searches.find((x) => x.id === 'armoury')).toBeUndefined();
+    // (The lockers are empty: Dec 25, the charge is on a crate by the comms hut's door, on the road's side.)
+    const charge = outpost.searches.find((x) => x.id === 'armoury');
+    expect(charge.x).toBeLessThan(c.x - c.w / 2);
+    expect(Math.hypot(charge.x - c.x, charge.z - c.z)).toBeLessThan(4);
   });
 
   it('the outpost has a generator out in the open and floodlights on from the start at its gates and C-7', () => {
@@ -103,6 +105,9 @@ describe('round 3: the generator at the tower, the outpost on the map', async ()
       points: [{ id: 'armoury', ...p(13, 9) }, { id: 'report', ...p(11, 10) }, { id: 'manifest', ...p(10, 20) }],
       ladderAt: p(11, -9),
       dogfightSeen: false,
+      menDown: false,
+      garrison: { left: 22, men: [] },
+      brood: { done: false, state: 'asleep', middle: p(8, 24) },
       ...over.op,
     };
     return {
@@ -132,6 +137,16 @@ describe('round 3: the generator at the tower, the outpost on the map', async ()
   it('done jobs drop off the list', () => {
     const s = objectivesFor(fake({ op: { floodsOn: true, turret: { state: 'live' }, roundsTaken: true } }));
     expect(s.ats.length).toBe(1);
+  });
+  it('the last few soldiers are on the map; then the charge and the cocoons (Dec 25)', () => {
+    const men = [{ z: { x: 5, z: 6 } }, { z: { x: -5, z: 6 } }];
+    const base = { floodsOn: true, turret: { state: 'spent' }, roundsTaken: true };
+    expect(objectivesFor(fake({ op: { ...base, garrison: { left: 2, men } } })).ats.length).toBe(3);
+    const down = { ...base, menDown: true, garrison: { left: 0, men: [] } };
+    const s = objectivesFor(fake({ op: down }));
+    expect(s.id).toBe('outpostFight'); // still the one goal, no new words
+    expect(s.ats.length).toBe(2);
+    expect(objectivesFor(fake({ op: { ...down, searched: new Set(['armoury']) } })).ats.length).toBe(1);
   });
   it('after: explore the compound, every point of interest at once', () => {
     const s = objectivesFor(fake({ flags: ['outpostCleared'], op: { peakState: 'done' } }));

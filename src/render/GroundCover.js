@@ -250,6 +250,12 @@ export class GroundCover {
     on.dirt = g.dirtAt(x, z);
     on.moss = this.terrain.mossAt(x, z, on.open);
     on.clearing = null;
+    // Dec 25: long grass come back into a clearing: as thick and tall as where the trees start.
+    if ((g.brushAt?.(x, z) ?? 0) > 0.3) {
+      on.open = this.cfg.forestOpen;
+      on.dirt = 0;
+      return on;
+    }
     for (const c of this.tileClearings) if (Math.hypot(x - c.x, z - c.z) < c.radius) on.clearing = c.kind === 'home' ? 'yard' : 'clearing';
     return on;
   }

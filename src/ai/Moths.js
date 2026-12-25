@@ -31,6 +31,11 @@
 //    is under one that's shot, and which way is away. With no habitat they
 //    behave as the spike did, out in the open.
 //
+// Dec 25 (the outpost's brood; encounters/Brood.js):
+//  - One climbs out of a cocoon where it is (hatch(pt, group)): slow for a second, its wings opening, then up into the cloud.
+//  - A light draws them (setLamps(fn): where this one circles instead of Tom, or null): one round a lamp leaves him be.
+//  - pace: how often they dart, and how many, for as long as an encounter says (null: config's).
+//
 // config.spikes.moths (and the habitat's own numbers). Events: 'moths:nipped' { damage },
 // 'moths:killed' { left }, 'moths:gone', 'moths:roostHit' { group }, 'moths:woke' { group, count, fled }.
 
@@ -68,7 +73,7 @@ export function hurtMoth(m, amount) {
   return m.health <= 0;
 }
 
-const FLYING = new Set(['fly', 'dart', 'peel', 'flinch', 'leave']);
+const FLYING = new Set(['fly', 'dart', 'peel', 'flinch', 'leave', 'hatch']);
 
 // Session 30: how many of a roost of `count` flee when it's scattered (the rest come): pure.
 export function scatterSplit(count, share) {
@@ -90,6 +95,8 @@ export class Moths {
     this.active = false;
     this.leaving = false;
     this.habitat = null; // Session 30: the mine (encounters/MineFight.js), or null out in the open
+    this.lampFor = null; // Dec 25: (moth) => { x, y, z } | null
+    this.pace = null; // Dec 25: { dartEvery, dartCount }
   }
 
   // ctx: { scene, player, combat, ground, sfx, notify, rng }.
@@ -157,6 +164,8 @@ export class Moths {
       m.timer = 0;
       m.active = true;
       m.roll = 0;
+      m.exit = null;
+      m.group = null;
       m.slot = {
         angle: this.rng.range(0, Math.PI * 2),
         radius: this.rng.range(c.cloudRadius[0], c.cloudRadius[1]),
@@ -194,6 +203,7 @@ export class Moths {
       m.facing = pt.facing ?? 0;
       m.pitch = 0;
       m.roll = Math.PI; // hung by its feet
+      m.exit = null;
       m.v.x = m.v.y = m.v.z = 0;
       m.health = c.health;
       m.flash = 0;
@@ -211,6 +221,51 @@ export class Moths {
       this.leaving = false;
     }
     return n;
+  }
+
+  // Dec 25: one more, climbing out at pt ({ x, y, z, facing }). Returns it, or null if there's no room.
+  hatch(pt, group) {
+    const c = this.mc;
+    const m = this.moths.find((q) => !q.active);
+    if (!m) return null;
+    m.x = pt.x;
+    m.y = pt.y;
+    m.z = pt.z;
+    m.facing = pt.facing ?? 0;
+    m.pitch = 0;
+    m.roll = 0;
+    m.v.x = Math.sin(m.facing) * 0.5;
+    m.v.z = Math.cos(m.facing) * 0.5;
+    m.v.y = 0.2;
+    m.health = c.health;
+    m.flash = 0;
+    m.state = 'hatch';
+    m.timer = 0;
+    m.mothFold = 1; // (its wings folded: the renderer opens them)
+    m.group = group;
+    m.exit = pt.exit ?? null; // out by here first (it's inside something)
+    m.active = true;
+    m.leaveTo = null;
+    m.slot = {
+      angle: this.rng.range(0, Math.PI * 2),
+      radius: this.rng.range(c.cloudRadius[0], c.cloudRadius[1]),
+      height: this.rng.range(c.cloudHeight[0], c.cloudHeight[1]),
+      speed: this.rng.range(c.orbitSpeed[0], c.orbitSpeed[1]) * (this.rng.chance(0.5) ? 1 : -1),
+      bob: this.rng.range(0.2, 0.7),
+    };
+    m.target.targetable = true;
+    this.active = true;
+    this.leaving = false;
+    return m;
+  }
+
+  setLamps(fn) {
+    this.lampFor = fn;
+  }
+
+  // The living ones of `group`.
+  of(group) {
+    return this.moths.filter((m) => m.active && m.health > 0 && m.group === group);
   }
 
   // How many of `group` still hang (all roosts if left out).
@@ -304,10 +359,10 @@ export class Moths {
     if (!this.leaving) {
       this.dartTimer -= dt;
       if (this.dartTimer <= 0) {
-        const every = hab?.hc.dartEvery ?? c.dartEvery;
-        const each = hab?.hc.dartCount ?? c.dartCount;
+        const every = hab?.hc.dartEvery ?? this.pace?.dartEvery ?? c.dartEvery;
+        const each = hab?.hc.dartCount ?? this.pace?.dartCount ?? c.dartCount;
         this.dartTimer = this.rng.range(every[0], every[1]);
-        const milling = this.moths.filter((m) => m.active && m.state === 'fly');
+        const milling = this.moths.filter((m) => m.active && m.state === 'fly' && !m.exit && !this.lampFor?.(m));
         const n = Math.min(milling.length, this.rng.int(each[0], each[1]));
         for (let i = 0; i < n; i++) {
           const m = milling.splice(this.rng.int(0, milling.length - 1), 1)[0];
@@ -325,11 +380,32 @@ export class Moths {
       switch (m.state) {
         case 'rest':
           break; // hung under a timber, still
-        case 'fly':
+        case 'hatch':
+          // Out of the silk, its wings opening; then it's one of them.
+          m.x += m.v.x * dt;
+          m.y += m.v.y * dt;
+          m.z += m.v.z * dt;
+          if (m.timer > c.hatchSeconds) {
+            m.state = this.leaving ? 'leave' : 'fly';
+            m.timer = 0;
+            m.v.y = 1.5;
+          }
+          break;
+        case 'fly': {
+          const lamp = hab ? null : this.lampFor?.(m);
           if (hab) hab.slot(m, this.time, this.goal);
-          else cloudPoint(this.centre.x, this.centre.y, this.centre.z, m.slot, this.time, this.goal);
+          else if (m.exit) {
+            Object.assign(this.goal, m.exit);
+            if (Math.hypot(m.x - m.exit.x, m.y - m.exit.y, m.z - m.exit.z) < 1.2 || m.timer > 4) m.exit = null;
+          } else if (lamp) {
+            // Dec 25: round and round a light, close in.
+            cloudPoint(lamp.x, lamp.y - m.slot.height, lamp.z, m.slot, this.time, this.goal);
+            this.goal.x = lamp.x + (this.goal.x - lamp.x) * 0.45;
+            this.goal.z = lamp.z + (this.goal.z - lamp.z) * 0.45;
+          } else cloudPoint(this.centre.x, this.centre.y, this.centre.z, m.slot, this.time, this.goal);
           steerTo(m, m.v, this.goal, mill, c.steer * (hab ? 1.6 : 1), dt);
           break;
+        }
         case 'dart': {
           const ty = t.y + c.dartAt;
           const target = { x: t.x, y: ty, z: t.z };
@@ -414,7 +490,8 @@ export class Moths {
         flying++;
         if (hab) hab.clamp(m); // inside the tunnel
         else {
-          // Never down into the ground.
+          // Never down into the ground. (One hatching is where its cocoon was.)
+          if (m.state === 'hatch') continue;
           const floor = (this.ground?.heightAt(m.x, m.z) ?? t.y) + 0.5;
           if (m.y < floor) {
             m.y = floor;

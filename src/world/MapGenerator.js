@@ -375,6 +375,7 @@ function placeClearings(cfg, entries, geo, rng) {
       c.beat = entry.spine.beat ?? null;
       if (entry.spine.entry) c.entry = true;
     }
+    if (entry.cluster?.brush) c.brush = entry.cluster.brush; // Dec 25: [dx, dz, r]: brush grown back into it (GroundField.brushAt)
     if (entry.offPath) c.offPath = true;
     if (entry.optional) c.optional = true;
     if (entry.onRailway) c.onRailway = true;

@@ -34,6 +34,7 @@ export class Explosives {
   init(scene, ctx) {
     Object.assign(this, ctx);
     this.placed = []; // [{ x, y, z, onHut }]
+    this.spots = []; // Dec 25: places that ask for one, whatever's in his hands: [{ near(x, z), planted(charge) }]
     this.hold = new HoldAction(this.cfg.digging.releaseDrain);
     this.hold.init();
     this.hud = { prompt: '', progress: 0 };
@@ -78,7 +79,8 @@ export class Explosives {
     const busy = this.busy.some((b) => b.prompt);
     const hut = this.hut;
     const atHut = !hut.destroyed && hut.distanceTo(p.x, p.z) <= this.ec.hutPlantRange;
-    const can = inv.charges > 0 && !busy && (atHut || detonatorInHand) && !this.player.platform;
+    const spot = inv.charges > 0 && !atHut ? this.spots.find((s) => s.near(p.x, p.z)) : null;
+    const can = inv.charges > 0 && !busy && (atHut || spot || detonatorInHand) && !this.player.platform;
     const key = can ? (atHut ? 'hut' : 'here') : null;
     const done = this.hold.update(dt, key, input.isDown('interact'), this.ec.plantSeconds);
     if (can) {
@@ -87,7 +89,11 @@ export class Explosives {
       this.hud.prompt = atHut ? `Hold ${pad ? 'X' : 'E'}: plant a charge on the hut (${onHut} of 2 placed)` : `Hold ${pad ? 'X' : 'E'}: plant a charge here`;
       this.hud.progress = this.hold.progress;
     }
-    if (done) this.plant(atHut);
+    if (done) {
+      const charge = this.plant(atHut);
+      this.combat.weapons.setSlot('detonator', true);
+      spot?.planted(charge);
+    }
   }
 
   plant(onHut) {

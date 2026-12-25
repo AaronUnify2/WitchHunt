@@ -20,6 +20,7 @@
 //
 // Best on a fresh run (New Run or Skip intro): it builds on Dawn 1.
 
+import outpostData from '../data/outpost.json';
 import { frameToWorld } from '../world/clearingFrame.js';
 
 // Every flag the opening sets on the way to the outpost's barricade, in order (data/progress.json).
@@ -40,15 +41,15 @@ export const OUTPOST_LORE = ['camcorder', 'earlNote', 'pruittDiary', 'pruittTape
 export const COMPOUND_LORE = ['fieldReport', 'outpostManifest'];
 
 // The opening encounters' saved states at the outpost's barricade (their loadState formats).
-export function openingStates(cfg, { explored = false, waves = 1, crates = 0 } = {}) {
+export function openingStates(cfg, { explored = false, crates = 0 } = {}) {
   return {
     gasStation: { searched: [], done: ['phone', 'scannerTried', 'scanner', 'note', 'safe'], arrived: true, pack: true, mutant: 'down', witch: true, junie: false, safe: true, shelterTalk: false, weaponTold: true, quadTold: true, pumps: [] },
     shelter: { arrived: true, earlDown: true, keysAt: null, keysTaken: true, sigilDug: true, risenTold: true, hatch: 'open', searched: ['diary', 'tapes'], beenDown: true, tapesWatched: true },
     outpost: {
       approach: true,
+      men: [...Array(outpostData.garrison.posts.length).keys()], // every soldier down
+      brood: { state: 'done', burned: true }, // and the cocoons burnt (Dec 25)
       helmet: true,
-      waves,
-      towerTold: true,
       rounds: true,
       dogfight: explored,
       sites: [],
@@ -150,7 +151,7 @@ export function startFromOutpostCleared(game, { explored = false, quiet = false 
   if (!g.combat.weapons.has('shotgun')) g.combat.giveWeapon('shotgun', cfg.pruittFarm?.shotgunShells ?? 8);
   // Each encounter as it'd be by now, through its own load (as a Continue does).
   const op = g.outpost;
-  const st = openingStates(cfg, { explored, waves: op.oc?.approach?.waves?.length ?? 1, crates: op.crates?.length ?? 0 });
+  const st = openingStates(cfg, { explored, crates: op.crates?.length ?? 0 });
   g.gasStation.loadState(st.gasStation);
   g.shelter.loadState(st.shelter);
   op.loadState(st.outpost);

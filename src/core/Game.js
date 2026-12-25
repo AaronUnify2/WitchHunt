@@ -882,6 +882,8 @@ export class Game {
     // Session 25 (Aaron): giant moths to shoot (debug only).
     this.moths = new Moths(this.cfg, this.bus);
     this.moths.init({ scene: this.scene, player: this.player, combat: this.combat, ground: this.world.ground, sfx: this.combat.sfx, notify, rng: this.rng.fork('moths') });
+    this.outpost.brood.moths = this.moths; // Dec 25: what hatches at C-9
+    this.outpost.flashlight = this.flashlight;
     // Round 2 (Aaron): the deep forest is dangerous on foot: a moth or two finds Tom there.
     this.deepForest = new DeepForest(this.cfg, this.bus);
     // Nov 15 (Aaron): the deep forest's own beetles (the outpost's crates are gone).

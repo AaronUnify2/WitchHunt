@@ -326,7 +326,8 @@ describe('step 4: Day 3 and the Pruitt farm', () => {
     const cuts = new Set(cutsceneData.cutscenes.map((c) => c.id));
     for (const c of ['fade.afternoon', 'sweep.farm', 'farm.mothman', 'sweep.outpostEast']) expect(cuts.has(c)).toBe(true);
     expect(campsiteData.searches.some((s) => s.gives?.some((g) => g.item === 'shotgun'))).toBe(false);
-    expect(outpostData.firstHelmetEast.x).toBeLessThan(0);
+    // Two of the soldiers stand on the track in from the tear (Dec 25: the garrison).
+    expect(outpostData.garrison.posts.filter(([x, z]) => x < -25 && z < 0)).toHaveLength(2);
   });
 
   it('is found from the clearing east of home', () => {

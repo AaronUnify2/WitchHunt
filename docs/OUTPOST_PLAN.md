@@ -1,6 +1,6 @@
 # The outpost, the quiet way: a plan (Dec 24, 2026)
 
-**Not built. Five picks wanted from Aaron (at the end).** His idea: sneak up to the gun pit's machine gun, fit a battery, slip away; "the turret pulled the zombies' attention in... they're brought in for the explosive kill." And, the same day: "cocoons that are hatching. This makes a steady stream of moths and puts the idea of destroying them all before they hatch into the players head."
+**Built Dec 25, A on all five picks ("go with all your picks"). On main (he said yes).** What changed in the building is at the end. His idea: sneak up to the gun pit's machine gun, fit a battery, slip away; "the turret pulled the zombies' attention in... they're brought in for the explosive kill." And, the same day: "cocoons that are hatching. This makes a steady stream of moths and puts the idea of destroying them all before they hatch into the players head."
 
 ## As it is now
 
@@ -61,10 +61,21 @@ The tower, the scope and the dogfight, the comms hut's report, the grey in the r
 
 **Later, on the same bones:** a bow for about 15, a silenced SMG at the end. The outpost would be where stealth is learnt, before either.
 
-## Five picks (A is what I'd do)
+## The five picks (Aaron: A on all of them)
 
 1. **Who's there.** A: all of them from the start, no waves. B: the gun pit and the track to sneak through, and the barricade's 12 as a fight afterwards, as now.
 2. **Who comes to the gun.** A: everyone, the compound too, so the blast ends it. B: only those on this side of the sandbags.
 3. **While it's firing.** A: it drowns out his rifle, so he can pick them off from the grass or the tower and nobody turns. B: a shot gives him away, as usual.
 4. **What wakes the cocoons.** A: the gun blowing up, so the sneaking stays quiet. B: they're hatching when he arrives, and he sneaks in with moths about.
 5. **When the brood burns.** A: from far off to the south, the Mothman screams. It's why he comes for Tom at the crashed plane. No words. B: nothing answers.
+
+## As built (Dec 25)
+
+- **The long grass goes on past the truck,** to a place 16 m from the gun with a clear view of it: from beside the truck, the truck hid the show.
+- **The truck's battery comes out without a sound.** Pulling one is a 22 m noise anywhere else, and would have turned the two at the gun round.
+- **The gun holds on for up to seven seconds more while any of them are still on their way.** Played through on one map: it shot 12, and the other 10 were on it when it went.
+- **If all of them are put down quietly, the cocoons stay asleep.** They still have to be burnt, or shot, before Ellen calls it clear.
+- **The last three, after a noise, come looking for him.** Nobody has to be hunted for round the tents. One that's stuck somewhere stops counting after two minutes.
+- **A soldier within 26 m of a shot comes at once;** the rest come in fours, six seconds apart.
+- **Nothing hatches with Tom more than 90 m away.** An older save with the barricade already won finds the heap burnt.
+- Where it is: `encounters/OutpostGarrison.js`, `encounters/Brood.js`, `render/BroodRenderer.js`, `world/broodLayout.js`; numbers in `config.outpost` (`garrison`, `turret`, `brood`); where they stand in `data/outpost.json` `garrison`.

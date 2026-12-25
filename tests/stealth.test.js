@@ -262,8 +262,14 @@ describe('somewhere to use it', () => {
     expect(pack.filter((p) => p.yaw !== undefined).length).toBeGreaterThanOrEqual(2);
     expect(pack.filter((p) => p.yaw === undefined).length).toBeGreaterThanOrEqual(2);
     expect(shelter.horde.filter((h) => h[2] === 'post').length).toBeGreaterThanOrEqual(5);
-    const first = outpost.staging.post.slice(0, config.outpost.approach.waves[1]);
-    expect(first.some((p) => p[2] !== undefined)).toBe(true);
-    expect(first.some((p) => p[2] === undefined)).toBe(true);
+    // Dec 25: the outpost's stand where they died. Two of the ones at the gun have their backs to him, coming by the grass.
+    const pit = outpost.staging.gunPit;
+    const byGun = outpost.garrison.posts.filter(([x, z]) => Math.hypot(x - pit.x, z - pit.z) < 5);
+    expect(byGun).toHaveLength(2);
+    for (const [x, z, yaw] of byGun) {
+      const a = (yaw * Math.PI) / 180;
+      const [tx, tz] = [outpost.trucks[1].x - x, outpost.trucks[1].z - z]; // the truck he creeps to
+      expect(Math.sin(a) * tx + Math.cos(a) * tz).toBeLessThan(0);
+    }
   });
 });

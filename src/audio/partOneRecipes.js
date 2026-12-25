@@ -42,6 +42,61 @@ export const PART_ONE_RECIPES = {
       osc.stop(t0 + end);
     }
   },
+  // ---- the outpost (Dec 25) ----
+  // The gun pit's machine gun waking on its battery: a motor winding up, a relay's click, five seconds of it.
+  turretWhine(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.85, 60);
+    s.noiseBurst(o, { seconds: 0.05, type: 'bandpass', freq: 1900, q: 3, gain: 0.7 });
+    s.tone(o, { seconds: 5.1, wave: 'sawtooth', freq: 48, endFreq: 610, gain: 0.13, attack: 1.4, vibrato: 3 });
+    s.tone(o, { seconds: 5.1, wave: 'triangle', freq: 97, endFreq: 1240, gain: 0.16, attack: 2.2, vibrato: 6 });
+    s.noiseBurst(o, { seconds: 5, type: 'bandpass', freq: 300, endFreq: 2400, q: 4, gain: 0.16, attack: 2.5 });
+    for (const delay of [1.1, 2.3, 3.2, 3.9, 4.4, 4.75]) s.noiseBurst(o, { seconds: 0.03, type: 'bandpass', freq: 2500, q: 4, gain: 0.35, delay });
+  },
+  // Out of rounds and jammed, its motor still driving: metal screaming on metal. One a second or so.
+  turretJam(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.95, 70);
+    const k = jitter(0.05);
+    s.tone(o, { seconds: 1.0, wave: 'sawtooth', freq: 1450 * k, endFreq: 1980 * k, gain: 0.17, attack: 0.06, vibrato: 55 });
+    s.tone(o, { seconds: 1.0, wave: 'sawtooth', freq: 1530 * k, endFreq: 2110 * k, gain: 0.12, attack: 0.09, vibrato: 70 });
+    s.noiseBurst(o, { seconds: 0.95, type: 'bandpass', freq: 3100, endFreq: 4200, q: 3, gain: 0.3, attack: 0.08, grit: true });
+    for (const delay of [0, 0.13, 0.27, 0.45, 0.6, 0.78]) s.noiseBurst(o, { seconds: 0.04, freq: 900, endFreq: 200, gain: 0.55, delay });
+  },
+  // A cocoon tearing: dry silk ripping, something wet in it, and the wings coming open.
+  cocoonTear(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1, 60);
+    const k = jitter(0.12);
+    s.noiseBurst(o, { seconds: 0.75, type: 'bandpass', freq: 1300 * k, endFreq: 3400 * k, q: 1.4, gain: 0.7, attack: 0.12, grit: true });
+    s.noiseBurst(o, { seconds: 0.35, freq: 520, endFreq: 120, gain: 0.8, attack: 0.02, delay: 0.42 });
+    s.tone(o, { seconds: 0.5, wave: 'sawtooth', freq: 1900 * k, endFreq: 900 * k, gain: 0.05, attack: 0.05, vibrato: 60, delay: 0.55 });
+    for (const delay of [0.8, 0.92, 1.05, 1.19]) s.noiseBurst(o, { seconds: 0.1, type: 'bandpass', freq: 520, q: 1.5, gain: 0.4, attack: 0.02, delay });
+  },
+  // One burst, shot or hit: a wet pop.
+  cocoonBurst(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.95, 50);
+    s.noiseBurst(o, { seconds: 0.22, freq: 1100 * jitter(0.15), endFreq: 130, gain: 1 });
+    s.tone(o, { seconds: 0.16, freq: 190, endFreq: 60, gain: 0.6 });
+    s.noiseBurst(o, { seconds: 0.4, type: 'bandpass', freq: 2300, endFreq: 700, q: 1.2, gain: 0.28, attack: 0.03, delay: 0.06, grit: true });
+  },
+  // The whole heap going up: silk catching all at once, then crackling away; and a thin squealing in it, soon over.
+  broodBurn(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1, 90);
+    s.noiseBurst(o, { seconds: 2.6, freq: 420, endFreq: 1500, gain: 0.8, attack: 0.35, delay: 0.1 });
+    s.noiseBurst(o, { seconds: 9, type: 'bandpass', freq: 900, endFreq: 500, q: 0.6, gain: 0.34, attack: 1.5, delay: 0.5 });
+    for (let i = 0; i < 9; i++) {
+      const f = 1500 + Math.random() * 1500;
+      s.tone(o, { seconds: 0.5 + Math.random() * 0.6, wave: 'sawtooth', freq: f, endFreq: f * 0.45, gain: 0.035, attack: 0.04, vibrato: 70, delay: 0.25 + i * 0.17 });
+    }
+    for (let i = 0; i < 26; i++) s.noiseBurst(o, { seconds: 0.03, type: 'highpass', freq: 1800, gain: 0.32, delay: 0.6 + Math.random() * 7, grit: true });
+  },
+  // The Mothman, a mile south, once his young are burnt: one long scream, falling, and it coming back off the hills.
+  mothmanFar(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1, 420);
+    for (const [delay, gain] of [[0, 1], [1.15, 0.36], [2.05, 0.16]]) {
+      s.tone(o, { seconds: 2.9, wave: 'sawtooth', freq: 1180, endFreq: 430, gain: 0.34 * gain, attack: 0.35, vibrato: 38, delay });
+      s.tone(o, { seconds: 2.7, wave: 'sawtooth', freq: 1240, endFreq: 395, gain: 0.24 * gain, attack: 0.5, vibrato: 60, delay });
+      s.noiseBurst(o, { seconds: 2.5, type: 'bandpass', freq: 2100, endFreq: 900, q: 3, gain: 0.3 * gain, attack: 0.4, delay });
+    }
+  },
   // ---- guns (B4). In the rifle's and the shotgun's manner: a body of falling noise, a crack, a thump. ----
   // The hunting rifle: a harder crack, its report rolling back off the hills, then the bolt worked.
   sniper(s) {

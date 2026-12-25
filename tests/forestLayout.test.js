@@ -112,6 +112,7 @@ describe('layoutUndergrowth', () => {
     expect(bushes.length).toBeGreaterThan(30000);
     for (const b of bushes) {
       // Session 21: brush on the railway's bed (never on a pathway or in a clearing).
+      if (ground.brushAt(b.x, b.z) > 0.4) continue; // Dec 25: brush asked for in a clearing (the outpost's)
       if (ground.regrowthAt(b.x, b.z) > 0) expect(ground.openAt(b.x, b.z)).toBeLessThanOrEqual(config.map.railway.bedOpen + 0.04 + 1e-6);
       else expect(ground.openAt(b.x, b.z)).toBeLessThanOrEqual(u.maxOpen + 1e-6);
       expect(b.z).toBeGreaterThan(cliffZ(ground.geo, b.x));
