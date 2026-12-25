@@ -28,7 +28,7 @@ required. Played straight. As many as will fit go in Part One.
 
 *Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. Waiting for `training.mp3` and its timestamps.*
 
-**Aaron's notes on it (Dec 25): docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite; nothing changed yet, three things to settle with him first.
+**Aaron's notes on it (Dec 25): docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite. He's recording the voice again; the new script (a draft) is there too. The film itself hasn't changed yet.
 
 Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens a second too long.
 
@@ -136,7 +136,7 @@ All in `public/audio/sfx/`. Until a take's in, that piece plays with subtitles.
 | File | What | |
 |---|---|---|
 | `porchlight1.mp3` | The Captain's song | In |
-| `training.mp3` | The training film, the full take. I'll cut it | Recorded: to upload |
+| `training.mp3` | The training film, the full take. I'll cut it | To record again: the script's in docs/TRAINING_FILM_NOTES.md |
 | `unlit1.mp3` | The Unlit Room's host | To make: 1 download |
 | `bigfootHost.mp3` | The film's host | To make: 1 download |
 | `bigfootEarl.mp3` | Earl | To make: 1 download |

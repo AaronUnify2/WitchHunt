@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The training film: his notes (Dec 25)
 
-**docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite (his words: it "already does quite well"). Nothing's changed in the film yet: three things to settle with him first, two of them about his recorded take, so settle those before he uploads `training.mp3`.
+**docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite (his words: it "already does quite well"). He's recording the voice again; the new script's there, a draft until he's happy with the words. The film hasn't changed yet: it needs the call centre, a worried review team, the two men in black, and the phone shot (the rule) moved ahead of the review.
 
 ## Hatchets to throw (Dec 24)
 

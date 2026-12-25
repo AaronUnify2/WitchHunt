@@ -34,12 +34,32 @@ Nothing's been changed yet. The film as it stands: docs/MEDIA_PLAN.md, section 1
 
 **Worth keeping whatever changes:** the hand on the air, Ellen's pen stopping, her empty desk and the fruit basket, the scissors.
 
-## One snag (Claude)
+## The script to record (draft, Dec 25)
 
-"Do not answer it" doesn't fit a room full of people whose job is answering. "Take a break" does, and it's the better line. But it isn't in the script I have, so unless it's in the take that's already recorded, that line needs recording again.
+Aaron's re-recording it ("I'll just re-record, easy as"), so the old take isn't used. The words below are a draft until he's happy with them. The order is his: contact, the call centre, the rule, the review team, the Men in Black, the portal.
 
-## Three things to settle (Claude; A is what I'd do)
+**Tone, Speech mode, female (his, unchanged):** A polished corporate training video narrator, late 1990s. Warm, smooth and reassuring, smiling through every line. Never acknowledges that anything she says is alarming. Soft synth music underneath.
 
-1. **The rule.** A: record it again as "If a caller has the voice of a loved one, and knows your name, take a break." B: keep "do not answer it", and let the picture do the rest.
-2. **Sound going both ways.** A: one more short line, recorded at the same time: "Then we found that they could hear us." B: no new line; we see the scientists talking into their headsets, and work it out.
-3. **The Men in Black.** A: in the same shot as the review team: the team arguing in front of their charts, and through the glass behind them, two men in black suits calmly shaking hands over a drawing of the ring. B: a shot of their own.
+```
+Welcome to the programme. Why this forest? Because here, the wall is thin.
+[Pause]
+We built the listening array. And we heard singing.
+[Pause]
+Then we found they could hear us. So now, we take their calls.
+[Pause]
+If a caller has the voice of a loved one, and knows your name, take a break.
+[Pause]
+Our reviewers have advised us to stop listening. We thank them for their input.
+[Pause]
+So far, only sound comes through. Tomorrow, we open the door all the way.
+```
+
+- **New (Claude's words):** the third line, and "So far, only sound comes through". That last one carries his fifth point: next time it's something physical.
+- **Changed:** the rule, to his "take a break". It now comes before the reviewers.
+- **Must stay word for word:** the reviewers' line. Ellen throws it back after the tower: "Every report I wrote said stop listening. They thanked me for my input."
+- **Length:** 80 words against 55 before, so about 45 seconds at the old pace, up from about 30.
+- **The file:** `public/audio/sfx/training.mp3`, then the time each line begins.
+
+## The Men in Black (Claude's pick unless he says otherwise)
+
+In the same shot as the review team: the team arguing in front of their charts, and through the glass behind them, two men in black suits calmly shaking hands over a drawing of the ring. (The other way: a shot of their own.)
