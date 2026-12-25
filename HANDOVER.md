@@ -3,6 +3,10 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The training film: his notes (Dec 25)
+
+**docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite (his words: it "already does quite well"). Nothing's changed in the film yet: three things to settle with him first, two of them about his recorded take, so settle those before he uploads `training.mp3`.
+
 ## Hatchets to throw (Dec 24)
 
 **On main since Dec 25.** PLAYTEST round 151, OPEN_QUESTIONS #1142-1147, `tests/hatchets.test.js`.

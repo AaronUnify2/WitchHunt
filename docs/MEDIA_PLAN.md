@@ -28,6 +28,8 @@ required. Played straight. As many as will fit go in Part One.
 
 *Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. Waiting for `training.mp3` and its timestamps.*
 
+**Aaron's notes on it (Dec 25): docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite; nothing changed yet, three things to settle with him first.
+
 Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens a second too long.
 
 | Words (his) | Picture (mine) |
