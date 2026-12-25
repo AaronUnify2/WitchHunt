@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The three films, where they are in the story (Dec 25)
 
-**docs/MEDIA_PLAN.md** (his picks, all A). In on subtitles; each take drops in later by its times (below, "Next: the in-game media"). On the branch, not on main yet. PLAYTEST round 154, OPEN_QUESTIONS #1161-1168, `tests/filmsInStory.test.js`.
+**docs/MEDIA_PLAN.md** (his picks, all A). In on subtitles; each take drops in later by its times (below, "Next: the in-game media"). On main (he said yes, Dec 25). PLAYTEST round 154, OPEN_QUESTIONS #1161-1168, `tests/filmsInStory.test.js`.
 
 - **The training film** opens a New Run: `FirstDay.playOpening` (`opening.training`, `opening.coldOpen`, `opening.wake`), its files fetched while the start screen's up (`fetchOpening`). The cold open lost 4 s off its front and starts on the cut, with no black. If `training.mp3` changes the film's length, nothing else needs moving.
 - **Earl's tape** is on his set in the farmhouse (`tools/rooms/farmhouse.py` `earls_set`; `PruittFarm.updateTape`, `playTape`; flag `earlTapeSeen`). It took the mailbox look's place. Off a car battery, so the generator's nothing to it.
