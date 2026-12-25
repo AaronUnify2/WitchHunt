@@ -3,6 +3,15 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Slow internet, and the road's lounge (Dec 25)
+
+- **What comes when** is `src/core/gameFiles.js`: `RANK` (first, now, title, opening, near, sounds, later, shelf), `LATER` (people and rooms in story order), `SHELF` (put by on the device, not opened). **A new person or room goes in one of these.** A sound's place is `soundRank`.
+- **Fetching** is `src/core/downloads.js` (`downloads.getFile(path, rank)`): strict turns, 6 at once (3 for sounds and later), tries again at 1, 3, 8, 20 and 40 s, gives up a line that's been silent 25 s. In the built game it keeps files in the browser's cache `witchhunt-files`, by what's in them, and clears old ones. People, rooms and sounds all go through it; don't `fetch` them yourself.
+- **`vite.config.js`** lists every file's size and hash (`virtual:game-files`) and puts a squeezed `<file>.bin.pack` beside each `.bin` in a build. (Not `.gz`: some servers open those on the way.)
+- **`src/main.js` is a tiny page** that starts the first files and the countdown, then brings in `src/start.js`, the game.
+- **The countdown** is `src/ui/FilmLeader.js`. `Cutscenes.waits` holds a film behind it till its files and long sounds (`config.cutscenes.longSound`) are in, with no time limit; it stops only if every try has failed, and then `onDone(skipped, missed)` says `missed` and nothing's marked watched.
+- **The lounge** is all in `tools/rooms/roadset.py`; its header's `solid` is what he walks round. The picture on the Unlit Room's own set (`tools/rooms/art/unlit_road.png`) is a frame of it: retake it if the lounge changes, then run `unlit.py`.
+
 ## The three films, where they are in the story (Dec 25)
 
 **docs/MEDIA_PLAN.md** (his picks, all A). In on subtitles; each take drops in later by its times (below, "Next: the in-game media"). On main (he said yes, Dec 25). PLAYTEST round 154, OPEN_QUESTIONS #1161-1168, `tests/filmsInStory.test.js`.

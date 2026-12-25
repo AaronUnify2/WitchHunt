@@ -8,6 +8,8 @@
 
 import { staticCallPlan } from './staticCall.js';
 import audioFileList from 'virtual:audio-files';
+import { downloads } from '../core/downloads.js';
+import { RANK, soundRank } from '../core/gameFiles.js';
 import { groupFiles, audibleBounds, splitBySilence, slicesToTakes, steadyBounds, bakeLoop } from './audioFiles.js';
 import { Mixer } from './Mixer.js';
 import { distanceCutoff, loudestStart } from './mixMath.js';
@@ -53,9 +55,7 @@ export class Sfx {
     const key = set ? `${path}#set` : loop ? `${path}#loop` : trim ? `${path}#trim` : path;
     const have = this.buffers.get(key);
     if (have) return Promise.resolve(have);
-    const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
-    const loading = fetch(`${base}audio/${path}`)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status} ${path}`))))
+    const loading = downloads.getFile(`audio/${path}`, soundRank(path))
       .then((data) => this.decoder().decodeAudioData(data))
       .then((buffer) => {
         const out = set ? this.takesOf(path, buffer) : loop ? this.loopBuffer(buffer, loop) : trim ? this.trimmed(buffer) : buffer;
@@ -132,6 +132,20 @@ export class Sfx {
       const loop = this.loopSpec(name);
       for (const p of paths) this.loadFile(p, loop ? { loop } : { trim: true });
     }
+  }
+
+  // Dec 25: the files these sounds are waiting on (names), moved to the front; [] if they're in, or there are none. Only long ones
+  // (`over` bytes): nothing waits for a footstep.
+  waitingOn(names, over) {
+    if (!this.useFiles || !this.ctx) return [];
+    const out = [];
+    for (const name of new Set(names)) for (const path of this.files.sfx[name] ?? []) {
+      if (downloads.size(`audio/${path}`) < over) continue;
+      const b = this.buffers.get(`${path}#trim`);
+      if (b instanceof Promise) out.push(`audio/${path}`);
+    }
+    downloads.sooner(out, RANK.now);
+    return out;
   }
 
   // A sound's file, if it has one that's loaded (a random take): or null (play the recipe).

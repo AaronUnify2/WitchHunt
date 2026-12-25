@@ -23,6 +23,8 @@
 //
 // Events: 'cutscene:started' { id }, 'cutscene:ended' { id, skipped }.
 
+import { downloads } from '../core/downloads.js';
+import { FilmLeader } from '../ui/FilmLeader.js';
 import * as THREE from 'three';
 import cutsceneData from '../data/cutscenes.json';
 import { cameraAt, keysAt, localToWorld, eventsDue, cutsceneLength, validateCutscenes } from './cutsceneTimeline.js';
@@ -140,6 +142,8 @@ export class Cutscenes {
     this.osdMark = q('.cs-osd-mark');
     this.osdExtra = q('.cs-osd-extra');
     this.skipEl = q('.cs-skip');
+    this.leader = new FilmLeader().mount(this.el);
+    this.skipEl.before(this.leader.el);
     // Dec 21 (the news, news.report1): a TV broadcast's graphics over its own 4:3 picture (an osd with tv: see setTv).
     this.tvEl = q('.cs-tv');
     this.tv = {
@@ -314,6 +318,7 @@ export class Cutscenes {
     const cur = this.current;
     if (!cur) return;
     this.current = null;
+    this.leader?.hide();
     if (this.flashEl) this.flashEl.style.opacity = '0';
     this.wipeEl?.classList.add('hidden');
     for (const a of cur.actors.values()) {
@@ -356,7 +361,7 @@ export class Cutscenes {
       this.handBackEl.style.opacity = String(cur.fade);
     }
     this.bus.emit('cutscene:ended', { id: cur.id, skipped });
-    cur.opts.onDone?.(skipped);
+    cur.opts.onDone?.(skipped, cur.t <= 0); // (Dec 25: and whether it never began: its files never came, or he didn't wait for them)
   }
 
   // input: the raw controls. canSkip: false while the debug menu is open.
@@ -365,16 +370,41 @@ export class Cutscenes {
     if (!cur) return;
     // Dec 22 (the text audit): how to skip shows for a few seconds, and again when any button's touched.
     const touched = (input.activeActions?.length ?? 0) > 0;
-    if (touched && !this.touched) cur.skipShownAt = cur.t;
+    const at = cur.t + (cur.waited ?? 0);
+    if (touched && !this.touched) cur.skipShownAt = at;
     this.touched = touched;
-    const shownFor = cur.t - Math.max(this.cc.skipAfter, cur.skipShownAt ?? 0);
+    const shownFor = at - Math.max(this.cc.skipAfter, cur.skipShownAt ?? 0);
     this.skipEl.classList.toggle('hidden', cur.opts.skippable === false || shownFor <= 0 || shownFor > this.cc.skipShows);
-    if (canSkip && cur.opts.skippable !== false && cur.t + (cur.waited ?? 0) > this.cc.skipAfter && input.wasPressed('menuConfirm')) {
+    if (canSkip && cur.opts.skippable !== false && at > this.cc.skipAfter && input.wasPressed('menuConfirm')) {
       input.swallowHeld?.(); // Session 15b: the skip press doesn't also jump
       this.stop(true);
       return;
     }
     this.advance(dt);
+  }
+
+  // Whether it's still to begin: its film's files, or a long sound of its, aren't all here. Given up on (every try's failed), it's
+  // over, and was never played.
+  waits(cur, dt) {
+    const films = [...cur.actors.values()].filter((a) => a.mesh.userData.ready === false).flatMap((a) => a.mesh.userData.files ?? []);
+    const held = [...cur.actors.values()].some((a) => a.mesh.userData.ready === false);
+    cur.heard ??= cur.data.tracks?.filter((e) => e.do === 'sfx' && e.sfx).map((e) => e.sfx) ?? [];
+    const sounds = this.sfx?.waitingOn?.(cur.heard, this.cc.longSound) ?? [];
+    cur.waited = (cur.waited ?? 0) + (held || sounds.length || this.leader?.on ? dt : 0);
+    if (held || sounds.length) {
+      cur.counted = [...new Set([...(cur.counted ?? []), ...films, ...sounds])];
+      if (held && downloads.progress(films).failed) {
+        this.stop(true);
+        return true;
+      }
+      if (cur.waited > this.cc.leaderAfter) this.leader?.show();
+      this.leader?.update(dt, Math.min(0.99, downloads.progress(cur.counted).share));
+      return true;
+    }
+    if (!this.leader?.on) return false;
+    if (!this.leader.update(dt, 1)) return true; // (it runs out, and the film's on)
+    this.leader.hide();
+    return false;
   }
 
   advance(dt) {
@@ -385,13 +415,9 @@ export class Cutscenes {
       this.updateTreatment();
       return;
     }
-    // Dec 24: a film's files are still on their way (render/filmFiles.js): its clock waits for them, on its first black; if
-    // they don't come, it's over.
-    if (cur.t <= 0 && [...cur.actors.values()].some((a) => a.mesh.userData.ready === false)) {
-      cur.waited = (cur.waited ?? 0) + dt;
-      if (cur.waited > this.cc.filmWaits) this.stop(true);
-      return;
-    }
+    // Dec 24: a film's files are still on their way (render/filmFiles.js): its clock waits for them, on its first black.
+    // Dec 25 (Aaron, on slow internet: it "didn't load on the first time"): it waits as long as they take, the film countdown up.
+    if (cur.t <= 0 && this.waits(cur, dt)) return;
     const from = cur.t;
     cur.t += dt;
     for (const e of eventsDue(cur.data.tracks, from, cur.t)) this.fire(e);

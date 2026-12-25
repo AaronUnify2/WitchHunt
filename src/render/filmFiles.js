@@ -2,14 +2,23 @@
 // its people (people.js), fetched when it's wanted, let go of after, and fetched again if it's shown again.
 
 import * as THREE from 'three';
-import { wantRoom, whenRoom, dropRoom } from './rooms.js';
-import { wantPerson, whenPerson, dropPerson } from './people.js';
+import { wantRoom, whenRoom, dropRoom, hasRoom } from './rooms.js';
+import { wantPerson, whenPerson, dropPerson, hasPerson } from './people.js';
+import { downloads } from '../core/downloads.js';
+import { filesOf, RANK } from '../core/gameFiles.js';
 
 // files: { rooms: [ids], people: [ids], borrowed: [ids] }. (People the game always has, as Ellen, needn't be in it. borrowed:
 // the game's own rooms, as the farmhouse: waited for, never let go of.)
-export function wantFilm({ rooms = [], people = [], borrowed = [] }) {
-  return Promise.all([...rooms, ...borrowed].map((id) => wantRoom(id)).concat(people.map((id) => wantPerson(id))));
+// rank: their turn in the downloads (core/gameFiles.js).
+export function wantFilm({ rooms = [], people = [], borrowed = [] }, rank = RANK.now) {
+  return Promise.all([...rooms, ...borrowed].map((id) => wantRoom(id, { rank })).concat(people.map((id) => wantPerson(id, { rank }))));
 }
+
+// All of them: in, and read.
+export const filmHere = ({ rooms = [], people = [], borrowed = [] }) => [...rooms, ...borrowed].every(hasRoom) && people.every(hasPerson);
+
+// How much of them's here (ui/FilmLeader.js): { share, failed }.
+export const filmProgress = (files) => downloads.progress(filesOf(files));
 
 // fn, once they're all here: now, if they are.
 export function whenFilm({ rooms = [], people = [], borrowed = [] }, fn) {
@@ -34,6 +43,7 @@ export function filmGroup(files, make) {
   let made = null;
   let gone = false;
   u.ready = false;
+  u.files = filesOf(files); // (what the countdown before it counts: story/Cutscenes.js)
   u.dispose = () => {
     gone = true;
     made?.dispose();
@@ -53,19 +63,24 @@ export function filmGroup(files, make) {
 
 // A film that's on a set out in the world (Earl's tape, the Unlit Room): its files fetched as Tom comes near, let go of if he
 // goes off again without watching it. near(d): each frame; d: how far he is from it (Infinity: it's not on).
+// ready: it could be played now.
 export function filmNear(files, { from, till }) {
   let wanted = false;
+  let ready = false;
   return {
     get wanted() {
       return wanted;
     },
+    get ready() {
+      return ready;
+    },
     near(d) {
       if (!wanted && d < from) {
         wanted = true;
-        wantFilm(files);
+        wantFilm(files, RANK.near).then(() => (ready = wanted && filmHere(files)));
       } else if (wanted && d > till) {
-        wanted = false;
-        wantFilm(files).then(() => wanted || dropFilm(files)); // (once they've all come: one still on its way can't be let go of)
+        wanted = ready = false;
+        wantFilm(files, RANK.near).then(() => wanted || dropFilm(files)); // (once they've all come: one still on its way can't be let go of)
       }
     },
   };

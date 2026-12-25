@@ -132,7 +132,7 @@ function assemble(group, spec) {
   put(screen, tv, sx, sy, sz - 0.012);
   // Somebody else on it, a long way back.
   const tall = own(new THREE.MeshBasicMaterial({ map: own(faraway()), transparent: true, opacity: 0, depthWrite: false, fog: false }));
-  const other = put(new THREE.Mesh(own(new THREE.PlaneGeometry(0.026, 0.052)), tall), tv, sx - sw * 0.138, sy + sh * 0.182, sz + 0.0012);
+  const other = put(new THREE.Mesh(own(new THREE.PlaneGeometry(0.026, 0.052)), tall), tv, sx - sw * 0.015, sy + sh * 0.225, sz + 0.0012);
   // The porches, a long way off, when he says how long they've been telling them.
   const dim = own(new THREE.MeshBasicMaterial({ map: set.material.map, vertexColors: true, fog: false, color: 0x000000 }));
   const far = [[-2.6, 1.6, -5.4, 0.5], [1.9, 2.2, -6.2, -0.4], [3.0, 0.6, -5.0, -0.7], [-0.9, 2.8, -7.4, 0.2], [0.75, 1.45, -8.2, -0.1], [-3.9, 0.5, -7.0, 0.6]].map(([x, y, z, turn], i) => {

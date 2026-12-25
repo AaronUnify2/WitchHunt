@@ -1,0 +1,54 @@
+// What the game downloads, and in what order (Dec 25; Aaron, on slow internet: the training film "didn't load on the first
+// time"). Everything used to come at once, so what the opening needed shared the line with 17 MB he'd not see for an hour. Now
+// each file has a turn (RANK), in the order the story comes to it; core/downloads.js fetches a turn at a time.
+//
+// Nothing here needs three.js: main.js starts the first of it before the game itself has arrived.
+
+export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3']; // the family and the Men in Black
+export const CAMPERS = ['camperDan', 'camperJess', 'camperMarcus']; // on the camcorder's tape
+export const HANGED = ['hangedA', 'hangedB', 'hangedC', 'hangedD']; // and what she made of them, and of Kyle who held it (encounters/FamilyPlot.js)
+export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
+export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
+export const ROOMS = ['station'];
+
+export const RANK = {
+  first: 0, // the family and the station: before there's anything to see
+  now: 1, // something's waiting for it on screen
+  title: 2, // the title's music
+  opening: 3, // the training film
+  near: 4, // Tom's walking up to it
+  sounds: 5, // the everyday ones
+  later: 6, // + the place in LATER: 6.00, 6.01 ...
+  shelf: 8, // put by on the tablet for later on, not into the game's memory
+};
+
+// What comes while he plays, in the order he's likely to meet it: Earl's store at the first dawn (and his mutant), the campground
+// and its tape, the Hanged, the Pile, the farmhouse, the crash and the outpost's greys.
+export const LATER = [
+  { room: 'store' },
+  { person: 'prickle' },
+  ...CAMPERS.map((person) => ({ person })),
+  ...HANGED.map((person) => ({ person })),
+  ...PILE_FILES.map((person) => ({ person })),
+  { room: 'farmhouse' },
+  { person: 'grey' },
+  { person: 'elite' },
+];
+
+// Sounds a scene can't start without, long ones: they come in the story's order too, not with the everyday ones.
+export const LONG_SOUNDS = ['news1', 'porchlight1', 'news2', 'bigfootHost', 'bigfootEarl', 'unlit1', 'western'];
+
+// Put by on the tablet once all that's in: the films on the sets, each let go of after it's been shown.
+export const SHELF = { rooms: ['porchlight', 'unlit', 'bigfoot'], people: ['lamplit', 'earl', 'mystery'] };
+
+export const personFiles = (id) => [`people/${id}.bin`, `people/${id}.webp`];
+export const roomFiles = (id) => [`rooms/${id}.bin`, `rooms/${id}.webp`];
+export const filesOf = ({ rooms = [], people = [], borrowed = [] }) => [...rooms, ...borrowed].flatMap(roomFiles).concat(people.flatMap(personFiles));
+
+// The turn a sound's file has (path: 'sfx/news1.mp3').
+export function soundRank(path) {
+  const name = path.replace(/^.*\//, '').replace(/(_\d+|_set)?\.\w+$/, '');
+  if (path.startsWith('music/title') || name === 'titleShriek') return RANK.title;
+  const i = LONG_SOUNDS.indexOf(name);
+  return i < 0 ? RANK.sounds : RANK.later + 0.005 + i * 0.03;
+}

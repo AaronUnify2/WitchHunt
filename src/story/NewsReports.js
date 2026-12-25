@@ -49,6 +49,7 @@
 // Saved through its flag (news1Seen, data/progress.json). Events: 'news:offered' { id }, 'news:seen' { id },
 // 'news:missed' { id, cutscene } (each load too, while it's missed).
 
+import { RANK } from '../core/gameFiles.js';
 import { holdFamily, restoreFamily, wakeAnchors } from './openingWake.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 import { wantRoom } from '../render/rooms.js';
@@ -233,7 +234,7 @@ export class NewsReports {
     }
     if (report.room && this.fetched !== report.id) {
       this.fetched = report.id;
-      wantRoom(report.room);
+      wantRoom(report.room, { rank: RANK.near });
     }
     // Someone calls Tom in, once, a few quiet seconds after it comes on; and once more, if he's gone on without it, as
     // he's next near home.

@@ -1,21 +1,27 @@
-// Entry point: creates the Game.
+// Entry point (Dec 25: only what's needed to get going; the game itself is start.js, which comes alongside). The family and the
+// station start coming at once, and if they're slow there's a film countdown to look at till the game's up.
 
 import './style.css';
-import { config } from './config.js';
-import { Game } from './core/Game.js';
-import { LATER, loadPeople } from './render/people.js';
-import { loadRooms, ROOMS_LATER } from './render/rooms.js';
+import { downloads } from './core/downloads.js';
+import { filesOf, PEOPLE, RANK, ROOMS } from './core/gameFiles.js';
+import { FilmLeader } from './ui/FilmLeader.js';
 
-const game = new Game(config);
-// The people's bodies first (Dec 22: they're made ahead of time); if they're slow to come, the old figures stand in.
-// Then the Pile's, while he plays: it's put together whenever they've come (Aaron, on a slow first load: "he was just a
-// meatball... missing all the bodies": one file late, and it was built without them for good). Dec 24: and the ranger
-// station's rooms before the first scene, Earl's store and the farmhouse after.
-Promise.race([Promise.all([loadPeople(), loadRooms()]), new Promise((done) => setTimeout(done, 10000))]).then(() => {
-  game.init(document.getElementById('app'));
-  loadPeople(LATER());
-  loadRooms(ROOMS_LATER);
-});
+const first = filesOf({ people: PEOPLE, rooms: ROOMS });
+downloads.prefetch(first, RANK.first);
 
-// Handy for poking at systems from the browser console during development.
-if (import.meta.env.DEV) window.game = game;
+const leader = new FilmLeader().mount(document.body);
+const opened = performance.now();
+let last = opened;
+let up = false;
+const tick = (now) => {
+  if (up) return leader.hide();
+  if (now - opened > 500) leader.show();
+  leader.update(Math.min(0.1, (now - last) / 1000), downloads.progress(first).share);
+  last = now;
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+
+import('./start.js')
+  .then(({ start }) => start(document.getElementById('app')))
+  .then(() => (up = true));

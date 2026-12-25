@@ -70,7 +70,7 @@ describe('a set with a film on it (OldSet)', () => {
     const play = vi.fn();
     const screen = { mode: 'paused', level: 0.5, update: vi.fn() };
     const set = new OldSet({ id: 'x', words: 'play it', files: {}, cfg: { reach: 2, from: 50, till: 90, light: { intensity: 4 } }, sound: { name: 'tapeHum', gain: 1, hears: 5 }, screen, watch, sfx, play });
-    set.film = { near: vi.fn() };
+    set.film = { near: vi.fn(), ready: true };
     set.lamp = { intensity: 0 };
     return { set, sfx, watch, play, screen };
   };
@@ -91,6 +91,10 @@ describe('a set with a film on it (OldSet)', () => {
     expect(watch.has('x')).toBe(false);
     set.update(0.1, at(1, { live: false }));
     expect(watch.has('x')).toBe(false);
+    set.film.ready = false; // (its files still coming)
+    set.update(0.1, at(1));
+    expect(watch.has('x')).toBe(false);
+    set.film.ready = true;
     set.update(0.1, at(1));
     watch.queue[0].play();
     expect(play).toHaveBeenCalledTimes(1);
@@ -173,11 +177,11 @@ describe('the set in the road', () => {
     const player = { position: { x: place.x + 60, z: place.z }, riding: false };
     const inserted = [];
     const films = [];
-    const cutscenes = { active: false, liveTargets: new Map(), refuse: false, play(id, { onDone }) { films.push(id); if (this.refuse) return false; onDone(false); return true; } };
+    const cutscenes = { active: false, liveTargets: new Map(), missed: false, play(id, { onDone }) { films.push(id); onDone(Boolean(this.missed), Boolean(this.missed)); return true; } };
     const set = new RoadSet(config, null);
     const group = new THREE.Scene();
     set.init(group, { world: { map, ground: makeGround() }, player, progress, cutscenes, watch: new WatchQueue(null), colliders: { insert: (c) => inserted.push(c) }, placeLights: null, sfx: fakeSfx() });
-    set.set.film = { near: vi.fn(), wanted: false };
+    set.set.film = { near: vi.fn(), wanted: false, ready: true };
     return { set, progress, player, inserted, films, cutscenes, group };
   };
   const stand = (g, d) => {
@@ -194,11 +198,18 @@ describe('the set in the road', () => {
     stand(g, 5);
     stand(g, 5);
     expect(g.set.set.screen.mode).toBe('flicker');
-    expect(g.inserted.length).toBe(1);
+    expect(g.inserted.length).toBe(4); // the cabinet, a chair, a chair
+    const [x, y, z] = g.set.model.header.screen;
+    expect(Math.hypot(place.x + Math.sin(place.yaw) * z + Math.cos(place.yaw) * x - g.set.glass.x, place.z + Math.cos(place.yaw) * z - Math.sin(place.yaw) * x - g.set.glass.z)).toBeLessThan(0.1);
+    expect(g.set.y + y).toBeCloseTo(g.set.glass.y, 2);
+    // Room to walk up between the chairs, to where the button is.
+    const [a, b] = g.inserted.slice(2);
+    expect(Math.hypot(a.x - b.x, a.z - b.z) - a.r - b.r).toBeGreaterThan(2 * config.player.radius + 0.2);
+    expect(config.roadSet.reach).toBeGreaterThan(Math.hypot(a.x - g.set.glass.x, a.z - g.set.glass.z) + a.r);
     g.progress.setFlag('planeSeen');
     stand(g, 5);
     expect(g.set.model).toBe(null);
-    expect(g.inserted[0].off).toBe(true);
+    expect(g.inserted.every((c) => c.off)).toBe(true);
     expect(g.group.children.length).toBe(0);
   });
 
@@ -219,6 +230,18 @@ describe('the set in the road', () => {
     expect(g.set.model).toBe(null);
     stand(g, 5);
     expect(g.set.model).toBe(null);
+  });
+
+  it('is still to be watched if its film never came', () => {
+    const g = make('tunnelCall');
+    stand(g, 1.5);
+    stand(g, 1.5);
+    g.cutscenes.missed = true;
+    g.set.goIn();
+    expect(g.progress.has('unlitSeen')).toBe(false);
+    g.set.set.film.ready = false;
+    stand(g, 1.5);
+    expect(g.set.set.screen.mode).toBe('snow');
   });
 
   it("doesn't offer itself to somebody riding past", () => {

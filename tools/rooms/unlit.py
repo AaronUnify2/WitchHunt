@@ -146,11 +146,11 @@ def stairs():
 
 # ---- the set ----------------------------------------------------------------------------------------------------------------------------------
 SCR = (0.375, 0.285, -0.075, 0.475, 0.232)  # the picture: how wide, how tall, its middle x, y, z
-def television():
-    """1958 or so: a walnut box on four legs, a round-cornered picture, two dials, its aerial up."""
+def television(legs=True):
+    """1958 or so: a walnut box on four legs (or none: the road's is on a cabinet), a round-cornered picture, two dials, its aerial up."""
     t = Thing(); wal = wood(0x6a4a30, 0, wear=0.25, grain=0.8); W, H_, D, Y = 0.62, 0.40, 0.42, 0.27; sw, sh_, sx, sy, sz = SCR
     for x in (-1, 1):
-        for z in (-1, 1): t.add(rod((x * 0.24, Y + 0.01, z * 0.14), (x * 0.285, 0, z * 0.185), 0.016, 9, 0.009), wood(0x4a3020, 1)).add(drum(0.0105, 0.02, 9), metal(0xb09a5c), x=x * 0.283, z=z * 0.183)
+        for z in (-1, 1) if legs else (): t.add(rod((x * 0.24, Y + 0.01, z * 0.14), (x * 0.285, 0, z * 0.185), 0.016, 9, 0.009), wood(0x4a3020, 1)).add(drum(0.0105, 0.02, 9), metal(0xb09a5c), x=x * 0.283, z=z * 0.183)
     t.add(box(W, H_, D, 0.018), wal, y=Y, d=1.1)
     def bezel(T):
         x, y = T.q[:, 0], T.q[:, 1]; o = rgb(0xb8ae94) * (0.96 + 0.05 * noise(T.q, 90))[:, None]; q = np.maximum(np.abs(np.column_stack([x - sx, y - (sy - Y - H_ / 2)])) - [sw / 2 - 0.045, sh_ / 2 - 0.045], 0); d = np.hypot(q[:, 0], q[:, 1]) - 0.045; o = np.where((d < 0.013)[:, None], rgb(0x1a1814), o); o = np.where((d < 0.0)[:, None], rgb(0x23282a), o)

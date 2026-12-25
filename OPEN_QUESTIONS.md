@@ -226,6 +226,17 @@
 | 1167 | **Earl's set replaced the mailbox look.** | The house has as many things to stop at as it had. | `pruittFarm.json` |
 | 1168 | **Only Earl's tape goes on the ledger's Monitors page.** The Unlit Room can't be seen again. | It's a television that shouldn't have been working. One line changes it (`rewatch`). | `cutscenes.json` |
 
+## Slow internet, and the road's lounge (Dec 25)
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1169 | **The start screen waits for the family and the station, however long** (it gave up after 10 s). | They're in the first shots; half-made people are worse than a few more seconds of countdown. | `src/start.js` |
+| 1170 | **The countdown isn't seen if all's in within half a second,** and always runs out to the end once it's up. | On fast internet it's a flash at most; cut short it looks like a fault. | `src/main.js`, `leaderAfter` |
+| 1171 | **If the internet's gone altogether, a film is let go after five tries** and offered again. | Better than a countdown that never ends. | `downloads.js` `waits` |
+| 1172 | **Everything's fetched in the end,** as he plays: about 30 MB the first time, besides the songs. | Later films are then there before he gets to them, even if the internet drops. | `gameFiles.js` `SHELF` |
+| 1173 | **A braided rug as well as the chairs.** | It ties the TV and the chairs into one room from a distance. | `roadset.py` |
+| 1174 | **He can't sit in the chairs.** | The watch button's enough; a second one would need explaining. | `RoadSet.js` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.

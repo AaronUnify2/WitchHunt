@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { buildRoom, dropRoom, wantRoom, whenRoom } from './rooms.js';
+import { roomFiles } from '../core/gameFiles.js';
 
 const ID = 'porchlight';
 export const ROOM = 6;
@@ -156,11 +157,13 @@ export function buildPorchlightFilm(spec = {}) {
   const film = { ready: false, t: 0 };
   let show = null;
   let gone = false;
+  group.userData.ready = false; // (the cutscene waits for it: story/Cutscenes.js)
+  group.userData.files = roomFiles(ID);
   wantRoom(ID);
   whenRoom(ID, () => {
     if (gone) return;
     show = assemble(group);
-    film.ready = true;
+    film.ready = group.userData.ready = true;
     film.show = show;
     play(show, film.t, cues);
   });

@@ -606,7 +606,7 @@ export class PruittFarm {
     const seen = this.has('earlTapeSeen');
     const screen = this.model.screen;
     // (Watched, there's snow till he's gone off; by the time he's back, or in a save, the battery's flat.)
-    if (!seen) screen.mode === 'paused' || screen.set('paused');
+    if (!seen) screen.set(this.tape.ready ? 'paused' : 'snow');
     else if (screen.mode === 'paused' || (screen.mode === 'snow' && d > this.fc.radius * 2)) screen.set('dead');
     this.tape.update(dt, { d, live: !seen && this.has('farmVisited'), free: Boolean(playing && free) && this.inHouse(), playing });
   }
@@ -616,7 +616,8 @@ export class PruittFarm {
       this.stereoOn = false;
       this.applyGenerator();
     }
-    const done = () => {
+    const done = (skipped, missed) => {
+      if (missed) return; // (its files never came: it's still in the machine)
       this.set('earlTapeSeen');
       this.model.screen.set('snow');
     };

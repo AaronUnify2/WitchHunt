@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, statSync } from 'node:fs';
 import * as THREE from 'three';
 import { config } from './mapFixture.js';
-import { readRoom, addRoom, buildRoom, windowLight, ROOMS, ROOMS_LATER } from '../src/render/rooms.js';
+import { readRoom, addRoom, buildRoom, windowLight } from '../src/render/rooms.js';
+import { LATER, ROOMS } from '../src/core/gameFiles.js';
 import { stationLayout } from '../src/base/stationLayout.js';
 import { buildPruittFarm, FARM } from '../src/render/pruittFarmModel.js';
 import { lidOpen } from '../src/render/SearchLids.js';
@@ -14,7 +15,7 @@ const read = (id) => {
   const b = readFileSync(path(id, 'bin'));
   return readRoom(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
-const files = Object.fromEntries([...ROOMS, ...ROOMS_LATER].map((id) => [id, read(id)]));
+const files = Object.fromEntries([...ROOMS, ...LATER.flatMap((l) => l.room ?? [])].map((id) => [id, read(id)]));
 const PARTS = { station: ['room', 'glow', 'pane', 'fire', 'seat'], store: ['room', 'glow', 'note'], farmhouse: ['room', 'glow', 'pane', 'dial', 'journal', 'shotgun'] };
 // How big: triangles, and megabytes with the picture.
 const MOST = { station: [45e3, 1.6], store: [80e3, 3], farmhouse: [50e3, 1.8] };

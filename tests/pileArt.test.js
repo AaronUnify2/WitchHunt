@@ -1,5 +1,6 @@
 // Dec 22 (Aaron, of his concept art: "we got close too but didn't quite reach. Want to take a shot at achieving the
 // vision?"; docs/PILE_PLAN.md): the Pile's people, its heap, its eyes, and the dark that comes up with it.
+import { downloads } from '../src/core/downloads.js';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
@@ -91,13 +92,14 @@ describe('the Pile, drawn', () => {
 
   it('asks again for a file that does not come', async () => {
     let asked = 0;
-    const real = globalThis.fetch;
+    const { get, waits } = downloads;
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    globalThis.fetch = async () => { asked++; throw new Error('offline'); };
-    await loadPeople(['nobody'], { base: '/', waits: [0, 0, 0] });
-    globalThis.fetch = real;
+    Object.assign(downloads, { get: async () => { asked++; throw new Error('offline'); }, waits: [0, 0, 0] });
+    await loadPeople(['nobody'], { base: '/' });
+    // Each of its two files: once, and again three times.
+    await vi.waitFor(() => expect(asked).toBe(8));
+    Object.assign(downloads, { get, waits });
     warn.mockRestore();
-    expect(asked).toBe(4);
   });
 
   it('shows one person for each of its bodies, and fewer as they are knocked off', () => {

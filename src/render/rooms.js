@@ -7,28 +7,26 @@
 // once a room's here; without the files (the tests) a place has its walls and nothing in them.
 
 import * as THREE from 'three';
+import { downloads } from '../core/downloads.js';
+import { RANK, roomFiles, ROOMS } from '../core/gameFiles.js';
+import { pictureFrom } from './picture.js';
 import { softTorch } from './torchSoft.js';
 
-export const ROOMS = ['station'];
-export const ROOMS_LATER = ['store', 'farmhouse'];
 const SOFT = { knee: 0.3, top: 0.72, spread: 1.8 }; // how the torch is held down on their paint (render/torchSoft.js)
 
 const loaded = new Map(); // id -> { header, arrays, map }
 const waiting = new Map(); // id -> what to do when it comes
 const coming = new Map(); // id -> its fetch under way (wantRoom)
 
-export async function loadRooms(ids = ROOMS, { base = import.meta.env?.BASE_URL ?? '/', waits = [1, 3, 8, 20, 40] } = {}) {
+// rank: their turn in the downloads (core/gameFiles.js).
+export async function loadRooms(ids = ROOMS, { rank = RANK.first } = {}) {
   await Promise.all(
     ids.map(async (id) => {
-      for (let i = 0; ; i++) try {
-        const [bin, map] = await Promise.all([
-          fetch(`${base}rooms/${id}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))),
-          new THREE.TextureLoader().loadAsync(`${base}rooms/${id}.webp`),
-        ]);
-        return addRoom(id, readRoom(bin), map);
+      try {
+        const [bin, map] = await Promise.all(roomFiles(id).map((p) => downloads.getFile(p, rank)));
+        addRoom(id, readRoom(bin), await pictureFrom(map));
       } catch (e) {
-        if (i >= waits.length) return console.warn(`rooms: ${id} not loaded (${e?.message ?? e})`);
-        await new Promise((done) => setTimeout(done, waits[i] * 1000));
+        console.warn(`rooms: ${id} not loaded (${e?.message ?? e})`);
       }
     }),
   );
@@ -50,8 +48,11 @@ export function addRoom(id, room, map = null) {
 export function wantRoom(id, opts) {
   if (loaded.has(id)) return Promise.resolve();
   if (!coming.has(id)) coming.set(id, loadRooms([id], opts).finally(() => coming.delete(id)));
+  else downloads.sooner(roomFiles(id), opts?.rank ?? RANK.first);
   return coming.get(id);
 }
+
+export const hasRoom = (id) => loaded.has(id);
 
 export function dropRoom(id) {
   loaded.get(id)?.map?.dispose();

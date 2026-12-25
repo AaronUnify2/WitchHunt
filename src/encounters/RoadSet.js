@@ -1,7 +1,9 @@
 // The television set in the road (Dec 25; Aaron's Unlit Room; docs/MEDIA_PLAN.md, its place his pick). On Day 3, from
-// Ellen's call to the tunnel (tunnelCall), there's an old set standing on the centre line of the main road, a little past
-// the turning for the tunnel, facing the turning: grey and flickering, some music a long way off coming out of it. Its cord's
-// run out along the tarmac and isn't plugged into anything. Nobody mentions it, and it's on no map.
+// Ellen's call to the tunnel (tunnelCall), there's an old set on the centre line of the main road, a little past the turning for
+// the tunnel, facing the turning: grey and flickering, some music a long way off coming out of it. It's on a little cabinet, with
+// a rug and two lounge chairs drawn up to it (his: "it will read like a little lounge setup. It's less creepy, which fits the
+// helpful tone of these broadcasts"). Its cord's run out along the tarmac and isn't plugged into anything. Nobody mentions it,
+// and it's on no map.
 //
 //  - Up at it, on foot, the watch button: the view goes in through the glass (unlit.in) and it's the Unlit Room (unlit.room,
 //    render/unlitFilm.js), whose last shot is Tom from behind, watching it, and for a second somebody behind him.
@@ -20,7 +22,7 @@ import { DEBUG } from '../debug/DebugMenu.js';
 import cluster from '../data/openingCluster.json';
 
 const ROOM = 'roadset';
-const RADIUS = 0.36;
+const GLASS = { out: 0.24, up: 0.665 }; // the middle of its picture, from where it stands (the file's header has it too)
 
 // Where it stands: { x, z, yaw } (its glass toward the turning). Pure.
 export function roadSetPlace(map, past) {
@@ -45,7 +47,7 @@ export class RoadSet {
     this.gone = false; // he's watched it and left
     if (!this.place) return;
     this.y = ctx.world.ground.heightAt(this.place.x, this.place.z) + (this.cfg.map.road?.lift ?? 0.05);
-    this.glass = { x: this.place.x + Math.sin(this.place.yaw) * 0.24, y: this.y + 0.475, z: this.place.z + Math.cos(this.place.yaw) * 0.24 };
+    this.glass = { x: this.place.x + Math.sin(this.place.yaw) * GLASS.out, y: this.y + GLASS.up, z: this.place.z + Math.cos(this.place.yaw) * GLASS.out };
     this.cutscenes?.liveTargets?.set('roadSet', () => this.glass);
     const out = 0.7;
     this.set = new OldSet({
@@ -85,7 +87,7 @@ export class RoadSet {
     }
     this.build();
     if (this.model) this.model.group.visible = d < Math.max(this.rc.draw, this.drawDistance?.() ?? 0);
-    if (this.set.screen) this.set.screen.set(seen ? 'dead' : 'flicker');
+    if (this.set.screen) this.set.screen.set(seen ? 'dead' : this.set.ready ? 'flicker' : 'snow');
     this.set.update(dt, { d, live: !seen, free: playing && !this.player.riding, playing });
   }
 
@@ -99,15 +101,22 @@ export class RoadSet {
       const [x, y, z, w, h] = this.model.header.screen;
       const screen = buildOldScreen({ w, h, mode: 'flicker', fog: false });
       screen.mesh.position.set(x, y, z);
+      Object.assign(screen.mesh.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); // (over its own glass: below)
       this.set.screen = screen;
       const g = this.model.group;
       g.name = 'roadSet';
       g.add(screen.mesh);
+      // The road's drawn a little nearer than it is (src/render/Road.js), and would be over the rug: so's this, a little more.
+      Object.assign(this.model.material, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
       g.position.set(this.place.x, this.y, this.place.z);
-      g.rotation.y = this.place.yaw;
+      // Level with the road, which falls away to one side.
+      const high = (a, b) => this.world.ground.heightAt(this.place.x + a * Math.cos(this.place.yaw) + b * Math.sin(this.place.yaw), this.place.z - a * Math.sin(this.place.yaw) + b * Math.cos(this.place.yaw));
+      g.rotation.set(-Math.atan((high(0, 1) - high(0, -1)) / 2), this.place.yaw, Math.atan((high(1, 0) - high(-1, 0)) / 2), 'YXZ');
       this.scene.add(g);
-      this.collider = { x: this.place.x, z: this.place.z, r: RADIUS, top: this.y + 0.68, what: 'roadSet' };
-      this.colliders?.insert(this.collider);
+      // The cabinet and the two chairs: he walks round them (or up between them).
+      const [s, c] = [Math.sin(this.place.yaw), Math.cos(this.place.yaw)];
+      this.solid = this.model.header.solid.map(([a, b, r, top]) => ({ x: this.place.x + a * c + b * s, z: this.place.z - a * s + b * c, r, top: this.y + top, what: 'roadSet' }));
+      for (const one of this.solid) this.colliders?.insert(one);
     });
     wantRoom(ROOM);
   }
@@ -119,13 +128,14 @@ export class RoadSet {
     this.set.screen = null;
     this.model.dispose();
     this.model = null;
-    this.collider.off = true;
-    this.collider = null;
+    for (const one of this.solid) one.off = true;
+    this.solid = [];
   }
 
   // In through the glass, and after it the road again, as it was.
   goIn() {
-    const done = () => {
+    const done = (skipped, missed) => {
+      if (missed) return; // (its files never came: it's still on)
       if (!this.has('unlitSeen')) this.progress?.setFlag('unlitSeen');
       this.set.screen?.set('dead');
     };

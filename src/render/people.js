@@ -10,32 +10,27 @@
 // own rest (the arms hanging) and everything set on top of it bends them the right way.
 
 import * as THREE from 'three';
+import { downloads } from '../core/downloads.js';
+import { PEOPLE, personFiles, RANK } from '../core/gameFiles.js';
+import { pictureFrom } from './picture.js';
 
-export const PEOPLE = ['ellen', 'wyatt', 'junie', 'agent1', 'agent2', 'agent3'];
-export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
-export const LATER = () => [...CAMPERS, ...HANGED, 'grey', 'elite', ...PILE_FILES, 'prickle']; // fetched while he plays: the campers, the greys (render/greyBody.js) and their elite, the Pile's, and the prickle zombie (render/MutantRenderer.js)
-export const CAMPERS = ['camperDan', 'camperJess', 'camperMarcus']; // on the camcorder's tape
-export const HANGED = ['hangedA', 'hangedB', 'hangedC', 'hangedD']; // and what she made of them, and of Kyle who held it (encounters/FamilyPlot.js)
-export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
+export { PEOPLE, CAMPERS, HANGED, PILE_PEOPLE, PILE_FILES } from '../core/gameFiles.js';
+
 
 const HEIGHT = 1.7; // metres, as sculpted
 const loaded = new Map(); // id -> { header, arrays, map }
 const built = new Map(); // id -> the body, shared
 const waiting = new Map(); // id -> what to do when they come
 
-// A file that doesn't come is asked for again, a little later each time: `waits`, in seconds.
-export async function loadPeople(ids = PEOPLE, { base = import.meta.env?.BASE_URL ?? '/', waits = [1, 3, 8, 20, 40] } = {}) {
+// rank: their turn in the downloads (core/gameFiles.js). One that never comes: the old figure stands in.
+export async function loadPeople(ids = PEOPLE, { rank = RANK.first } = {}) {
   await Promise.all(
     ids.map(async (id) => {
-      for (let i = 0; ; i++) try {
-        const [bin, map] = await Promise.all([
-          fetch(`${base}people/${id}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))),
-          new THREE.TextureLoader().loadAsync(`${base}people/${id}.webp`),
-        ]);
-        return addPerson(id, readPerson(bin), map);
+      try {
+        const [bin, map] = await Promise.all(personFiles(id).map((p) => downloads.getFile(p, rank)));
+        addPerson(id, readPerson(bin), await pictureFrom(map));
       } catch (e) {
-        if (i >= waits.length) return console.warn(`people: ${id} not loaded (${e?.message ?? e}); the old figure stands in`);
-        await new Promise((done) => setTimeout(done, waits[i] * 1000));
+        console.warn(`people: ${id} not loaded (${e?.message ?? e}); the old figure stands in`);
       }
     }),
   );
@@ -67,6 +62,7 @@ const coming = new Map(); // id -> its fetch under way
 export function wantPerson(id, opts) {
   if (loaded.has(id)) return Promise.resolve();
   if (!coming.has(id)) coming.set(id, loadPeople([id], opts).finally(() => coming.delete(id)));
+  else downloads.sooner(personFiles(id), opts?.rank ?? RANK.first);
   return coming.get(id);
 }
 

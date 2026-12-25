@@ -1513,3 +1513,14 @@ All on subtitles; your audio drops in later.
 - [ ] **Going in through the glass, and coming back out.**
 - [ ] **The music coming out of it:** eerie, or silly?
 - [ ] **Walk off and look back.** Did you notice?
+
+## Round 155: slow internet, and the lounge in the road (Dec 25)
+
+Best on your own internet. The first visit after this update downloads everything once; after that it should be quick.
+
+- [ ] **First visit:** an old film countdown, then the start screen. How long, roughly?
+- [ ] **New Run straight away:** the countdown again if it's needed, then the training film. Did it ever skip?
+- [ ] **Close the game and open it again:** a lot quicker?
+- [ ] **Does the countdown suit the game,** or does it get old?
+- [ ] **The set in the road,** Day 3 (Debug menu: "Day 3: the set in the road"): does it read as a little lounge? Friendlier than before?
+- [ ] **Walking up between the chairs** to the watch button: easy, or do you catch on them?

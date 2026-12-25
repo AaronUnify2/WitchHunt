@@ -3770,7 +3770,7 @@ export const config = {
   // Dec 25: the television set standing in the road past the tunnel turning on Day 3 (encounters/RoadSet.js). past: metres on
   // from the turning; reach: metres from its glass for the watch button; from / till: its film's files, as pruittFarm.tape; gone:
   // once it's been watched, metres off that it stops being there; sound: how loud beside it, and how far it carries.
-  roadSet: { past: 40, reach: 2.4, from: 170, till: 260, gone: 85, draw: 130, sound: { gain: 0.75, hears: 26 }, light: { color: 0xc4d2e0, intensity: 7, distance: 9, decay: 1.3 } },
+  roadSet: { past: 40, reach: 3.1, from: 170, till: 260, gone: 85, draw: 130, sound: { gain: 0.75, hears: 26 }, light: { color: 0xc4d2e0, intensity: 7, distance: 9, decay: 1.3 } },
 
   gasStation: {
     // Dec 22 (Aaron: "why don't we just go ahead and put the power on?"): Earl's lights, in the station's frame
@@ -5020,7 +5020,8 @@ export const config = {
   cutscenes: {
     fov: 60, // a cutscene camera's field of view unless a key sets one
     skipAfter: 0.5, // seconds before A / Enter can skip (so a held button doesn't)
-    filmWaits: 12, // Dec 24: seconds a film waits for its files before it's given up on
+    leaderAfter: 0.4, // Dec 25: seconds a film's files may keep it on black before the countdown comes up (ui/FilmLeader.js)
+    longSound: 500000, // bytes: a sound this long (the news, the Captain's song) is waited for too
     skipShows: 3, // seconds the words for it stay up (and again when a button's touched)
     lineGrace: 6, // seconds a cutscene waits past its end for its lines to finish
     dateText: 'OCT 2003', // the date on the camera feeds (#151: 2003)

@@ -46,6 +46,8 @@ import { zoneOf, compassName } from '../base/stationLayout.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd, openingSpots } from './openingWake.js';
 import { FILES as TRAINING } from '../render/trainingFilm.js';
+import { downloads } from '../core/downloads.js';
+import { filesOf, RANK } from '../core/gameFiles.js';
 import { wantFilm, dropFilm } from '../render/filmFiles.js';
 
 // Nov 15: is `target` ({ x, z }) on screen ahead of Tom: within `degrees` either side of where he faces (pure)?
@@ -140,14 +142,18 @@ export class FirstDay {
   begin(mode) {
     // Aaron (Nov 14): his torch is on as a run starts (the first seconds mustn't be too dark to read).
     if (mode === 'skip' || mode === 'new') this.flashlight?.setOn?.(true);
-    if (mode !== 'new') this.trainingFiles?.then(() => dropFilm(TRAINING)); // (fetched for nothing)
+    if (mode !== 'new' && this.trainingFiles) {
+      // (Fetched for nothing: what hasn't come yet goes behind everything else.)
+      downloads.later(filesOf(TRAINING), RANK.shelf);
+      this.trainingFiles.then(() => dropFilm(TRAINING));
+    }
     if (mode === 'skip') this.skipIntro();
     else if (mode === 'new') this.playOpening();
   }
 
   // Dec 25: the training film's files, fetched while the start screen's up (Game.showMenu) if a New Run's what's next.
   fetchOpening() {
-    this.trainingFiles ??= wantFilm(TRAINING);
+    this.trainingFiles ??= wantFilm(TRAINING, RANK.opening);
   }
 
   // Dec 25 (Aaron): the training film, its scissors shutting on the ribbon cutting straight to the same ring at night.

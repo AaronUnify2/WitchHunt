@@ -16,6 +16,11 @@ export class OldSet {
     if (this.at && this.placeLights) this.lamp = this.placeLights.add({ ...this.cfg.light, id: this.id, ...this.at, on: () => this.on });
   }
 
+  // Whether its film's here to be watched. Till it is there's only snow on it, and no button (Dec 25: Aaron's on slow internet).
+  get ready() {
+    return Boolean(this.film.ready);
+  }
+
   // d: metres from Tom to it. live: the film's still to be watched. free: he's on foot with the controls his. playing: the
   // world's running (its sound stops with it).
   update(dt, { d, live, free, playing }) {
@@ -27,7 +32,7 @@ export class OldSet {
       if (this.lamp) this.lamp.intensity = this.cfg.light.intensity * s.level;
     }
     this.hum(this.on && playing ? d : Infinity);
-    const here = live && free && d < this.cfg.reach;
+    const here = live && free && d < this.cfg.reach && this.film.ready;
     if (here && !this.watch?.has(this.id)) this.watch?.offer({ id: this.id, pad: `D-pad down: ${this.words}`, key: `V: ${this.words}`, first: true, play: () => this.start() });
     else if (!here) this.watch?.cancel(this.id);
   }
