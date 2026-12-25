@@ -213,6 +213,19 @@
 | 1159 | **A woman in her fifties and a man in tweed on the review team** beside Ellen (three, not four). | Three can all be read at once in four seconds. | `tools/people/staff.py` `team` |
 | 1160 | **It's 4.9 MB of files,** the most of any film (the limit in the test went from 4.5 to 5). | Two sets and ten people; it comes while the start screen's up, and is let go after. | `tests/films.test.js` |
 
+## The three films in the story (Dec 25)
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1161 | **The cold open is 4 s shorter and has no black at its start.** All his lines are in it. | The scissors cut straight to the ring; the slow start was there to open the game, and the film does that now. | `opening.coldOpen` |
+| 1162 | **The training film has its own skip,** and so does each scene after it. | A second run shouldn't sit through it to get to the rest. | `FirstDay.playOpening` |
+| 1163 | **The road set's 40 m past the turning, not 60.** | At 60 the mist hid it from the turning. | `config.roadSet.past` |
+| 1164 | **Its picture shows through the mist; its box doesn't.** | From the turning it's only a flicker, and that's what gets him walking. | `oldScreens.js` `fog` |
+| 1165 | **Watched, it's still there, dead, and not there once he's 85 m off.** | He never sees it go. | `config.roadSet.gone` |
+| 1166 | **Not watched, it goes when Part One's done with that road** (the plane). | It's optional and nobody mentions it. | `RoadSet.there` |
+| 1167 | **Earl's set replaced the mailbox look.** | The house has as many things to stop at as it had. | `pruittFarm.json` |
+| 1168 | **Only Earl's tape goes on the ledger's Monitors page.** The Unlit Room can't be seen again. | It's a television that shouldn't have been working. One line changes it (`rewatch`). | `cutscenes.json` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.

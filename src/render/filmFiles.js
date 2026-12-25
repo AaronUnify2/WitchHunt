@@ -50,3 +50,23 @@ export function filmGroup(files, make) {
   wantFilm(files);
   return group;
 }
+
+// A film that's on a set out in the world (Earl's tape, the Unlit Room): its files fetched as Tom comes near, let go of if he
+// goes off again without watching it. near(d): each frame; d: how far he is from it (Infinity: it's not on).
+export function filmNear(files, { from, till }) {
+  let wanted = false;
+  return {
+    get wanted() {
+      return wanted;
+    },
+    near(d) {
+      if (!wanted && d < from) {
+        wanted = true;
+        wantFilm(files);
+      } else if (wanted && d > till) {
+        wanted = false;
+        wantFilm(files).then(() => wanted || dropFilm(files)); // (once they've all come: one still on its way can't be let go of)
+      }
+    },
+  };
+}

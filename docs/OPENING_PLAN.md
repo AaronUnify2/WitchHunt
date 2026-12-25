@@ -60,7 +60,7 @@ PA's crackle, and the other voice's lines as text a beat too slow. The scene's b
 
 ## As built (Dec 22; subtitles and blips for now, Aaron: "go ahead and build it all using subtitles")
 
-- **Ground Zero, 27.5 s** (`opening.coldOpen`). Its set is `render/siteGZ.js` (actor kind `site`): the pad, four floodlight masts, blast
+- **Ground Zero, 23.6 s** (`opening.coldOpen`; 27.5 till Dec 25, when the training film went before it and cuts straight in). Its set is `render/siteGZ.js` (actor kind `site`): the pad, four floodlight masts, blast
   walls, trucks, cables, the generator and its breaker. Its light is worked out in the materials (no three.js lights added, so
   no hitch): four floods that die one by one, and the ring's, blue to green, on faces and concrete, with the men's shadows thrown
   away from it. The treeline (CAM 04) is the game's own trees on bending cards, 420 m up out of the world's sight.

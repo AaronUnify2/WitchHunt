@@ -754,8 +754,8 @@ describe("Aaron's second play, Nov 14: Day 3 without the trip to the gate", () =
 describe('the Pruitt house, pared down (Nov 24)', () => {
   it('keeps the journal, the shotgun, the two searches, the drawings and the beds; not the photos, the map or the marks', () => {
     const looks = farmData.looks.map((l) => l.id);
-    for (const gone of ['photos', 'map', 'marks']) expect(looks).not.toContain(gone);
-    for (const kept of ['fridge', 'beds', 'mailbox']) expect(looks).toContain(kept);
+    for (const gone of ['photos', 'map', 'marks', 'mailbox']) expect(looks).not.toContain(gone); // (the mailbox: Dec 25, for Earl's tape)
+    for (const kept of ['fridge', 'beds']) expect(looks).toContain(kept);
     expect(farmData.searches.map((s) => s.id).sort()).toEqual(['pantry', 'sideboard']);
   });
 });

@@ -3767,6 +3767,11 @@ export const config = {
   // the lamps nearest the camera within reach metres; fade: seconds up or down.
   placeLights: { count: 4, reach: 95, fade: 0.35 },
 
+  // Dec 25: the television set standing in the road past the tunnel turning on Day 3 (encounters/RoadSet.js). past: metres on
+  // from the turning; reach: metres from its glass for the watch button; from / till: its film's files, as pruittFarm.tape; gone:
+  // once it's been watched, metres off that it stops being there; sound: how loud beside it, and how far it carries.
+  roadSet: { past: 40, reach: 2.4, from: 170, till: 260, gone: 85, draw: 130, sound: { gain: 0.75, hears: 26 }, light: { color: 0xc4d2e0, intensity: 7, distance: 9, decay: 1.3 } },
+
   gasStation: {
     // Dec 22 (Aaron: "why don't we just go ahead and put the power on?"): Earl's lights, in the station's frame
     // ([x, z, y above the floor (inside) or the ground]). litDead: how strongly the dead under the canopy are lit.
@@ -7201,6 +7206,9 @@ export const config = {
       },
     },
     hold: { take: 0.8, look: 0.45, generator: 1.2, stereo: 0.3 },
+    // Dec 25: Earl's tape, paused on his set: reach (metres from it, on foot, for the watch button), its film's files fetched
+    // within `from` metres of the farm and let go of past `till`, the deck's hum (how loud beside it, and how far it carries), and its light.
+    tape: { reach: 1.6, from: 110, till: 190, hum: 0.5, hears: 5, light: { color: 0x93a89c, intensity: 2.6, distance: 5.5, decay: 1.3 } },
     light: { color: 0xffc078, intensity: 7, distance: 11, decay: 1.2 },
     // kidsWindow: what comes in at the children's open window, whether there's power or not.
     lamps: { porchLight: {}, bulb: { intensity: 13, distance: 13, decay: 1.05 }, kidsWindow: { color: 0xb2bfd6, intensity: 7, distance: 11, decay: 1.05, always: true }, yardLamp: { intensity: 9 }, pilot: { color: 0xff2a18, intensity: 2.2, distance: 6, off: true } }, // Dec 22 (Aaron: too dark inside): each its own over light's

@@ -3,13 +3,23 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The three films, where they are in the story (Dec 25)
+
+**docs/MEDIA_PLAN.md** (his picks, all A). In on subtitles; each take drops in later by its times (below, "Next: the in-game media"). On the branch, not on main yet. PLAYTEST round 154, OPEN_QUESTIONS #1161-1168, `tests/filmsInStory.test.js`.
+
+- **The training film** opens a New Run: `FirstDay.playOpening` (`opening.training`, `opening.coldOpen`, `opening.wake`), its files fetched while the start screen's up (`fetchOpening`). The cold open lost 4 s off its front and starts on the cut, with no black. If `training.mp3` changes the film's length, nothing else needs moving.
+- **Earl's tape** is on his set in the farmhouse (`tools/rooms/farmhouse.py` `earls_set`; `PruittFarm.updateTape`, `playTape`; flag `earlTapeSeen`). It took the mailbox look's place. Off a car battery, so the generator's nothing to it.
+- **The Unlit Room's set** is `src/encounters/RoadSet.js` (`config.roadSet`; its model `tools/rooms/roadset.py`): 40 m past the turning, from `tunnelCall` till `planeSeen`. `unlit.in` goes in through the glass, then `unlit.room`; flag `unlitSeen`; it's not there once he's 85 m off.
+- **For another set with a film on it:** `src/encounters/OldSet.js` (files near and far, sound, light, watch button) and `src/render/oldScreens.js` (the pictures: `paused`, `flicker`, `snow`, `dead`).
+- **To see them:** debug menu, "Opening: play it again", "The Pruitt farm: in the house, at Earl's set", "Day 3: the set in the road".
+
 ## The training film: his notes (Dec 25)
 
 **docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite (his words: it "already does quite well"). He's recording the voice again; the new script's there, a draft until he's happy with the words. **The new shots are built, on subtitles and guessed timings** (that doc lists them). On main (he said yes, Dec 25). PLAYTEST round 153, OPEN_QUESTIONS #1155-1160.
 
 - `src/render/trainingCalls.js` (new): the call centre and the break room. The crowd is five small people, each set in a few poses once and drawn as many times as wanted; `seatOf(i)` says who's at which desk, `reds` which lamps turn. `trainingFilm.js`: the office, the review room and the room behind its glass, the clearing.
 - Sets: `tools/rooms/calls.py` (new), `training.py`. People: `tools/people/staff.py` (`rev1`, `rev2`, `caller1`-`caller4`, `guard`).
-- **When his take's in:** the time each line starts goes in `C` at the top of `tools/cutscenes/training.py` ("name" is "and knows your name", "rest" is "take a break", "only" is "So far"), then run it from the repo's root. Then into a New Run, as below.
+- **When his take's in:** the time each line starts goes in `C` at the top of `tools/cutscenes/training.py` ("name" is "and knows your name", "rest" is "take a break", "only" is "So far"), then run it from the repo's root. It's in a New Run already.
 
 ## Hatchets to throw (Dec 24)
 
@@ -31,9 +41,9 @@ explained through an affordance, consider revising the mechanic before adding ex
 **docs/MEDIA_PLAN.md**, from Aaron's own doc of ideas (the training film, Captain Porchlight, the Unlit Room, the Bigfoot documentary, the Western made deadpan). His picks: all A. PLAYTEST rounds 148 and 149, OPEN_QUESTIONS #1123-1138, `tests/films.test.js`. **On main** (he said yes, Dec 24); his playtest notes and his audio are next.
 - **None of the family sings on camera** (his note, Dec 24: their mouths don't move like that). A puppet does, or it's off screen.
 - **In the game:** Captain Porchlight 1 (made again to his notes: a safety film, the plan's section 2), the Western played straight, the trail cams cut.
-- **Every shot made, with subtitles and guessed timings, played only from the debug menu's Cutscenes list** (he asked for this the night of Dec 24: "get the shots... And then we can put it all together using the audio and timestamps in the morning"): the training film (`opening.training`), Earl's tape (`bigfoot.tape`), the Unlit Room (`unlit.room`).
+- **Every shot made, with subtitles and guessed timings, in the story since Dec 25** (the first section) and in the debug menu's Cutscenes list (he asked for this the night of Dec 24: "get the shots... And then we can put it all together using the audio and timestamps in the morning"): the training film (`opening.training`), Earl's tape (`bigfoot.tape`), the Unlit Room (`unlit.room`).
 - **To put one together when its audio's in** `public/audio/sfx/`: its times go in `C` at the top of `tools/cutscenes/training.py`, `bigfoot.py` or `unlit.py` (when each line begins, in seconds), then run it from the repo's root. Everything else follows from those: the cameras, the people, their mouths, what drifts by. `CLIPS` plays a take in pieces, where the picture needs a longer pause than the voice leaves.
-- **Then into the game (not started):** the training film before `opening.coldOpen` in `FirstDay.playOpening`, and Ellen's `tower.light.ellen` line; the TV and recorder at the farmhouse in place of the mailbox look; the TV on the road 60 m past the tunnel's turning (its model's in `tools/rooms/unlit.py`: `tv`, `screen`, and `flex` for the cord).
+- **Into the game: done, Dec 25.** Ellen's `tower.light.ellen` line is in too (she sat on their review team).
 - **How the films are made:** sets in `tools/rooms/` (`training.py`, `bigfoot.py`, `unlit.py`), people in `tools/people/` (`staff.py`, `films.py`), and a film each in `src/render/` that stands them in it and works them from the clock. `filmPaint.js` is their light (no lamps of the world's), `filmActor.js` their poses (`hold` puts a hand round something), `filmFiles.js` fetches a film's files and lets them go.
 - **Earl's model is `earl`** (`tools/people/films.py`), in 1991: the storm shelter's tape can use him too.
 - **The picture on the Unlit Room's little set** is `tools/rooms/art/unlit_road.png`: taken in the game, on the road where the TV will stand.

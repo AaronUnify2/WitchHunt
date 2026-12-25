@@ -14,8 +14,12 @@
 //     it throws its wings wide, screams and is gone. Those were its young.
 //  4. The house: Marcy's journal on the kitchen table (she believed him; the family loved him), Earl's
 //     shotgun on its pegs (farmShotgun, Nov 24: its own flag; it used to be the campsite's), the pantry and the sideboard, and
-//     things that only say something: the children's drawings, the beds, the mailbox (Nov 24: the
-//     photographs, Earl's map and the door frame cut, Aaron: too many).
+//     things that only say something: the children's drawings, the beds (Nov 24: the photographs, Earl's map and the
+//     door frame cut, Aaron: too many; Dec 25: the mailbox too).
+//     Dec 25 (Aaron's documentary; docs/MEDIA_PLAN.md): Earl's armchair faces an old set and a video recorder, run off a
+//     car battery, so the generator's nothing to it. A tape's paused on it, something tall between two trees; on its box, in
+//     his capitals, THEY CUT THE GOOD PART. The watch button plays it (bigfoot.tape; the stereo's switched off first).
+//     Watched (earlTapeSeen), there's snow on it, and once he's been gone from the farm the battery's flat.
 //  5. The family plot, down the track: what the witch buried there on Night 2 is still in the ground,
 //     and more moths come to its glow as Tom reaches it. Dug up (the director's own dig), the way on
 //     is the tear in the army's fence.
@@ -38,6 +42,8 @@ import { daylightLevel } from '../ai/detection.js';
 import { buildScarecrow, outOfView } from '../render/scarecrowModel.js';
 import { weatherFor } from '../render/propKit.js';
 import { HoldAction } from '../player/HoldAction.js';
+import { OldSet } from './OldSet.js';
+import { FILES as TAPE_FILES } from '../render/bigfootFilm.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
 const _v = new THREE.Vector3();
@@ -123,7 +129,7 @@ export class PruittFarm {
   }
 
   // ctx: { world, player, combat, colliders, progress, dialogue, subtitles, cutscenes, clock, moths, flyer,
-  // flashlight, lore, paper, card, gates, director, vehicles, demo, notify, skipToPhase }.
+  // flashlight, lore, paper, card, gates, director, vehicles, demo, notify, skipToPhase, watch }.
   init(scene, ctx) {
     Object.assign(this, ctx);
     this.ground = ctx.world.ground;
@@ -192,6 +198,13 @@ export class PruittFarm {
         const s = this.spots[name];
         this.placeLights?.add({ ...this.fc.light, ...own, id: name, x: s.x, y: s.y - 0.05, z: s.z, on: () => Boolean(own.always) || this.generatorOn !== Boolean(own.off) }); // off: the pilot lamp, lit while it's shut down
       }
+    }
+    if (this.model?.screen) {
+      const { x, y, z } = this.spots.tvGlow;
+      this.tape = new OldSet({
+        id: 'earlTape', words: 'play the tape', files: TAPE_FILES, cfg: this.fc.tape, sound: { name: 'tapeHum', gain: this.fc.tape.hum, hears: this.fc.tape.hears },
+        screen: this.model.screen, at: { x, y, z }, placeLights: this.placeLights, watch: this.watch, sfx: this.combat?.sfx, play: () => this.playTape(),
+      });
     }
     this.cutscenes?.namedAnchors?.set('pruittFarm', () => frameAnchor(this.frame));
     this.cutscenes?.namedAnchors?.set('mothmanSpot', () => {
@@ -360,6 +373,7 @@ export class PruittFarm {
       this.model.parts.shotgun.visible = !this.has('farmShotgun');
       if (this.model.pane && this.clock) windowLight(this.model.pane, daylightLevel(this.clock.phase, this.clock.phaseProgress));
     }
+    this.updateTape(dt, playing, canInteract);
     if (!playing) {
       this.hud.prompt = '';
       return;
@@ -583,6 +597,32 @@ export class PruittFarm {
     this.combat?.sfx?.play(this.generatorOn ? 'battery' : 'denied', this.spot('generator'));
   }
 
+  // Earl's tape on his set.
+  updateTape(dt, playing, free) {
+    if (!this.tape) return;
+    const s = this.spots.tv;
+    const p = this.player.position;
+    const d = Math.hypot(p.x - s.x, p.z - s.z);
+    const seen = this.has('earlTapeSeen');
+    const screen = this.model.screen;
+    // (Watched, there's snow till he's gone off; by the time he's back, or in a save, the battery's flat.)
+    if (!seen) screen.mode === 'paused' || screen.set('paused');
+    else if (screen.mode === 'paused' || (screen.mode === 'snow' && d > this.fc.radius * 2)) screen.set('dead');
+    this.tape.update(dt, { d, live: !seen && this.has('farmVisited'), free: Boolean(playing && free) && this.inHouse(), playing });
+  }
+
+  playTape() {
+    if (this.stereoOn) {
+      this.stereoOn = false;
+      this.applyGenerator();
+    }
+    const done = () => {
+      this.set('earlTapeSeen');
+      this.model.screen.set('snow');
+    };
+    if (!this.cutscenes?.play('bigfoot.tape', { onDone: done })) done();
+  }
+
   switchStereo() {
     this.stereoOn = !this.stereoOn;
     this.applyGenerator();
@@ -701,6 +741,13 @@ export class PruittFarm {
       const e = this.frame.entrance;
       this.player.teleport(e.x - this.frame.fx * 14, e.z - this.frame.fz * 14, Math.atan2(-this.frame.fx, -this.frame.fz));
     });
+    cat.addItem(() => `The Pruitt farm: in the house, at Earl's set (his tape ${this.has('earlTapeSeen') ? 'watched' : 'not watched'}; put back)`, () => {
+      this.set('farmVisited');
+      this.progress?.setFlag('earlTapeSeen', false);
+      const w = frameToWorld(this.frame, -5.95, 2.15);
+      const s = this.spots.tv;
+      this.player.teleport(w.x, w.z, Math.atan2(w.x - s.x, w.z - s.z));
+    });
     cat.addItem("The Pruitt farm: the porch's moths done (dead)", () => {
       this.moths?.clear?.();
       this.killed = Math.max(1, this.killed);
@@ -715,6 +762,7 @@ export class PruittFarm {
 
   dispose() {
     for (const off of this.unsubscribers ?? []) off();
+    this.tape?.dispose();
     this.model?.group.removeFromParent();
     this.scarecrow?.dispose();
     this.scarecrow = null;

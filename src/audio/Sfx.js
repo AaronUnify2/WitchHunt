@@ -674,6 +674,32 @@ const ENGINE_FILES = {
 // Dec 22: two that were played but never made: the Pile's shriek (screamer), a charge set down (chargePlant).
 const STAND_IN = { mutantRoar: 'mutantGroan', bodyThud: 'maulThud', witchDash: 'witchRush', screamer: 'screamerCall', chargePlant: 'batteryFit' }; // Nov 24: her dashes on the camcorder borrow the rush till their file
 
+// Dec 25: the waltz on the set in the road: sixteen bars, one voice over a slow three, worked out once and looped.
+function farWaltz(ctx) {
+  const rate = 11025;
+  const beat = 0.74;
+  const tune = [[76, 2], [74, 1], [72, 3], [71, 2], [72, 1], [69, 3], [72, 2], [71, 1], [67, 3], [69, 1], [71, 1], [72, 1], [71, 3], [77, 2], [76, 1], [74, 3], [76, 2], [74, 1], [72, 3], [71, 2], [69, 1], [68, 2], [71, 1], [69, 3], [69, 3]];
+  const under = [[45, 60, 64], [45, 60, 64], [41, 57, 60], [41, 57, 60], [36, 55, 64], [43, 55, 59], [45, 60, 64], [40, 56, 59], [38, 57, 65], [38, 57, 65], [45, 60, 64], [45, 60, 64], [38, 57, 60], [40, 56, 62], [45, 60, 64], [45, 60, 64]];
+  const out = ctx.createBuffer(1, Math.round(under.length * 3 * beat * rate), rate);
+  const d = out.getChannelData(0);
+  const note = (midi, at, gain, last) => {
+    const w = (2 * Math.PI * 440 * 2 ** ((midi - 69) / 12)) / rate;
+    const from = Math.round(at * rate);
+    const n = Math.round(last * 3 * rate);
+    for (let i = 0; i < n; i++) d[(from + i) % d.length] += gain * Math.min(1, i / 60) * Math.exp(-i / (last * rate)) * (Math.sin(w * i) + 0.35 * Math.sin(2.002 * w * i) + 0.12 * Math.sin(3 * w * i));
+  };
+  let at = 0;
+  for (const [midi, beats] of tune) {
+    note(midi, at * beat, 0.3, 0.55);
+    at += beats;
+  }
+  under.forEach(([bass, a, b], bar) => {
+    note(bass, bar * 3 * beat, 0.24, 0.5);
+    for (const k of [1, 2]) for (const m of [a, b]) note(m, (bar * 3 + k) * beat, 0.09, 0.22);
+  });
+  return out;
+}
+
 // Nov 2026: held sounds (Sfx.loop) when there's no file: (s, dest) -> stop(atTime).
 const HELD = {
   // Dec 22 (Earl's tape): a tape played back on a VCR: the deck's low mains hum and, over it, the tape's soft hiss.
@@ -708,6 +734,48 @@ const HELD = {
       level.gain.setValueAtTime(level.gain.value, when);
       level.gain.linearRampToValueAtTime(0, when + 0.15);
       for (const n of [src, ...hum]) n.stop(when + 0.2);
+    };
+  },
+  // Dec 25: the set in the road (encounters/RoadSet.js): its hum and hiss, and a waltz a long way off, playing slow and not
+  // quite steady, through a very small speaker.
+  roadSet(s, dest) {
+    const ctx = s.ctx;
+    const t = ctx.currentTime;
+    const tune = ctx.createBufferSource();
+    tune.buffer = s.farWaltz ??= farWaltz(ctx);
+    tune.loop = true;
+    const wow = ctx.createOscillator();
+    const deep = ctx.createGain();
+    wow.frequency.value = 0.31;
+    deep.gain.value = 0.011;
+    wow.connect(deep).connect(tune.playbackRate);
+    const thin = ctx.createBiquadFilter();
+    thin.type = 'bandpass';
+    thin.frequency.value = 950;
+    thin.Q.value = 0.9;
+    const loud = ctx.createGain();
+    loud.gain.value = 0.34;
+    tune.connect(thin).connect(loud).connect(dest);
+    const air = ctx.createBufferSource();
+    air.buffer = s.noise;
+    air.loop = true;
+    const high = ctx.createBiquadFilter();
+    high.type = 'bandpass';
+    high.frequency.value = 3400;
+    high.Q.value = 0.5;
+    const hiss = ctx.createGain();
+    hiss.gain.value = 0.05;
+    air.connect(high).connect(hiss).connect(dest);
+    const mains = ctx.createOscillator();
+    const low = ctx.createGain();
+    mains.type = 'triangle';
+    mains.frequency.value = 120;
+    low.gain.value = 0.035;
+    mains.connect(low).connect(dest);
+    const all = [tune, wow, air, mains];
+    for (const n of all) n.start(t);
+    return (at) => {
+      for (const n of all) n.stop(at);
     };
   },
   // Dec 1: a trail cam's feed patched through over the radio: a low, steady hiss (Night 1's camera six).

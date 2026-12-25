@@ -100,6 +100,7 @@ import { CrashedPlane } from '../encounters/CrashedPlane.js';
 import { PruittFarm } from '../encounters/PruittFarm.js';
 import { FamilyPlot } from '../encounters/FamilyPlot.js'; // Nov 24: the Pruitts' family plot and the Hanged
 import { Tunnel } from '../encounters/Tunnel.js';
+import { RoadSet } from '../encounters/RoadSet.js';
 import { Pile } from '../ai/Pile.js';
 import { SiegePile } from '../ai/SiegePile.js';
 import { Gloom } from '../render/gloom.js';
@@ -892,7 +893,7 @@ export class Game {
     this.deepForest.init({ moths: this.moths, player: this.player, ground: this.world.ground, clock: this.clock, interiors: this.interiors, cutscenes: this.cutscenes, rng: this.rng.fork('deepForest'), beetles: this.forestBeetles });
     // Round 2 (Aaron's play-test, Nov 13): the Pruitt farm, Day 3's way into the outpost.
     this.farm = new PruittFarm(this.cfg, this.bus);
-    this.farm.init(this.scene, { placeLights: this.placeLights, radio: this.radio, world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
+    this.farm.init(this.scene, { placeLights: this.placeLights, radio: this.radio, watch: this.watch, world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
     this.combat.promptSources.push(this.farm.hud);
     // Nov 25 (Aaron): Day 3's fight at the tunnel, the Pile (ai/Pile.js; drawn by render/PileRenderer.js).
     this.pile = new Pile(this.cfg.pile, this.bus, {
@@ -928,6 +929,9 @@ export class Game {
         };
       },
     });
+    // Dec 25: the television set in the road past the tunnel turning.
+    this.roadSet = new RoadSet(this.cfg, this.bus);
+    this.roadSet.init(this.scene, { world: this.world, player: this.player, progress: this.progress, cutscenes: this.cutscenes, watch: this.watch, colliders: this.colliders, placeLights: this.placeLights, sfx: this.combat.sfx, demo: this.demo, drawDistance: () => this.drawDistance });
     this.familyPlot = new FamilyPlot(this.cfg, this.bus); // Nov 24 (Aaron): the headstones, the dead tree, the Hanged
     this.familyPlot.init(this.scene, { world: this.world, player: this.player, combat: this.combat, director: this.director, colliders: this.colliders, rng: this.rng.fork('familyPlot'), cutscenes: this.cutscenes, demo: this.demo, notify, drawDistance: () => this.drawDistance });
     this.vehicles.busy?.push(this.farm.hud);
@@ -1237,6 +1241,7 @@ export class Game {
   // reload a new map needed.
   showMenu() {
     this.cutscenes.play('menu.feed', { skippable: false });
+    if (!this.pendingSave && (this.pendingChoice ?? 'new') === 'new') this.firstDay.fetchOpening();
     if ((this.pendingChoice && !this.pendingSave) || (this.pendingChoice === 'retry' && this.pendingSave) || this.pendingChoice?.startsWith('jump:')) {
       this.startScreen.show('begin');
       return;
@@ -1392,6 +1397,7 @@ export class Game {
     });
     this.overlay.addStat('combat', () => this.combat.overlayLine());
     this.overlay.addStat('hatchets', () => this.hatchets.overlayLine());
+    this.overlay.addStat('roadSet', () => this.roadSet.overlayLine());
     this.overlay.addStat('zombies', () => this.combat.zombieOverlayLine());
     this.overlay.addStat('lod', () => this.combat.enemies.lodLine());
     this.overlay.addStat('siege', () => this.siegeDead.overlayLine());
@@ -1493,6 +1499,7 @@ export class Game {
     this.farm.addDebugItems(menu);
     this.familyPlot.addDebugItems(menu);
     this.tunnel.addDebugItems(menu); // Nov 25: the Pile
+    this.roadSet.addDebugItems(menu); // Dec 25: the set in the road
     this.siegePile.addDebugItems(menu); // Dec 22: the mega night's
     this.junieTaken.addDebugItems(menu); // Session 26
     this.caller.addDebugItems(menu);
@@ -2769,6 +2776,7 @@ export class Game {
     if (first) this.updateClearingSave(); // Dec 1
     if (first) this.familyPlot.update(dt, outdoors, seenFrom.position); // Nov 24: the Hanged
     if (first) this.tunnel.update(dt, playing && this.combat.alive); // Nov 25: Day 3's tunnel
+    if (first) this.roadSet.update(dt, outdoors); // Dec 25: the set in the road
     if (first) this.pile.update(dt, playing && this.combat.alive); // and its Pile
     if (first) this.siegePile.update(dt, playing && this.combat.alive); // the mega night's
     this.siegeDead.update(dt, playing && this.combat.alive); // Dec 22: the mega night's dead
@@ -2850,6 +2858,7 @@ export class Game {
     this.siegePile?.dispose();
     this.siegeDead.dispose();
     this.tunnel?.dispose();
+    this.roadSet?.dispose();
     this.familyPlot.dispose();
     this.stations.dispose();
     this.junieTaken.dispose();

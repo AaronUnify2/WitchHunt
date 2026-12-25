@@ -6,6 +6,11 @@ Any song, whole: `public/audio/music/radio1.mp3`, then `radio2.mp3`, `radio3.mp3
 length doesn't matter, and the game makes them sound like a small speaker: upload the clean version. The site is public, so only
 songs you've the right to share. `radio1` and `radio2` are in (Dec 22). With none the radio plays static. Also made in code: `zombieWonder` (one stopping to look). The alien shield and flit (Dec 22), all in code: `shieldUp`, `shieldDown`, `shieldHit`, `shieldBurst`, `flit`; a file of the same name in `public/audio/sfx/` replaces any of them. The mega night's Pile (Dec 22): `pileHit`, a hit on it (a dull thud into the bodies on it, wetter and sharper the fewer there are; a file would be the same sound at every size). The mothership's elite, in code too: `eliteLand` (it drops onto the steel deck, the deck ringing), `eliteWind` (its wind-up before it runs Tom down: climbs for 0.7 s, 0.5 near the end, and cuts off as it goes: a file for it should be 0.7 s).
 
+## The sets with films on them (Dec 25)
+
+Made in code: `roadSet` (the television in the road: an old waltz a long way off, our own tune, under hiss), and `tapeHum` for Earl's. A file `roadSet.mp3` in `public/audio/sfx` (a loop) takes over from it.
+The films' own takes, all wanted: `training.mp3`, `bigfootHost.mp3`, `bigfootEarl.mp3`, `unlit1.mp3` (docs/MEDIA_PLAN.md).
+
 ## Made in code, no file needed (Dec 22, the Part One pass)
 
 These play now, synthesised (`audio/partOneRecipes.js`; levels in `config.sfx.recipeGain`). A file of the same name in

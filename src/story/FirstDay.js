@@ -1,8 +1,8 @@
 // The first day (M9.2; DESIGN.md "Opening and first run", "Day 1 tutorial
 // lines", agreed with Aaron in Session 15). It runs the guided opening,
 // teaching through the radio and the world, never pop-ups:
-//  - The opening: the cold open at Ground Zero (government CCTV), then Tom
-//    wakes in the comms room to Ellen at the radio (lines 1-2).
+//  - The opening: the programme's training film (Dec 25), the cold open at Ground Zero (government CCTV), then Tom
+//    wakes in the comms room to Ellen at the radio (lines 1-2). Each has its own skip.
 //  - The tower: the first climb on Day 1 plays the view (fog over the
 //    treetops, the cliff behind, a light far to the south he can't make
 //    out, then the smoke over the campsite) with lines 3-4.
@@ -45,6 +45,8 @@ import { StormShelter } from '../encounters/StormShelter.js';
 import { zoneOf, compassName } from '../base/stationLayout.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd, openingSpots } from './openingWake.js';
+import { FILES as TRAINING } from '../render/trainingFilm.js';
+import { wantFilm, dropFilm } from '../render/filmFiles.js';
 
 // Nov 15: is `target` ({ x, z }) on screen ahead of Tom: within `degrees` either side of where he faces (pure)?
 // (The forward of yaw is -sin, -cos: Player.js.)
@@ -138,10 +140,17 @@ export class FirstDay {
   begin(mode) {
     // Aaron (Nov 14): his torch is on as a run starts (the first seconds mustn't be too dark to read).
     if (mode === 'skip' || mode === 'new') this.flashlight?.setOn?.(true);
+    if (mode !== 'new') this.trainingFiles?.then(() => dropFilm(TRAINING)); // (fetched for nothing)
     if (mode === 'skip') this.skipIntro();
     else if (mode === 'new') this.playOpening();
   }
 
+  // Dec 25: the training film's files, fetched while the start screen's up (Game.showMenu) if a New Run's what's next.
+  fetchOpening() {
+    this.trainingFiles ??= wantFilm(TRAINING);
+  }
+
+  // Dec 25 (Aaron): the training film, its scissors shutting on the ribbon cutting straight to the same ring at night.
   playOpening() {
     const wake = () => {
       this.placeForWaking();
@@ -151,7 +160,8 @@ export class FirstDay {
       const played = this.cutscenes.play('opening.wake', { onDone: (skipped) => this.openingDone(skipped) });
       if (!played) this.openingDone(true);
     };
-    if (!this.cutscenes.play('opening.coldOpen', { onDone: wake })) wake();
+    const coldOpen = () => this.cutscenes.play('opening.coldOpen', { onDone: wake }) || wake();
+    if (!this.cutscenes.play('opening.training', { onDone: coldOpen })) coldOpen();
   }
 
   // Tom wakes in the comms room, in a chair near the desk, facing Ellen at the radio (her chair).
@@ -820,7 +830,7 @@ export class FirstDay {
 
   addDebugItems(menu) {
     const day1 = menu.category(DEBUG.firstDay);
-    day1.addItem('Opening: play it again (cold open, waking)', () => this.playOpening());
+    day1.addItem('Opening: play it again (training film, cold open, waking)', () => this.playOpening());
     day1.addItem('Tower: play the view from the top', () => {
       this.progress.setFlag('towerClimbed', false);
       this.onTower();

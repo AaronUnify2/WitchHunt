@@ -1,7 +1,7 @@
 """The Pruitts' farmhouse: a family that got up from the table. x: to your left as you come in at the door (it's the farm
 model's own, src/render/pruittFarmModel.js: the encounter's x turned round), z on into the house, y 0 the ground; the floor's
 FL up. Its groups: 'journal' and 'shotgun' (Tom takes them), 'dial' (the stereo's, lit while it's on), 'glow' (the lamp's),
-'pane' (the windows)."""
+'pane' (the windows). Its header's 'earlTv': where the picture goes on Earl's set: x, y, z, its yaw, how wide, how tall."""
 import sys
 from pieces import *
 from prints import *
@@ -114,7 +114,7 @@ R.add(sup, TX, FL, TZ, TA)
 C_ = 0x5c4630
 def at_table(x, z): a = math.radians(TA); return TX + x * math.cos(a) + z * math.sin(a), TZ - x * math.sin(a) + z * math.cos(a)
 for x, z, yaw in ((-1.10, 0.05, 82), (0.10, 0.80, 187), (1.16, -0.03, -84)): px, pz = at_table(x, z); R.add(chair(C_), px, FL, pz, yaw + TA)
-R.add(Thing().put(chair(C_), roll=90), 5.95, FL + 0.205, 3.66, 24)   # the one nobody picked up
+R.add(Thing().put(chair(C_), roll=90), 5.52, FL + 0.205, 3.54, 24)   # the one nobody picked up
 R.add(pendant(0.86, 0.25, 0x2c3a30), TX, H, TZ); R.lamp(TX, 1.86, TZ, 1.0, 1.0)
 # Marcy's journal, and her pen.
 jr = Thing().add(box(0.168, 0.030, 0.232, 0.004), leather(0x2a3d58, 0.8)); jr.add(box(0.160, 0.022, 0.226, 0.002), lambda T: rgb(0x86806a) * (0.8 + 0.25 * (np.sin(T.q[:, 1] * 2600) > 0))[:, None], x=0.0062, y=0.004); jr.add(box(0.010, 0.0315, 0.234, 0.002), plain(0x6a2a20), x=0.045, y=-0.0006); jr.add(rod((-0.07, 0.005, 0), (0.07, 0.005, 0), 0.0045, 6), plain(0x20263a), x=0.155, z=0.03, yaw=68)
@@ -224,6 +224,52 @@ R.add(school_bag(0x5e241c), 5.18, FL, S + 0.20, 10); R.add(Thing().put(school_ba
 
 # ---- Earl's corner: his chair, his stereo, the family over it --------------------------------------------------------------------------
 R.add(couch(0.92, 0.86, 0.96, 0x4c4a2c, seats=1), 7.18, FL, 2.40, -38); R.add(throw(0.40, 0.50, 0.30, 0x5a2a20, 'plaid', 0x26241f, 0.10), 7.18 - 0.02, FL + 0.50, 2.42, -38); R.add(boot_pair(0x3a2818, 0.26, 0.30, 0.10, slump=0.12, laces=0x4a3826), 6.48, FL, 2.78, -20)
+# Dec 25: what he was watching: a portable set on its recorder on a crate, off a car battery (it goes with the generator shut down).
+# Its picture's the game's (render/oldScreens.js), on the glass where info['earlTv'] says.
+EX, EZ, EYAW = 6.44, 3.345, 160; ECR, EVC = 0.36, 0.095; EW, EH = 0.262, 0.198
+INK = dict(T=[[(0, 0), (1, 0.04)], [(0.5, 0), (0.46, 1)]], H=[[(0.05, 0), (0, 1)], [(0.95, 0), (0.98, 1)], [(0, 0.52), (1, 0.46)]], E=[[(0.95, 0), (0.05, 0.03), (0, 1), (1, 0.97)], [(0.02, 0.5), (0.75, 0.47)]], Y=[[(0, 0), (0.5, 0.5)], [(1, 0), (0.35, 1)]],
+    C=[[(1, 0.12), (0.55, 0), (0.08, 0.3), (0.05, 0.72), (0.5, 1), (1, 0.86)]], U=[[(0, 0), (0.04, 0.8), (0.5, 1), (0.92, 0.8), (1, 0)]], G=[[(1, 0.12), (0.5, 0), (0.05, 0.35), (0.08, 0.8), (0.55, 1), (0.98, 0.85), (1, 0.55), (0.6, 0.55)]],
+    O=[[(0.5, 0), (0.05, 0.3), (0.05, 0.72), (0.5, 1), (0.95, 0.7), (0.95, 0.28), (0.45, 0.02)]], D=[[(0.02, 0), (0, 1), (0.6, 0.94), (1, 0.55), (0.7, 0.08), (0, 0)]], P=[[(0.04, 1), (0, 0), (0.7, 0.02), (0.96, 0.25), (0.65, 0.5), (0.02, 0.54)]], A=[[(0, 1), (0.5, 0), (1, 1)], [(0.2, 0.62), (0.82, 0.6)]],
+    R=[[(0.04, 1), (0, 0), (0.7, 0.02), (0.94, 0.24), (0.6, 0.5), (0.02, 0.52)], [(0.45, 0.52), (1, 1)]])
+INK['.'] = [[(0.1, 0.94), (0.2, 1)]]
+def by_hand(sign, word, x, y, h, step_, seed=0):
+    """Earl's capitals, in marker: word's middle at x, its top at y, each letter h tall and step_ on from the last."""
+    r = np.random.default_rng(seed + 40); x -= (len(word) * step_ - 6) / 2
+    for ch in word:
+        a, b, k = r.uniform(-1.5, 1.5), r.uniform(-1.5, 1.5), r.uniform(-0.06, 0.06)
+        for l in INK.get(ch, []): sign.line([(x + a + u * (step_ - 6) - (v - 0.5) * h * k, y + b + v * h) for u, v in l], 0x1c2440, 4)
+        x += step_ * (0.6 if ch == ' ' else 1)
+def earls_set():
+    """The picture side to +z."""
+    t = Thing(); t.put(crate(0.46, ECR, 0.40, 0x5a4630), y=ECR, pitch=180); blk = plain(0x1c1d1f, 0.08, 20, 0.5); y = ECR
+    # the recorder: its slot, its clock (dark), a row of keys
+    for x in (-0.17, 0.17): t.add(box(0.03, 0.010, 0.24), plain(0x101010), x=x, y=y)
+    y += 0.010; t.add(box(0.43, EVC - 0.012, 0.33, 0.005), metal(0x5a5852, brushed=0.4), y=y); t.add(box(0.415, EVC - 0.026, 0.008, 0.003), blk, y=y + 0.007, z=0.166, d=1.8)
+    t.add(box(0.205, 0.030, 0.006, 0.002), plain(0x070707), x=-0.085, y=y + 0.040, z=0.171); t.add(box(0.075, 0.020, 0.004, 0.001), plain(0x0c1410), x=0.105, y=y + 0.046, z=0.171)
+    for i in range(6): t.add(box(0.024, 0.012, 0.012, 0.002), plain((0x8a8880, 0x8a8880, 0x5a8a50, 0x8a8880, 0x8a8880, 0x8a3020)[i]), x=0.035 + i * 0.029, y=y + 0.016, z=0.172)
+    y += EVC - 0.010; W, H_, D = 0.415, 0.325, 0.30; sx, sy = -0.045, y + 0.172
+    # the set: a dark plastic box narrowing to its back, a grey surround, two channel knobs, a slotted speaker, one bent aerial
+    t.add(box(W, H_, 0.16, 0.012), blk, y=y + 0.008, z=0.07, d=1.2); t.add(box(W - 0.09, H_ - 0.07, D - 0.15, 0.03), blk, y=y + 0.030, z=-0.075)
+    def face(T):
+        x, v = T.q[:, 0] - sx, T.q[:, 1] - (sy - (y + 0.008 + H_ / 2)); q = np.maximum(np.abs(np.column_stack([x, v])) - [EW / 2 - 0.028, EH / 2 - 0.028], 0); d = np.hypot(q[:, 0], q[:, 1]) - 0.028
+        o = rgb(0x5e5c56) * (0.95 + 0.07 * noise(T.q, 80))[:, None]; o = np.where((d < 0.016)[:, None], rgb(0x121212), o); gr = (T.q[:, 0] > 0.118) & (T.q[:, 1] < -0.02)
+        return np.where((gr & (np.mod(T.q[:, 1] / 0.011, 1) < 0.5))[:, None], rgb(0x161616), o)
+    t.add(panel(W - 0.022, H_ - 0.022), face, y=y + 0.008 + H_ / 2, z=0.1515, d=2.4)
+    for a, b, w, h in ((0, 1, W, 0.012), (0, -1, W, 0.012), (1, 0, 0.012, H_), (-1, 0, 0.012, H_)): t.add(box(w, h, 0.016, 0.004), blk, x=a * (W / 2 - 0.006), y=y + 0.008 + H_ / 2 + b * (H_ / 2 - 0.006) - h / 2, z=0.153)
+    for k in (0.258, 0.200): t.add(lathe([(0, 0), (0.021, 0), (0.020, 0.012), (0.015, 0.018), (0, 0.018)], 16).placed(pitch=90), plain(0x1a1a1a), x=0.150, y=y + k, z=0.152, d=2).add(box(0.004, 0.026, 0.006, 0.001), plain(0x9a9a90), x=0.150, y=y + k - 0.013, z=0.170)
+    top = y + 0.008 + H_; t.add(rod((0.13, top - 0.005, 0.01), (0.16, top + 0.20, -0.02), 0.0032, 6), metal(0x9a9a96)).add(rod((0.16, top + 0.20, -0.02), (0.30, top + 0.36, -0.06), 0.0022, 6), metal(0x9a9a96))
+    # the tape's box on top, stood up against nothing much: what he wrote on it
+    c = Sign(150, 262, 0x86795c); c.rect(0, 0, 150, 30, 0x5a1c14).rect(0, 232, 150, 262, 0x5a1c14).text('T-120', 75, 247, 17, 0x86795c, 'sans', wide=90)
+    c.rect(12, 44, 138, 216, 0x9a9278); [by_hand(c, l, 75, 58 + i * 40, 30, 21, i) for i, l in enumerate(('THEY', 'CUT THE', 'GOOD', 'PART.'))]
+    t.add(box(0.106, 0.188, 0.028, 0.002), picture(c.im, 0.106, 0.188, at0=(0, 0.094), back=plain(0x5a1c14), face=(0, 0, 1)), x=-0.085, y=top + 0.002, z=0.045, yaw=7, pitch=-9, d=3.6)
+    # the battery it all runs off, and the leads
+    bx, bz = -0.36, -0.02; t.add(box(0.17, 0.165, 0.24, 0.006), plain(0x141516, 0.1, 20, 0.5), x=bx, z=bz); t.add(box(0.174, 0.022, 0.244, 0.004), plain(0x6a1c14, 0.1), x=bx, y=0.158, z=bz)
+    for k, z in ((0x7a1a10, -0.07), (0x1a1a1a, 0.07)):
+        t.add(drum(0.010, 0.020, 10), metal(0x7a7a74), x=bx, y=0.178, z=bz + z); t.add(box(0.030, 0.024, 0.085, 0.005), plain(k), x=bx + 0.012, y=0.194, z=bz + z, yaw=70, pitch=-16)
+        q = curve([(bx + 0.045, 0.215, bz + z * 0.9), (bx + 0.10, 0.18, bz + z * 0.7 - 0.05), (bx + 0.10, 0.02, bz - 0.16 + z * 0.4), (bx + 0.06, 0.008, bz - 0.28 + z * 0.6), (-0.12 + z * 0.3, 0.012, -0.34), (-0.06 + z * 0.4, 0.20, -0.27), (-0.05 + z * 0.4, ECR + 0.05, -0.19)], 26); t.add(tube(q, 0.0052, 6), plain(k, 0.05))
+    return t, (sx, sy, 0.1535)
+EARL_SET, EG = earls_set(); R.add(EARL_SET, EX, FL, EZ, EYAW)
+_a = math.radians(EYAW); R.info['earlTv'] = [round(EX + EG[0] * math.cos(_a) + EG[2] * math.sin(_a), 4), round(FL + EG[1], 4), round(EZ - EG[0] * math.sin(_a) + EG[2] * math.cos(_a), 4), EYAW, EW, EH]
 HZ = 3.86; CW, CHH, CD = 1.02, 0.56, 0.42; HX = PM - CD / 2 - 0.005
 def hifi():
     """A long low cabinet, its records in it; on it the tuner over the tape deck, and the turntable. Its front to +z."""

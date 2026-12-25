@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { SetBuilder } from './setBuilder.js';
 import { bakeParts, pillowGeometry } from './propKit.js';
 import { buildRoom, whenRoom } from './rooms.js';
+import { buildOldScreen } from './oldScreens.js';
 
 export const FARM = {
   house: { x0: -12, x1: -2, z0: 1.5, z1: 8.5, wall: 2.6, ridge: 4.3, floor: 0.1, part: -7.9 }, // floor: a board's height off the ground (Tom walks on the ground: no steps to climb)
@@ -31,6 +32,7 @@ export const FARM = {
   lamp: { x: 6, z: -8, h: 4.2 },
   oak: { x: 11, z: 4.5, h: 8.5 },
   generator: { x: -0.9, z: 6.2 },
+  tv: { x: -6.44, z: 3.345, yaw: 160 }, // Dec 25: Earl's set, facing his chair (tools/rooms/farmhouse.py: EX, EZ, EYAW)
 };
 
 const rgb = (hex) => new THREE.Color(hex);
@@ -265,6 +267,11 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
   solid(-4.3, 1.81, -2.9, 1.81, 0.26, 0.9);
   b.post(-7.18, 0, 2.4, 0.44, F + 0.95);
   solid(-7.66, 3.2, -7.66, 4.52, 0.2, 0.85);
+  // Earl's set on its crate: small, so there's a way round it either side.
+  b.post(FARM.tv.x, 0, FARM.tv.z, 0.2, F + 0.8);
+  const face = (FARM.tv.yaw * Math.PI) / 180;
+  b.spot('tv', FARM.tv.x, F + 0.63, FARM.tv.z);
+  b.spot('tvGlow', FARM.tv.x - Math.sin(face) * 0.55, F + 0.72, FARM.tv.z + Math.cos(face) * 0.55);
   b.spot('shotgun', -5.35, F, H.z1 - 0.9);
   b.spot('fridge', H.x1 - 1.3, F, 6.4);
   b.spot('pantry', H.x1 - 1.2, F, 2.6);
@@ -438,6 +445,11 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
   const gun = new THREE.Group();
   group.add(journal, gun);
 
+  // Dec 25: the picture on Earl's set (its battery's own: the generator's nothing to it).
+  const screen = buildOldScreen({ w: 0.262, h: 0.198, mode: 'paused' });
+  screen.mesh.visible = false;
+  group.add(screen.mesh);
+
   // The two rooms, when they're here. power: the generator's running; playing: the stereo's on.
   let room = null;
   let gone = false;
@@ -454,6 +466,12 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
     if (room.meshes.dial) room.meshes.dial.material = room.glow;
     if (room.meshes.journal) journal.add(room.meshes.journal);
     if (room.meshes.shotgun) gun.add(room.meshes.shotgun);
+    const tv = room.header.earlTv;
+    if (tv) {
+      screen.mesh.position.set(tv[0], tv[1], tv[2]);
+      screen.mesh.rotation.y = (tv[3] * Math.PI) / 180;
+      screen.mesh.visible = true;
+    }
     light();
   });
 
@@ -464,6 +482,7 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
     group,
     spots,
     colliders,
+    screen,
     parts: { porchBulb, yardBulb, pilot, journal, shotgun: gun },
     // The house's own lamps and the stereo's dial.
     setPower(power, playing) {
@@ -476,6 +495,7 @@ export function buildPruittFarm(cfg, { weather = null, heightAt = null } = {}) {
     dispose() {
       gone = true;
       room?.dispose();
+      screen.dispose();
       geometry.dispose();
       material.dispose();
       glowMat.dispose();

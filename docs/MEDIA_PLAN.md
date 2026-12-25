@@ -1,6 +1,6 @@
 # The in-game media: the plan
 
-*Dec 24. Aaron's doc, "Witch Hunt: in-game media ideas" (his; the scripts and Suno prompts are in it word for word, so read them there). His picks: A for all three (the end). Built so far: Captain Porchlight 1, the Western made deadpan, the trail cams cut; the training film's part-built.*
+*Dec 24. Aaron's doc, "Witch Hunt: in-game media ideas" (his; the scripts and Suno prompts are in it word for word, so read them there). His picks: A for all three (the end). Built so far: Captain Porchlight 1, the Western made deadpan, the trail cams cut; the training film's part-built. **Dec 25: the training film, Earl's tape and the Unlit Room are all in the story, on subtitles, waiting for his takes.***
 
 **His aim:** players are glad to see another cutscene, and would watch these out of context. Every few seconds it turns into something you didn't expect. Useful, never
 required. Played straight. As many as will fit go in Part One.
@@ -21,12 +21,12 @@ required. Played straight. As many as will fit go in Part One.
 | **Earl's map** | On both walls its marks are spread about; the film says they bunch up | Repaint both, bunched round the end of the old road. His paper (`earlMaps`) already says "They always bunched up" |
 | **Earl's kitchen** | His own tape is at his kitchen table, and Tom's standing in that kitchen | Same table, same window, twelve years on. When it ends, the player's looking at the real one |
 | **The opening's length** | 29 + 27.5 + 31 s before he has control | The film has already said the door's opening, so Ground Zero's first two shots lose about 5 s. Same words. About 82 s in all, and each part can be skipped |
-| **The road that leads nowhere** | It's there: the road runs on west 320 m past the tunnel's turning, dead straight | The TV stands about 60 m past the turning: at the turning it's a flicker at the edge of the fog, and a vibraphone |
+| **The road that leads nowhere** | It's there: the road runs on west 320 m past the tunnel's turning, dead straight | The TV stands 40 m past the turning (60 till it was tried: the mist hid it): at the turning it's a flicker at the edge of the fog, and a vibraphone |
 | **The astronaut reel** | The Men in Black's compound (the Car Armory) already has a file that plays a nine-second film of the programme | That's its place |
 
 ## 1. The training film (about 43 s; full screen; New Run)
 
-*Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. Waiting for `training.mp3` and its timestamps.*
+*Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. Waiting for `training.mp3` and its timestamps. In a New Run, before the cold open, since Dec 25.*
 
 **Aaron's notes on it (Dec 25): docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite. He's recording the voice again; the new script (a draft) is there too. **The new shots are built (Dec 25)** on guessed timings; what's in each is in that doc, and it replaces the table below where they differ. The call centre and break room: `src/render/trainingCalls.js`, `tools/rooms/calls.py`.
 
@@ -71,7 +71,7 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 
 ## 3. The Unlit Room (about 80 s; a TV in the road; Day 3; optional)
 
-*Its shot is made (Dec 24): `src/render/unlitFilm.js`, `tools/rooms/unlit.py`, `lamplit` in `tools/people/films.py`. Two lines had no picture here: "told on porches" brings the little porch back, six of them, far off; on "walk through a door" the coat goes by behind the lamp. Waiting for `unlit1.mp3`; the TV on the road isn't there yet.*
+*Its shot is made (Dec 24): `src/render/unlitFilm.js`, `tools/rooms/unlit.py`, `lamplit` in `tools/people/films.py`. Two lines had no picture here: "told on porches" brings the little porch back, six of them, far off; on "walk through a door" the coat goes by behind the lamp. Waiting for `unlit1.mp3`. The TV's on the road since Dec 25 (`src/encounters/RoadSet.js`), 40 m past the turning, not 60: at 60 the mist hid it.*
 
 - **Seen from the turning,** it's a grey flicker on the tarmac straight ahead, and music. No marker, no line about it, nothing on the map. It's on from Ellen's tunnel call till it's watched, so it's there on the way back too.
 - **Up close:** an old set standing on the centre line. Its cord lies on the road, plugged into nothing. D-pad down, and the camera goes in through the glass.
@@ -93,7 +93,7 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 
 ## 4. The Bigfoot documentary (about 90 s, then Earl's own tape, about 30 s; the farmhouse; Day 3, dusk)
 
-*Its shots are made (Dec 24): `src/render/bigfootFilm.js`, `tools/rooms/bigfoot.py`, `earl` and `mystery` in `tools/people/films.py`. By day the real store and sign were dark, foggy and derelict, so those shots have sets of their own; the kitchen's the real one. Waiting for `bigfootHost.mp3` and `bigfootEarl.mp3`; the TV at the farmhouse isn't there yet.*
+*Its shots are made (Dec 24): `src/render/bigfootFilm.js`, `tools/rooms/bigfoot.py`, `earl` and `mystery` in `tools/people/films.py`. By day the real store and sign were dark, foggy and derelict, so those shots have sets of their own; the kitchen's the real one. Waiting for `bigfootHost.mp3` and `bigfootEarl.mp3`; The TV's at the farmhouse since Dec 25 (`PruittFarm.playTape`); the film's on the ledger's Monitors page once it's been seen.*
 
 His ten shots, as written, in the places themselves: Earl's store, the sign on the road, the Pruitts' kitchen. 1991 cable tape: soft, the reds bleeding.
 

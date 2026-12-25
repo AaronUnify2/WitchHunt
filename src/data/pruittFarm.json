@@ -1,13 +1,7 @@
 {
   "_note": "The Pruitt farm (Round 2; encounters/PruittFarm.js; render/pruittFarmModel.js). Every text is a draft for Aaron. looks: things in and round the house that say something when Tom looks at them (hold X): spot (a place in the set), prompt, text; nothing is taken. searches: hold-X searches with loot (gives: guaranteed). roost: where the porch's moths hang, in the farm's frame: [x, height above the ground, z, facing in degrees].",
-  "_cutLooks": "Nov 24 (Aaron: the Pruitt house has too many things to interact with inside; cut the 3 least engaging; my pick): the photographs (the family is already met on Earl's tape), Earl's map (its I saw it too is Marcy's journal's point, told better there) and the door frame's pencil marks. Their props stay as scenery (pruittFarmModel's spots).",
+  "_cutLooks": "Nov 24 (Aaron: the Pruitt house has too many things to interact with inside; cut the 3 least engaging; my pick): the photographs (the family is already met on Earl's tape), Earl's map (its I saw it too is Marcy's journal's point, told better there) and the door frame's pencil marks. Their props stay as scenery (pruittFarmModel's spots). Dec 25, 2026 (Aaron's pick, docs/MEDIA_PLAN.md): the mailbox too, its place taken by Earl's tape on his set (encounters/PruittFarm.js).",
   "looks": [
-    {
-      "id": "mailbox",
-      "spot": "mailbox",
-      "prompt": "look at the mailbox",
-      "text": "PRUITT, in a child's paint. The flag's up. Nobody has come for the mail."
-    },
     {
       "id": "fridge",
       "spot": "fridge",

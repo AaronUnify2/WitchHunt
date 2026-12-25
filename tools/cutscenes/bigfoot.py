@@ -53,6 +53,6 @@ tr += [dict(at=0.1, do='fade', to=0, seconds=0.4), dict(at=r2(OUT + T0), do='gli
 CLIPS = []
 if have('bigfootHost') and have('bigfootEarl'): tr += [dict(at=r2(C[k] + T0), do='sfx', sfx=take, offset=o) for k, take, o in CLIPS]
 spans = lambda who: [[C[k], r2(C[k] + s)] for k, w, _, s in SAY if w == who]
-write(dict(id='bigfoot.tape', name="Earl's tape: the Bigfoot documentary, and the part they cut", style='news', look='cable', light=0.12, startBlack=True, soundsEnd=True,
-    _note="Dec 24, 2026 (Aaron's idea, script and voices; docs/MEDIA_PLAN.md; written by tools/cutscenes/bigfoot.py): a 1991 cable show at Earl's store, then what Earl filmed himself. Out of the window behind him in the fifth shot somebody tall's standing at the trees; when it cuts back he's gone, and nobody's noticed. Not in the game yet: it's played from the debug menu until his takes are in.",
+write(dict(id='bigfoot.tape', name="Earl's tape: the Bigfoot documentary, and the part they cut", style='news', look='cable', light=0.12, startBlack=True, soundsEnd=True, rewatch=True,
+    _note="Dec 24, 2026 (Aaron's idea, script and voices; docs/MEDIA_PLAN.md; written by tools/cutscenes/bigfoot.py): a 1991 cable show at Earl's store, then what Earl filmed himself. Out of the window behind him in the fifth shot somebody tall's standing at the trees; when it cuts back he's gone, and nobody's noticed. Dec 25: it's on Earl's own set in the farmhouse, Day 3 (encounters/PruittFarm.js), on subtitles till his takes are in; once seen it's on the ledger's Monitors page.",
     actors=[dict(id='film', kind='bigfoot', anchor=ST, pos=[0, 0, 0], start=T0, cues=C, talk={'host': spans(H), 'earl': spans(E)})], camera=cam.keys, tracks=tr, duration=r2(END + T0)), rows, 'opening.coldOpen', 'gz.01')

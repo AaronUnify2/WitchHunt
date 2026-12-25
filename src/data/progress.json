@@ -70,6 +70,8 @@
     {"id": "farmMothsDone", "about": "Round 2: the moths at the Pruitts' porch light are dead or gone."},
     {"id": "mothmanGlimpsed", "about": "Round 2: the Mothman has been seen, for a moment, in the dead oak at the Pruitt farm."},
     {"id": "marcyJournal", "about": "Round 2: Marcy Pruitt's journal taken from the kitchen table."},
+    {"id": "earlTapeSeen", "about": "Dec 25: Tom has watched Earl's tape on the set in the Pruitt house (bigfoot.tape; encounters/PruittFarm.js)."},
+    {"id": "unlitSeen", "about": "Dec 25: Tom has watched the television set standing in the road past the tunnel turning (unlit.room; encounters/RoadSet.js)."},
     {"id": "farmShotgun", "about": "Nov 24: Earl's shotgun taken down from its pegs in the Pruitt house (its own flag: shotgunFound is the old campsite shotgun's, set by the opening's skips and story starts, which hid this one's prompt)."},
     {"id": "plotMoths", "about": "Round 2: more moths have come to the sigil's glow at the Pruitts' family plot."},
     {"id": "plotCamSeen", "about": "Plan #10: camera seven at the family plot has caught the witch for the first time (story/TrailCams.js): Ellen's call came once."},

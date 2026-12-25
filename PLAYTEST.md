@@ -1495,3 +1495,21 @@ Debug menu, Cutscenes: "Opening: the programme's training film". Subtitles only,
 - [ ] **The apple through the ring:** clear that next time it's something physical?
 - [ ] **Length:** about 43 seconds. Any shot too long, or gone too soon?
 - [ ] **How it runs** on the tablet, in the wide shot of the call centre most of all.
+
+## Round 154: the three films, where they are in the story (Dec 25)
+
+All on subtitles; your audio drops in later.
+
+**A New Run** (or Debug menu: "Opening: play it again"):
+- [ ] **The cut:** scissors, then the same ring at night. Does it land?
+- [ ] **The two together:** about 67 seconds before Tom wakes. Too long?
+
+**Earl's set** in the farmhouse, Day 3 (Debug menu: "The Pruitt farm: in the house, at Earl's set"). D-pad down plays it.
+- [ ] **Did it pull you over by itself?** Can you tell what the picture's paused on, and read the box?
+- [ ] **Two minutes:** right for that point on Day 3?
+
+**The television in the road,** Day 3, past the tunnel turning (Debug menu: "Day 3: the set in the road"). D-pad down.
+- [ ] **From the turning:** did you see the flicker? Did you go and look?
+- [ ] **Going in through the glass, and coming back out.**
+- [ ] **The music coming out of it:** eerie, or silly?
+- [ ] **Walk off and look back.** Did you notice?
