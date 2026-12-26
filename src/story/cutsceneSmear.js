@@ -5,6 +5,8 @@
 // Ghosts are clones of the actor's model taken once (they share its geometry); every `every` seconds while the
 // actor is moving faster than `minSpeed`, the oldest ghost takes the live model's pose (every node's position,
 // rotation, scale and visibility, copied across in step) and its opacity starts again from `opacity`.
+// A skinned body's ghost has bones of its own, and a shape that's bent as she moves (geometry.userData.bent: her strips) is
+// copied as it is then, or they'd all be drawn where she is now (Dec 26).
 // Instanced parts (her hexes' pool, her shards) are left hidden in the ghosts.
 // opts: { count, every, life, opacity, minSpeed, color }.
 
@@ -26,9 +28,21 @@ export class Smear {
         if (n.isInstancedMesh) n.visible = false;
         else if (n.isMesh) n.material = material;
       }
+      const own = []; // what's this ghost's alone, to let go of
+      nodes.forEach((n, k) => {
+        const from = this.live[k];
+        if (n.isSkinnedMesh) {
+          const bones = from.skeleton.bones.map((b) => nodes[this.live.indexOf(b)]);
+          n.bind(new THREE.Skeleton(bones, from.skeleton.boneInverses), from.bindMatrix);
+          own.push(n.skeleton);
+        } else if (n.isMesh && from.geometry.userData.bent) {
+          n.geometry = from.geometry.clone();
+          own.push(n.geometry);
+        }
+      });
       root.visible = false;
       scene.add(root);
-      this.ghosts.push({ root, nodes, material, age: Infinity });
+      this.ghosts.push({ root, nodes, material, own, age: Infinity });
     }
     this.next = 0;
     this.timer = 0;
@@ -65,6 +79,10 @@ export class Smear {
       to.quaternion.copy(from.quaternion);
       to.scale.copy(from.scale);
       if (!to.isInstancedMesh) to.visible = from.visible;
+      if (to.isMesh && from.geometry.userData.bent) {
+        to.geometry.attributes.position.array.set(from.geometry.attributes.position.array);
+        to.geometry.attributes.position.needsUpdate = true;
+      }
     }
     g.root.visible = true;
     g.age = 0;
@@ -74,6 +92,7 @@ export class Smear {
     for (const g of this.ghosts) {
       g.root.removeFromParent();
       g.material.dispose();
+      for (const o of g.own) o.dispose();
     }
     this.ghosts = [];
   }

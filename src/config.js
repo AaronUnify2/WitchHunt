@@ -2678,6 +2678,24 @@ export const config = {
       shadow: 0x030304, // her whole body, unlit
       bone: 0x443e30, // Round 2: what's bone and twig on her (the charms at her waist, the spines down her back): unlit too, just off her black
       eyes: 0xff3424, // unlit and bright, so the bloom picks them out (Nov 25, Aaron's concept art: red; was green)
+      // Dec 26 (docs/WITCH_PLAN.md, his pick): still a black shadow, but her outline catches what light there is (render/witchBody.js).
+      edge: {
+        color: 0x9aa4ae, // the wood, where it's lit
+        thin: 3.2, // higher: a thinner line
+        lamps: 2.0, // how much of a lamp or a fire it takes
+        sky: 7.0, // how much of the sky's
+        cap: 0.22, // its brightest, whatever's on her: never a glare
+        far: [14, 30], // metres: it starts to fade; past this she's only a shape and two eyes
+        eyesOnFace: 0.3, // how much of her eyes' red falls on her own face
+      },
+      eyeSize: [0.0155, 0.011, 0.009], // half its width, height and depth (metres), in her sockets
+      crown: { spread: 0.6 }, // radians its outer branches lean out as it opens: just before a hex or a swipe, and as she calls the dead
+      // Her strips and roots (render/witchStrips.js).
+      strips: {
+        fleeSpeed: 7, // metres a second they're blown at as she flies on the spot (a cutscene, the viewer)
+        drift: 0.6, // and as she glides, as a share of her full speed
+        wind: 5, // how hard
+      },
       thinness: 0.72, // width and depth scale of her body (Aaron: thinner)
       // Nov 25 (Aaron's concept art: dead branches and roots, red eyes, no hood). Nov 26 (the art again: twisted,
       // thorny wood, no cloak): rebuilt in vines (render/WitchRenderer.js). The crown's branches, their length range
@@ -2708,11 +2726,12 @@ export const config = {
       // back arched backwards, arms and rags streaming behind.
       flee: {
         lift: 0.45, // metres higher off the ground
-        pitch: 0.45, // radians the whole of her tilts into the flight (about the waist)
+        pitch: 0.95, // radians the whole of her tilts into the flight (about the waist; Dec 26, his art: stretched out. Was 0.45)
         arch: 0.4, // radians her back arches backwards
-        headBack: 0.15, // radians her head tips back further
-        armsBack: 1.0, // radians her arms stream back
-        trail: 0.35, // radians more her cloak streams behind
+        headBack: -0.1, // radians her head tips back further
+        armsBack: 0.75, // radians her trailing arm streams back
+        armAhead: 1.9, // radians the other reaches ahead of her (Dec 26)
+        trail: 0.25, // radians more her legs (the stand-in's cloak) stream behind
       },
       // Aaron (step 1 test): she glides, no steps or arm swing (too human).
       glide: {

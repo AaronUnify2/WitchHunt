@@ -34,12 +34,17 @@
 // splaying into root-tendrils that stream behind her (the old cloak's flutter, now theirs). Her charms are
 // gone (Aaron). Rounder red eyes. Same joints, poses and moves.
 //
-// Ten draw calls (skirt, torso, head, eyes, three per arm) plus the torch
+// Dec 26 (docs/WITCH_PLAN.md): that figure is the stand-in now. Her real body is sculpted ahead of time (render/witchBody.js,
+// tools/people/witch.py) and takes over once its file has come: the joints below are still posed here, and it follows them.
+//
+// The stand-in: ten draw calls (skirt, torso, head, eyes, three per arm) plus the torch
 // shadow, only while she's out and near. The ritual ring (two glowing
 // rings on the ground) is two more.
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { hasPerson, whenPerson } from './people.js';
+import { WitchBody } from './witchBody.js';
 
 // Model faces +z, feet at y = 0, about 2.3 m tall before scaling.
 const MODEL_HEIGHT = 2.3;
@@ -122,32 +127,39 @@ export class WitchRenderer {
     this.material.customProgramCacheKey = () => 'witch-rags-lamps';
 
     this.geometries = [];
-    const mesh = (geometry, parent) => {
+    this.standIn = []; // the old figure's meshes, till her body's here
+    const real = hasPerson('witch');
+    const mesh = (make, parent) => {
+      if (real) return new THREE.Object3D(); // (never made)
+      const geometry = make();
       this.geometries.push(geometry);
       const m = new THREE.Mesh(geometry, this.material);
       m.castShadow = true;
+      this.standIn.push(m);
       parent.add(m);
       return m;
     };
-    this.skirt = mesh(this.skirtGeometry(thin), this.root);
+    this.skirt = mesh(() => this.skirtGeometry(thin), this.root);
     this.waist = new THREE.Group();
     this.waist.rotation.order = 'YXZ';
     this.root.add(this.waist);
-    mesh(this.torsoGeometry(thin), this.waist);
+    mesh(() => this.torsoGeometry(thin), this.waist);
     this.neck = new THREE.Group();
     this.neck.rotation.order = 'YXZ';
     this.neck.position.set(0, NECK.y, NECK.z);
     this.waist.add(this.neck);
-    mesh(this.headGeometry(thin), this.neck);
-    const { upper, fore, hand } = this.armGeometries(thin);
-    this.geometries.push(upper, fore, hand);
+    mesh(() => this.headGeometry(thin), this.neck);
+    const { upper, fore, hand } = real ? {} : this.armGeometries(thin);
+    if (!real) this.geometries.push(upper, fore, hand);
     const joint = (parent, geometry, y) => {
       const g = new THREE.Group();
       g.rotation.order = 'YXZ';
       g.position.y = y;
       parent.add(g);
+      if (real) return g;
       const m = new THREE.Mesh(geometry, this.material);
       m.castShadow = true;
+      this.standIn.push(m);
       g.add(m);
       return g;
     };
@@ -174,7 +186,11 @@ export class WitchRenderer {
     for (const g of eyes) g.dispose();
     this.geometries.push(eyeGeometry);
     this.eyeMaterial = new THREE.MeshBasicMaterial({ color: c.eyes });
-    this.neck.add(new THREE.Mesh(eyeGeometry, this.eyeMaterial));
+    if (!real) {
+      const eyesMesh = new THREE.Mesh(eyeGeometry, this.eyeMaterial);
+      this.standIn.push(eyesMesh);
+      this.neck.add(eyesMesh);
+    }
 
     // The ritual: two rings flat on the ground, glowing (unlit, additive,
     // seen through the fog so it reads from further away through the trees).
@@ -230,6 +246,14 @@ export class WitchRenderer {
     this.fleeing = 0; // 0 .. 1, eased into and out of her flight
     this.pivot = new THREE.Vector3();
     this.pitch = 0; // radians the whole of her tilts forward (a lunge, her flight), about her waist
+    whenPerson('witch', () => this.takeBody());
+  }
+
+  // Dec 26: her sculpted body's here: it takes the stand-in's place.
+  takeBody() {
+    if (this.gone || this.body) return;
+    this.body = new WitchBody(this, this.rng.fork('strips'));
+    for (const m of this.standIn) m.visible = false;
   }
 
   // ---- the model ---------------------------------------------------------------
@@ -518,6 +542,7 @@ export class WitchRenderer {
       this.neck.rotation.z += 0.6 * f;
     }
     this.tilt();
+    this.body?.update(w, dt, wild);
   }
 
   // Swing the cloak about her waist (x: + swings the hem back; z: sideways),
@@ -763,6 +788,7 @@ export class WitchRenderer {
     this.swingSkirt(g.trail * m + fl.trail * f + Math.sin(t * 3.1) * 0.02, Math.sin(t * 2.3) * 0.03);
     this.waist.position.set(0, WAIST, 0);
     const arch = -fl.arch * f; // bent backwards, never forwards
+    const reach = f * f; // Dec 26 (Aaron's art): one arm ahead of her, clawing at the air; the other streams behind
     this.waist.rotation.set(arch, 0, Math.sin(t * g.floatSpeed * 0.5) * 0.05);
     // The head stays level with the world, or tips back in flight.
     this.neck.rotation.set(-arch * 0.5 - fl.pitch * f - fl.headBack * f, 0, 0);
@@ -772,10 +798,12 @@ export class WitchRenderer {
     const drift = Math.sin(t * 1.7) * 0.03;
     this.arms.forEach(({ shoulder, elbow, wrist }, i) => {
       const side = i === 0 ? -1 : 1;
-      const flap = Math.sin(t * 7 + i * 1.3) * 0.08 * f;
-      shoulder.rotation.set(c.armsBack + m * 0.1 + drift * side + (fl.armsBack + flap) * f, 0, side * (0.08 + 0.25 * f));
-      elbow.rotation.set(-0.08 + 0.3 * f, 0, 0);
-      wrist.rotation.set(0.25 + Math.sin(t * 2 + i) * 0.05 + 0.4 * f, 0, 0);
+      const flap = Math.sin(t * 3.1 + i * 1.3) * 0.08 * f;
+      const ahead = i === 0;
+      const swing = ahead ? -fl.armAhead * reach : fl.armsBack * f;
+      shoulder.rotation.set(c.armsBack + m * 0.1 + drift * side + swing + flap, 0, side * (0.08 + (ahead ? 0.28 : 0.4) * f));
+      elbow.rotation.set(-0.08 + (ahead ? -0.45 : 0.25) * f, 0, 0);
+      wrist.rotation.set(0.25 + Math.sin(t * 2 + i) * 0.05 + (ahead ? -0.55 : 0.3) * f, 0, 0);
     });
   }
 
@@ -859,6 +887,8 @@ export class WitchRenderer {
   }
 
   dispose() {
+    this.gone = true;
+    this.body?.dispose();
     this.root.removeFromParent();
     this.ritual.removeFromParent();
     for (const g of this.geometries) g.dispose();

@@ -287,6 +287,7 @@ def save(path, sk, pieces, img, info=None, quality=88):
     with open(path + '.bin', 'wb') as f:
         f.write(struct.pack('<4sI', b'WHP1', len(h))); f.write(h)
         for b in blobs: f.write(b + b'\0' * (-len(b) % 4))
-    Image.fromarray((img * 255 + 0.5).astype('u1')).save(path + '.webp', quality=quality, method=6)
     import os
+    if img is None: print('%s: %d triangles, %d vertices, %d KB, no picture' % (path, len(I), len(P), os.path.getsize(path + '.bin') / 1024)); return  # (the witch: she's a shadow)
+    Image.fromarray((img * 255 + 0.5).astype('u1')).save(path + '.webp', quality=quality, method=6)
     print('%s: %d triangles, %d vertices, %d KB + %d KB' % (path, len(I), len(P), os.path.getsize(path + '.bin') / 1024, os.path.getsize(path + '.webp') / 1024))

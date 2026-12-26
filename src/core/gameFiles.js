@@ -26,6 +26,7 @@ export const RANK = {
 // and its tape, the Hanged, the Pile, the farmhouse, the crash and the outpost's greys.
 export const LATER = [
   { room: 'store' },
+  { person: 'witch' }, // (she's at the trees as he leaves it)
   { person: 'prickle' },
   ...CAMPERS.map((person) => ({ person })),
   ...HANGED.map((person) => ({ person })),
@@ -44,7 +45,8 @@ export const OPENING_VOICE = 'training';
 // Put by on the tablet once all that's in: the films on the sets, each let go of after it's been shown.
 export const SHELF = { rooms: ['porchlight', 'unlit', 'bigfoot'], people: ['lamplit', 'earl', 'mystery'] };
 
-export const personFiles = (id) => [`people/${id}.bin`, `people/${id}.webp`];
+const BARE = ['witch']; // no picture: she's a shadow (render/witchBody.js)
+export const personFiles = (id) => (BARE.includes(id) ? [`people/${id}.bin`] : [`people/${id}.bin`, `people/${id}.webp`]);
 export const roomFiles = (id) => [`rooms/${id}.bin`, `rooms/${id}.webp`];
 export const filesOf = ({ rooms = [], people = [], borrowed = [] }) => [...rooms, ...borrowed].flatMap(roomFiles).concat(people.flatMap(personFiles));
 

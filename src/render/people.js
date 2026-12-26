@@ -28,7 +28,7 @@ export async function loadPeople(ids = PEOPLE, { rank = RANK.first } = {}) {
     ids.map(async (id) => {
       try {
         const [bin, map] = await Promise.all(personFiles(id).map((p) => downloads.getFile(p, rank)));
-        addPerson(id, readPerson(bin), await pictureFrom(map));
+        addPerson(id, readPerson(bin), map && (await pictureFrom(map)));
       } catch (e) {
         console.warn(`people: ${id} not loaded (${e?.message ?? e}); the old figure stands in`);
       }
@@ -116,7 +116,7 @@ export function buildPerson(id, { height = HEIGHT } = {}) {
   const joints = Object.fromEntries(header.joints.map(([name, parent, x, y, z], i) => [name, { i, parent, p: new THREE.Vector3(x * k, y * k, z * k) }]));
   const inverses = header.joints.map(([name]) => {
     const [x, y, z] = header.sculpted[name];
-    const arm = /^(shoulder|elbow|wrist)([LR])$/.exec(name);
+    const arm = /^(shoulder|elbow|wrist|f\d[ab])([LR])$/.exec(name); // (f0a..: the witch's fingers)
     const m = new THREE.Matrix4().makeRotationZ(arm ? header.armOut * (arm[2] === 'L' ? 1 : -1) : 0);
     return m.setPosition(x * k, y * k, z * k).invert();
   });
