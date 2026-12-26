@@ -10,6 +10,7 @@ export const HANGED = ['hangedA', 'hangedB', 'hangedC', 'hangedD']; // and what 
 export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
 export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
 export const WORM_CLOTHES = ['worm1', 'worm2', 'worm3']; // what the worms her sigils raise go about in (render/WormRenderer.js)
+export const NEWS_PEOPLE = ['newsAnchor', 'lindaPrice']; // Tri-State 6's two (story/NewsReports.js): Dale the first morning, Linda after the tunnel
 export const ROOMS = ['station'];
 
 export const RANK = {
@@ -26,6 +27,7 @@ export const RANK = {
 // What comes while he plays, in the order he's likely to meet it: Earl's store at the first dawn (and his mutant), the campground
 // and its tape, the Hanged, the Pile, the farmhouse, the crash and the outpost's greys.
 export const LATER = [
+  { person: 'newsAnchor' }, // (on the news as the first night ends)
   { room: 'store' },
   { person: 'witch' }, // (she's at the trees as he leaves it)
   ...WORM_CLOTHES.map((person) => ({ person })), // (and what comes up at the sigils she plants after)
@@ -33,6 +35,7 @@ export const LATER = [
   ...CAMPERS.map((person) => ({ person })),
   ...HANGED.map((person) => ({ person })),
   ...PILE_FILES.map((person) => ({ person })),
+  { person: 'lindaPrice' }, // (the news again, once he's been to the tunnel)
   { room: 'farmhouse' },
   { person: 'grey' },
   { person: 'elite' },

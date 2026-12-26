@@ -79,6 +79,25 @@ function lampLit(material, lamp, lids = null, mouth = null, drop = 0, hung = nul
   return { own, shut, open, lit };
 }
 
+// Dec 26 (the newsreaders): lit by a studio's lamps, not the night the studio's set stands in: a soft light all round (low) and
+// lamps beside the camera ([across, up, toward it], and how much of each colour).
+function studioLit(material, { low, lamps }) {
+  const before = material.onBeforeCompile;
+  const f = (v) => v.map((x) => x.toFixed(3)).join(', ');
+  material.onBeforeCompile = (shader, renderer) => {
+    before?.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `vec3 studio = vec3( ${f(low)} );
+      ${lamps.map(({ at, tone }) => `studio += vec3( ${f(tone)} ) * max( 0.0, dot( normal, normalize( vec3( ${f(at)} ) ) ) );`).join('\n      ')}
+      outgoingLight = diffuseColor.rgb / max( diffuse, vec3( 0.001 ) ) * studio;
+      #include <opaque_fragment>`,
+    );
+  };
+  const key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => `${key} studio ${f(low)}`;
+}
+
 // Junie's rabbit, held to her chest: one arm under him, the other hand on his back (Nov 26), so he shows. Dec 22: worked
 // out for the new Junie, and the same wherever she's holding him.
 function holdRabbit(set) {
@@ -137,6 +156,7 @@ export class FamilyRenderer {
     material.color.setScalar(this.cfg.albedo);
     if (person.hung && map) material.color.multiplyScalar(this.cfg.hung.light);
     const { own, shut, open, lit } = lampLit(material, this.cfg.lamp, lids, mouth, this.cfg.talk?.drop, person.hung ? this.cfg.hung : null);
+    if (person.studio && map) studioLit(material, person.studio);
     const mesh = new THREE.SkinnedMesh(geometry, material);
     mesh.name = id;
     mesh.add(root);
@@ -170,6 +190,12 @@ export class FamilyRenderer {
     if (p) p.talking = Boolean(on);
   }
 
+  // Dec 26 (the newsreaders): their mouth open this far (0..1), on the words of a recording; null: by itself, as above.
+  setMouth(i, open) {
+    const p = this.people[i];
+    if (p) p.said = open;
+  }
+
   // lookAt: a point their heads turn to when it's near (the camera), or null.
   update(dt, lookAt = null) {
     this.time += dt;
@@ -200,6 +226,7 @@ export class FamilyRenderer {
   speak(p, pose, dt) {
     const c = this.cfg.talk;
     if (!c) return;
+    if (p.said != null) return void (p.open.value = p.said);
     p.talk += ((p.talking ? 1 : 0) - p.talk) * Math.min(1, dt * c.ease);
     if (p.talk < 0.004) return void (p.open.value = 0);
     const t = this.time + p.seed * 3;
@@ -810,17 +837,18 @@ export class FamilyRenderer {
         set('hipR', -1.5, 0, -0.1);
         set('kneeL', 1.5);
         set('kneeR', 1.5);
-        set('spine', 0.08);
+        // (Dec 26: their chairs wound up to the desk's height, so their forearms are on it, hands together, palms down.)
+        const breath = Math.sin(t * 1.5) * 0.008;
+        set('spine', 0.06 + breath);
         set('chest', 0.02);
-        set('shoulderL', -0.62, -0.32, 0.12);
-        set('elbowL', -1.38);
-        set('wristL', 0, 0.3);
-        set('shoulderR', -0.62, 0.32, -0.12);
-        set('elbowR', -1.38);
-        set('wristR', 0, -0.3);
-        set('neck', 0.02);
-        set('head', 0.02 + nod, Math.sin(t * 0.9) * 0.05, Math.sin(t * 1.3) * 0.03);
-        pose[n] = -0.43 * this.heightOf(p);
+        for (const [side, s] of [['L', 1], ['R', -1]]) {
+          set(`shoulder${side}`, -0.85, -0.7 * s, 0.06 * s);
+          set(`elbow${side}`, -0.89, -1.15 * s);
+        }
+        set('neck', -0.02);
+        set('head', -0.05 + nod, Math.sin(t * 0.9) * 0.05, Math.sin(t * 1.3) * 0.03);
+        pose[n] = -0.43 * this.heightOf(p) + (this.cfg.people[p.id].seat ?? 0);
+        pose[n + 1] = -0.1;
         break;
       }
       // Dec 22 (Aaron: the kids in the bunks): asleep on their left side, knees drawn up, facing the room (they face

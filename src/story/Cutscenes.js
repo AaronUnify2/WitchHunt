@@ -27,6 +27,7 @@ import { downloads } from '../core/downloads.js';
 import { FilmLeader } from '../ui/FilmLeader.js';
 import * as THREE from 'three';
 import cutsceneData from '../data/cutscenes.json';
+import WORDS from '../data/newsWords.json';
 import { cameraAt, keysAt, localToWorld, eventsDue, cutsceneLength, validateCutscenes } from './cutsceneTimeline.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 import { WitchRenderer } from '../render/WitchRenderer.js';
@@ -47,6 +48,7 @@ import { buildUnlitFilm } from '../render/unlitFilm.js';
 import { buildBigfootFilm } from '../render/bigfootFilm.js';
 import { buildTrainingFilm } from '../render/trainingFilm.js';
 import { filmCard } from '../ui/filmCards.js';
+import { mouthAt } from '../render/filmPaint.js';
 
 // Nov 25: poses that walk in their own way, so a moving actor isn't switched to the plain walk.
 const OWN_GAIT = new Set(['dead', 'shamble', 'lope', 'torchWalk', 'torchRun']);
@@ -1340,6 +1342,8 @@ export class Cutscenes {
         // Dec 21 (the news): their head turned to a point ('gaze' events), measured from the way the actor faces.
         r.people[0].facing = mesh.rotation.y;
         r.setTalking(0, this.subtitles?.talking === id && !this.subtitles.current?.radio); // Dec 23
+        const words = WORDS[this.current?.data.id]?.[id]; // Dec 26: a recorded voice, word for word
+        r.setMouth(0, words ? 0.9 * mouthAt(this.current.t, words, 1) : null);
         r.update(dt, this.gazePoint(a));
         if (!spec.fire) return;
         // Dec 23 (the camcorder's tape): the campfire on them (an actor's `fire`: how strong), warm, never still.

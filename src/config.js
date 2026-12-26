@@ -6853,14 +6853,20 @@ export const config = {
     // red tie, his hair neat and greying at the sides (render/familyLooks.js newsAnchor).
     lindaPrice: {
       // Dec 21 (the news, news.report2): Tri-State 6's morning anchor, the morning Dale's gone.
+      // Dec 26: both made ahead of time (tools/people/news.py), under the studio's lamps (studio: render/FamilyRenderer.js
+      // studioLit; seat: how much higher their chair's wound), talking on the words of Aaron's takes (data/newsWords.json).
       height: 1.68,
       head: 1.06,
+      seat: 0.155,
+      studio: { low: [0.5, 0.5, 0.54], lamps: [{ at: [-0.55, 0.5, 0.75], tone: [0.62, 0.58, 0.52] }, { at: [0.8, 0.15, 0.4], tone: [0.16, 0.18, 0.24] }] },
       idle: 'clasped',
       colours: { skin: 0xdcb49c, top: 0x9a1e26, sleeve: 0x9a1e26, forearm: 0x9a1e26, blouse: 0xe8dfcc, trousers: 0x2a2028, shoes: 0x1a1214, hair: 0x7a3a22, eyes: 0x2a2018, brows: 0x5a3020 },
     },
     newsAnchor: {
       height: 1.8,
       head: 1.04,
+      seat: 0.1,
+      studio: { low: [0.58, 0.58, 0.61], lamps: [{ at: [-0.55, 0.5, 0.75], tone: [0.72, 0.68, 0.6] }, { at: [0.8, 0.15, 0.4], tone: [0.2, 0.22, 0.28] }] },
       idle: 'clasped',
       colours: { skin: 0xd0a68c, top: 0x1c2a4a, sleeve: 0x1c2a4a, forearm: 0x1c2a4a, shirt: 0xc4d4ec, tie: 0x9a1a22, trousers: 0x1c2a4a, shoes: 0x0e0e10, hair: 0x5a4c40, hairGrey: 0x9a948c, eyes: 0x2a2018, brows: 0x4a3e34 },
     },
