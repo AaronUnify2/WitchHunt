@@ -71,6 +71,26 @@ Late-90s corporate video: soft focus, smooth wipes, everyone smiling at the lens
 
 ## 3. The Unlit Room (about 80 s; a TV in the road; Day 3; optional)
 
+**Done (Dec 26): his take's in** (`unlit1.mp3`), with his changed words and his picture of the other side. What plays now:
+
+| At | Words (his) | Picture |
+|---|---|---|
+| 4.2 | Good evening. | The lamp clicks on |
+| 7.8 | Tonight's question: are there beings in the dimension next to ours? | A hole opens in the dark by the lamp, the ring's swirl in it. It thins: worms |
+| (13 to 17) | | In toward it. They draw back, and **a sandwich with googly eyes** comes up and looks at us |
+| 17.3 | Suppose they have no shape of their own. | It goes under again. Nothing but worms |
+| 21.3 | And suppose they can hear us through the wall, telling stories in the dark. | The little lit porch. They stop crawling, and their ends lift toward it |
+| 31.5 | A witch in the woods. A man with wings (34.3). Visitors from the stars (37.0). | They come out and wind into the stick woman, the moth, the hat; each closes up into the thing itself |
+| 40.7 | We thought we were inventing them. We were dressing them (44.1). | The empty coat on its hanger. They climb up inside it. It goes back in through the hole |
+| 49.0 | Some places are thin. Not because the ground is weak, but because the stories there are strong (52.6). | Antlers. A staircase going nowhere |
+| 59.8 | Told on porches, told by fires, for three hundred years. | The porch again, six of them, far off |
+| 69.0 | Strong enough to give a thing a shape. And a thing with a shape can walk through a door (71.8). | The hole, tall; it's standing in there. The hole goes square, a door. It walks out, no face, and by behind the lamp |
+| 81.4 | Consider, then, a ranger. An empty road (86.2). A television set that should not be working (88.9). | The ranger's hat; the television, with Tom on it from behind |
+| 95.9 | He believes he is watching a program. Be careful what you imagine, Ranger (101.2). It can hear you (107.3). | In to it. On the road past Tom, a dark heap gets up into a man in a hat |
+| 114.5 | Good night. | The lamp goes out on the last chord. Worms cross the stars till there are none |
+
+*As first planned and built, Dec 24 (some of this has changed):*
+
 *Its shot is made (Dec 24): `src/render/unlitFilm.js`, `tools/rooms/unlit.py`, `lamplit` in `tools/people/films.py`. Two lines had no picture here: "told on porches" brings the little porch back, six of them, far off; on "walk through a door" the coat goes by behind the lamp. Waiting for `unlit1.mp3`. The TV's on the road since Dec 25 (`src/encounters/RoadSet.js`), 40 m past the turning, not 60: at 60 the mist hid it.*
 
 - **Seen from the turning,** it's a grey flicker on the tarmac straight ahead, and music. No marker, no line about it, nothing on the map. It's on from Ellen's tunnel call till it's watched, so it's there on the way back too.
@@ -137,7 +157,7 @@ All in `public/audio/sfx/`. Until a take's in, that piece plays with subtitles.
 |---|---|---|
 | `porchlight1.mp3` | The Captain's song | In |
 | `training.mp3` | The training film, the full take | **In (Dec 26)** |
-| `unlit1.mp3` | The Unlit Room's host | To make: 1 download |
+| `unlit1.mp3` | The Unlit Room's host | **In (Dec 26)** |
 | `bigfootHost.mp3` | The film's host | To make: 1 download |
 | `bigfootEarl.mp3` | Earl | To make: 1 download |
 

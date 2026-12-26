@@ -1548,3 +1548,14 @@ New Run, or the debug menu: "Opening: play it again".
 - [ ] **The split:** the film on a television in the empty break room, then the lights dip. Is it clear that it's later, and real?
 - [ ] **Its length:** about five seconds in that room. Too long, too short?
 - [ ] **The hum and the television dying:** loud enough on the tablet?
+
+## Round 159: the Unlit Room with your voice take (Dec 26)
+
+The television in the road past the tunnel turning, Day 3. Or the debug menu: Cutscenes, "The Unlit Room".
+- [ ] **The pictures and the words:** does anything come early or late?
+- [ ] **The worms:** is that what you had in your head? Do they read as worms on the tablet?
+- [ ] **The witch, the moth, the hat:** can you tell what each one is while it's still worms?
+- [ ] **The coat, and the door:** clear what's happening?
+- [ ] **The sandwich:** long enough on screen? Too long?
+- [ ] **The little television:** did you see what comes up on the road past Tom?
+- [ ] **Is it smooth** on the tablet when the screen's full of them?

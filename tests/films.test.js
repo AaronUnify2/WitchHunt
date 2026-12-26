@@ -9,6 +9,7 @@ import { addPerson, buildPerson, readPerson } from '../src/render/people.js';
 import * as training from '../src/render/trainingFilm.js';
 import * as bigfoot from '../src/render/bigfootFilm.js';
 import * as unlit from '../src/render/unlitFilm.js';
+import { buildBeyond, SHAPES, WORMS, POINTS, HOLE_X, HOLE_Z } from '../src/render/unlitBeyond.js';
 import { HERS, LAMP, seatOf, setAt } from '../src/render/trainingCalls.js';
 import { mouthAt, blinkAt } from '../src/render/filmPaint.js';
 import { filmCard } from '../src/ui/filmCards.js';
@@ -275,17 +276,20 @@ describe('the Unlit Room', () => {
   const cs = scene('unlit.room');
   const { cues } = cs.actors[0];
 
-  it("is Aaron's script, whole, in one long shot", () => {
-    expect(text(cs)).toBe("Good evening. Tonight's question: are there beings in the dimension next to ours? Suppose there are. Suppose they have no shape of their own. And suppose they can hear us through the wall, telling stories in the dark. A witch in the woods. A man with wings. Visitors from the stars. We thought we were inventing them. We were dressing them. Some places are thin. Not because the ground is weak, but because the stories there are strong. Told on porches, told by fires, for three hundred years. Strong enough to give a thing a shape. And a thing with a shape can walk through a door. Consider, then, a ranger. An empty road. A television set that should not be working. He believes he is watching a program. Be careful what you imagine, Ranger. Over there, it can hear you. But so can anything kind. Good night.");
+  it("is Aaron's script, as he said it, in one long shot, over his take", () => {
+    expect(text(cs)).toBe("Good evening. Tonight's question: are there beings in the dimension next to ours? Suppose they have no shape of their own. And suppose they can hear us through the wall, telling stories in the dark. A witch in the woods. A man with wings. Visitors from the stars. We thought we were inventing them. We were dressing them. Some places are thin. Not because the ground is weak, but because the stories there are strong. Told on porches, told by fires, for three hundred years. Strong enough to give a thing a shape. And a thing with a shape can walk through a door. Consider, then, a ranger. An empty road. A television set that should not be working. He believes he is watching a program. Be careful what you imagine, Ranger. It can hear you. Good night.");
     expect(cs.camera.filter((k) => k.cut).length).toBe(1);
+    expect(cs.tracks.filter((e) => e.sfx === 'unlit1').map((e) => e.offset)).toEqual([0]);
+    expect(cs.tracks.filter((e) => e.sfx === 'lampClick').length).toBe(2);
   });
 
-  it('brings each thing into the light as he names it, and takes it away before the next', () => {
+  it('has each thing in the light as he names it, and takes it away before the next', () => {
     const p = unlit.passing(cues);
-    const named = { porch: 'hear', sticks: 'witch', moth: 'wings', cowboy: 'stars', coatOn: 'dress', antlers: 'thin', ranger: 'consider' };
+    const named = { porch: 'hear', sticks: 'witch', moth: 'wings', cowboy: 'stars', coat: 'invent', antlers: 'thin', stairs: 'ground', ranger: 'consider' };
+    expect(Object.keys(p)).toEqual(Object.keys(named));
     for (const [thing, cue] of Object.entries(named)) {
-      expect(p[thing].there - cues[cue], thing).toBeGreaterThan(-0.5);
-      expect(p[thing].there - cues[cue], thing).toBeLessThan(1.3);
+      expect(p[thing].there - cues[cue], thing).toBeGreaterThan(-0.7);
+      expect(p[thing].there - cues[cue], thing).toBeLessThan(2.8);
     }
     for (const [name, w] of Object.entries(p)) {
       expect(w.start, name).toBeLessThan(w.there);
@@ -296,11 +300,74 @@ describe('the Unlit Room', () => {
     }
   });
 
-  it("shows somebody kind on the set after he's said so, before the good night; then he puts out the lamp", () => {
-    expect(cues.tall).toBeGreaterThan(cues.kind);
-    expect(cues.tall + 1.2).toBeLessThan(cues.night);
+  it("the worms take each shape as he says it, and nobody's in two at once", () => {
+    const g = unlit.gathering(cues);
+    const p = unlit.passing(cues);
+    for (const [shape, cue] of [['witch', 'witch'], ['moth', 'wings'], ['hat', 'stars']]) {
+      const w = g.find((x) => x.shape === shape);
+      expect(w.by, shape).toBeLessThanOrEqual(cues[cue]); // it's a shape made of them as he says its name
+      expect(w.sink[0], shape).toBeGreaterThan(cues[cue]); // and then it's the thing itself
+      expect(p[w.thing].start, shape).toBeLessThan(w.by);
+      expect(p[w.thing].go, shape).toBeGreaterThan(w.sink[1]);
+    }
+    for (let i = 0; i < WORMS; i++) {
+      const mine = g.filter((w) => i >= SHAPES[w.shape].first && i < SHAPES[w.shape].first + SHAPES[w.shape].n).sort((a, b) => a.from - b.from);
+      for (let k = 1; k < mine.length; k++) expect(mine[k].from).toBeGreaterThanOrEqual(mine[k - 1].back - 0.75);
+    }
+  });
+
+  it('they stay on their own side of it, till they come out through it', () => {
+    const own = (x) => x;
+    const b = buildBeyond(unlit.gathering(cues), own);
+    b.uniforms.uHole.value.set(HOLE_X, 1.1, 0.62, 0.62);
+    const still = new THREE.Matrix4().setPosition(0.8, 1.5, 0.1);
+    for (const t of [12, 16, 30, 31.4, 35, 41.6, 43, 45, 70, 78]) {
+      b.update(t, { whereIs: () => still });
+      expect(b.data.every(Number.isFinite), String(t)).toBe(true);
+      if (t < 20) for (let i = 2; i < b.data.length; i += 4) expect(b.data[i]).toBeLessThan(HOLE_Z);
+      // Where one's come out, it's come through the hole.
+      for (let i = 0; i < WORMS; i++) {
+        for (let k = 1; k < POINTS; k++) {
+          const [a, c] = [(i * POINTS + k - 1) * 4, (i * POINTS + k) * 4];
+          const [z0, z1] = [b.data[a + 2] - HOLE_Z, b.data[c + 2] - HOLE_Z];
+          if (z0 * z1 >= 0 || b.data[a + 3] < 0.004 || b.data[c + 3] < 0.004) continue;
+          const f = z0 / (z0 - z1);
+          expect(Math.hypot(b.data[a] + (b.data[c] - b.data[a]) * f - HOLE_X, b.data[a + 1] + (b.data[c + 1] - b.data[a + 1]) * f - 1.1), `worm ${i} at ${t}`).toBeLessThan(0.75);
+        }
+      }
+    }
+  });
+
+  it('a sandwich comes up out of them before "no shape of their own", and has gone under again before they listen; its pupils settle low', () => {
+    expect(cues.sandwich).toBeGreaterThan(cues.open + 2);
+    expect(cues.sandwich + 1.5).toBeLessThan(cues.noshape);
+    expect(cues.under).toBeGreaterThan(cues.noshape + 1);
+    expect(cues.under + 1.5).toBeLessThan(cues.hear);
+    const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    for (const i of [0, 1]) {
+      expect(far(unlit.pupilAt(cues.sandwich + 1.3, cues, i), unlit.pupilAt(cues.sandwich + 1.45, cues, i))).toBeGreaterThan(0.5);
+      expect(far(unlit.pupilAt(cues.under - 0.75, cues, i), unlit.pupilAt(cues.under - 0.65, cues, i))).toBeLessThan(0.1);
+      expect(unlit.pupilAt(cues.under - 0.7, cues, i)[1]).toBeLessThan(-0.6);
+    }
+  });
+
+  it("what's in the coat goes back in through the hole, and later walks out of it and by behind the lamp", () => {
+    expect(unlit.wearing(cues, cues.dress - 0.1)).toBe(null);
+    expect(unlit.wearing(cues, cues.dress).at[2]).toBeGreaterThan(HOLE_Z);
+    expect(unlit.wearing(cues, cues.shut - 0.1).at[2]).toBeLessThan(HOLE_Z);
+    expect(unlit.wearing(cues, (cues.shut + cues.strong) / 2)).toBe(null);
+    expect(unlit.wearing(cues, cues.shape).at[2]).toBeLessThan(HOLE_Z);
+    expect(unlit.wearing(cues, cues.walk + 1.4).at[2]).toBeGreaterThan(HOLE_Z);
+    expect(unlit.wearing(cues, cues.consider - 1).at[0]).toBeLessThan(-0.5);
+    expect(unlit.wearing(cues, cues.consider + 0.2)).toBe(null);
+  });
+
+  it("something takes a shape on the set after he's said it can hear, before the good night; then he puts out the lamp", () => {
+    expect(cues.tall).toBeGreaterThan(cues.hearyou);
+    expect(cues.gone).toBeGreaterThan(cues.tall + 2.5);
+    expect(cues.gone).toBeLessThan(cues.night);
     expect(cues.out).toBeGreaterThan(cues.night);
-    expect(cs.tracks.filter((e) => e.sfx === 'lampClick').length).toBe(2);
+    expect(cues.dark).toBeLessThan(cs.duration);
   });
 });
 

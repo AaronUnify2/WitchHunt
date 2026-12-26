@@ -144,6 +144,32 @@ def stairs():
         if s > 0: [t.add(rod((s * 0.168, h * (i + 1), -g * i), (s * 0.168, h * (i + 1) + 0.17, -g * i), 0.0045, 6), up_) for i in range(n)]; t.add(tube([(s * 0.168, h + 0.17, 0.03), (s * 0.168, h * n + 0.176, -g * (n - 1) - 0.03)], 0.009, 8), up_); t.add(box(0.030, 0.26, 0.030, 0.003), up_, x=s * 0.168, y=h * 0.8, z=0.012).add(ball(0.020, 12), up_, x=s * 0.168, y=h * 0.8 + 0.255, z=0.012)
     return t
 
+# ---- a sandwich (Dec 26, Aaron: "a sandwich that has googly eyes ... weird things that exist in the potential realm") ---------------------------
+EYES = dict(x=0.078, y=0.190, z=0.104, r=0.060, tilt=-24)  # where its eyes are (each side), how big, how far they're tipped back
+def sandwich():
+    """White bread, ham, a slice of cheese hanging out of it, lettuce; made with care by nobody. It faces +z. Its pupils are their own (pupil)."""
+    t = Thing(); r = np.random.default_rng(4); loaf = [tuple(v[:2]) for v in curve([(x, y, 0) for x, y in [(-0.150, 0.150), (0, 0.158), (0.150, 0.150), (0.160, 0.0), (0.152, -0.085), (0.178, -0.120), (0.150, -0.165), (0.0, -0.176), (-0.150, -0.165), (-0.178, -0.120), (-0.152, -0.085), (-0.160, 0.0), (-0.150, 0.150)]], 60)[:-1]]
+    def bread(T):
+        x, y = T.q[:, 0], T.q[:, 1]; edge = np.abs(T.n[:, 2]) < 0.75; holes = noise(T.q, 55) > 0.72; tiny = noise(T.q, 130) > 0.74
+        o = rgb(0xe6d8b4) * (0.94 + 0.12 * noise(T.q, 16))[:, None]; o = np.where(holes[:, None], o * 0.80, o); o = np.where(tiny[:, None], o * 0.88, o); return np.where(edge[:, None], rgb(0x7c5024) * (0.80 + 0.35 * noise(T.q * [1, 1, 3], 40))[:, None], o)
+    slice_ = lambda y, turn, tip=0: t.add(cut(loaf, 0.044, 0.010).placed(pitch=90), lambda T: bread(T), y=y + 0.022, yaw=turn, pitch=tip, d=1.3)
+    slice_(0.0, 3); slice_(0.108, -2, -3)
+    # Lettuce: a frill all round, up and down.
+    def frill(k, y, out):
+        def f(u, v):
+            a = u * 2 * math.pi; q = 0.8 + v * 0.2; w = np.sin(a * 17 + k) * 0.5 + np.sin(a * 29 + 2 * k) * 0.35; c, s_ = np.cos(a), np.sin(a); m = 1 / np.maximum(np.abs(c) ** 4 + np.abs(s_) ** 4, 1e-6) ** 0.25; rr = (0.150 + out * v * (1 + 0.35 * np.sin(a * 5 + k))) * m * q / (0.8 + v * 0.2); return c * rr, y + v * v * (0.013 * w - 0.006), s_ * rr * 0.97
+        return sheet(f, 150, 5, 0.002)
+    for k, y, o in ((0.0, 0.053, 0.030), (2.1, 0.060, 0.024)): t.add(frill(k, y, o), lambda T: rgb(0x5e8a34) * (0.70 + 0.7 * noise(T.q, 26) + 0.5 * (np.hypot(T.q[:, 0], T.q[:, 2]) > 0.172))[:, None], d=1.2)
+    # Ham, folded over on itself; cheese, square, a corner of it down the front.
+    for i in range(3): t.add(sheet(lambda u, v, i=i: ((u - 0.5) * (0.325 + 0.01 * i), 0.071 + 0.006 * i + 0.006 * np.sin(u * 14 + i * 2) * v ** 2, -0.13 + v * (0.292 + 0.004 * i)), 30, 8, 0.0035), lambda T: rgb(0xc4766c) * (0.85 + 0.3 * noise(T.q, 22))[:, None], d=1.1)
+    def ch(u, v):
+        a, b = (u - 0.5) * 0.262, (v - 0.5) * 0.262; x, z = (a - b) * 0.7071, (a + b) * 0.7071 + 0.012; over = np.maximum(0, z - 0.150); return x, 0.096 + 0.002 * np.sin(x * 40) - 1.25 * over ** 1.15 * 1.4, z - 0.55 * over
+    t.add(sheet(ch, 20, 20, 0.005), lambda T: rgb(0xf0c23e) * (0.96 + 0.06 * noise(T.q, 30))[:, None], d=1.2)
+    # Its eyes, stuck on.
+    for s_ in (-1, 1): t.add(lathe([(0, 0), (EYES['r'], 0), (EYES['r'] * 1.03, 0.004), (EYES['r'] * 0.98, 0.010), (0, 0.012)], 30).placed(pitch=90 + EYES['tilt']), lambda T: np.ones((len(T.q), 3)) * 0.98, x=s_ * EYES['x'], y=EYES['y'], z=EYES['z'], d=1.6)
+    return t
+def pupil(): return Thing().add(lathe([(0, 0), (0.0300, 0), (0.0295, 0.003), (0, 0.0035)], 24).placed(pitch=90), plain(0x050505, 0), d=1.4)
+
 # ---- the set ----------------------------------------------------------------------------------------------------------------------------------
 SCR = (0.375, 0.285, -0.075, 0.475, 0.232)  # the picture: how wide, how tall, its middle x, y, z
 def television(legs=True):
@@ -174,11 +200,11 @@ def flex():
     q = curve([(0.16, 0.36, -0.215), (0.20, 0.10, -0.30), (0.26, 0.008, -0.42), (0.52, 0.006, -0.62), (0.88, 0.006, -0.50), (1.12, 0.006, -0.72)], 40); return Thing().add(tube(q, 0.0042, 6), plain(0x2a2420)).add(box(0.030, 0.022, 0.042, 0.005), plain(0x1c1814), x=1.13, z=-0.745, yaw=20).add(rod((1.128, 0.012, -0.765), (1.122, 0.012, -0.785), 0.002, 4), metal(0xb0a070)).add(rod((1.144, 0.012, -0.759), (1.138, 0.012, -0.779), 0.002, 4), metal(0xb0a070))
 
 THINGS = dict(coat=lambda: overcoat(0), hanger=hanger, coatOn=lambda: overcoat(1), porch=porch, porchLit=porch_light, rocker=rocker, sticks=sticks, moth=moth_body, wingL=lambda: moth_wing(1), wingR=lambda: moth_wing(-1),
-    cowboy=lambda: felt_hat(0x8a6a44, 0x3a2618, 0.055, 0.115, 2, 1.0), ranger=lambda: felt_hat(0x9a8458, 0x3a2418, 0.088, 0.128, 4), antlers=antlers, stairs=stairs, tv=television, screen=picture_, flex=flex)
+    cowboy=lambda: felt_hat(0x8a6a44, 0x3a2618, 0.055, 0.115, 2, 1.0), ranger=lambda: felt_hat(0x9a8458, 0x3a2418, 0.088, 0.128, 4), antlers=antlers, stairs=stairs, sandwich=sandwich, pupil=pupil, tv=television, screen=picture_, flex=flex)
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'look':
         from look import sheet_; want = sys.argv[3].split(',') if len(sys.argv) > 3 else None; sheet_(sys.argv[2], [(n, (f(), dict(yaw=14, pitch=8))) for n, f in {**THINGS, 'chair': wing_chair, 'lamp': lambda: lamp_stand().put(shade())}.items() if not want or n in want], 3 if want else 6, 300); sys.exit()
     R = Room('unlit', 2048, eyes((-1.5, 1.5, 0.8, 4.6), step=0.8, heights=(0.9, 1.4)), {'pivots': PIVOTS, 'ghosts': tuple(THINGS)})
     R.one(flat(-4, 4, -4, 3.6, 0), boards, d=0.42); R.add(wing_chair(), -0.62, 0, 0, 8); R.add(lamp_stand(), LX, 0, LZ); grp(R, 'shade', shade(), (LX, 0, LZ)); grp(R, 'chain', chain(), (LX - 0.05, SHADE0 + 0.02, LZ + 0.06))
     for n, f in THINGS.items(): loose(R, n, f())
-    R.info.update(lamp=[LX, BULB, LZ], screen=list(SCR), chair=[-0.62, 8]); R.bake(None, ao=0.62, reach=0.5)
+    R.info.update(lamp=[LX, BULB, LZ], screen=list(SCR), chair=[-0.62, 8], eyes=EYES); R.bake(None, ao=0.62, reach=0.5)

@@ -10,8 +10,9 @@ const vec = (v) => `vec3( ${v.map((x) => x.toFixed(4)).join(', ')} )`;
 
 // map: its picture; vertexColors: a room's shade; low: the light everywhere; lamps: [{ at: which way it comes from, tone }];
 // person: people.js buildPerson's, for their lids and mouth ({ shut, open } come back with it); back: the colour of a sheet's
-// other side; glsl: more, after the light (diffuseColor.rgb; vFilmP: where it is in the world, fn: which way it faces).
-export function filmPaint({ map, vertexColors = false, low = [1, 1, 1], lamps = [], person = null, back = null, glsl = '', uniforms = {} }) {
+// other side; glsl: more, after the light (diffuseColor.rgb; vFilmP: where it is in the world, fn: which way it faces); more: what
+// that calls.
+export function filmPaint({ map, vertexColors = false, low = [1, 1, 1], lamps = [], person = null, back = null, glsl = '', more = '', uniforms = {} }) {
   const m = new THREE.MeshBasicMaterial({ map, vertexColors, fog: false, side: back ? THREE.DoubleSide : THREE.FrontSide });
   const face = { shut: { value: 0 }, open: { value: 0 } };
   const lit = lamps.map((l) => `+ ${vec(l.tone)} * max( 0.0, ${l.wrap ? `${(1 - l.wrap).toFixed(3)} * dot( fn, ${vec(unit(l.at))} ) + ${l.wrap.toFixed(3)}` : `dot( fn, ${vec(unit(l.at))} )`} )`).join(' ');
@@ -22,7 +23,7 @@ export function filmPaint({ map, vertexColors = false, low = [1, 1, 1], lamps = 
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\nvFilmN = mat3( modelMatrix ) * objectNormal;\n#else\nvFilmN = mat3( modelMatrix ) * normal;\n#endif')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvFilmP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vFilmN;\nvarying vec3 vFilmP;\n${Object.keys(uniforms).map((k) => `uniform ${uniforms[k].type ?? 'float'} ${k};`).join('\n')}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vFilmN;\nvarying vec3 vFilmP;\n${Object.keys(uniforms).map((k) => `uniform ${uniforms[k].type ?? 'float'} ${k};`).join('\n')}\n${more}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>

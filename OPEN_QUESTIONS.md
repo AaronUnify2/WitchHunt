@@ -258,6 +258,19 @@
 | 1184 | **Ellen's line after the tower stays** ("Every report I wrote said stop listening. They thanked me for my input."), though the film doesn't thank anybody now. | The film says the reviewers helped make it safe. She says what they really told them. | `tower.light.ellen` |
 | 1185 | **"Remove your headset": nobody in the break room has.** | They're in so deep they can't see it (his). At night there's one left on her chair. | `trainingCalls.js` |
 
+## The Unlit Room: what's on the other side (Dec 26)
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1186 | **The glimpse is through a hole in the dark, with the ring's own swirl in it, in grey,** which thins to show the worms. | He said the other side of the portal, so it's the same portal. | `unlitBeyond.js` `SWIRL`, `HOLE` |
+| 1187 | **They only make what we made up** (the witch, the winged man, the hat). The porch, the coat, the stairs and the antlers are ours, and drift in as themselves. | Their shapes come from our stories. | `gathering()` |
+| 1188 | **On "telling stories in the dark" they stop, and their ends lift toward the little porch.** | They can hear us. | `update`, `hear` |
+| 1189 | **"We were dressing them":** the coat's empty, on its hanger; they climb up inside it; the lamp blinks, and it's got somebody in it. | His line, done. | `wearing()` |
+| 1190 | **"Walk through a door":** the hole pulls itself into a door's shape, the worms draw aside, its head's closed up smooth with no face, and it walks out and by behind him. Its hands and feet are still worms. | Even the hole takes a shape of ours. | `uSquare`, `closes` |
+| 1191 | **On the little television, what comes up on the road past Tom is a man in a hat, like Tom,** out of a dark heap. It was somebody tall and kind; that line's gone. | It takes the shape of what it meets. Easy to change. | `OTHER` in `unlitFilm.js` |
+| 1192 | **With the lamp out, worms cross the stars till there are none.** | There are five seconds of music left after the last chord, and it isn't only in the hole. | `dark` |
+| 1193 | **The sandwich with googly eyes** (his) comes up out of the worms in the pause before "Suppose they have no shape of their own", looks at us for three seconds, and goes under. Nobody mentions it. | Straight, like everything else. It's big enough to be sure of, since it comes back later. | `unlit.py` `sandwich`, `film()` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.

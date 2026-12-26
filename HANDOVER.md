@@ -3,6 +3,16 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The Unlit Room: the worms, the hole, the sandwich (Dec 26)
+
+On the branch, waiting for his yes for main. PLAYTEST round 159, OPEN_QUESTIONS #1186-1193, `tests/films.test.js`.
+
+- **His take is `public/audio/sfx/unlit1.mp3`** (122 s, music under it). It plays whole from the start; the cues and when he's talking are in `SAY` and `C` in `tools/cutscenes/unlit.py`, found word by word in the file. The lamp goes out on the last chord (115.6). He dropped "Suppose there are", "Over there," and "But so can anything kind".
+- **The other side is `src/render/unlitBeyond.js`:** 240 worms, 14 points each, worked out from the film's clock and bent into tubes on the graphics chip (one draw). A shape is a line for each worm on the thing's own bones (`SHAPES`: witch, moth, hat, body); when they do it is `gathering()` in `unlitFilm.js`. About 0.9 ms a frame here at the most.
+- **The hole** isn't a picture: anything past its plane is only drawn where a line from the camera goes through it (`HOLE`, `notThere`). It's round, then as tall as he is, then a door (`uSquare`).
+- **The sandwich** is `sandwich` and `pupil` in `tools/rooms/unlit.py` (in colour; the film's black and white is only the look), `eyes` in the room's header says where its eyes are, and `pupilAt` how the pupils swing. He wants it again in another scene, not told yet: ask him where. For that, put it in a room of its own so the whole lamp room needn't come down.
+- **The coat's walk** is `wearing()`: into the light, back in through the hole, and out of the door and by behind the lamp.
+
 ## The training film's voice, and the room it's playing in (Dec 26)
 
 On main (he said to, Dec 26). PLAYTEST round 158, OPEN_QUESTIONS #1180-1185, `tests/films.test.js`.
