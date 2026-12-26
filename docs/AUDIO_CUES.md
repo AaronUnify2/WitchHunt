@@ -9,7 +9,7 @@ songs you've the right to share. `radio1` and `radio2` are in (Dec 22). With non
 ## The sets with films on them (Dec 25)
 
 Made in code: `roadSet` (the television in the road: an old waltz a long way off, our own tune, under hiss), and `tapeHum` for Earl's. A file `roadSet.mp3` in `public/audio/sfx` (a loop) takes over from it.
-The training film's take is in (`training.mp3`, Dec 26: made in song mode, with **Weirdness low and Style Influence high**, which kept it talking). So is the Unlit Room's (`unlit1.mp3`, Dec 26). In code with the first: `tvOff`, an old set losing its power. The other films' takes, all wanted: `bigfootHost.mp3`, `bigfootEarl.mp3`, `unlit1.mp3` (docs/MEDIA_PLAN.md).
+The training film's take is in (`training.mp3`, Dec 26: made in song mode, with **Weirdness low and Style Influence high**, which kept it talking). So is the Unlit Room's (`unlit1.mp3`, Dec 26). In code with the first: `tvOff`, an old set losing its power. The other films' takes, both wanted: `bigfootHost.mp3`, `bigfootEarl.mp3` (docs/MEDIA_PLAN.md).
 
 ## Made in code, no file needed (Dec 22, the Part One pass)
 
