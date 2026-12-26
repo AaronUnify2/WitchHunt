@@ -307,7 +307,7 @@ export class ZombieRenderer {
     const c = this.cfg;
     for (const z of zombies) {
       if (n >= this.capacity) break;
-      if (!z.active || z.kind === 'mutant' || (z.tier ?? 'active') !== tier) continue;
+      if (!z.active || z.kind === 'mutant' || z.wormShown || (z.tier ?? 'active') !== tier) continue; // (wormShown: render/WormRenderer.js has it)
       if (cullDistance < Infinity && Math.hypot(z.x - camera.x, z.z - camera.z) > cullDistance) continue;
       const look = this.lookOf(z);
       const height = this.spriteHeight * look.height * (z.stretch ?? 1); // Nov 16: the Screamer's neck out in its strike

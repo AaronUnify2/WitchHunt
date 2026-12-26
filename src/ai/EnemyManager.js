@@ -274,6 +274,19 @@ export class EnemyManager {
     return slot;
   }
 
+  // Dec 26 (Aaron: "worms in people's clothing... I imagine a similar attack to what the zombies already have"): one of the
+  // ordinary dead just spawned is worms in clothes instead. It fights as any citizen does: whatever helmet or toughness it was
+  // given doesn't show on it, so it hasn't got it.
+  becomeWorm(z) {
+    const c = this.cfg;
+    z.worm = true;
+    z.variant = 'citizen';
+    z.helmet = 0;
+    z.health = z.maxHealth = c.health * (c.variants.citizen?.health ?? 1) * this.stats.health;
+    z.height = c.height;
+    z.headBottom = c.headBottom;
+  }
+
   // A point at a random angle, `min`-`max` metres from (cx, cz).
   ringPoint(cx, cz, min, max) {
     let p = null;

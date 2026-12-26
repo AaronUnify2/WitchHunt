@@ -141,6 +141,8 @@ export class Zombie {
     this.reel = null; // (seconds) => thrown off by a flit (AlienShield)
     this.posed = null; // the atlas column to hold while it stands or walks (the thrower's arms up)
     this.witchLit = 0; // 0..1, lit by the witch's green (ZombieRenderer)
+    this.worm = false; // Dec 26: worms in somebody's clothes (EnemyManager.becomeWorm; drawn by render/WormRenderer.js)
+    this.wormShown = false; // ...and it's drawn as one this frame
     this.square = 1;
     initMoves(this);
     initPrickles(this, this.moves?.throw);

@@ -134,7 +134,7 @@ export class GroundStains {
 
   killed(z) {
     const size = this.cfg.kinds[z?.kind];
-    if (!size || this.count === 0) return;
+    if (!size || z.worm || this.count === 0) return; // (no blood in a worm person)
     const p = this.cfg.pool;
     const i = this.spots + this.nextPool;
     this.nextPool = (this.nextPool + 1) % Math.max(1, this.count - this.spots);
@@ -143,7 +143,7 @@ export class GroundStains {
 
   hit({ part, zombie }) {
     const s = this.cfg.spots;
-    if (!this.cfg.kinds[zombie?.kind] || part === 'helmet' || zombie.space || this.spots === 0) return;
+    if (!this.cfg.kinds[zombie?.kind] || part === 'helmet' || zombie.space || zombie.worm || this.spots === 0) return;
     const p = this.player.position;
     const dx = zombie.x - p.x;
     const dz = zombie.z - p.z;

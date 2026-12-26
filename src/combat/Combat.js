@@ -21,6 +21,7 @@ import { ScopeOverlay } from '../ui/ScopeOverlay.js';
 import { EnemyManager } from '../ai/EnemyManager.js';
 import { ZombieRenderer } from '../render/ZombieRenderer.js';
 import { MutantRenderer } from '../render/MutantRenderer.js';
+import { WormRenderer } from '../render/WormRenderer.js';
 import { FlyingPrickles } from './FlyingPrickles.js';
 import { CombatFx } from '../render/CombatFx.js';
 import { PickupRenderer } from '../render/PickupRenderer.js';
@@ -63,6 +64,9 @@ export class Combat {
     this.zombieRenderer.init(scene, c.zombies.lod.renderCap);
     this.mutantRenderer = new MutantRenderer(c.mutant, c.zombies);
     this.mutantRenderer.init(scene);
+    this.wormRenderer = new WormRenderer(c.wormPeople); // Dec 26: what her sigils raise
+    this.wormRenderer.init(scene, (x, z) => ground.heightAt(x, z));
+    this.wormBits = new THREE.Color(c.wormPeople.bits.color);
     // Dec 23: the prickle zombie's prickles, thrown or shot off it.
     this.tomNow = { x: 0, y: 0, z: 0, eyeY: 0, up: false };
     this.prickles = new FlyingPrickles({ ...c.mutant.prickles, throw: c.mutant.moves.throw }, {
@@ -190,10 +194,12 @@ export class Combat {
         if (part === 'body' && zombie?.prickles) this.sfx.play('prickleSnap', { x, z }); // Dec 23
         const critical = part === 'head' || part === 'weak';
         // Session 17: a helmet rings (no blood off it).
+        const bits = zombie?.worm ? this.cfg.wormPeople.bits : null; // Dec 26: no blood in a worm person
         if (part === 'helmet') this.sfx.play('helmetPing', { x, z });
+        else if (bits) this.fx.emit?.(x, y, z, killed ? bits.burst : critical ? bits.head : bits.hit, this.wormBits, bits.speed);
         else this.fx.blood(x, y, z, critical);
         if (part !== 'helmet') this.sfx.play(critical ? 'headshot' : 'flesh', { x, z });
-        if (killed) this.sfx.play('kill', { x, z });
+        if (killed) this.sfx.play(bits ? 'wormsBurst' : 'kill', { x, z });
       }),
       // Dec 22 (the text audit): a hit on the witch that does nothing: dust and a dull knock, no blood, no hit marker.
       bus.on('witch:shrugged', ({ x, y, z }) => {
@@ -514,6 +520,7 @@ export class Combat {
       this.enemies.update(dt, this.updateSenses(daylight));
       this.updateGroans(dt);
     }
+    this.wormRenderer.update(this.enemies.pool, dt, player.position, this.drawDistance + this.cfg.zombies.lod.drawMargin); // (first: it says which are its own)
     this.zombieRenderer.update(this.enemies.pool, player.position, this.drawDistance + this.cfg.zombies.lod.drawMargin, this.enemies.showTiers);
     this.mutantRenderer.update(this.enemies.pool, dt, this.prickles);
     this.pickupRenderer.update(dt, this.pickups.pool);
@@ -581,7 +588,7 @@ export class Combat {
       if (t <= 0) {
         // Nov 23 (Aaron): not while it's rising, nor dormant (the gas station's mutant, folded up and waiting).
         if (zombie.state !== 'rise' && zombie.state !== 'dormant' && Math.hypot(zombie.x - p.x, zombie.z - p.z) < hearing) {
-          this.sfx.play(zombie.kind === 'mutant' ? 'mutantGroan' : 'groan', zombie);
+          this.sfx.play(zombie.kind === 'mutant' ? 'mutantGroan' : zombie.worm ? 'wormsStir' : 'groan', zombie);
         }
         t = this.groanRng.range(z.groanIntervalMin, z.groanIntervalMax);
       }
@@ -693,6 +700,7 @@ export class Combat {
     this.pickupRenderer.dispose();
     this.pickups.dispose();
     this.mutantRenderer.dispose();
+    this.wormRenderer.dispose();
     this.zombieRenderer.dispose();
     this.enemies.dispose();
     this.sfx.dispose();

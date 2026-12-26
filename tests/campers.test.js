@@ -8,7 +8,7 @@ import { Hanged } from '../src/ai/Hanged.js';
 import { rayEnemies } from '../src/combat/hitscan.js';
 import { FamilyRenderer } from '../src/render/FamilyRenderer.js';
 import { addPerson, CAMPERS, HANGED, readPerson } from '../src/render/people.js';
-import { LATER } from '../src/core/gameFiles.js';
+import { LATER, WORM_CLOTHES } from '../src/core/gameFiles.js';
 import { HUMAN_JOINTS } from '../src/render/figureKit.js';
 import cutscenes from '../src/data/cutscenes.json';
 
@@ -39,7 +39,7 @@ describe('the four campers, alive and hanged', () => {
   });
 
   it('come while he plays, the campers first (their tape is on Day 1); the old figures stand in till then', () => {
-    expect(LATER.flatMap((l) => l.person ?? []).filter((p) => p !== 'prickle' && p !== 'witch').slice(0, 7)).toEqual([...CAMPERS, ...HANGED]);
+    expect(LATER.flatMap((l) => l.person ?? []).filter((p) => p !== 'prickle' && p !== 'witch' && !WORM_CLOTHES.includes(p)).slice(0, 7)).toEqual([...CAMPERS, ...HANGED]);
     expect(standIn.people[0].material.map).toBeFalsy();
     expect(standIn.knotOf(0, new THREE.Vector3())).toBe(null);
   });

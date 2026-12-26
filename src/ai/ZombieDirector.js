@@ -78,6 +78,7 @@ export class ZombieDirector {
     this.hud = { prompt: '', progress: 0 }; // read by Combat's HUD each frame
     this.dawnSeconds = cfg.clock.phases.find((p) => p.name === 'dawn')?.seconds ?? 60;
     this.marchRng = this.rng.fork('marches');
+    this.wormRng = this.rng.fork('worms'); // Dec 26: its own, so the rest of a seed's night is as it was
     this.spawned = []; // reused: the zombies one raising spawned
     this.marchesSent = 0; // groups sent tonight (overlay)
     this.revisits = new Revisits(cfg.revisits, world.map.clearings);
@@ -195,10 +196,18 @@ export class ZombieDirector {
       }
     }
     if (spawned === 0) return;
+    if (!sigil.firstSigil) this.wormify(out);
     sigil.raised += spawned;
     sigil.nightRaised += spawned;
     this.combat.sfx.play('rise', sigil);
     this.bus.emit('sigil:raised', { sigil, type: plan.type, count: spawned });
+  }
+
+  // Dec 26 (Aaron: "The sigils she plants are essentially mini portals to the other dimension... instead of zombies that come up,
+  // it's worms in people's clothing"): what a sigil raises is worms (config.wormPeople.share of it). Not a mutant, and not Night 1's
+  // own scripted sigil: what's said there is about the dead.
+  wormify(list, share = this.cfg.wormPeople?.share ?? 0) {
+    for (const z of list) if (z.kind === 'zombie' && this.wormRng.chance(share)) this.enemies.becomeWorm(z);
   }
 
   // ---- night marches -------------------------------------------------------
@@ -349,7 +358,7 @@ export class ZombieDirector {
       const s = this.plantAt(p.x - Math.sin(yaw) * d.plantAhead, p.z - Math.cos(yaw) * d.plantAhead);
       this.notify(s ? 'Sigil planted in front of you' : 'Five-sigil cap reached');
     });
-    zombies.addItem('Raise zombies now (every sigil)', () => this.sigils.raiseAllNow());
+    zombies.addItem('Raise now (every sigil: worm people)', () => this.sigils.raiseAllNow());
     // M6: night marches.
     zombies.addItem('Marches: raise a marching group at every sigil now', () => {
       const before = this.marchesSent;

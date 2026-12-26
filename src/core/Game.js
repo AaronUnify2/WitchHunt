@@ -1314,6 +1314,17 @@ export class Game {
       const z = E.spawnZombie(p.x + 1.1, p.z + 0.6, { mode: 'chase', facing: 0, authored: 'hanged' });
       this.toast.show(z ? 'Debug: something drops out of the branches onto you' : 'Debug: no room for it');
     });
+    tab.addItem('Spawn 3 worm people 10 m ahead (what her sigils raise)', () => {
+      let n = 0;
+      for (const side of [-2, 0, 2]) {
+        const at = ahead(10, side);
+        const z = E.spawnZombie(at.x, at.z, { mode: 'chase', rise: true });
+        if (!z) continue;
+        E.becomeWorm(z);
+        n++;
+      }
+      this.toast.show(`Debug: ${n} worm people`);
+    });
     for (const variant of Object.keys(this.cfg.zombies.variants)) {
       if (['screamer', 'riot', 'thrower'].includes(variant)) continue; // (these have their own items above)
       tab.addItem(`Spawn 3 ${variant} dead 10 m ahead`, () => {
@@ -1796,6 +1807,7 @@ export class Game {
     this.renderer.postFX.setBloom(on ? t.bloom : this.cfg.quality.presets[this.qualityName].bloom);
     this.combat.zombieRenderer.setThermal(on, t);
     this.combat.mutantRenderer.setThermal(on, t);
+    this.combat.wormRenderer.setThermal(on, t);
     this.siegeDead.setThermal(on, t);
     this.flyer.renderer.setThermal(on, t); // Session 24: the Mothman
     this.moths.renderer.setThermal(on, t); // Session 25

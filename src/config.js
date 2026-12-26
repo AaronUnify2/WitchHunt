@@ -2466,6 +2466,20 @@ export const config = {
 
   // Sigils (DESIGN.md "Sigils"): each raises zombies round itself at night,
   // up to its own cap. At most five at once; the zombie level is the count.
+  // Dec 26 (Aaron: when the witch plants a sigil, "instead of zombies that come up, it's worms in people's clothing"; a prototype,
+  // docs/WORM_PEOPLE_PLAN.md): render/WormRenderer.js, wormBody.js, ai/ZombieDirector.js wormify.
+  wormPeople: {
+    share: 1, // of the ordinary dead her sigils raise (never Night 1's own, nor a mutant): 0.5 would be half and half
+    drawn: 14, // most of them (and clothes left lying) drawn at once, the nearest; any more look like the ordinary dead till they're nearer
+    piles: 8, // heaps of worms on the go at once
+    height: 1.76, // metres, stood up, without the hat
+    farMetres: 15, // further off than this their worms are made more roughly
+    dropSeconds: 0.42, // the clothes falling, once it's hit
+    cloth: [0xd2d2d2, 0xc8c8c8, 0xe6e6e6], // how much of its painted colour each lot of clothes keeps (the coat, the suit, the shirt)
+    pale: 0xb48c7c, // a worm, from the palest
+    deep: 0x74463c, // to the darkest
+    bits: { color: 0x9c6f62, hit: 7, head: 13, burst: 26, speed: 2.4 }, // what flies off one instead of blood
+  },
   sigils: {
     cap: 5,
     perSigilCap: 6, // living zombies one sigil has raised before it waits (M6: wanderers only; marchers have left)

@@ -9,6 +9,7 @@ export const CAMPERS = ['camperDan', 'camperJess', 'camperMarcus']; // on the ca
 export const HANGED = ['hangedA', 'hangedB', 'hangedC', 'hangedD']; // and what she made of them, and of Kyle who held it (encounters/FamilyPlot.js)
 export const PILE_PEOPLE = ['pile1', 'pile2', 'pile3', 'pile4', 'pile5', 'pile6']; // the ones on the Pile (render/pileBodies.js)
 export const PILE_FILES = [...PILE_PEOPLE, 'pileheap']; // (and what they're on: render/pileParts.js)
+export const WORM_CLOTHES = ['worm1', 'worm2', 'worm3']; // what the worms her sigils raise go about in (render/WormRenderer.js)
 export const ROOMS = ['station'];
 
 export const RANK = {
@@ -27,6 +28,7 @@ export const RANK = {
 export const LATER = [
   { room: 'store' },
   { person: 'witch' }, // (she's at the trees as he leaves it)
+  ...WORM_CLOTHES.map((person) => ({ person })), // (and what comes up at the sigils she plants after)
   { person: 'prickle' },
   ...CAMPERS.map((person) => ({ person })),
   ...HANGED.map((person) => ({ person })),

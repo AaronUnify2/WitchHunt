@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { ZombieRenderer } from '../render/ZombieRenderer.js';
 import { MutantRenderer } from '../render/MutantRenderer.js';
+import { WormRenderer } from '../render/WormRenderer.js';
 import { WitchRenderer } from '../render/WitchRenderer.js';
 import { FamilyRenderer } from '../render/FamilyRenderer.js';
 import { AlienRenderer } from '../render/AlienRenderer.js';
@@ -97,9 +98,26 @@ export const VIEWER_MODELS = [
     create: mutantModel,
   },
   {
+    id: 'worm',
+    name: 'Worm people (what her sigils raise)',
+    note: "Dec 26 (Aaron: worms in people's clothing): the clothes are made ahead of time (tools/people/worms.py), the worms drawn by the card (render/wormBody.js). Menu / R: the next one's clothes.",
+    height: (cfg) => cfg.wormPeople.height,
+    variants: () => ['Trench coat and hat', 'Suit', 'Checked shirt and cap', 'All three'],
+    poses: [
+      { id: 'walk', name: 'Walk' },
+      { id: 'idle', name: 'Stand' },
+      { id: 'attack', name: 'Attack (wind-up and strike)' },
+      { id: 'stagger', name: 'Stagger' },
+      { id: 'rise', name: 'Rise from the ground' },
+      { id: 'dying', name: 'Shot: the clothes drop, the worms go to ground' },
+      { id: 'corpse', name: 'The clothes left' },
+    ],
+    create: wormModel,
+  },
+  {
     id: 'witch',
     name: 'The witch',
-    note: 'Still only a silhouette (Nov 26: rebuilt after Aaron\'s concept art in twisted, thorny vines: a forking crown, branch claws, root-tendrils streaming behind).',
+    note: 'A silhouette, in twisted wood (Dec 26: made ahead of time, tools/people/witch.py; docs/WITCH_PLAN.md): a thin line of light on her edges, her face lit only by her eyes. Her strips stream behind her (render/witchStrips.js).',
     height: (cfg) => cfg.witch.look.height,
     variants: null,
     poses: [
@@ -525,6 +543,46 @@ function poseZombie(z, pose, t, walked, zc, vc, F) {
 }
 
 // ---- the mutant: its own copy of the instanced renderer ---------------------------------------
+
+function wormModel(ctx) {
+  const zc = ctx.cfg.zombies;
+  const vc = ctx.cfg.modelViewer;
+  const renderer = new WormRenderer(ctx.cfg.wormPeople);
+  const group = new THREE.Group();
+  ctx.scene.add(group);
+  renderer.init(group);
+  const all = [0, 1, 2].map((i) => ({ active: true, worm: true, kind: 'zombie', tier: 'active', lookSeed: i, life: i + 1, walked: i * 0.4, sink: 0, timer: 0, struck: false, attackWindup: zc.attackWindup }));
+  let last = 0;
+  return {
+    objects: [group],
+    update(dt, s) {
+      const t = s.poseTime;
+      const loop = zc.deathSeconds + 5 + vc.holdSeconds;
+      if (s.pose === 'dying' && Math.floor(t / loop) !== last) for (const z of all) z.life += 3; // (again)
+      last = Math.floor(t / loop);
+      const three = s.variant === 3;
+      all.forEach((z, i) => {
+        const side = three ? (i - 1) * 1.1 : 0;
+        Object.assign(z, { active: three || i === (s.variant ?? 0), state: 'walk', x: s.x + Math.cos(s.facing) * side, y: s.y, z: s.z - Math.sin(s.facing) * side, facing: s.facing, sink: 0, timer: 0, struck: false });
+        if (s.pose === 'walk') z.walked += dt * vc.zombieWalkSpeed;
+        else if (s.pose === 'attack') {
+          z.state = 'attack';
+          z.timer = loopTime(t, zc.attackWindup + zc.attackRecover);
+          z.struck = z.timer >= zc.attackWindup;
+        } else if (s.pose === 'stagger') Object.assign(z, { state: 'stagger', timer: Math.max(0, 0.6 - loopTime(t, 1.4)) });
+        else if (s.pose === 'rise') Object.assign(z, { state: 'rise', sink: 1 - Math.min(1, loopTime(t, zc.riseSeconds + vc.holdSeconds) / zc.riseSeconds) });
+        else if (s.pose === 'corpse') z.state = 'corpse';
+        else if (s.pose === 'dying') Object.assign(z, loopTime(t, loop) < zc.deathSeconds ? { state: 'dying', timer: loopTime(t, loop) } : { state: 'corpse' });
+      });
+      renderer.update(all, dt, s);
+    },
+    setThermal: (on, t) => renderer.setThermal(on, t),
+    dispose() {
+      renderer.dispose();
+      group.removeFromParent();
+    },
+  };
+}
 
 function mutantModel(ctx) {
   const mc = ctx.cfg.mutant;

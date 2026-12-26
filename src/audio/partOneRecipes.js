@@ -77,6 +77,25 @@ export const PART_ONE_RECIPES = {
     s.tone(o, { seconds: 0.16, freq: 190, endFreq: 60, gain: 0.6 });
     s.noiseBurst(o, { seconds: 0.4, type: 'bandpass', freq: 2300, endFreq: 700, q: 1.2, gain: 0.28, attack: 0.03, delay: 0.06, grit: true });
   },
+  // ---- the worm people (Dec 26): what's in the clothes moving about, now and then instead of a groan; and all of it coming out. ----
+  wormsStir(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.5, 34);
+    s.noiseBurst(o, { seconds: 1.1, type: 'bandpass', freq: 380, endFreq: 620, q: 1.2, gain: 0.26, attack: 0.4 });
+    for (let i = 0; i < 9; i++) {
+      const f = 500 + Math.random() * 900;
+      s.noiseBurst(o, { seconds: 0.05 + Math.random() * 0.05, type: 'bandpass', freq: f, endFreq: f * 1.8, q: 5, gain: 0.5, attack: 0.012, delay: 0.1 + i * 0.1 + Math.random() * 0.06 });
+    }
+  },
+  wormsBurst(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 1, 55);
+    s.noiseBurst(o, { seconds: 0.24, freq: 900 * jitter(0.15), endFreq: 110, gain: 1 });
+    s.tone(o, { seconds: 0.18, freq: 150, endFreq: 48, gain: 0.55 });
+    s.noiseBurst(o, { seconds: 0.35, type: 'bandpass', freq: 1500, endFreq: 420, q: 0.9, gain: 0.35, attack: 0.05, delay: 0.1 }); // the cloth coming down
+    for (let i = 0; i < 16; i++) {
+      const f = 420 + Math.random() * 1000;
+      s.noiseBurst(o, { seconds: 0.04 + Math.random() * 0.05, type: 'bandpass', freq: f, endFreq: f * 1.9, q: 5, gain: 0.55 - i * 0.022, attack: 0.01, delay: 0.22 + i * 0.1 + Math.random() * 0.08 });
+    }
+  },
   // The whole heap going up: silk catching all at once, then crackling away; and a thin squealing in it, soon over.
   broodBurn(s, pos) {
     const o = s.out(pos?.x, pos?.z, 1, 90);
