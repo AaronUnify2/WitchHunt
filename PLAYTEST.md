@@ -1559,3 +1559,32 @@ The television in the road past the tunnel turning, Day 3. Or the debug menu: Cu
 - [ ] **The sandwich:** long enough on screen? Too long?
 - [ ] **The little television:** did you see what comes up on the road past Tom?
 - [ ] **Is it smooth** on the tablet when the screen's full of them?
+
+## Round 160: the witch's new body (Dec 26, night)
+
+Any night, or the debug menu's model viewer (The witch).
+- [ ] **Is she still a black shadow** in the torch, with only her edges showing? Too much light on her, or too little?
+- [ ] **Her crown spreads** just before a hex or a swipe. Did you notice it without being told?
+- [ ] **When she runs from you,** she stretches out like your picture. Does it look right?
+- [ ] **The campers' tape:** the pale smears of her between the trees are dimmer than before. Still frightening?
+
+## Round 161: worms in people's clothes (Dec 26, night; a prototype)
+
+Any sigil from Night 2 on. Or the debug menu, Zombies tab: "Spawn 3 worm people 10 m ahead".
+- [ ] **Do they feel different from the zombies,** though they fight the same?
+- [ ] **Shooting one:** is the burst good? Do the worms stay long enough to see?
+- [ ] **Everything ordinary from a sigil is worms now.** Right, or should it be half and half?
+- [ ] **Night 1's own sigil still raises the dead.** Should it be worms too?
+- [ ] **Is it smooth** on the tablet with a lot of them about?
+
+## Round 162: Dale and Linda (Dec 26, night)
+
+The news after the first night, and the one after the tunnel. Or the debug menu: Cutscenes.
+- [ ] **Do they match the rest of the game** now?
+- [ ] **Their mouths and your recordings:** together?
+
+## Round 163: the Bigfoot documentary, cut to your takes (Dec 26, night)
+
+Upload `bigfootHost.mp3` and `bigfootEarl.mp3` to `public/audio/sfx/` first (it's silent with subtitles until they're there). The farmhouse TV at dusk on Day 3, or the debug menu: Cutscenes.
+- [ ] **The pictures and the words:** does anything come early or late?
+- [ ] **Did the joins between the pieces of your takes work?** Any breath or music cut off?

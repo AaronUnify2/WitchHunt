@@ -42,3 +42,12 @@ His art: `docs/concept-art/witch.jpg`, `witch-2.jpg`. How she is now: `docs/conc
 1. **How much of her do you see at night?** A (recommended): still a black shadow, with a thin line of light along her edges. B: pure black, as now. C: properly lit wood.
 2. **Below the waist?** A (recommended): long torn black strips mixed in with thorny roots, as in his art; still no hood and no cloak. B: all wood and roots, no cloth (his pick in November).
 3. **Her face?** A (recommended): a brow, eye sockets and cheekbones, lit only by her own red eyes, and no mouth. B: the same, and a mouth that splits open when she summons or strikes. C: nothing but the eyes, as now.
+
+He took all three as recommended (Dec 26: "go with all your picks and build the witch").
+
+## As built (Dec 26)
+
+- **Before and after:** `docs/concept-art/before-witch-dec26.jpg`, `after-witch-dec26.jpg`.
+- About 45,600 triangles in four draws, with her strips. 733 KB, downloaded after Earl's store.
+- Her eleven scenes were looked at again: the trail cams light her as they did; the smears she leaves are whole copies of her now, and on the campers' tape they're dimmer, because the new body made them nearly white.
+- The fight's numbers haven't been touched.

@@ -271,6 +271,20 @@
 | 1192 | **With the lamp out, worms cross the stars till there are none.** | There are five seconds of music left after the last chord, and it isn't only in the hole. | `dark` |
 | 1193 | **The sandwich with googly eyes** (his) comes up out of the worms in the pause before "Suppose they have no shape of their own", looks at us for three seconds, and goes under. Nobody mentions it. | Straight, like everything else. It's big enough to be sure of, since it comes back later. | `unlit.py` `sandwich`, `film()` |
 
+## The night of Dec 26: my picks while you slept
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1194 | **Everything ordinary her sigils raise is worms,** marches too. | It makes a sigil its own thing, which was your point. | `config.wormPeople.share` (0.5: half and half) |
+| 1195 | **Night 1's own sigil still raises the dead.** | What Ellen and Tom say there is about the dead. | `ZombieDirector.raise` |
+| 1196 | **Mutants from a sigil are still mutants.** | A different fight. | `ZombieDirector.wormify` |
+| 1197 | **They fight exactly as a zombie does,** and none has a helmet or armour. | You imagined a similar attack; and a helmet you can't see is unfair. | `EnemyManager.becomeWorm` |
+| 1198 | **Three lots of clothes:** trench coat and hat, suit, checked shirt and cap. | The coat's from the Unlit Room. | `tools/people/worms.py` |
+| 1199 | **No blood in them:** bits of worm, a wet burst, a quiet stirring for a groan. The clothes lie there for 20 seconds. | They aren't bodies. | `partOneRecipes.js`, `config.wormPeople` |
+| 1200 | **Dale's in his fifties, greying; Linda has an auburn bob, a red blazer and a cream blouse.** | As they were, only sculpted. | `tools/people/news.py` |
+| 1201 | **Their chairs are higher,** so their hands are on the desk; the shots and timings are as they were. | Their hands used to float in front of it. | `config.people` `seat` |
+| 1202 | **The pale smears of the witch on the campers' tape are dimmer.** | Her new body made them nearly white, and she's a shadow. | `cutscenes.json`, `clip.camcorder` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.

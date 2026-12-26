@@ -158,8 +158,8 @@ All in `public/audio/sfx/`. Until a take's in, that piece plays with subtitles.
 | `porchlight1.mp3` | The Captain's song | In |
 | `training.mp3` | The training film, the full take | **In (Dec 26)** |
 | `unlit1.mp3` | The Unlit Room's host | **In (Dec 26)** |
-| `bigfootHost.mp3` | The film's host | To make: 1 download |
-| `bigfootEarl.mp3` | Earl | To make: 1 download |
+| `bigfootHost.mp3` | The film's host | Recorded (Dec 26); **to upload**. The film's already cut to it |
+| `bigfootEarl.mp3` | Earl | Recorded (Dec 26); **to upload**. The film's already cut to it |
 
 The scripts in his doc are ready to paste. Where the lines have silence between them I can cut them apart myself; for the song I'll try to find the times, and ask only if I can't.
 

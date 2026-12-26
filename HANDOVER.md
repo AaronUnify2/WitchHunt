@@ -3,9 +3,14 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
-## The witch's upgrade: planned, not started (Dec 26)
+## The night of Dec 26: the witch, worm people, the newsreaders, Bigfoot
 
-He asked for a pass over her model. The plan, its critique and his three picks are in **docs/WITCH_PLAN.md**; nothing's built until he answers. Eleven scenes and the viewer use `render/WitchRenderer.js`.
+All on main (he said yes to all four, Dec 26, before he slept). PLAYTEST rounds 160-163, OPEN_QUESTIONS #1194-1202.
+
+- **The witch** (docs/WITCH_PLAN.md, "As built"): `tools/people/witch.py` makes `public/people/witch.bin` (no picture: how open each point is to the light, and to her eyes, is in the file); `render/witchBody.js` bends and lights it; `render/witchStrips.js` is her strips and roots. Until it's downloaded the old figure stands in. `tests/witchBody.test.js`.
+- **Worm people** (docs/WORM_PEOPLE_PLAN.md; a prototype): `EnemyManager.becomeWorm` sets `z.worm`; `ZombieDirector.wormify` says which. `render/WormRenderer.js` runs before `ZombieRenderer` and sets `z.wormShown`; any it can't draw (the files not in, or more than 14) is drawn as an ordinary zombie. The worms and the pile are `render/wormBody.js`. `tests/wormPeople.test.js`.
+- **The newsreaders:** `tools/people/news.py` (`newsAnchor`, `lindaPrice`); `config.people.<id>.studio` lights them by the studio's lamps whatever the hour (`studioLit`, `FamilyRenderer.js`); `data/newsWords.json` is when each mouth's going, found word by word in his takes (pocketsphinx). A new take: find them again. `tests/newsreaders.test.js`.
+- **Bigfoot:** `tools/cutscenes/bigfoot.py` cuts the film from `TAKES`, his timestamps in `bigfootHost.mp3` and `bigfootEarl.mp3`. **Neither file's in the repo yet.** When they come: take the two names off `awaited` in `tests/soundMix.test.js`, find the words in the files, and check the joins.
 
 ## The Unlit Room: the worms, the hole, the sandwich (Dec 26)
 
