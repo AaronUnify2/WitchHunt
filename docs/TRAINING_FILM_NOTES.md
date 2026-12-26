@@ -79,6 +79,14 @@ Our reviewers have advised us to stop listening. We thank them for their input.
 So far, only sound comes through. But tomorrow? Tomorrow, we open the door all the way.
 ```
 
+**Then in song mode (Dec 26).** Aaron: "I got closer using a song generation ... They alternated between speech and songs." Blank lines read as verses, and a beat or a tune under it pulls the voice into singing. So: one unbroken paragraph, a single held chord, and the singing named in Exclude.
+
+- **Style:** Spoken word only. A 1998 corporate training video voiceover: one woman presenter talking, bubbly, bright and thrilled, like a theme park hostess welcoming guests. Natural conversational speech from the first word to the last, dry and close to the microphone. Far underneath, one quiet held synth chord, beatless and still.
+- **Exclude:** singing, sung vocals, melody, chorus, choir, harmonies, rap, drums, beat
+- **Weirdness** low, **Style Influence** high.
+- **Lyrics:** `[Spoken Word]`, then the script as one paragraph, its last line "And tomorrow, we open the door all the way."
+- **Or keep the near one:** use Replace on just the lines it sang. Or two takes in the same voice, with every line spoken in one or the other: Claude joins them.
+
 If one of these is the keeper, its words go in the subtitles (`tools/cutscenes/training.py` `SAID`), and the synth bed's to make.
 
 ## The script to record (draft, Dec 25; tried, and the Tone didn't work)
