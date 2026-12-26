@@ -50,7 +50,38 @@ The phone shot (a hand held down) is gone: the rule has its own two shots now.
 
 **Worth keeping whatever changes:** the hand on the air, Ellen's pen stopping, her empty desk and the fruit basket, the scissors.
 
-## The script to record (draft, Dec 25)
+## The prompt, tried another way (Dec 26)
+
+Aaron: "The style is just not generating correctly ... let's try mix it up in a major way." The old Tone (further down) has the same trouble Dale's first one had: calm words ("smooth", "reassuring") come out flat. So: a person with something to do, not a "narrator"; no music in the take (Claude makes the synth under her here); no `[Pause]`s; the words a bit more talked.
+
+**Settings:** Speech mode, Background music **off**, Variety up a step.
+
+**A. The theme park hostess** (female; Claude's pick)
+> A bubbly young American theme park hostess in the summer of 1998, greeting guests as they climb aboard the ride. Bright, bouncy and genuinely thrilled to be here, with a huge smile you can hear. Quick, lively delivery, pitch jumping on the key words, talking straight to you like you're her favorite guest all day.
+
+**B. The relaxation tape** (female)
+> A hypnotherapist on a 1990s relaxation cassette, lips almost touching the microphone. Soft, breathy, intimate and tender, as if tucking a child into bed. Long slow breaths between sentences, each one sinking lower and quieter than the last.
+
+**C. The old classroom film** (male; the picture would be aged to match)
+> A fast-talking American narrator of a 1950s classroom film. Big, jaunty, booming baritone, rolling his words with relish, marching briskly from line to line, tremendously proud of modern science. Crackly old mono recording.
+
+**Script, the same for all three:**
+
+```
+Hello, and welcome to the program! Now, you might be wondering: why this forest? Well, because here, the wall is thin.
+
+We built the listening array, and we heard singing! Then we found out they could hear us, too. So now, we take their calls.
+
+If a caller has the voice of a loved one, and knows your name... take a break!
+
+Our reviewers have advised us to stop listening. We thank them for their input.
+
+So far, only sound comes through. But tomorrow? Tomorrow, we open the door all the way.
+```
+
+If one of these is the keeper, its words go in the subtitles (`tools/cutscenes/training.py` `SAID`), and the synth bed's to make.
+
+## The script to record (draft, Dec 25; tried, and the Tone didn't work)
 
 Aaron's re-recording it ("I'll just re-record, easy as"), so the old take isn't used. The words below are a draft until he's happy with them. The order is his: contact, the call centre, the rule, the review team, the Men in Black, the portal.
 
