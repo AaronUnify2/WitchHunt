@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The Unlit Room: the worms, the hole, the sandwich (Dec 26)
 
-On the branch, waiting for his yes for main. PLAYTEST round 159, OPEN_QUESTIONS #1186-1193, `tests/films.test.js`.
+On main (he said yes, Dec 26). PLAYTEST round 159, OPEN_QUESTIONS #1186-1193, `tests/films.test.js`.
 
 - **His take is `public/audio/sfx/unlit1.mp3`** (122 s, music under it). It plays whole from the start; the cues and when he's talking are in `SAY` and `C` in `tools/cutscenes/unlit.py`, found word by word in the file. The lamp goes out on the last chord (115.6). He dropped "Suppose there are", "Over there," and "But so can anything kind".
 - **The other side is `src/render/unlitBeyond.js`:** 240 worms, 14 points each, worked out from the film's clock and bent into tubes on the graphics chip (one draw). A shape is a line for each worm on the thing's own bones (`SHAPES`: witch, moth, hat, body); when they do it is `gathering()` in `unlitFilm.js`. About 0.9 ms a frame here at the most.
