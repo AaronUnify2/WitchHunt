@@ -3,6 +3,10 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The witch's upgrade: planned, not started (Dec 26)
+
+He asked for a pass over her model. The plan, its critique and his three picks are in **docs/WITCH_PLAN.md**; nothing's built until he answers. Eleven scenes and the viewer use `render/WitchRenderer.js`.
+
 ## The Unlit Room: the worms, the hole, the sandwich (Dec 26)
 
 On main (he said yes, Dec 26). PLAYTEST round 159, OPEN_QUESTIONS #1186-1193, `tests/films.test.js`.
