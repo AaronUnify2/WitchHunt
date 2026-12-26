@@ -9,7 +9,7 @@ import { addPerson, buildPerson, readPerson } from '../src/render/people.js';
 import * as training from '../src/render/trainingFilm.js';
 import * as bigfoot from '../src/render/bigfootFilm.js';
 import * as unlit from '../src/render/unlitFilm.js';
-import { HERS, LAMP, seatOf } from '../src/render/trainingCalls.js';
+import { HERS, LAMP, seatOf, setAt } from '../src/render/trainingCalls.js';
 import { mouthAt, blinkAt } from '../src/render/filmPaint.js';
 import { filmCard } from '../src/ui/filmCards.js';
 import { validateCutscenes, cutsceneLength } from '../src/story/cutsceneTimeline.js';
@@ -63,7 +63,10 @@ describe.each(FILMS)('$id', ({ id, kind, files, build }) => {
   it("keeps the TV's picture up from the first moment to the last (every shot is framed for its window)", () => {
     const osd = cs.tracks.filter((e) => e.do === 'osd');
     expect(osd[0].at).toBe(0);
-    for (const e of osd) expect(e.osd?.tv, `at ${e.at}`).toBeTruthy();
+    // (The training film's last shot is the room it's been playing in: no window.)
+    const film = osd.filter((e) => e.look !== 'breakRoom');
+    expect(osd.length - film.length).toBe(id === 'opening.training' ? 1 : 0);
+    for (const e of film) expect(e.osd?.tv, `at ${e.at}`).toBeTruthy();
   });
 
   it('runs to any moment, forward or back, and lets go of itself', () => {
@@ -119,8 +122,8 @@ describe('the training film, indoors', () => {
     for (const at of starts.slice(1)) expect(cuts.some((c) => Math.abs(c - at - start) < 0.06), `a cut at ${at + start}`).toBe(true);
   });
 
-  it("says the script in docs/TRAINING_FILM_NOTES.md, whole, the reviewers' two lines as Ellen throws them back", () => {
-    expect(text(cs)).toBe('Welcome to the programme. Why this forest? Because here, the wall is thin. We built the listening array. And we heard singing. Then we found they could hear us. So now, we take their calls. If a caller has the voice of a loved one, and knows your name, take a break. Our reviewers have advised us to stop listening. We thank them for their input. So far, only sound comes through. Tomorrow, we open the door all the way.');
+  it('says what he recorded, whole (docs/TRAINING_FILM_NOTES.md)', () => {
+    expect(text(cs)).toBe("Hello, and welcome to the program! You've been chosen because you're curious and can keep a secret. Now, you might be wondering: why this forest? Well, because here, the wall is thin. In phase one we built the listening array, and we heard singing! Then in phase two we found out they could hear us. So now, we take their calls. If a caller has the voice of a loved one, and knows your name... remove your headset and take a break! By working in collaboration with a team of independent reviewers, we have successfully negated the risk of outbreak. So far, only sound comes through. But tomorrow? Tomorrow, we open the door all the way.");
   });
 
   it('shows the call centre and the break room only in their own shots', () => {
@@ -129,7 +132,7 @@ describe('the training film, indoors', () => {
     for (const shot of training.SHOTS) {
       g.userData.film(starts[shot] + 0.05);
       expect(training.shotAt(starts[shot] + 0.05, cues), shot).toBe(shot);
-      expect(g.children[0].visible, shot).toBe(['calls', 'voice', 'rest'].includes(shot)); // (the stage in it; the actor's never hidden)
+      expect(g.children[0].visible, shot).toBe(['calls', 'voice', 'rest', 'night'].includes(shot)); // (the stage in it; the actor's never hidden)
     }
   });
 
@@ -158,13 +161,69 @@ describe('the training film, indoors', () => {
       g.traverse((o) => o.isMesh && o.name === 'apple' && (a = o));
       return a;
     };
-    g.userData.film(cues.only);
+    g.userData.film(cues.only + 0.5);
     expect(apple()?.visible).toBe(true);
     const x0 = apple().position.x;
-    g.userData.film(cues.only + 2.6);
+    g.userData.film(cues.only + 2.7);
     expect(apple().position.x - x0).toBeGreaterThan(0.25);
     g.userData.film(cues.review + 1);
     expect(apple().visible).toBe(false);
+  });
+});
+
+// Dec 26 (Aaron): "there almost needs to be a little something just to split the two scenes so that you're aware that some time has passed
+// and it's not part of the training video still."
+describe('after the scissors: the break room at night', () => {
+  const cs = scene('opening.training');
+  const { cues, start } = cs.actors.find((a) => a.part === 'calls');
+  const g = () => training.buildTrainingFilm(cs.actors.find((a) => a.part === 'calls'));
+  const named = (root, name) => {
+    let m = null;
+    root.traverse((o) => o.name === name && (m = o));
+    return m;
+  };
+
+  it("comes out of the film's window as the scissors shut, on the last chord, onto a set with its last picture on it", () => {
+    const at = cues.snip + start;
+    const osd = cs.tracks.filter((e) => e.do === 'osd' && Math.abs(e.at - at) < 0.02);
+    expect(osd).toHaveLength(1);
+    expect(osd[0].osd).toBe(null);
+    expect(osd[0].look).toBe('breakRoom');
+    const key = cs.camera.find((k) => k.cut && Math.abs(k.at - at) < 0.02);
+    const { at: foot, yaw, screen } = readRoom(read('public/rooms/calls.bin')).header.cart;
+    const a = (yaw * Math.PI) / 180;
+    const glass = [foot[0] + Math.sin(a) * screen[2], screen[1], foot[2] + Math.cos(a) * screen[2]];
+    expect(Math.hypot(key.look[0] - glass[0], key.look[1] - glass[1], -key.look[2] - glass[2])).toBeLessThan(0.08); // (z's ahead in the scene, toward us in the set)
+    const from = [key.pos[0] - glass[0], -key.pos[2] - glass[2]];
+    expect((from[0] * Math.sin(a) + from[1] * Math.cos(a)) / Math.hypot(...from)).toBeGreaterThan(0.99); // square on to it
+  });
+
+  it("is empty, and everybody's in it in the film", () => {
+    const film = g();
+    const people = () => {
+      let n = 0;
+      film.traverseVisible((o) => o.isSkinnedMesh && n++);
+      return n;
+    };
+    film.userData.film(cues.rest + 0.5);
+    expect(people()).toBeGreaterThan(0);
+    expect(named(film, 'cart').parent.parent.visible).toBe(false);
+    film.userData.film(cues.snip + 1);
+    expect(people()).toBe(0);
+    expect(named(film, 'cart').parent.parent.visible).toBe(true);
+  });
+
+  it('dips as the ring comes up, and is off before the cut to it', () => {
+    expect(setAt(cues.snip + 0.5, cues)).toMatchObject({ tall: 1, wide: 1, hall: 0 });
+    expect(setAt(cues.dip + 0.07, cues).on).toBeLessThan(0.35);
+    expect(setAt(cues.out - 0.02, cues)).toMatchObject({ tall: 1 });
+    expect(setAt(cues.out - 0.02, cues).on).toBeGreaterThan(0.8);
+    expect(setAt(cues.out + 0.5, cues).tall).toBe(0);
+    expect(setAt(cues.out + 0.5, cues).hall).toBeGreaterThan(0.3);
+    expect(cues.out + 0.5).toBeLessThan(cues.black);
+    const off = cs.tracks.find((e) => e.do === 'sfx' && e.sfx === 'tvOff');
+    expect(off.at).toBeCloseTo(cues.out + start, 1);
+    expect(cs.tracks.some((e) => e.do === 'fade' && e.to === 1 && e.at < cs.duration)).toBe(true);
   });
 });
 

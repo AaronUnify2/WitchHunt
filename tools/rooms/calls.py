@@ -4,6 +4,7 @@ steel and light with forty office desks in it, each with its fabric partition, i
 lamp on each desk are the game's (src/render/trainingCalls.js), which reads where they go from the file's header.
 """
 from training import *
+from unlit import bulge
 
 REST = 40.0
 ROWS, DEEP, RISE = 5, 2.4, 0.5
@@ -89,10 +90,31 @@ def coffee():
     t.add(lathe([(0, 0.0), (0.066, 0.0), (0.078, 0.06), (0.060, 0.13), (0.064, 0.15), (0, 0.15)], 20, 50), plain(0x1c0f08, 0.05), y=0.055, z=0.05).add(tube(curve([(0.066, 0.18, 0.05), (0.125, 0.17, 0.05), (0.12, 0.09, 0.05), (0.075, 0.08, 0.05)], 10), 0.009, 6), plain(0x141416))
     return t.add(box(0.05, 0.022, 0.01, 0.003), plain(0xff6a30, 0.0), x=0.08, y=0.33, z=0.172)
 def clock():
+    """Six minutes past two: what the camera at the ring says, the night it's opened (opening.coldOpen)."""
     def f(T): r = np.hypot(T.q[:, 0], T.q[:, 2]); a = np.arctan2(T.q[:, 0], -T.q[:, 2]); tick = (np.abs(np.mod(a / (math.pi / 6) + 0.5, 1) - 0.5) < 0.05) & (r > 0.105) & (r < 0.125); return np.where(tick[:, None], col(0x1a1a1a), col(0xe8e4d6))
     t = Thing().add(lathe([(0, 0), (0.15, 0), (0.155, 0.02), (0.145, 0.034), (0.138, 0.028), (0, 0.028)], 36, 50).placed(pitch=90), f, d=1.6)
-    for a, l, w in ((-62, 0.075, 0.010), (128, 0.112, 0.007)): t.add(box(w, l, 0.004, 0.001), plain(0x161616), z=0.032, roll=a)
+    for a, l, w in ((-63, 0.075, 0.010), (-36, 0.112, 0.007)): t.add(box(w, l, 0.004, 0.001), plain(0x161616), z=0.032, roll=a)
     return t
+# The set on its trolley, wheeled in for the film and left on (the game stands it there after the film's over: trainingCalls.js night()).
+CART = dict(at=[REST + 1.844, 0, 0.53], yaw=-58, screen=[0, 1.335, 0.17, 0.53, 0.40])  # its foot's middle; the glass on it: x, y, z, how wide, how tall
+def cart():
+    t = Thing(); st = metal(0x6a6e70, brushed=0.2); W, D = 0.76, 0.52; x0, y0, z0, sw, sh_ = CART['screen']
+    for x in (-1, 1):
+        for z in (-1, 1): t.add(box(0.032, 0.98, 0.032, 0.004), st, x=x * (W / 2 - 0.02), y=0.07, z=z * (D / 2 - 0.02)).add(drum(0.035, 0.026, 14).placed(roll=90), plain(0x17181a), x=x * (W / 2 - 0.02) + 0.013, y=0.036, z=z * (D / 2 - 0.02))
+    for y in (0.14, 0.56, 1.03): t.add(box(W, 0.026, D, 0.004), st, y=y)
+    vcr = plain(0x1b1c1f, 0.05); t.add(box(0.43, 0.095, 0.31, 0.006), vcr, y=0.586, z=0.06).add(box(0.20, 0.024, 0.006, 0.002), plain(0x08090a), x=-0.07, y=0.636, z=0.216).add(box(0.085, 0.022, 0.005, 0.001), plain(0x1f5a44), x=0.13, y=0.612, z=0.216)
+    t.add(tube(curve([(0.10, 0.63, -0.09), (0.12, 0.80, -0.30), (0.10, 1.02, -0.32), (0.06, 1.20, -0.24)], 20), 0.005, 6), plain(0x101113))
+    blk = plain(0x1f2023, 0.06); b = 1.056; t.add(box(0.68, 0.545, 0.13, 0.016), blk, y=b, z=0.10).add(box(0.60, 0.46, 0.18, 0.03), blk, y=b + 0.03, z=-0.05).add(box(0.42, 0.33, 0.14, 0.03), blk, y=b + 0.08, z=-0.19)
+    def face(T):
+        x, y = T.q[:, 0], T.q[:, 1] - (y0 - b - 0.2725); q = np.maximum(np.abs(np.column_stack([x, y])) - [sw / 2 - 0.03, sh_ / 2 - 0.03], 0); d = np.hypot(q[:, 0], q[:, 1]) - 0.03; o = rgb(0x26272a) * (0.96 + 0.06 * noise(T.q, 90))[:, None]
+        o = np.where((d < 0.016)[:, None], rgb(0x0e0f10), o); o = np.where((d < 0.0)[:, None], rgb(0x1a2022), o); g = (y < -sh_ / 2 - 0.028) & (np.abs(x) > 0.12); return np.where(g[:, None], o * (0.45 + 0.8 * (np.mod(x / 0.008, 1) < 0.5))[:, None], o)
+    t.add(panel(0.665, 0.53), face, y=b + 0.2725, z=0.167, d=1.6)
+    for i in range(5): t.add(box(0.016, 0.008, 0.006, 0.002), plain(0x3a3b3f), x=(i - 2) * 0.030, y=b + 0.020, z=0.168)
+    return t
+def left_on():
+    """What's on it: the film's last picture (art/training_end.png, out of the game: opening.training as the scissors shut)."""
+    p = os.path.join(HERE, 'art', 'training_end.png'); im = Image.open(p).convert('RGB') if os.path.exists(p) else img(np.random.default_rng(1).random((96, 128, 3)) * 0.5)
+    _, _, _, w, h = CART['screen']; return Thing().add(bulge(w, h), picture(im, w, h, old=0), d=2.6)
 RESTERS = [-2.10, -1.40, -0.70, 0.0, 0.70, 1.40, 2.10]
 def rest(R):
     X = REST; w, b, f = 3.6, -0.95, 4.2; checks = lambda T: np.where(((np.floor(T.p[:, 0] / 0.4) + np.floor(T.p[:, 2] / 0.4)) % 2 < 1)[:, None], col(0xb4ab96), col(0x98a09c)) * (1 + 0.05 * noise(T.p, 40))[:, None]
@@ -119,5 +141,6 @@ if __name__ == '__main__':
     cup = mug(0x3f6e70); [R.add(Thing().put(cup), 80, 0, 0, group='cup')]
     R.add(station(), 104, 0, 0, group='station'); headset_ = headset(); headset_.add(tube(curve([(0.098, -0.012, 0.012), (0.088, -0.050, 0.060), (0.040, -0.066, 0.108)], 10), 0.003, 6), plain(0x1a1b1d)).add(ball(0.0085, 8), plain(0x101113), x=0.036, y=-0.066, z=0.110); R.add(headset_, 88, 0, 0, group='headset')
     gun = Thing().add(box(0.045, 0.075, 0.52, 0.008), plain(0x1c1e1f), y=0).add(rod((0, 0.045, 0.24), (0, 0.045, 0.52), 0.011, 6), plain(0x141516)).add(box(0.036, 0.19, 0.065, 0.006), plain(0x17191a), y=-0.17, z=0.04, pitch=-12).add(box(0.040, 0.10, 0.22, 0.012), plain(0x1c1e1f), y=-0.045, z=-0.34); R.add(gun, 96, 0, 0, group='rifle')
-    R.info.update(INFO2); R.info.update(pivots={'cup': [80, 0, 0], 'headset': [88, 0, 0], 'rifle': [96, 0, 0], 'station': [104, 0, 0]}, rows=[[y_of(k), z_of(k)] for k in range(ROWS)], stations=[[round(x, 3), k] for x, k in SEATS_AT], lamp=[0.60, 1.285, 0.20], rest=REST, resters=RESTERS, gallery=[-SIDE + 1.25, 4.28, -6.2], back=[y_of(ROWS - 1), BACK + 1.0])
+    R.add(cart(), 112, 0, 0, group='cart'); R.add(left_on(), 120, 0, 0, group='still')
+    R.info.update(INFO2); R.info.update(pivots={'cup': [80, 0, 0], 'headset': [88, 0, 0], 'rifle': [96, 0, 0], 'station': [104, 0, 0], 'cart': [112, 0, 0], 'still': [120, 0, 0]}, cart=CART, rows=[[y_of(k), z_of(k)] for k in range(ROWS)], stations=[[round(x, 3), k] for x, k in SEATS_AT], lamp=[0.60, 1.285, 0.20], rest=REST, resters=RESTERS, gallery=[-SIDE + 1.25, 4.28, -6.2], back=[y_of(ROWS - 1), BACK + 1.0])
     R.bake(sys.argv[1] if len(sys.argv) > 1 else None, ao=0.62, reach=0.9)

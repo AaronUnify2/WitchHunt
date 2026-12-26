@@ -47,7 +47,7 @@ import { DEBUG } from '../debug/DebugMenu.js';
 import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd, openingSpots } from './openingWake.js';
 import { FILES as TRAINING } from '../render/trainingFilm.js';
 import { downloads } from '../core/downloads.js';
-import { filesOf, RANK } from '../core/gameFiles.js';
+import { filesOf, OPENING_VOICE, RANK } from '../core/gameFiles.js';
 import { wantFilm, dropFilm } from '../render/filmFiles.js';
 
 // Nov 15: is `target` ({ x, z }) on screen ahead of Tom: within `degrees` either side of where he faces (pure)?
@@ -144,7 +144,7 @@ export class FirstDay {
     if (mode === 'skip' || mode === 'new') this.flashlight?.setOn?.(true);
     if (mode !== 'new' && this.trainingFiles) {
       // (Fetched for nothing: what hasn't come yet goes behind everything else.)
-      downloads.later(filesOf(TRAINING), RANK.shelf);
+      downloads.later([...filesOf(TRAINING), `audio/sfx/${OPENING_VOICE}.mp3`], RANK.shelf);
       this.trainingFiles.then(() => dropFilm(TRAINING));
     }
     if (mode === 'skip') this.skipIntro();
@@ -156,7 +156,7 @@ export class FirstDay {
     this.trainingFiles ??= wantFilm(TRAINING, RANK.opening);
   }
 
-  // Dec 25 (Aaron): the training film, its scissors shutting on the ribbon cutting straight to the same ring at night.
+  // Dec 25 (Aaron): the training film; and (Dec 26) where it's been playing, a set in a dark room the night the ring's switched on; and the ring.
   playOpening() {
     const wake = () => {
       this.placeForWaking();

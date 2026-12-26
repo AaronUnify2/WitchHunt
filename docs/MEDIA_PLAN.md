@@ -26,7 +26,7 @@ required. Played straight. As many as will fit go in Part One.
 
 ## 1. The training film (about 43 s; full screen; New Run)
 
-*Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. Waiting for `training.mp3` and its timestamps. In a New Run, before the cold open, since Dec 25.*
+*Its shots are made (Dec 24): `src/render/trainingFilm.js`, `tools/rooms/training.py`, `tools/people/staff.py`. His take's in (Dec 26: `training.mp3`), all of it timed to that, with a new end: docs/TRAINING_FILM_NOTES.md has the words and pictures as they are now. In a New Run, before the cold open, since Dec 25.*
 
 **Aaron's notes on it (Dec 25): docs/TRAINING_FILM_NOTES.md.** Points to hit, not a rewrite. He's recording the voice again; the new script (a draft) is there too. **The new shots are built (Dec 25)** on guessed timings; what's in each is in that doc, and it replaces the table below where they differ. The call centre and break room: `src/render/trainingCalls.js`, `tools/rooms/calls.py`.
 
@@ -136,7 +136,7 @@ All in `public/audio/sfx/`. Until a take's in, that piece plays with subtitles.
 | File | What | |
 |---|---|---|
 | `porchlight1.mp3` | The Captain's song | In |
-| `training.mp3` | The training film, the full take. I'll cut it | To record again: the script's in docs/TRAINING_FILM_NOTES.md |
+| `training.mp3` | The training film, the full take | **In (Dec 26)** |
 | `unlit1.mp3` | The Unlit Room's host | To make: 1 download |
 | `bigfootHost.mp3` | The film's host | To make: 1 download |
 | `bigfootEarl.mp3` | Earl | To make: 1 download |

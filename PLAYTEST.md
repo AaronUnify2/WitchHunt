@@ -1539,3 +1539,12 @@ Day 2, dusk, after Captain Porchlight (Debug menu, First day & campsite: "Captai
 - [ ] **Run in and throw before it notices:** does the eye tell you in time?
 - [ ] **Once they've seen you** it's a shovel hit. Too weak now, or right?
 - [ ] **Police, soldiers in helmets:** down in one, every time, if they hadn't seen you?
+
+## Round 158: the training film with your voice take (Dec 26)
+
+New Run, or the debug menu: "Opening: play it again".
+- [ ] **The pictures and the words:** does any shot come early or late?
+- [ ] **"Keep a secret":** did you catch the man behind her?
+- [ ] **The split:** the film on a television in the empty break room, then the lights dip. Is it clear that it's later, and real?
+- [ ] **Its length:** about five seconds in that room. Too long, too short?
+- [ ] **The hum and the television dying:** loud enough on the tablet?

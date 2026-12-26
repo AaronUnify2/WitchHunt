@@ -2,9 +2,29 @@
 
 **Read this first (Aaron):** some of this the cutscene already does quite well, so this isn't a complete rewrite or edit. They're notes on the script. If it hits all these points, we're well positioned going into the next parts of the story.
 
-**The shots are built (Dec 25), on subtitles and guessed timings,** while he records. Watch it from the debug menu: Cutscenes, "Opening: the programme's training film". It isn't in a New Run yet.
+**The shots are built (Dec 25), on subtitles and guessed timings,** while he records. Watch it from the debug menu: Cutscenes, "Opening: the programme's training film". It's been in a New Run since that night.
 
-## The shots, as built (42.6 s till his take gives the real times)
+**Done (Dec 26): his take's in** (`public/audio/sfx/training.mp3`; song mode, Weirdness low, Style Influence high), and everything's timed to it. What he recorded:
+
+| At | Words | Picture |
+|---|---|---|
+| 0.0 | Hello, and welcome to the program! | The forest from the air |
+| 2.8 | You've been chosen because you're curious and can keep a secret. | **New.** She holds a headset out to us. Behind her a Man in Black turns to look |
+| 6.9 | Now, you might be wondering: why this forest? Well, because here, the wall is thin. | The agent in the clearing; his hand on nothing |
+| 12.7 | In phase one we built the listening array, and we heard singing! | The dishes; Ellen's pen stopping |
+| 16.6 | Then in phase two we found out they could hear us. | He talks to it. It answers |
+| 19.3 | So now, we take their calls. | The call centre |
+| 22.0 | If a caller has the voice of a loved one, and knows your name... | Her smile, her lamp going red |
+| 25.3 | remove your headset and take a break! | The break room. Nobody's taken theirs off |
+| 28.1 | By working in collaboration with a team of independent reviewers, | The team, shouting; the handshake behind the glass |
+| 31.9 | we have successfully negated the risk of outbreak. | Ellen's empty desk, and the fruit basket |
+| 35.2 | So far, only sound comes through. But tomorrow? | The apple, through the ring; he looks at us |
+| 39.7 | Tomorrow, we open the door all the way. | The ribbon. The scissors shut on the last chord (43.1) |
+| 43.1 | (the chord rings) | **The split:** the picture's on a television in the same break room, dark and empty, 2:06 on the clock. A hum; the lights dip; the set dies |
+
+Below is how it got there.
+
+## The shots, as first built (guessed times, Dec 25)
 
 | Words | Picture |
 |---|---|

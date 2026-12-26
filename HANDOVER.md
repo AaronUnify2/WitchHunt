@@ -3,6 +3,15 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The training film's voice, and the room it's playing in (Dec 26)
+
+On main (he said to, Dec 26). PLAYTEST round 158, OPEN_QUESTIONS #1180-1185, `tests/films.test.js`.
+
+- **His take is `public/audio/sfx/training.mp3`** (46.9 s, music under it; her last word's gone by 43.05 and a chord rings from 43.10). `C` in `tools/cutscenes/training.py` has each cue: his line times, then the words themselves found in the file (pocketsphinx, aligned to the script: good to a few hundredths; handy for the next takes). Its download turn's with the film (`gameFiles.js` `OPENING_VOICE`).
+- **The join** is `opening.training`'s last 5 s, not a scene of its own: `NIGHT` in `training.py` (hum, dip, out, black, end), the shot `night` (`trainingCalls.js` `stillOn`, `setAt`, the light in `NIGHT`), the set on its trolley in `tools/rooms/calls.py` (`cart`, `left_on`). No window on the screen there and no tape look (`config.postFX.looks.breakRoom`): that's what says it's real.
+- **The picture on that set** is a frame of the film (`tools/rooms/art/training_end.png`). If the ribbon shot changes, retake it as the scissors shut, then run `calls.py`.
+- The office's first wide shot ('hall') is gone: 'chosen' shows the room now.
+
 ## Junie's secret (Dec 25)
 
 - The end of `show.porchlight1`, in `tools/cutscenes/porchlight.py` (after the song; run it again to change it). While the film's on Junie's moved round beside Ellen: a head only turns `config.family.look.maxYaw`, and from her place at the front she couldn't look at her.
@@ -33,7 +42,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 - `src/render/trainingCalls.js` (new): the call centre and the break room. The crowd is five small people, each set in a few poses once and drawn as many times as wanted; `seatOf(i)` says who's at which desk, `reds` which lamps turn. `trainingFilm.js`: the office, the review room and the room behind its glass, the clearing.
 - Sets: `tools/rooms/calls.py` (new), `training.py`. People: `tools/people/staff.py` (`rev1`, `rev2`, `caller1`-`caller4`, `guard`).
-- **When his take's in:** the time each line starts goes in `C` at the top of `tools/cutscenes/training.py` ("name" is "and knows your name", "rest" is "take a break", "only" is "So far"), then run it from the repo's root. It's in a New Run already.
+- **His take's in (Dec 26):** the section at the top.
 
 ## Hatchets to throw (Dec 24; his notes on them Dec 25)
 

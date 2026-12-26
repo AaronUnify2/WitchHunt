@@ -8,6 +8,10 @@
 //
 //  - Its sets and props are made ahead of time (tools/rooms/training.py, public/rooms/training.*), its people too
 //    (tools/people/staff.py; Ellen's her own). This stands them in it and works them.
+// Dec 26 (his take's in: training.mp3; its words are the script now): a new first shot indoors, somebody pleased to have you; and
+// after the scissors shut, where it's all been playing: a set on a trolley in that same break room, at night, nobody in it
+// (render/trainingCalls.js `night`). His: "a little something just to split the two scenes".
+//
 //  - Everything's worked out from the film's own time and the cues (the actor's `cues`: when each line begins), so it's
 //    retimed by changing them, and can be run to any moment.
 //  - Three parts, an actor each (kind 'training'): `calls`, the call centre and the break room (render/trainingCalls.js); `inside`, the hall and the review on a stage of their own, lit by their
@@ -29,7 +33,7 @@ export const STAFF = ['staff1', 'staff2', 'staff3'];
 export const TEAM = ['ellen', 'rev1', 'rev2']; // the reviewers
 export const CROWD = ['caller1', 'caller2', 'caller3', 'caller4', 'guard']; // in the call centre
 export const FILES = { rooms: [ID, 'calls'], people: [...STAFF, 'rev1', 'rev2', ...CROWD] }; // (Ellen and the agents are always here)
-export const SHOTS = ['air', 'agent', 'wall', 'array', 'hall', 'ellen', 'heard', 'calls', 'voice', 'rest', 'review', 'basket', 'model', 'ribbon', 'cut'];
+export const SHOTS = ['air', 'chosen', 'agent', 'wall', 'array', 'ellen', 'heard', 'calls', 'voice', 'rest', 'review', 'basket', 'model', 'ribbon', 'cut', 'night'];
 
 const tall = (id) => (config.people[id] ?? config.family.people[id]).height;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -42,9 +46,9 @@ const ease = (t, a, b) => {
 // Which shot time t is in. Each begins on its line, or a moment before (the cues; tests hold cutscenes.json's camera to it).
 export function shotStarts(c) {
   return {
-    air: 0, agent: c.why - 0.15, wall: c.thin - 0.15, array: c.array - 0.2, hall: c.singing - 0.6, ellen: c.singing + 0.55,
-    heard: c.heard - 0.2, calls: c.calls - 0.2, voice: c.voice - 0.35, rest: c.rest - 0.1,
-    review: c.review - 0.2, basket: c.thank - 0.1, model: c.only - 0.15, ribbon: c.tomorrow - 0.2, cut: c.snip - 1.55,
+    air: 0, chosen: c.chosen - 0.15, agent: c.wonder - 0.2, wall: c.thin - 0.15, array: c.array - 0.2, ellen: c.singing - 0.75,
+    heard: c.heard - 0.15, calls: c.calls - 0.2, voice: c.voice - 0.3, rest: c.rest - 0.1,
+    review: c.review - 0.2, basket: c.safe - 0.1, model: c.only - 0.15, ribbon: c.tomorrow - 0.15, cut: c.snip - 1.55, night: c.snip,
   };
 }
 export function shotAt(t, cues) {
@@ -256,7 +260,7 @@ function assemble(group, spec) {
 
     return (t) => {
       const shot = shotAt(t, cues);
-      group.visible = ['hall', 'ellen', 'heard', 'review', 'basket', 'model'].includes(shot);
+      group.visible = ['chosen', 'ellen', 'heard', 'review', 'basket', 'model'].includes(shot);
       if (!group.visible) return;
       const after = shot === 'basket'; // (she's not come back)
       for (const p of Object.values(cast)) p.mesh.visible = false;
@@ -282,6 +286,7 @@ function assemble(group, spec) {
       if (shot === 'review') return review(t, breath);
       if (shot === 'model') return model(t, breath);
       if (after) return; // her desk, and nobody at it
+      if (shot === 'chosen') chosen(t, breath);
       // At the front, listening, and pleased with it.
       const talks = shot === 'heard';
       listening(staff3, 0, f0[0], f0[1] - 0.60);
@@ -306,15 +311,17 @@ function assemble(group, spec) {
         staff3.reach('L', f0[0] + 0.36, 0.80, f0[1] - 0.10, [1, -0.7, -0.4]);
         staff3.hand('L', [0.05, -0.12, 1], [0, -1, 0]);
       }
-      listening(staff2, 1, f1[0], f1[1] - 0.60);
-      staff2.set('head', 0, -0.10, 0.07);
-      wear(sets[1], staff2, 'head', ...ears(staff2));
-      folded(staff2, f1[0] - 0.05, f1[1] - 0.10, 0.79);
-      says(staff2, t, null, 5);
+      if (shot !== 'chosen') {
+        listening(staff2, 1, f1[0], f1[1] - 0.60);
+        staff2.set('head', 0, -0.10, 0.07);
+        wear(sets[1], staff2, 'head', ...ears(staff2));
+        folded(staff2, f1[0] - 0.05, f1[1] - 0.10, 0.79);
+        says(staff2, t, null, 5);
+      }
       says(ellen, t, null, 8);
       // At the back, writing. On "singing" her pen stops; and she listens.
-      const stopped = ease(t, cues.singing + 0.95, cues.singing + 1.08);
-      const up = ease(t, cues.singing + 1.6, cues.singing + 2.6);
+      const stopped = ease(t, cues.singing + 0.05, cues.singing + 0.15);
+      const up = ease(t, cues.singing + 0.2, cues.singing + 0.8);
       listening(ellen, 2, ex, ez - 0.60);
       ellen.set('spine', 0.16 - 0.06 * up);
       ellen.set('neck', 0.12 - 0.08 * up);
@@ -329,12 +336,40 @@ function assemble(group, spec) {
       ellen.hand('R', [0.35, -0.38, 0.9], [0.75, -0.65, 0]);
       pen.position.set(wx, 0.772, wz);
       pen.rotation.set(-0.62, 0, 0.42);
-      const cup = ease(t, cues.singing + 1.7, cues.singing + 2.5); // her other hand goes to the cup on her ear
+      const cup = ease(t, cues.singing + 0.25, cues.singing + 0.85); // her other hand goes to the cup on her ear
       ellen.mesh.updateWorldMatrix(true, true);
       ear.set(0.125, -0.115, 0.045).applyQuaternion(sets[2].quaternion).add(sets[2].position); // (her wrist, with her fingers on the cup)
       ellen.reach('L', lerp(ex + 0.24, ear.x, cup), lerp(0.79, ear.y, cup), lerp(ez - 0.13, ear.z, cup), [0.7, -1, 0.1]);
       ellen.hand('L', [lerp(-0.6, -0.16, cup), lerp(0, 1, cup), lerp(1, -0.12, cup)], [lerp(0, -1, cup), lerp(-1, -0.1, cup), 0]);
     };
+
+    // She's so pleased you're here. There's a headset in her hands, and it's yours. Behind her, somebody turns his head: he'd
+    // like a look at you too. (She's the one it'll know by name.)
+    function chosen(t, breath) {
+      const [x, z] = CHOSEN;
+      const c = cues.chosen;
+      const give = ease(t, c + 0.3, c + 1.2);
+      staff2.stand(x, 0, z, 0.04);
+      staff2.set('spine', 0.05 + 0.05 * give + breath);
+      staff2.set('head', 0.02 - 0.05 * give + 0.03 * Math.sin(t * 2.4), 0.03 * Math.sin(t * 1.3), 0.10 * give);
+      const y = lerp(1.05, 1.17, give);
+      const far = z + lerp(0.22, 0.40, give);
+      staff2.reach('R', x - 0.125, y, far - 0.05, [-0.9, -1, 0]);
+      staff2.hand('R', [0.45, 0.25, 0.85], [0.75, 0.6, -0.3]);
+      staff2.reach('L', x + 0.125, y, far - 0.05, [0.9, -1, 0]);
+      staff2.hand('L', [-0.45, 0.25, 0.85], [-0.75, 0.6, -0.3]);
+      says(staff2, t, null, 5);
+      sets[1].visible = true;
+      sets[1].position.set(x, y + 0.015, far + 0.045);
+      sets[1].rotation.set(-0.55, 0, 0);
+      const look = ease(t, cues.secret - 0.1, cues.secret + 0.45);
+      agent1.stand(x - 0.86, 0, z - 1.55, lerp(1.25, 0.75, look));
+      agent1.set('head', 0.02 * look, lerp(0, -0.55, look), 0);
+      agent1.reach('R', x - 0.80, 0.95, z - 1.36, [-0.6, -1, -0.4]);
+      agent1.hand('R', [0.6, -0.5, 0.4], [-0.4, -0.3, -0.8]);
+      agent1.reach('L', x - 0.72, 0.94, z - 1.40, [0.6, -1, 0.4]);
+      agent1.hand('L', [-0.4, -0.5, 0.4], [-0.4, -0.3, -0.8]);
+    }
 
     // The review team. Nobody's letting anybody finish. Behind the glass, two men who've not asked them are shaking hands.
     function review(t, breath) {
@@ -388,9 +423,9 @@ function assemble(group, spec) {
     // The small ring, and an apple. It goes in at one side and comes out at the other, and there's a hand there to take it.
     function model(t, breath) {
       const c = cues.only;
-      const go = ease(t, c + 0.2, c + 1.45);
-      const took = ease(t, c + 1.55, c + 1.8);
-      const lift = ease(t, c + 1.8, c + 2.5);
+      const go = ease(t, c + 1.1, c + 2.35); // "only sound comes through"
+      const took = ease(t, c + 2.45, c + 2.7);
+      const lift = ease(t, c + 2.7, c + 3.4);
       const A = THREE.MathUtils.degToRad(info.turned);
       const [ax, az] = [Math.cos(A), Math.sin(A)]; // the way through it: from his side at the back to the other's at the front
       const along = (d, up, across = 0) => [RING[0] + ax * d - az * across, RING[1] + up, RING[2] + az * d + ax * across];
@@ -402,7 +437,7 @@ function assemble(group, spec) {
       staff1.stand(x1, 0, z1 - 0.06, Math.PI / 2 - A);
       staff1.set('spine', 0.24 + 0.24 * go * (1 - lift) + breath);
       staff1.set('neck', 0.10 * (1 - lift));
-      staff1.set('head', 0.08 * (1 - lift), -0.05 - 0.75 * ease(t, c + 2.0, c + 2.6), 0);
+      staff1.set('head', 0.08 * (1 - lift), -0.05 - 0.75 * ease(t, c + 3.1, c + 3.6), 0); // ("But tomorrow?")
       const mine = lerp(d, 0.10, took) - 0.10 - 0.20 * lift;
       staff1.reach('R', ...along(mine, -0.015 - 0.058 - 0.03 * lift), [-0.4 * ax, -1, 0.5]);
       staff1.hand('R', [ax, 0.02, az], [0, 1, 0]);
@@ -411,7 +446,7 @@ function assemble(group, spec) {
       agent2.set('spine', 0.22 - 0.08 * lift + breath);
       agent2.set('neck', 0.08);
       agent2.set('head', 0.16 - 0.08 * lift, 0.04, 0);
-      const near = ease(t, c + 0.9, c + 1.6);
+      const near = ease(t, c + 1.8, c + 2.5);
       const theirs = lerp(0.40, d + 0.105, near);
       agent2.reach('R', ...along(theirs, lerp(0.02, up + 0.052, near)), [0.4, -1, -0.5]);
       agent2.hand('R', [-ax, -0.12, -az], [0, -1, 0]);
@@ -570,6 +605,7 @@ function assemble(group, spec) {
   }
 }
 
+const CHOSEN = [0.02, 0.62]; // where she stands to welcome you, between the front desks
 export const WALL = [0, -9]; // where the man with his hand on it stands
 const PUSH = 0.62; // which way he pushes on it (from the camera's side of straight ahead)
 export const RIBBON = -4.4; // how far ahead of the clearing's middle the ribbon's across (the ring's at -7)

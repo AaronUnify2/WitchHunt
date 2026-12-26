@@ -166,6 +166,33 @@ function screenPaint() {
   });
 }
 
+// The set in the dark (pure): how bright its picture is, how tall and wide it's drawn (1 whole), and how much light there is from down
+// the hall, at t.
+export function setAt(t, cues) {
+  const dip = (at, long, deep) => deep * ease(t, at, at + 0.05) * (1 - ease(t, at + 0.08, at + 0.08 + long));
+  const pulse = 0.72 + 0.28 * Math.sin(t * 11) * Math.sin(t * 4.3 + 1);
+  const on = Math.max(0, 1 - dip(cues.dip, 0.45, 0.8) - dip(cues.dip + 0.55, 0.2, 0.6));
+  const off = cues.out;
+  return {
+    on: t < off ? on * (0.97 + 0.03 * Math.sin(t * 47)) : 1.6,
+    tall: t < off + 0.36 ? lerp(1, 0.012, ease(t, off, off + 0.09)) : 0,
+    wide: lerp(1, 0.02, ease(t, off + 0.10, off + 0.30)),
+    hall: ease(t, cues.dip, cues.out + 0.5) * pulse,
+  };
+}
+
+// The night's light: what comes off the glass, bluish, falling away across the room and only in front of it; and the ring's, from the
+// far side of a door behind us.
+const NIGHT = /* glsl */ `
+        vec3 toTv = uTvAt - vFilmP;
+        float far2 = dot( toTv, toTv );
+        toTv /= sqrt( far2 );
+        float ahead = max( 0.0, dot( - toTv, uTvOut ) );
+        vec3 light = vec3( 0.030, 0.038, 0.058 );
+        light += vec3( 0.62, 0.78, 0.98 ) * uTv * smoothstep( 0.0, 0.7, ahead ) * ( 0.25 + 0.75 * max( 0.0, dot( fn, toTv ) ) ) * 5.5 / ( 1.2 + far2 );
+        light += vec3( 0.05, 0.20, 0.62 ) * uHall * ( 0.25 + 0.75 * max( 0.0, dot( fn, normalize( vec3( -0.75, 0.25, -0.6 ) ) ) ) );
+        diffuseColor.rgb *= light;`;
+
 export const LAMP = { green: 0x5cf0a0, red: 0xff3a24, off: 0x1a2426 };
 
 // cues: training.py's. tall(id): how tall somebody is. shotAt: the film's own (render/trainingFilm.js).
@@ -201,7 +228,10 @@ export function assembleCalls(group, spec, { shotAt, tall }) {
     return m;
   };
   const hall = new THREE.Group();
-  const lounge = new THREE.Group();
+  const lounge = new THREE.Group(); // the break room's telephone, and who's in it
+  const folk = new THREE.Group();
+  const late = new THREE.Group(); // ...and at night, what's been left in it
+  lounge.add(folk, late);
   group.add(hall, lounge);
   meshes.station.removeFromParent();
   const desks = many(meshes.station.geometry, steel, ground.length);
@@ -294,18 +324,43 @@ export function assembleCalls(group, spec, { shotAt, tall }) {
     cup.position.set(REST + info.resters[i], 0.812, -0.42 + 0.365);
     cup.rotation.y = 1.2 + i * 2.1;
     cup.frustumCulled = false;
-    lounge.add(cup);
+    folk.add(cup);
     cups.push(cup);
     if (!who) return;
     const m = new THREE.Mesh(pose(who[0], 'mug'), paintOf(who[0], INDOORS, 'warm'));
     m.position.set(REST + info.resters[i], 0, -0.42);
     m.frustumCulled = false;
-    lounge.add(m);
+    folk.add(m);
   });
   meshes.cup.removeFromParent();
   const bell = new THREE.Mesh(own(new THREE.SphereGeometry(0.011, 10, 8)), own(new THREE.MeshBasicMaterial({ color: LAMP.red, fog: false })));
   bell.position.set(...info.bell);
   lounge.add(bell);
+
+  // Dec 26 (Aaron: "a little something just to split the two scenes"): that room at night. The film's been playing on a set on a
+  // trolley, to nobody. All the light there is comes off its glass; then from down the hall, where they've switched on the ring.
+  const { at: foot, yaw, screen: glass } = info.cart;
+  const lit = { uTvAt: { value: new THREE.Vector3(), type: 'vec3' }, uTvOut: { value: new THREE.Vector3(), type: 'vec3' }, uTv: { value: 1 }, uHall: { value: 0 } };
+  const night = own(filmPaint({ map: set.material.map, vertexColors: true, uniforms: lit, glsl: NIGHT }));
+  const stand = new THREE.Group();
+  stand.position.set(...foot);
+  stand.rotation.y = THREE.MathUtils.degToRad(yaw);
+  meshes.cart.position.set(0, 0, 0);
+  meshes.cart.material = night;
+  const left = meshes.still;
+  left.material = own(new THREE.MeshBasicMaterial({ map: set.material.map, fog: false }));
+  left.position.set(glass[0], glass[1], glass[2] + 0.004);
+  stand.add(meshes.cart, left);
+  late.add(stand);
+  const leave = (geometry, x, y, z, ...turned) => {
+    const m = new THREE.Mesh(geometry, night);
+    m.position.set(x, y, z);
+    m.rotation.set(...turned);
+    m.frustumCulled = false;
+    late.add(m);
+  };
+  for (const [x, z, a] of [[0.36, 0.86, 0.4], [0.24, 1.14, 2.2], [-0.62, 0.84, 4.0]]) leave(meshes.cup.geometry, REST - 0.2 + x, 0.42, z, 0, a, 0);
+  leave(meshes.headset.geometry, REST + info.resters[3], 0.535, -0.42, -1.45, 0, 0.5); // hers, on her chair
 
   return {
     film,
@@ -318,13 +373,17 @@ export function assembleCalls(group, spec, { shotAt, tall }) {
 
   function film(t) {
     const shot = shotAt(t, cues);
-    const rest = shot === 'rest';
+    const after = shot === 'night';
+    const rest = shot === 'rest' || after;
     group.visible = rest || shot === 'calls' || shot === 'voice';
     if (!group.visible) return;
     hall.visible = !rest;
     lounge.visible = rest;
-    meshes.room.material = rest ? beige : steel;
+    meshes.room.material = after ? night : rest ? beige : steel;
+    folk.visible = !after;
+    late.visible = after;
     him.mesh.visible = her.mesh.visible = head.visible = false;
+    if (after) return stillOn(t);
     if (rest) return resting(t);
 
     screen.material.uniforms.uTime.value = t;
@@ -398,6 +457,20 @@ export function assembleCalls(group, spec, { shotAt, tall }) {
     warm.userData.face.open.value = 0;
     warm.userData.face.shut.value = blinkAt(t, 5, 2.2);
     bell.visible = Math.floor(t * 2.6) % 2 === 0;
+  }
+
+  // Nobody turned it off. The lights go down as the ring comes up; twice, and it's gone: a line, a dot.
+  function stillOn(t) {
+    const { on, tall: high, wide, hall: down } = setAt(t, cues);
+    left.visible = high > 0;
+    left.scale.set(Math.max(wide, 1e-3), Math.max(high, 1e-3), 1);
+    left.material.color.setScalar(on);
+    lit.uTv.value = high > 0.5 ? on : on * 0.12 * wide;
+    lit.uHall.value = down;
+    stand.updateWorldMatrix(true, false);
+    lit.uTvAt.value.set(...glass.slice(0, 3)).applyMatrix4(stand.matrixWorld);
+    lit.uTvOut.value.set(0, 0, 1).transformDirection(stand.matrixWorld);
+    bell.visible = Math.floor(t * 2.6) % 2 === 0; // (somebody's still ringing)
   }
 
   // The poses are about the origin: this puts them where she is.

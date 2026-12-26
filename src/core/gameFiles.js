@@ -38,6 +38,9 @@ export const LATER = [
 // Sounds a scene can't start without, long ones: they come in the story's order too, not with the everyday ones.
 export const LONG_SOUNDS = ['news1', 'porchlight1', 'news2', 'bigfootHost', 'bigfootEarl', 'unlit1', 'western'];
 
+// The training film's voice (Dec 26): it's the first thing he hears in a New Run, so it comes with the film.
+export const OPENING_VOICE = 'training';
+
 // Put by on the tablet once all that's in: the films on the sets, each let go of after it's been shown.
 export const SHELF = { rooms: ['porchlight', 'unlit', 'bigfoot'], people: ['lamplit', 'earl', 'mystery'] };
 
@@ -49,6 +52,7 @@ export const filesOf = ({ rooms = [], people = [], borrowed = [] }) => [...rooms
 export function soundRank(path) {
   const name = path.replace(/^.*\//, '').replace(/(_\d+|_set)?\.\w+$/, '');
   if (path.startsWith('music/title') || name === 'titleShriek') return RANK.title;
+  if (name === OPENING_VOICE) return RANK.opening;
   const i = LONG_SOUNDS.indexOf(name);
   return i < 0 ? RANK.sounds : RANK.later + 0.005 + i * 0.03;
 }

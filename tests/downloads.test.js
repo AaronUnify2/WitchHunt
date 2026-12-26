@@ -172,6 +172,7 @@ describe('the order of it', () => {
     expect(soundRank('music/title.mp3')).toBe(RANK.title);
     expect(soundRank('sfx/groan_3.mp3')).toBe(RANK.sounds);
     expect(soundRank('sfx/mutantSlam_set.mp3')).toBe(RANK.sounds);
+    expect(soundRank('sfx/training.mp3')).toBe(RANK.opening); // (its voice, with the film)
     const long = LONG_SOUNDS.map((n) => soundRank(`sfx/${n}.mp3`));
     expect(long[0]).toBeGreaterThan(RANK.sounds);
     expect([...long].sort((a, b) => a - b)).toEqual(long);

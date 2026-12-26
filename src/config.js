@@ -237,6 +237,8 @@ export const config = {
       trainingCalls: { tint: 0xeefaff, saturation: 1.1, contrast: 1.04, gain: 1.16, noise: 0.018, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.2, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.28, blow: 0.35, blowAt: 0.72 },
       // ...and its shots outdoors: the forest at noon, brighter and greener than it's ever been.
       trainingOut: { tint: 0xf2fbf4, saturation: 1.4, contrast: 1.0, gain: 1.38, noise: 0.014, scanlines: 0.03, lines: 480, bend: 0.01, vignette: 0.1, tear: 0, dropout: 0, chroma: 0.7, mask: 0, soft: 0.28 },
+      // Dec 26 (the break room at night, once the film's over): no tape on it at all: dark, still, a little grain.
+      breakRoom: { tint: 0xe6eeff, saturation: 0.95, contrast: 1.05, gain: 1.25, noise: 0.03, scanlines: 0, lines: 480, bend: 0, vignette: 0.35, tear: 0, dropout: 0, chroma: 0, mask: 0, soft: 0 },
       // Dec 24 (the Unlit Room): 1960, live, black and white: deep blacks, soft, its lines showing, a bright edge now and then.
       unlit: { tint: 0xf4f6fa, saturation: 0, contrast: 1.02, gain: 1.55, noise: 0.04, scanlines: 0.12, lines: 405, bend: 0.03, vignette: 0.36, tear: 0.008, dropout: 0, chroma: 0, mask: 0, soft: 0.2, wobble: 0.0004 },
       // Dec 24 (the Bigfoot documentary): a 1991 cable show off its tape: soft, warm, its reds running to the right.

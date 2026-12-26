@@ -2398,6 +2398,14 @@ const RECIPES = {
     setTimeout(() => s.ready && s.noiseBurst(o, { seconds: 0.04, type: 'highpass', freq: 3000, gain: 0.8 }), 150);
     setTimeout(() => s.ready && s.tone(o, { seconds: 0.35, wave: 'triangle', freq: 1480, endFreq: 1420, gain: 0.12 }), 155);
   },
+  // Dec 26: an old set losing its power: its whine sliding down and out, a crackle off the glass, a tick as it cools.
+  tvOff(s) {
+    const o = s.out(undefined, undefined, 0.8);
+    s.noiseBurst(o, { seconds: 0.05, type: 'highpass', freq: 2200, gain: 0.5, attack: 0.001 });
+    s.tone(o, { seconds: 0.32, wave: 'sine', freq: 2600, endFreq: 70, gain: 0.16 });
+    s.noiseBurst(o, { seconds: 0.5, type: 'highpass', freq: 5200, endFreq: 2600, gain: 0.07, attack: 0.02 });
+    setTimeout(() => s.ready && s.noiseBurst(o, { seconds: 0.02, type: 'bandpass', freq: 1500, q: 3, gain: 0.25 }), 520);
+  },
   // The Unlit Room's lamp: a chain pulled, a click up and a click back.
   lampClick(s) {
     const o = s.out(undefined, undefined, 0.8);

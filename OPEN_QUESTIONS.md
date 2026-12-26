@@ -247,6 +247,17 @@
 | 1178 | **An unseen riot zombie goes down through its shield.** | His "whatever"; it isn't holding it up against anybody yet. | `Hatchets.strike` |
 | 1179 | **Reflective tape on the handle, and a thrown one's drawn a quarter over life-size.** | The head's in the ground; the handle's what shows. | `hatchetModel.js`, `look.lying` |
 
+## The training film's voice, and the split after it (Dec 26)
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1180 | **What splits the film from the portal is the break room at night, the film's last picture still on its television.** No title card, no "three weeks later". | He asked for something that says time's passed and it isn't the video any more. The room was full a moment ago; now it's dark and empty, and the video's a thing in it. | `training.py` `NIGHT`, `trainingCalls.js` |
+| 1181 | **The clock on its wall says six past two,** as the camera at the ring does. | It's the same minute. | `tools/rooms/calls.py` `clock` |
+| 1182 | **The lights dip and the set dies as the ring comes up.** | It carries us into the next scene with a cause, and ends on black. | `setAt` |
+| 1183 | **"You've been chosen ... keep a secret":** she holds a headset out to us, and behind her a Man in Black turns his head to look. She's the one who'll be called by name. | It's a threat only if you notice it. | `trainingFilm.js` `chosen` |
+| 1184 | **Ellen's line after the tower stays** ("Every report I wrote said stop listening. They thanked me for my input."), though the film doesn't thank anybody now. | The film says the reviewers helped make it safe. She says what they really told them. | `tower.light.ellen` |
+| 1185 | **"Remove your headset": nobody in the break room has.** | They're in so deep they can't see it (his). At night there's one left on her chair. | `trainingCalls.js` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.
