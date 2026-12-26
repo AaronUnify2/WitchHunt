@@ -1,6 +1,7 @@
 """bigfoot.tape (the Bigfoot documentary, and what Earl filmed after): its scene and its lines, from the cues below.
-python3 tools/cutscenes/bigfoot.py . The cues are guesses until bigfootHost.mp3 and bigfootEarl.mp3 are in public/audio/sfx: then put their
-times in C (when each begins, in seconds into the film), and where each piece of a take begins in it in CLIPS, and run this again."""
+python3 tools/cutscenes/bigfoot.py . Dec 26: timed to Aaron's own times for his two takes, bigfootHost.mp3 and bigfootEarl.mp3 (TAKES: where each
+piece begins in its take). The scene plays them from those places, and is silent under its subtitles until they're in public/audio/sfx.
+Within a piece each line's place is worked out from how long it is to say (SAY): once the takes are in, they can be put exactly."""
 from kit import *
 # (cue, who, line, how long it takes to say)
 H, E = 'bigfootHost', 'earl'
@@ -18,9 +19,21 @@ SAY = [('bigfoot', H, 'Bigfoot.', .9), ('alien', H, 'Alien?', .7), ('visitor', H
        ('scared', E, "He's not what you should be scared of.", 2.2), ('looking', E, "I'd be scared of whatever he's looking at.", 2.5)]
 # Seconds of quiet before a line (0.35 if it isn't here).
 GAP = dict(bigfoot=1.2, alien=.5, visitor=.4, stranger=.6, meet=1.5, coffee=2.4, settle=1.6, neither=.6, neitherQ=.35, here=.9, before=.5, walked=.6, woods=.7, other=.9, kids=.8, friendly=.5, tv=.6, okay=2.0, no=1.0, know=.4, worse=.7, sure=.9, see=2.4, stays=.5, real=1.8, again=.5, night=.5, cut=6.0, nights=1.6, porch=.5, scared=1.7, looking=.6)
-C, now = {}, 0.0
-for k, _, _, s in SAY: now += GAP.get(k, .35); C[k] = r2(now); now += s
-LONG = {k: s for k, _, _, s in SAY}; end = lambda k: C[k] + LONG[k]
+# His takes, piece by piece: (whose, the piece's first line, where it begins in the take). A piece is what's said without the other cutting in.
+TAKES = [(H, 'bigfoot', 0), (H, 'meet', 4), (H, 'settle', 10.8), (H, 'neitherQ', 15), (H, 'woods', 16), (H, 'tv', 18), (H, 'sure', 23), (H, 'real', 26),
+         (E, 'coffee', 0), (E, 'neither', 4.5), (E, 'here', 7.8), (E, 'other', 18.5), (E, 'no', 31), (E, 'see', 43), (E, 'cut', 51.8), (E, 'nights', 56), (E, 'scared', 66)]
+TAKE = {H: 'bigfootHost', E: 'bigfootEarl'}; BREATH = {H: .35, E: .8}  # about how long he waits between pieces
+C, LONG, CLIPS, now = {}, {}, [], 0.0
+begins = {k: (who, t) for who, k, t in TAKES}; keys = [k for k, *_ in SAY]; heads = [i for i, k in enumerate(keys) if k in begins]
+for a, b in zip(heads, heads[1:] + [len(keys)]):
+    piece = SAY[a:b]; who, t = begins[keys[a]]; nxt = min([u for w, _, u in TAKES if w == who and u > t], default=None)
+    say = sum(q[3] for q in piece) + sum(GAP.get(q[0], .35) for q in piece[1:]); room = nxt - t if nxt else None
+    k = min(1.25, (room - BREATH[who]) / say) if room else 1.12  # how much slower (or quicker) than guessed he says it
+    now += GAP.get(keys[a], .35); CLIPS.append((keys[a], TAKE[who], t, room))
+    for n, (key, _, _, long) in enumerate(piece):
+        if n: now += GAP.get(key, .35) * k
+        C[key] = r2(now); LONG[key] = long * k; now += long * k
+end = lambda k: C[k] + LONG[k]
 C.update(laugh=r2(end('tv') + .15), end7=r2(end('stays') + .35), credits=r2(end('night') + .7), tape=r2(C['cut'] - 2.0), good=r2(end('again') - .8), window=r2(end('looking') + 1.1), lift=r2(end('looking') + 3.2)); C['end'] = r2(C['lift'] + 3.4)
 OUT = r2(C['tape'] - .7)  # the show's over: static, then his own
 T0, ST = 0.5, 'filmStage'; GIFT, ROAD, FRONT, HOME = 14, 40, 80, 160
@@ -49,10 +62,8 @@ rows, tr = lines('bigfoot', 'The Bigfoot documentary, and what Earl filmed after
 osd = lambda at, card=None, look=None: tr.append(dict(at=r2(max(0, at + T0)), do='osd', osd={'tv': {'film': card}} if card is not None else {}, **({'look': look} if look else {})))
 osd(-T0, 'bigfoot0'); osd(C['bigfoot'] - .1, 'bigfoot1'); osd(C['alien'] - .1, 'bigfoot2'); osd(C['visitor'] - .1, 'bigfoot3'); osd(S['front'], ''); osd(S['credits'], 'bigfootThanks'); osd(OUT, 'bigfootSnow'); osd(S['home'], '', 'earlsCamera'); osd(S['over'], 'bigfootSnow')
 tr += [dict(at=0.1, do='fade', to=0, seconds=0.4), dict(at=r2(OUT + T0), do='glitch', amount=1, seconds=.7), dict(at=r2(C['end'] + T0), do='glitch', amount=1, seconds=1.3), dict(at=r2(OUT + T0 - .05), do='sfx', sfx='tapeClunk'), dict(at=r2(C['end'] + T0 + .02), do='sfx', sfx='tapeClunk')]
-# The takes, once they're in: (cue, take, seconds into it).
-CLIPS = []
-if have('bigfootHost') and have('bigfootEarl'): tr += [dict(at=r2(C[k] + T0), do='sfx', sfx=take, offset=o) for k, take, o in CLIPS]
-spans = lambda who: [[C[k], r2(C[k] + s)] for k, w, _, s in SAY if w == who]
+tr += [dict(at=r2(C[k] + T0), do='sfx', sfx=take, offset=o, **({'until': r2(C[k] + T0 + room - .05), 'fade': .04} if room else {})) for k, take, o, room in CLIPS]
+spans = lambda who: [[C[k], r2(end(k))] for k, w, _, _ in SAY if w == who]
 write(dict(id='bigfoot.tape', name="Earl's tape: the Bigfoot documentary, and the part they cut", style='news', look='cable', light=0.12, startBlack=True, soundsEnd=True, rewatch=True,
-    _note="Dec 24, 2026 (Aaron's idea, script and voices; docs/MEDIA_PLAN.md; written by tools/cutscenes/bigfoot.py): a 1991 cable show at Earl's store, then what Earl filmed himself. Out of the window behind him in the fifth shot somebody tall's standing at the trees; when it cuts back he's gone, and nobody's noticed. Dec 25: it's on Earl's own set in the farmhouse, Day 3 (encounters/PruittFarm.js), on subtitles till his takes are in; once seen it's on the ledger's Monitors page.",
+    _note="Dec 24, 2026 (Aaron's idea, script and voices; docs/MEDIA_PLAN.md; written by tools/cutscenes/bigfoot.py): a 1991 cable show at Earl's store, then what Earl filmed himself. Out of the window behind him in the fifth shot somebody tall's standing at the trees; when it cuts back he's gone, and nobody's noticed. Dec 25: it's on Earl's own set in the farmhouse, Day 3 (encounters/PruittFarm.js), his two takes timed Dec 26; once seen it's on the ledger's Monitors page.",
     actors=[dict(id='film', kind='bigfoot', anchor=ST, pos=[0, 0, 0], start=T0, cues=C, talk={'host': spans(H), 'earl': spans(E)})], camera=cam.keys, tracks=tr, duration=r2(END + T0)), rows, 'opening.coldOpen', 'gz.01')
