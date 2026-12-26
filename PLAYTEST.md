@@ -1585,6 +1585,6 @@ The news after the first night, and the one after the tunnel. Or the debug menu:
 
 ## Round 163: the Bigfoot documentary, cut to your takes (Dec 26, night)
 
-Upload `bigfootHost.mp3` and `bigfootEarl.mp3` to `public/audio/sfx/` first (it's silent with subtitles until they're there). The farmhouse TV at dusk on Day 3, or the debug menu: Cutscenes.
+Your recordings are in (Dec 27), and it's been cut again to them word by word. The farmhouse TV at dusk on Day 3, or the debug menu: Cutscenes.
 - [ ] **The pictures and the words:** does anything come early or late?
 - [ ] **Did the joins between the pieces of your takes work?** Any breath or music cut off?
