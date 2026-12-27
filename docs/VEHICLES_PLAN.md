@@ -1,7 +1,7 @@
 # The quad, the cars and the ute: the plan
 
 *Dec 27, 2026. Aaron: "do you mind taking a look at the 3D model for the quad, the ute with the turret on it, and the cars that are in the game? Again, all work done by an older model, and I'm sure that you can step up the quality."*
-How they are now: `docs/concept-art/before-vehicles-dec27.jpg`. **Waiting for his three picks (the end). Nothing's built.**
+How they are now: `docs/concept-art/before-vehicles-dec27.jpg`. He took all three as recommended (Dec 27: "go ahead and do all your picks on the cars").
 
 ## What's off
 
