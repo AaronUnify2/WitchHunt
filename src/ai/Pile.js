@@ -174,6 +174,8 @@ export class Pile {
     this.leapCool = 0;
     this.flingCool = 0; // Dec 9: between throws behind him
     this.bonus = null; // Dec 9: the close-in charge { kind } while it's up
+    this.sides = []; // Dec 27: which side of its face each charge has come up (1, -1), oldest first
+    this.chargeAt = { side: 1, angle: 0.95, high: 0.7 };
     this.bonusCool = 0;
     this.snapCool = 0;
     this.snap = null;
@@ -373,6 +375,7 @@ export class Pile {
     const due = this.reclaimedSince >= c.charge.afterReclaimed || this.cycleT >= c.charge.every || (this.charges === 0 && this.cycleT >= c.charge.first);
     if (due && !this.attack) {
       this.beepT = 0;
+      this.chargeAt = this.placeCharge(c.charge.angle);
       this.setCycle('charge');
       this.tell('pile:charge', {});
       this.say('charge');
@@ -454,7 +457,7 @@ export class Pile {
       // Dec 9: a throw while he's far off lands behind him; a slam or grab close in shows the bonus charge.
       if (kind === 'fling' && c.fling.far && d >= this.radius + c.fling.far) this.attack.behind = true;
       const B = this.cfg.bonus;
-      if (B && B.kinds.includes(kind) && d <= this.radius + B.within && this.bonusCool <= 0 && this.cycle === 'scramble' && !this.bonus) this.bonus = { kind };
+      if (B && B.kinds.includes(kind) && d <= this.radius + B.within && this.bonusCool <= 0 && this.cycle === 'scramble' && !this.bonus) this.bonus = { kind, ...this.placeCharge(B.angle) };
       if (kind === 'lash') this.attack.left = 1 + Math.floor(this.rng() * (c.lash.flurry ?? 1)) % (c.lash.flurry ?? 1);
       if (kind === 'leap') this.sound('mutantRoar');
       this.tell('pile:attack', { kind });
@@ -1070,18 +1073,30 @@ export class Pile {
 
   // ---- what can be hit ---------------------------------------------------------------------------------------
 
-  // The charge surfaces on the side facing Tom.
-  // The charge surfaces off to one side of its face (Nov 25: clear of the eyes), facing Tom.
-  chargeSpot() {
-    const a = this.face + 0.95 + Math.sin(this.t * 0.7) * 0.25;
-    const r = this.coreRadius + 0.15;
-    return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r, a };
+  // Where a charge comes up. Dec 27 (Aaron: "I've rarely seen it not appear on the left side"): either side of its face, never
+  // the same one three times running, `angle` [min, max] radians round from the middle, and higher or lower on it.
+  placeCharge([near, far]) {
+    const last = this.sides.at(-1);
+    let side = this.rng() < 0.5 ? -1 : 1;
+    if (last && this.sides.at(-2) === last) side = -last;
+    this.sides.push(side);
+    const [low, high] = this.cfg.charge.high;
+    return { side, angle: near + (far - near) * this.rng(), high: low + (high - low) * this.rng() };
   }
 
-  // Dec 9: the bonus charge, on the side facing him (the other side of its face from the timed one's).
+  // The charge surfaces off to one side of its face (Nov 25: clear of the eyes), facing Tom.
+  chargeSpot() {
+    return this.spotOn(this.chargeAt, Math.sin(this.t * 0.7) * 0.2);
+  }
+
+  // Dec 9: the bonus charge, close in.
   bonusSpot() {
-    const a = this.face - (this.cfg.bonus?.angle ?? 0.6);
-    const r = this.coreRadius + 0.15;
+    return this.spotOn(this.bonus ?? this.chargeAt);
+  }
+
+  spotOn({ side, angle }, sway = 0) {
+    const a = this.face + side * angle + sway;
+    const r = this.coreRadius + 0.3; // proud of the bodies round it
     return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r, a };
   }
 
@@ -1140,7 +1155,7 @@ export class Pile {
       const ch = this.charge;
       ch.x = s.x;
       ch.z = s.z;
-      ch.y = g + this.air + this.raise + r * 0.7;
+      ch.y = g + this.air + this.raise + r * this.chargeAt.high;
       T.push(ch);
     }
     if (this.bonus) {
@@ -1148,7 +1163,7 @@ export class Pile {
       const bc = this.bonusCharge;
       bc.x = s.x;
       bc.z = s.z;
-      bc.y = g + this.air + this.raise + r * 0.7;
+      bc.y = g + this.air + this.raise + r * this.bonus.high;
       T.push(bc);
     }
     if (this.cycle === 'reel') {

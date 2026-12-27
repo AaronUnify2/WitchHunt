@@ -23,6 +23,7 @@ import { Arms, reloadSeat } from './Arms.js';
 import { SpentCases } from './SpentCases.js';
 import { GunLag, stepLower, gunCanDrop, boltPose, pumpBack, breakOpen } from './gunMotion.js';
 import { hatchetGeometry } from '../render/hatchetModel.js';
+import { shovelGeometry } from '../render/shovelModel.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const FORWARD_AXIS = new THREE.Vector3(0, 0, 1); // the bolt turns about it
@@ -669,19 +670,10 @@ export class ViewModel {
     return { group, muzzle: new THREE.Vector3(0, 0.012, -0.59) };
   }
 
+  // Dec 27: its own shape (render/shovelModel.js), lit as the hatchet is.
   buildShovel() {
     const group = new THREE.Group();
-    this.mesh([
-      [rod(0.016, 0.72, 0x7a5a38, 8), 0, 0, -0.22], // handle (ash)
-      [box(0.1, 0.022, 0.024, 0x4a3420), 0, 0, 0.16], // D-grip
-      [box(0.022, 0.05, 0.02, 0x4a3420), -0.04, 0, 0.14],
-      [box(0.022, 0.05, 0.02, 0x4a3420), 0.04, 0, 0.14],
-    ], group, this.woodMaterial);
-    this.mesh([
-      [rod(0.02, 0.1, 0x5a6066, 8), 0, 0, -0.58], // the socket round the handle
-      [shade(new THREE.BoxGeometry(0.17, 0.012, 0.22).rotateX(-0.1), 0x7a8288), 0, 0, -0.73], // blade (steel)
-      [box(0.17, 0.02, 0.012, 0x6a7076), 0, 0.006, -0.625], // the step at the top of the blade
-    ], group);
+    group.add(new THREE.Mesh(shovelGeometry({ look: this.cfg.shovel.look, light: (nx, ny, nz) => 0.66 + 0.34 * ny - 0.14 * nx + 0.12 * nz }), this.material));
     return { group };
   }
 

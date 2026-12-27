@@ -12,6 +12,7 @@
 //    bodies come off (pile.bare), and the meat with it.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hasPerson, PILE_FILES } from './people.js';
 import { PileBodies, STANDING } from './pileBodies.js';
 import { PileEyes, PileHeap, PileShade, PileTendrils } from './pileParts.js';
@@ -19,6 +20,54 @@ import { PileEyes, PileHeap, PileShade, PileTendrils } from './pileParts.js';
 const TOP = 4.1; // metres: the heap's own height, at its full size
 const frac = (x) => x - Math.floor(x);
 const ease = (k) => k * k * (3 - 2 * k);
+
+// Dec 27: a satchel charge, its face to +z, its middle at the origin: a canvas pack, buckled shut, the yellow band the army
+// marks explosives with, and the firing box on top with its two wires running in under the flap.
+function satchelGeometry(c) {
+  const parts = [];
+  const add = (g, hex, x, y, z, rx = 0, rz = 0) => {
+    const n = g.index ? g.toNonIndexed() : g;
+    n.deleteAttribute('uv');
+    n.rotateX(rx).rotateZ(rz).translate(x, y, z);
+    const col = new THREE.Color(hex);
+    const nor = n.attributes.normal;
+    const pos = n.attributes.position;
+    const out = new Float32Array(nor.count * 3);
+    for (let i = 0; i < nor.count; i++) col.clone().multiplyScalar((0.78 + 0.22 * nor.getY(i)) * (0.8 + 0.5 * (pos.getY(i) + 0.2))).toArray(out, i * 3); // (darker low down)
+    n.setAttribute('color', new THREE.BufferAttribute(out, 3));
+    parts.push(n);
+  };
+  const box = (w, h, d, hex, x, y, z, rx, rz) => add(new THREE.BoxGeometry(w, h, d), hex, x, y, z, rx, rz);
+  // The pack: soft-cornered, fuller at the bottom.
+  const body = new THREE.SphereGeometry(1, 16, 10);
+  const p = body.attributes.position;
+  const sq = (v, k) => Math.sign(v) * Math.abs(v) ** k;
+  for (let i = 0; i < p.count; i++) {
+    const y = sq(p.getY(i), 0.42);
+    const k = 1 - 0.05 * (y + 1);
+    p.setXYZ(i, sq(p.getX(i), 0.4) * 0.28 * k, y * 0.19, sq(p.getZ(i), 0.45) * 0.135 * k);
+  }
+  body.computeVertexNormals();
+  add(body, c.canvas, 0, 0, 0);
+  box(0.555, 0.17, 0.02, c.flap, 0, 0.1, 0.135, -0.05); // the flap down its front
+  box(0.555, 0.02, 0.27, c.flap, 0, 0.19, 0);
+  box(0.558, 0.035, 0.012, c.band, 0, -0.045, 0.134); // the yellow band
+  for (const s of [-1, 1]) {
+    box(0.042, 0.33, 0.016, c.strap, s * 0.15, 0.01, 0.15); // web straps, buckled
+    box(0.06, 0.045, 0.014, c.metal, s * 0.15, 0.02, 0.16);
+    box(0.024, 0.02, 0.018, c.strap, s * 0.15, 0.02, 0.164);
+  }
+  box(0.19, 0.09, 0.13, c.box, 0, 0.245, 0.04); // the firing box, its dial, its aerial
+  add(new THREE.CylinderGeometry(0.024, 0.024, 0.014, 10).rotateX(Math.PI / 2), c.metal, 0.055, 0.245, 0.11);
+  add(new THREE.CylinderGeometry(0.004, 0.005, 0.2, 5), c.metal, -0.075, 0.385, 0.0, 0, 0.18);
+  for (const [s, hex] of [[-1, c.wire], [1, c.wire2]]) {
+    const curve = new THREE.CatmullRomCurve3([[s * 0.07, 0.255, 0.1], [s * 0.13, 0.27, 0.16], [s * 0.2, 0.2, 0.19], [s * 0.21, 0.09, 0.165]].map((v) => new THREE.Vector3(...v)));
+    add(new THREE.TubeGeometry(curve, 8, 0.0085, 5), hex, 0, 0, 0);
+  }
+  const g = mergeGeometries(parts);
+  parts.forEach((n) => n.dispose());
+  return g;
+}
 
 export class PileRenderer {
   // ctx: { scene, ground }.
@@ -39,11 +88,11 @@ export class PileRenderer {
       this.group.add(this.light);
     }
     this.buildPool(look);
-    // The charge: a boxy army pack, a red light on it. Dec 9: the bonus charge (close in, as it slams or grabs): another.
+    // The charge: an army satchel charge, a red light on it (Dec 27: its own shape). Dec 9: the bonus charge (close in, as it slams or grabs): another.
     this.charge = new THREE.Group();
-    this.charge.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.26), new THREE.MeshLambertMaterial({ color: look.charge })));
+    this.charge.add(new THREE.Mesh(satchelGeometry(look.charge), new THREE.MeshLambertMaterial({ vertexColors: true })));
     this.chargeLamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: look.chargeLight }));
-    this.chargeLamp.position.set(0, 0.2, 0.1);
+    this.chargeLamp.position.set(0, 0.27, 0.13);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.pool.material.map, color: look.chargeLight, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     glow.scale.setScalar(1.1); // (its red in the fog, so it's seen in the dark)
     glow.position.z = 0.1;
@@ -291,8 +340,8 @@ export class PileRenderer {
   drawCharges(fight) {
     const p = this.pile;
     const put = (mesh, at) => {
-      mesh.position.set(at.x, at.y, at.z);
-      mesh.rotation.y = Math.atan2(at.x - p.x, at.z - p.z);
+      mesh.position.set(at.x, at.y + 0.2, at.z); // (its middle, in what can be hit)
+      mesh.rotation.set(0, Math.atan2(at.x - p.x, at.z - p.z), 0.16, 'YXZ');
     };
     this.charge.visible = fight && p.cycle === 'charge';
     if (this.charge.visible) {

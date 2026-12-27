@@ -91,6 +91,25 @@ describe('the Pile (Nov 25)', () => {
     expect(spawned.length).toBe(2); // they land and get up
   });
 
+  // Dec 27 (Aaron: "I've rarely seen it not appear on the left side").
+  it('brings its charges up on either side of its face, never the same one three times running, always where he can shoot it', () => {
+    const { pile } = rig();
+    let n = 7;
+    pile.rng = () => (n = (n * 16807) % 2147483647) / 2147483647;
+    const sides = [];
+    for (let i = 0; i < 200; i++) {
+      pile.chargeAt = pile.placeCharge(C.charge.angle);
+      const { a } = pile.chargeSpot();
+      const off = Math.atan2(Math.sin(a - pile.face), Math.cos(a - pile.face));
+      expect(Math.abs(off)).toBeGreaterThan(0.4); // clear of its eyes
+      expect(Math.abs(off)).toBeLessThan(1.4); // and not round the back
+      sides.push(Math.sign(off));
+    }
+    expect(sides.filter((s) => s > 0).length).toBeGreaterThan(70);
+    expect(sides.filter((s) => s < 0).length).toBeGreaterThan(70);
+    for (let i = 2; i < sides.length; i++) expect(sides[i] === sides[i - 1] && sides[i] === sides[i - 2]).toBe(false);
+  });
+
   it('a charge surfaces; shot, it blasts bodies off, takes magic, and opens seams', () => {
     const { pile, run, blasts, events } = rig();
     run(C.emergeSeconds + C.charge.first + 0.2);

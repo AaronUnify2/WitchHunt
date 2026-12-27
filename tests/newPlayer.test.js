@@ -63,7 +63,7 @@ describe('Day 1', () => {
   });
 
   it('says the day ends with Junie, with the star on her', () => {
-    expect(src('story/Objectives.js')).toContain("step('junie', 'Sit with Junie till dark.', L.cabin.junieSpot ?? L.cabin.frontDoor)");
+    expect(src('story/Objectives.js')).toContain("step('junie', 'Sit with Junie till dark.', g.stations?.junieSpot ?? L.cabin.junieSpot ?? L.cabin.frontDoor)");
     expect(src('core/Game.js')).toContain("'sit with Junie till dark'");
     expect(config.firstDay.nightfall.timeout).toBeGreaterThanOrEqual(180);
   });

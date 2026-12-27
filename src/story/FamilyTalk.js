@@ -52,8 +52,8 @@ export class FamilyTalk {
     });
     this.heads = this.figures.map((f) => new THREE.Box3().setFromObject(f).max.y - f.position.y);
     // Round 2: someone moved to another place (Wyatt up the tower): their floor moves with them.
-    this.bus?.on?.('family:placed', ({ index, y }) => {
-      if (index >= 0 && index < this.baseY.length) this.baseY[index] = y;
+    this.bus?.on?.('family:placed', ({ index, y, sat }) => {
+      if (index >= 0 && index < this.baseY.length) this.baseY[index] = y - (sat ? 0.25 * this.heads[index] : 0); // (sat, their heads are lower)
     });
   }
 

@@ -99,7 +99,7 @@ export class Station {
       rng: this.rng.fork('turret'),
     });
     this.turret.init();
-    this.renderer = new StationRenderer(sc, this.rng.fork('station-look'), { cfg: this.cfg.family, ids: this.cfg.story.family });
+    this.renderer = new StationRenderer(sc, this.rng.fork('station-look'), { cfg: this.cfg.family, ids: this.cfg.story.family, shovel: this.cfg.viewModel.shovel.look });
     this.renderer.propsWeather = this.cfg.props?.weather ?? null; // Round 2: the garage is weathered like the sets
     this.renderer.init(scene, this.layout, this.ground, this.state, this.floorY);
     this.ledger = new Ledger(this.cfg.ledger, this.bus);
@@ -574,7 +574,7 @@ export class Station {
     if (fig) fig.visible = present;
     const away = Boolean(this.familyAway?.[i]);
     const col = this.familyColliders?.[i];
-    if (col) col.off = !present || away;
+    if (col) col.off = !present || away || Boolean(this.familySeats?.[i]);
     const at = this.stationColliders?.[i];
     if (at) at.off = !present || !this.familySolid?.[i];
   }
@@ -588,12 +588,13 @@ export class Station {
     const home = this.layout.cabin.family[i];
     if (!person || !home) return;
     const c = this.layout.cabin.commsCentre;
-    const at = spot ?? { x: home.x, y: this.floorY, z: home.z, facing: Math.atan2(c.x - home.x, c.z - home.z) };
+    const seat = spot ? null : this.familySeats?.[i];
+    const at = spot ?? (seat ? { ...seat, y: this.floorY + seat.raise } : { x: home.x, y: this.floorY, z: home.z, facing: Math.atan2(c.x - home.x, c.z - home.z) });
     person.mesh.position.set(at.x, at.y, at.z);
     person.facing = at.facing;
     person.mesh.rotation.y = at.facing;
     const col = this.familyColliders?.[i];
-    if (col) col.off = Boolean(spot) || !person.mesh.visible;
+    if (col) col.off = Boolean(spot || seat) || !person.mesh.visible;
     this.familyAway ??= [];
     this.familyAway[i] = Boolean(spot);
     // At a station with a body to it (spot.solid: Ellen at her board, Junie at the monitors).
@@ -601,7 +602,22 @@ export class Station {
     this.familySolid[i] = Boolean(spot?.solid);
     const stood = this.stationColliders?.[i];
     if (stood) stood.off = !spot?.solid || !person.mesh.visible;
-    this.bus.emit('family:placed', { index: i, y: at.y, away: Boolean(spot) });
+    this.bus.emit('family:placed', { index: i, y: at.y, away: Boolean(spot), sat: Boolean(seat) });
+    // Dec 27: into their seat, or up out of it.
+    this.familySat ??= [];
+    if (seat || this.familySat[i]) this.poseFamily(i, seat ? seat.pose : 'stand');
+    this.familySat[i] = Boolean(seat);
+  }
+
+  // Dec 27 (Aaron: Junie and Wyatt in the lounge on Day 1, till dark): where they're at home, instead of the comms room:
+  // [ellen, wyatt, junie], a seat ({ x, z, facing, raise, pose }) or null each; null: all as ever. placeFamily(i, null) goes there.
+  seatFamily(seats) {
+    this.familySeats = seats;
+  }
+
+  // How this one stands (or sits) at home.
+  homePose(i) {
+    return this.familySeats?.[i]?.pose ?? 'stand';
   }
 
   // Dec 22 (Aaron's opening: the torch bleached Ellen's face white as he took over): the family as the torch's glare

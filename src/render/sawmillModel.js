@@ -44,6 +44,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bakeParts } from './propKit.js';
 import { SetBuilder } from './setBuilder.js';
+import { shovelGeometry } from './shovelModel.js';
 
 // The set's measurements (metres, model space).
 export const SAWMILL = {
@@ -69,6 +70,16 @@ export const SAWMILL = {
 // ---- small pieces ------------------------------------------------------------------------------
 
 const UP = new THREE.Vector3(0, 1, 0);
+
+// A shovel (render/shovelModel.js): lying along -z from (x, y, z), or stood on its point.
+const SHOVEL_LOOK = { paint: 0, steel: 0, edge: 0, rust: 0, earth: 0, wood: 0, hand: 0 }; // (its own colours aren't used here: a set's pieces are one colour each)
+function shovelIn(b, c, x, y, z, yaw, pitch, upright = false) {
+  for (const [piece, colour] of [['wood', c.handle], ['iron', c.axe]]) {
+    const g = shovelGeometry({ look: SHOVEL_LOOK, fine: false, upright, piece });
+    g.deleteAttribute('color');
+    b.put(g, colour, x, y, z, yaw, pitch);
+  }
+}
 
 // A round limb from a to b (the current frame), `sides` round.
 export function limb(b, a, to, r, color, sides = 5, r2 = r) {
@@ -259,8 +270,7 @@ function sedan(b, opts = {}) {
     b.box(W - 0.3, 0.02, 0.95, c.hollow, 0, 0.875, -1.92);
     for (let i = 0; i < 3; i++) b.put(new THREE.SphereGeometry(1, 7, 5).scale(0.34, 0.11, 0.24), c.lime, -0.35 + i * 0.36, 0.95 + (i % 2) * 0.06, -1.9 + (i % 2) * 0.1, i * 0.4);
     b.put(new THREE.CylinderGeometry(0.11, 0.11, 1.2, 8).rotateZ(Math.PI / 2), c.tarp, 0.05, 1.0, -2.2);
-    limb(b, [-0.6, 0.92, -1.6], [0.75, 1.2, -2.42], 0.02, c.handle, 5);
-    b.box(0.2, 0.02, 0.26, c.axe, -0.68, 0.92, -1.55, 0.5);
+    for (const [x, y, z, yaw] of [[-0.3, 1.09, -1.62, 1.2], [-0.24, 1.12, -1.8, 1.0]]) shovelIn(b, c, x, y, z, yaw, -0.06);
     b.spot('boot', 0, 0, -3.3);
   } else b.box(W - 0.2, 0.05, 1.0, c.car, 0, 0.89, -1.95);
   if (opts.door) {
@@ -566,8 +576,7 @@ export function buildSawmill(cfg, { weather = null, heightAt = null } = {}) {
   b.post(P.w / 2 + 1.5, 0, 0.2, 1.1, 0.7);
   for (const [x, z, t] of [[P.w / 2 + 0.9, 0.9, 0.2], [P.w / 2 + 1.3, -0.6, -0.25]]) {
     b.push(x, 0.35, z, t * 3, t, 0.1);
-    limb(b, [0, 0, 0], [0, 1.15, 0], 0.02, c.handle, 5);
-    b.box(0.2, 0.28, 0.02, c.axe, 0, -0.1, 0);
+    shovelIn(b, c, 0, -0.22, 0, 0, 0, true);
     b.pop();
   }
   for (let i = 0; i < 3; i++) b.put(new THREE.SphereGeometry(1, 7, 5).scale(0.36, 0.11, 0.25), c.lime, -P.w / 2 - 0.8, 0.1 + i * 0.17, 1.0 + (i % 2) * 0.1, i * 0.3);

@@ -32,6 +32,7 @@ import { frameToWorld, frameYaw } from './clearingFrame.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 import { whenRoom } from '../render/rooms.js';
 import { QuadModel } from '../render/quadModel.js';
+import { shovelGeometry } from '../render/shovelModel.js';
 
 export class Quad {
   constructor(cfg, bus) {
@@ -410,6 +411,9 @@ export class Quad {
     this.daylight = daylight;
     this.device = input.activeDevice;
     if (this.ramMesh) this.ramMesh.visible = this.spiked; // (a load, a debug flag)
+    // Dec 27 (Aaron: "when you get off the quad bike, your arms are still on the quad bike"): the model's only moved while
+    // it's driven, so parked it's settled here: his hands off the bars, however he got off, and the bars back to straight.
+    if (!this.riding && !this.ghost) this.made?.update(dt, this.qc.parkedSteer, 0, false);
     if (this.gone) {
       this.hud.prompt = '';
       this.hud.progress = 0;
@@ -570,25 +574,10 @@ export class Quad {
 
   // Nov 15 (Aaron: "I forgot to get the shovel when I get the quad bike... could we lean the shovel on the
   // quad bike?"): the station's shovel strapped along the rear rack until Tom takes it (Station.shovelOnQuad;
-  // getting on the quad takes it once it's his to take). look: config.station.shovelByDoor's colours.
+  // getting on the quad takes it once it's his to take). look: config.viewModel.shovel.look.
   strapShovel(look) {
     if (!this.mesh || this.shovelMesh) return;
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const parts = [
-      [new THREE.BoxGeometry(0.05, 1.05, 0.05).translate(0, 0.28, 0), look.handle], // the shaft
-      [new THREE.BoxGeometry(0.18, 0.05, 0.05).translate(0, 0.83, 0), look.handle], // the D-grip
-      [new THREE.BoxGeometry(0.24, 0.3, 0.03).translate(0, -0.4, 0), look.blade], // the blade
-    ].map(([g, hex]) => {
-      const c = new THREE.Color(hex);
-      const n = g.attributes.position.count;
-      const col = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
-      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      return g;
-    });
-    const geo = mergeGeometries(parts);
-    parts.forEach((g) => g.dispose());
-    const m = new THREE.Mesh(geo, mat);
+    const m = new THREE.Mesh(shovelGeometry({ look, fine: false, upright: true }).translate(0, -0.55, 0), new THREE.MeshLambertMaterial({ vertexColors: true }));
     m.name = 'quadShovel';
     m.castShadow = false;
     // Lengthwise along the rear rack's right-hand side, by the tool box, the blade flat at the back.

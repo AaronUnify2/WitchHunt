@@ -703,7 +703,7 @@ export class Game {
     // Nov 15 (Aaron: he kept forgetting the shovel): it rides on the quad's rear rack, and getting on the quad
     // takes it once it's his to take (after Night 1's clip). Earl's spade at his shelter is still there too.
     if (this.cfg.station.shovelByDoor && this.quad.mesh) {
-      this.quad.strapShovel(this.cfg.station.shovelByDoor);
+      this.quad.strapShovel(this.cfg.viewModel.shovel.look);
       this.station.shovelOnQuad = true;
       this.bus.on('quad:mounted', () => {
         if (this.station.shovelAtDoor && !this.station.shovelLocked) this.station.takeShovel();

@@ -115,7 +115,7 @@ export class Objectives {
       if (g.wyattBarricade?.due()) return step('barricade', 'Help Wyatt with the barricade.', g.wyattBarricade.at);
       if (clock.phase === 'dusk') return step('night1', 'Get ready at the fence.', L.gate.mid); // Dec 22: (a retry from the start of Night 1)
       // Dec 27 (a new player hunted three rooms for her, then lost an afternoon to the talk): the star's on her, and it says so.
-      return step('junie', 'Sit with Junie till dark.', L.cabin.junieSpot ?? L.cabin.frontDoor);
+      return step('junie', 'Sit with Junie till dark.', g.stations?.junieSpot ?? L.cabin.junieSpot ?? L.cabin.frontDoor);
     }
 
     // ---- Night 1 ----

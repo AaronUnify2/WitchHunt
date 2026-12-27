@@ -122,7 +122,7 @@ export class WyattBarricade {
       if (on && this.boards.parent !== person.mesh) person.mesh.add(this.boards);
       this.boards.visible = on;
     }
-    fr.setPose(WYATT, on ? 'carry' : 'stand');
+    fr.setPose(WYATT, on ? 'carry' : (this.station.homePose?.(WYATT) ?? 'stand')); // Dec 27: home is the armchair, that afternoon
   }
 
   // Looking out through the fence, and round to Tom when he's near.

@@ -44,6 +44,7 @@ import { clearingFrame, frameToWorld, frameYaw, frameAnchor } from '../world/cle
 import { rollLoot } from '../combat/loot.js';
 import { HoldAction } from '../player/HoldAction.js';
 import { StormShelterProps } from '../render/StormShelterProps.js';
+import { shovelGeometry } from '../render/shovelModel.js';
 import { Rng } from '../core/Rng.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
@@ -292,20 +293,11 @@ export class StormShelter {
   }
 
   buildSpade(scene) {
-    const k = this.sc.spade;
-    const g = new THREE.Group();
-    const mat = new THREE.MeshLambertMaterial({ color: k.handle });
-    const steel = new THREE.MeshLambertMaterial({ color: k.blade });
-    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 0.05), mat);
-    shaft.position.y = 0.62;
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.05), mat);
-    grip.position.y = 1.14;
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 0.025), steel);
-    blade.position.y = 0.06;
-    g.add(shaft, grip, blade);
+    // Dec 27: the shovel's own shape, older and rustier (render/shovelModel.js), its point in the ground.
+    const g = new THREE.Mesh(shovelGeometry({ look: this.sc.spade.look, fine: false, upright: true }).translate(0, -0.13, 0), new THREE.MeshLambertMaterial({ vertexColors: true }));
     g.position.set(this.spadeAt.x, this.ground.heightAt(this.spadeAt.x, this.spadeAt.z), this.spadeAt.z);
     g.rotation.set(0.12, 0.7, 0.08);
-    g.traverse((o) => (o.castShadow = true));
+    g.castShadow = true;
     scene.add(g);
     this.spadeMesh = g;
   }

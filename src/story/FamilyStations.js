@@ -8,6 +8,8 @@
 //    others from dusk to dawn. She only changes places while Tom's outside the cabin (never in front of
 //    him). At the board she faces it, and turns to Tom when he comes near.
 //  - Junie stands at the comms desk's end, watching the monitors.
+//  - Dec 27 (Aaron): on Day 1, once Tom's got the campers' battery and till dark, Junie's on the couch in the main room and
+//    Wyatt (his barricade up: story/WyattBarricade.js) in the armchair by her: that's where Tom sits with her till dark.
 //  - The board (render/storyBoard.js; data/storyBoard.json): its things are pinned as the story's flags are
 //    set. Tom can look at it (hold X at its foot): the newest thing he hasn't read, then round them again.
 //  - Asked (FamilyTalk's "ask": when they've nothing new of their own to say), Ellen says what the current
@@ -30,6 +32,11 @@ const JUNIE = 2;
 // at the radio waiting on Tom's first look from the tower (the opening: he wakes facing her there).
 export function ellenAtBoard(phase, enabled = true, waiting = false) {
   return enabled && !waiting && (phase === 'day' || phase === 'dawn');
+}
+
+// Are Junie and Wyatt in the lounge: Day 1's afternoon, from the campers' battery till dark.
+export function inLounge(clock, has) {
+  return clock.day === 1 && clock.phase === 'day' && (has('campsiteBattery') || has('day1Home') || has('day1Battery'));
 }
 
 // The board's things that are pinned, in the story's order: ids. has(flag): is the flag set?
@@ -96,6 +103,9 @@ export class FamilyStations {
     this.timer = 0;
     this.ellenThere = null; // true: at the board; false: in the comms room; null: not placed yet
     this.junieThere = null;
+    this.lounging = null; // Dec 27: true: the lounge is where Junie and Wyatt are at home; null: not looked at yet
+    this.lastPhase = null;
+    this.station.seatFamily?.(null);
   }
 
   zone() {
@@ -106,6 +116,8 @@ export class FamilyStations {
   update(dt) {
     if (!this.on) return;
     this.timer -= dt;
+    if (this.clock.phase !== this.lastPhase) this.timer = 0; // (at once: Day 1's fall to night is under a fade)
+    this.lastPhase = this.clock.phase;
     if (this.timer <= 0) {
       this.timer = this.fc.checkEvery;
       this.shown = pinned(this.items, (f) => this.progress.has(f));
@@ -128,11 +140,31 @@ export class FamilyStations {
       const s = this.boardAt.stand;
       this.station.placeFamily(ELLEN, want ? { x: s.x, y: this.station.floorY, z: s.z, facing: s.facing, solid: true } : null);
     }
-    if (this.junieAt && this.junieThere !== true) {
+    this.placeLounge();
+    if (this.junieAt && this.junieThere !== true && !this.lounging) {
       this.junieThere = true;
       const j = this.junieAt;
       this.station.placeFamily(JUNIE, { x: j.x, y: this.station.floorY, z: j.z, facing: j.facing, solid: true });
     }
+  }
+
+  // Dec 27: Junie and Wyatt into the lounge, or back out of it: while Tom's outside (he's at the campground as it starts), or
+  // under the fade as the day falls to night.
+  placeLounge() {
+    const seats = this.layout.cabin.lounge;
+    if (!seats?.junie || !this.station.seatFamily) return;
+    const want = inLounge(this.clock, (f) => this.progress.has(f));
+    if (want === Boolean(this.lounging) || (this.lounging !== null && want && this.zone() >= 2)) return;
+    this.lounging = want;
+    this.station.seatFamily(want ? [null, seats.wyatt, seats.junie] : null);
+    this.station.placeFamily(JUNIE, null);
+    this.junieThere = null; // (back to the monitors, if it's not the lounge)
+    if (!this.station.familyAway?.[WYATT]) this.station.placeFamily(WYATT, null); // (out at his barricade, he comes in here after)
+  }
+
+  // Where Junie is, for the objective's star.
+  get junieSpot() {
+    return (this.lounging && this.layout.cabin.lounge?.junie) || this.junieAt;
   }
 
   // Dec 21: up from where the opening left them, and back to their own places.

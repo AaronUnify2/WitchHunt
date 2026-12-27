@@ -252,6 +252,9 @@ function cabinLayout(centre, c, deskCfg) {
       { x: cx - 3.6, z: cz - hd + 2.6 },
     ],
     commsCentre: { x: cx - 1, z: cz + (partZ - hd) / 2 },
+    // Dec 27 (Aaron: "instead of Junie standing in the comms room, could you put her and Wyatt out in the lounge room"):
+    // the family's corner, Day 1 till dark (config.station.layout.cabin.lounge; story/FamilyStations.js).
+    lounge: Object.fromEntries(Object.entries(c.lounge ?? {}).map(([id, s]) => [id, { x: cx + s.x, z: cz + s.z, facing: s.facing, raise: s.raise ?? 0, pose: s.pose }])),
   };
 }
 

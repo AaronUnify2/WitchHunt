@@ -100,7 +100,7 @@ describe('the Pile, Dec 9: the bonus charge close in', () => {
   it('shows as it winds up a slam close in, and is a target', () => {
     const { pile } = slamming();
     expect(pile.attack?.kind).toBe('slam');
-    expect(pile.bonus).toEqual({ kind: 'slam' });
+    expect(pile.bonus).toMatchObject({ kind: 'slam' });
     expect(pile.targets).toContain(pile.bonusCharge);
   });
 

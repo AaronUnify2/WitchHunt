@@ -1697,6 +1697,9 @@ export const config = {
   // Weapons in hand (placeholder shapes; real models in the art pass).
   // Offsets are metres in camera space: x right, y up, z forward is negative.
   viewModel: {
+    // Dec 27: the shovel's colours, worn (0..1: how much enamel's gone) and muddy (render/shovelModel.js). Out in the world
+    // the same ones (the scene lights them); Earl's is older: config.stormShelter's spade.
+    shovel: { look: { seed: 3, worn: 0.45, muddy: 0.5, paint: 0x262c2c, steel: 0x787c7e, edge: 0xb6baba, rust: 0x643e24, earth: 0x4e3e2c, wood: 0x7c6144, hand: 0x35231a } },
     // Dec 25: the hatchet in his hand (radians, metres). rest: held up, edge forward; back: drawn back to throw (LT);
     // thrown: where the arm goes. fling, away, up: seconds of the throw, the hand gone for the next, and bringing it up.
     hatchet: {
@@ -1905,7 +1908,7 @@ export const config = {
       crease: 0.28, // how dark the creases and the gun's contact go
       cords: 0.24, // and between the cords on the back of the hand
       light: { base: 0.7, top: 0.34, side: -0.13, back: 0.06 }, // baked, like the guns': from above, a little from the left and behind
-      sleeve: { color: 0x4b513b, cuff: 0x434936, inside: 0x1a1c16, button: 0x77705a, bare: 0.0228, cuffAt: 0.027, wrist: 0.0285, elbow: 0.048, length: 0.36, fold: 0.0052 }, // metres: the bare wrist, where the cuff starts, the sleeve's radius at the cuff and the elbow, its folds' depth
+      sleeve: { color: 0x4b513b, cuff: 0x434936, inside: 0x1a1c16, button: 0x77705a, bare: 0.0246, cuffAt: 0.027, wrist: 0.0325, belly: 0.062, elbow: 0.058, length: 0.36, fold: 0.0062 }, // metres: the bare wrist, where the cuff starts, the sleeve's radius at the cuff, the thick of the forearm and the elbow, its folds' depth. Dec 27 (Aaron: "the arms are a bit thin, could we beef them up a bit?"): wrist 0.0285, elbow 0.048 before
       // Where his elbows are (camera space, metres), at the hip and aiming: off the bottom of the screen.
       elbow: { right: [0.42, -0.47, 0.1], left: [-0.3, -0.56, -0.2] },
       elbowAim: { right: [0.2, -0.45, 0.1], left: [-0.24, -0.46, -0.16] },
@@ -3066,6 +3069,12 @@ export const config = {
         board: { x: -1.3, w: 2.4, h: 1.25, bottom: 0.98, desk: { x: -1.8, w: 1.3, d: 0.55, h: 0.76 }, stand: { x: -0.25, out: 0.9 } },
         // Junie's place at the comms desk: at its west end, watching the monitors (from the desk's middle).
         junieSpot: { x: -1.12, z: 0.42 },
+        // Dec 27 (Aaron): where Junie and Wyatt sit on Day 1 once Tom's home from the campground, till dark: the couch by
+        // the east wall, with room by her, and the armchair (metres from the cabin's centre; raise: how far the seat lifts them).
+        lounge: {
+          junie: { x: 5.36, z: 1.48, facing: -Math.PI / 2, raise: 0.13, pose: 'couch' },
+          wyatt: { x: 4.05, z: 3.16, facing: 2.79, raise: 0.02, pose: 'couch' },
+        },
         doorApproach: 0.9, // metres either side of a door where zombies stand to attack or step through
         cornerMargin: 1.4, // zombies round the cabin's corners this far out
       },
@@ -3208,8 +3217,7 @@ export const config = {
         } } },
     // Session 20 (Aaron): Save and quit's safe point: the cabin's main room (metres from its centre), facing the front door.
     safePoint: { at: [1, 1.2], yaw: Math.PI },
-    shovelByDoor: { weapon: 'shovel', at: [1.15, 0.55], lean: 0.24, // Session 16 (Aaron): its grip went into the wall: further out, more upright
-      handle: 0x5a3e24, blade: 0x3a3c3e },
+    shovelByDoor: { weapon: 'shovel', at: [1.15, 0.55], lean: 0.24 }, // Session 16 (Aaron): its grip went into the wall: further out, more upright
     towerRifle: { weapon: 'rifle', at: [0.55, -1.36], lean: 0.3, stock: 0x3a2416, steel: 0x1c1e20 },
     // Session 15b (Aaron): on Day 1 the gate stays shut and locked until
     // Tom's been up the tower (story/FirstDay.js). Ellen calls him back if
@@ -4193,7 +4201,7 @@ export const config = {
     horde: { count: 12, worms: true, riseEvery: 6, riseRange: 60, memory: 20 },
     hordeDistance: 70,
     hordeEarly: 22, // Round 2: before the family send him there (the shelter's beside the gas station now), only this close
-    spade: { x: 4.2, z: -12.5, handle: 0x3a2a1c, blade: 0x2a2c2e }, // Round 2: Earl's spade by the track in (the shelter's frame), for a Tom with no shovel
+    spade: { x: 4.2, z: -12.5, look: { seed: 8, worn: 0.8, muddy: 0.7, paint: 0x262c2c, steel: 0x6a6864, edge: 0x9a9c9a, rust: 0x5a3620, earth: 0x44382a, wood: 0x6e6250, hand: 0x3a3026 } }, // Round 2: Earl's spade by the track in (the shelter's frame), for a Tom with no shovel
     // Session 16 (Aaron, on the quad): the sweep comes this far up the path
     // from the clearing's edge, so there's time to see the horde, get back
     // on the bike and plough into them.
@@ -7143,10 +7151,12 @@ export const config = {
     // The charges: one surfaces (`first` seconds into the fight; then once it's dragged `afterReclaimed` back in, or
     // after `every` seconds) for `window` seconds. Shot: magic off, shedShare of its bodies thrown off, a blast.
     // Dec 9 (the Act One rework, Aaron's picks): close in (within `within` m of its edge), its slam and grab wind-ups
-    // show a second charge, `angle` radians round from its face (the timed one's the other way). Shot: a full blast,
+    // show a second charge. Shot: a full blast,
     // hurting Tom playerDamageScale as much (his pick: half); then none for `every` s.
-    bonus: { kinds: ['slam', 'grab'], within: 6, angle: 0.6, every: 10, playerDamageScale: 0.5 },
-    charge: { beep: [0.6, 0.12], first: 7, every: 22, afterReclaimed: 4, window: 7, hitRadius: 0.42, magic: 20, shedShare: 0.35, blast: { radius: 4.5, damage: 120, playerDamage: 35 } },
+    // Dec 27 (Aaron: it nearly always came up on the left): angle: how far round from the middle of its face, [min, max]
+    // radians, on either side (never the same one three times running); high: how far up it, of its radius.
+    bonus: { kinds: ['slam', 'grab'], within: 6, angle: [0.5, 0.85], every: 10, playerDamageScale: 0.5 },
+    charge: { beep: [0.6, 0.12], first: 7, every: 22, afterReclaimed: 4, window: 7, angle: [0.7, 1.0], high: [0.62, 0.95], hitRadius: 0.42, magic: 20, shedShare: 0.35, blast: { radius: 4.5, damage: 120, playerDamage: 35 } },
     // Dec 22 (his concept art, pile-eyes.jpg): five eyes, no two the same size, and its red heart, bigger, worth
     // heart.magicScale times as much, shut till a charge tears it open. at: [x, y, z, size], metres, where they were
     // sculpted at its full size (tools/people/pileheap.py's EYES: change both).
@@ -7172,7 +7182,7 @@ export const config = {
     look: { spin: 0.6, flesh: [0x1a0406, 0x34080e, 0x4a1016, 0x260a10], glow: 0x5cd02c, eyesLight: 0.9, hollow: 1.6, pool: { color: 0x78c81e, red: 0xff3018, size: 2.6, glow: 0.2 }, lampLight: 0.9, lamp: 0xdfe8ee, fill: 0.9,
       coreLight: 0x86d23c, coreIntensity: 0.8, coreReach: 8, sinew: 0x2a1d10, sinewLight: 0x57442a, bone: 0xcabd9a,
       iris: 0xb8e020, irisCore: 0xf0ff70, irisRim: 0x4c7a08, pupil: 0x050604, lid: 0x2c090a, heartDim: 0x5a0606, heartBright: 0xff2a18, heartCore: 0xffa070,
-      idle: 4, eyeTease: 1.5, coreScale: 0.8, eyeOpen: 0.86, eyeBright: 0.72, warn: 0xd8ff60, charge: 0x3e4a2a, chargeLight: 0xff3020 },
+      idle: 4, eyeTease: 1.5, coreScale: 0.8, eyeOpen: 0.86, eyeBright: 0.72, warn: 0xd8ff60, charge: { canvas: 0x5a5e3a, flap: 0x4a4e30, band: 0xb8902a, strap: 0x8e8256, metal: 0x5e6260, box: 0x2c302c, wire: 0x9a2a1c, wire2: 0x2a4a8a }, chargeLight: 0xff3020 },
   },
 
   // The mega night's Pile (Dec 22; docs/PART_TWO_PLAN.md; ai/SiegePile.js): only what differs from config.pile, which

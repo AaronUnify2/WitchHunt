@@ -469,7 +469,10 @@ export function buildSleeve(look, side) {
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1);
     const z = from + (L.length - from) * t;
-    rows.push([z, L.wrist * 1.12 + (L.elbow - L.wrist * 1.12) * Math.min(1, t * 1.25), cloth, 0]);
+    // Out to the thick of the forearm by halfway, then in a little to the elbow.
+    const u = Math.min(1, t / 0.52);
+    const v = Math.max(0, (t - 0.52) / 0.48);
+    rows.push([z, L.wrist * 1.12 + (L.belly - L.wrist * 1.12) * Math.sin((u * Math.PI) / 2) + (L.elbow - L.belly) * v * v, cloth, 0]);
   }
   // Folds: ridges running round the arm at a slant, close and deep by the cuff
   // where the cloth bunches, long and shallow up the arm.

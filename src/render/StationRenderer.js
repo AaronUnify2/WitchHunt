@@ -25,6 +25,7 @@ import { rackGunParts, rackSlot } from './rackGuns.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pillowGeometry, weatherFor } from './propKit.js';
 import { buildGarage } from './garageModel.js';
+import { shovelGeometry } from './shovelModel.js';
 
 export class StationRenderer {
   constructor(stationConfig, rng, family) {
@@ -418,13 +419,7 @@ export class StationRenderer {
     const G = this.layout.garage;
     const x = G ? G.shovel.x : d.x + s.at[0];
     const z = G ? G.shovel.z : d.z + s.at[1];
-    const parts = [
-      this.box(0.06, 1.05, 0.06, 0, 0.28, 0, s.handle), // the shaft
-      this.box(0.2, 0.06, 0.06, 0, 1.3, 0, s.handle), // the D-grip
-      this.box(0.26, 0.32, 0.03, 0, 0, 0, s.blade), // the blade
-    ];
-    const mesh = new THREE.Mesh(this.keep(mergeGeometries(parts)), this.lambert);
-    parts.forEach((g) => g.dispose());
+    const mesh = new THREE.Mesh(this.keep(shovelGeometry({ look: this.familyOpts.shovel, fine: false, upright: true })), this.lambert);
     mesh.castShadow = true;
     mesh.position.set(x, this.ground.heightAt(x, z), z);
     mesh.rotation.set(-s.lean, 0.3, 0, 'YXZ'); // blade on the ground, the grip against the wall (north)

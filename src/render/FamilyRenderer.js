@@ -840,6 +840,42 @@ export class FamilyRenderer {
         pose[n] = -0.43 * this.heightOf(p);
         break;
       }
+      case 'couch': {
+        // Dec 27 (the lounge, Day 1): sat waiting for dark. Junie's back in the couch with her rabbit, her feet off the
+        // floor, one of them swinging a little; Wyatt's forward in the armchair, elbows on his knees, his hands together.
+        const breath = Math.sin(t * 1.3) * 0.01;
+        if (p.idle === 'hug') {
+          const swing = Math.max(0, Math.sin(t * 0.31)) * Math.sin(t * 2.6) * 0.16;
+          set('hipL', -1.52, 0, 0.08);
+          set('hipR', -1.52, 0, -0.08);
+          set('kneeL', 1.22 + swing);
+          set('kneeR', 1.3 - swing * 0.4);
+          set('spine', -0.12 + breath);
+          set('chest', 0.04 + breath);
+          set('neck', 0.08);
+          set('head', 0.06);
+          holdRabbit(set);
+          pose[n] = -0.43 * this.heightOf(p);
+          break;
+        }
+        set('hipL', -1.42, 0, 0.2);
+        set('hipR', -1.42, 0, -0.2);
+        set('kneeL', 1.5);
+        set('kneeR', 1.38);
+        set('ankleR', 0.08);
+        set('spine', 0.42 + breath);
+        set('chest', 0.24 + breath);
+        set('shoulderL', -0.85, -0.3, 0.06);
+        set('elbowL', -0.95, -0.35, 0);
+        set('shoulderR', -0.85, 0.3, -0.06);
+        set('elbowR', -0.95, 0.35, 0);
+        set('wristL', 0.1);
+        set('wristR', 0.1);
+        set('neck', -0.22);
+        set('head', -0.3);
+        pose[n] = -0.43 * this.heightOf(p);
+        break;
+      }
       case 'anchor': {
         // Dec 21 (the news, news.report1): a newsreader at his desk: sat upright, both forearms on the desk and the
         // hands together on his script, the small nods and tilts of someone reading to camera.
