@@ -31,6 +31,11 @@ describe('show.porchlight1', () => {
     const lines = cs.tracks.filter((e) => e.do === 'line');
     const last = lines.at(-1);
     expect(dialogueData.lines.find((l) => l.id === last.line)).toMatchObject({ speaker: 'junie', text: "We're not supposed to tell you." });
+    // Dec 27 (Aaron: "we need to put those lines together"): the school first, straight before it.
+    const school = lines.at(-2);
+    expect(school.line).toBe('porch1.junie.1');
+    expect(school.at).toBeGreaterThan(T0 + TAKE - 1.9);
+    expect(last.at - school.at).toBeLessThan(3.5);
     const looks = cs.tracks.filter((e) => e.do === 'gaze');
     expect(looks.find((e) => e.actor === 'junie' && e.toward === 'ellen').at).toBeLessThan(last.at);
     expect(looks.filter((e) => e.actor === 'ellen' && e.at > last.at).map((e) => e.toward ?? e.target)).toEqual(['junie', 'camera']);
