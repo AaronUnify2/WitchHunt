@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The dozer at Laurel Gap and the ute at the outpost (Dec 27, late)
 
-On the branch, waiting for his yes. The plan and what was built: docs/PART_ONE_MACHINES_PLAN.md. PLAYTEST round 168, OPEN_QUESTIONS #1238-1247. Tests: `tests/laurelDozer.test.js`, `outpostUte.test.js`, the end of `experimentalVehicles.test.js`.
+On main (he said yes, Dec 27). The plan and what was built: docs/PART_ONE_MACHINES_PLAN.md. PLAYTEST round 168, OPEN_QUESTIONS #1238-1247. Tests: `tests/laurelDozer.test.js`, `outpostUte.test.js`, the end of `experimentalVehicles.test.js`.
 
 - **Part One borrows the Part Two dozer and the Part Four ute** (one of each in the game). `lent()` / `lent` is "till `planeDone`"; after that `CordonDozer` and `UteChase` have them as before. Flags `laurelDozer` and `outpostUte`: his, stood where he leaves it.
 - **`encounters/LaurelDozer.js`**, the rubble (`data/laurelRubble.json`, `RoadNorth.js`), and the cave behind it (`BigfootCave.js`: in Part One it ends in two eyes and COMING IN PART TWO).
