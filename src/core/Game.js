@@ -71,6 +71,9 @@ import { Terminal } from '../world/Terminal.js';
 import { Dozer } from '../world/Dozer.js';
 import { DozerCampSite } from '../world/DozerCampSite.js';
 import { CordonDozer } from '../encounters/CordonDozer.js';
+import { OutpostUte } from '../encounters/OutpostUte.js';
+import { VehicleLamp } from '../world/VehicleLamp.js';
+import { DyingEngines } from '../world/DyingEngines.js';
 import { LaurelDozer } from '../encounters/LaurelDozer.js';
 import { BugZapper } from '../encounters/BugZapper.js';
 import { BigfootCave } from '../encounters/BigfootCave.js';
@@ -136,7 +139,7 @@ import { Beetles } from '../ai/Beetles.js';
 import { Comms } from '../story/Comms.js';
 import { Caller } from '../story/Caller.js';
 import { RadioStatus } from '../ui/RadioStatus.js';
-import { startFromOutpostCleared, startFromLater, startAtPile, startAtLaurelDozer, STORY_POINTS } from '../debug/storyStart.js';
+import { startFromOutpostCleared, startFromLater, startAtPile, startAtLaurelDozer, startAtOutpostUte, STORY_POINTS } from '../debug/storyStart.js';
 import { CrashSite } from '../world/CrashSite.js';
 import { SaveStore } from './SaveStore.js';
 import { checkpointLabel, checkpointFor, retrySave, retryAmmo } from './checkpoints.js';
@@ -689,9 +692,11 @@ export class Game {
     });
     this.combat.promptSources.push(this.gasStation.hud);
     // Session 15b (M9.3 pass 3): Earl's quad bike, behind the gas station.
+    this.vehicleLamp = new VehicleLamp(); // Dec 27: one headlamp between them all
+    this.vehicleLamp.init(this.scene);
     this.quad = new Quad(this.cfg, this.bus);
     // Round 2 (Aaron): Tom's own quad, in the station's garage from the start (bay 0).
-    this.quad.init({ scene: this.scene, ground: this.world.ground, colliders: this.colliders, player: this.player, combat: this.combat, frame: this.gasStation.frame, homeSpot: this.station.layout.quadOut ?? this.station.layout.garage?.bays[0] ?? null, progress: this.progress, notify: (text) => this.toast.show(text), hint: (pad, key, done) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds, done) });
+    this.quad.init({ headlamps: this.vehicleLamp, scene: this.scene, ground: this.world.ground, colliders: this.colliders, player: this.player, combat: this.combat, frame: this.gasStation.frame, homeSpot: this.station.layout.quadOut ?? this.station.layout.garage?.bays[0] ?? null, progress: this.progress, notify: (text) => this.toast.show(text), hint: (pad, key, done) => this.hints.show(this.input.activeDevice === 'gamepad' ? pad : key, this.cfg.ui.hintSeconds, done) });
     this.quad.waits = () => !this.demo.active && this.clock.day === 1 && this.clock.phase === 'day'; // its headlight on till he's ridden it
     this.combat.hud.hold = () => this.messagesHeld(); // Nov 15: pickup lines wait under a card, a paper or a cutscene
     this.combat.promptSources.push(this.quad.hud);
@@ -838,6 +843,7 @@ export class Game {
       player: this.player,
       combat: this.combat,
       witch: this.witch,
+      headlamps: this.vehicleLamp,
       renderer: this.renderer, // the ute's rear-view mirror
       clock: this.clock, // the ute radio's clock
       vhud: this.vehicleHud,
@@ -862,6 +868,12 @@ export class Game {
     // Dec 27: the same dozer, in Part One: left running at Laurel Gap (encounters/LaurelDozer.js).
     this.laurelDozer = new LaurelDozer(this.cfg, this.bus);
     this.laurelDozer.init({ layout: this.world.map.roadNorth, dozer: this.dozer, player: this.player, progress: this.progress, demo: this.demo, sfx: this.combat.sfx });
+    // Dec 27: and the ute, at the outpost (encounters/OutpostUte.js); near the crashed plane both their engines die.
+    this.outpostUte = new OutpostUte(this.cfg, this.bus);
+    this.outpostUte.init({ frame: this.outpost.frame, ute: this.ute, player: this.player, enemies: this.combat.enemies, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, scene: this.scene, ground: this.world.ground, colliders: this.colliders });
+    this.outpost.uteBusy = () => this.outpostUte.busy;
+    this.dyingEngines = new DyingEngines(this.cfg);
+    this.dyingEngines.init({ site: this.world.map.clearings.find((c) => c.key === 'crashedPlane') ?? null, vehicles: [this.ute, this.dozer], progress: this.progress, sfx: this.combat.sfx });
     for (const v of this.experimental) {
       this.combat.promptSources.push(v.hud);
       this.vehicles.busy?.push(v.hud);
@@ -1483,6 +1495,7 @@ export class Game {
     };
     start.addItem('Day 3: the Pile at the tunnel (boss fight)', go('pile')); // Nov 25 (Aaron)
     start.addItem("Day 3: the army's dozer and the cave (the Pile dead)", go('laurel')); // Dec 27
+    start.addItem("The outpost's ute (the outpost cleared; get in, and the last wave comes)", go('outpostUte')); // Dec 27
     start.addItem('Outpost cleared: the compound still to explore', go('outpost'));
     start.addItem('Outpost cleared and explored: the checkpoint next', go('outpostExplored'));
     // Session 33: later points (the plane, Junie), each on top of the outpost explored.
@@ -1548,6 +1561,7 @@ export class Game {
     this.terminal.addDebugItems(menu); // Part Two
     this.carArmory.addDebugItems(menu);
     this.uteChase.addDebugItems(menu);
+    this.outpostUte.addDebugItems(menu);
     this.milo.addDebugItems(menu);
     this.cutting.addDebugItems(menu);
     this.sawmill.addDebugItems(menu);
@@ -2014,6 +2028,7 @@ export class Game {
   jumpTo(point) {
     if (point === 'pile') startAtPile(this);
     else if (point === 'laurel') startAtLaurelDozer(this);
+    else if (point === 'outpostUte') startAtOutpostUte(this);
     else if (point === 'outpost') startFromOutpostCleared(this, { explored: false });
     else if (point === 'outpostExplored') startFromOutpostCleared(this, { explored: true });
     else if (STORY_POINTS.some((s) => s.id === point)) startFromLater(this, point);
@@ -2411,6 +2426,7 @@ export class Game {
     this.carArmory.reset();
     this.ute.loadState(d.ute); // build queue item 7: where the ute stood
     this.uteChase.reset();
+    this.outpostUte.reset();
     this.milo.reset();
     this.cutting.reset(); // Session 27
     this.sawmill.reset(); // Session 28
@@ -2651,6 +2667,7 @@ export class Game {
     // distance; the world's draw distance outside is left alone.
     const far = Math.max(this.drawDistance + this.cfg.render.farMargin, indoors?.far?.() ?? 0);
     if (this.player.camera.far !== far) this.player.setFar(far);
+    this.vehicleLamp.update();
     this.world.update(dt, camera.position);
     this.stains.update(playing ? dt : 0);
     this.hut.update(dt, camera.position, this.drawDistance);
@@ -2828,6 +2845,8 @@ export class Game {
     if (story) this.church.update(dt, controls, outdoors, !locked && !busy && !this.player.riding);
     if (story) this.stairs.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding);
     if (first) this.laurelDozer.update(dt, playing && this.combat.alive); // Dec 27
+    if (first) this.outpostUte.update(dt, playing && this.combat.alive);
+    if (first) this.dyingEngines.update(dt, playing);
     if (story) this.cordonDozer.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.bugZapper.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.bigfootCave.update(dt, controls, playing && this.combat.alive, !locked && !busy);

@@ -135,6 +135,17 @@ export function startAtLaurelDozer(game) {
   game.toast.show("Debug: Day 3, the Pile dead. The army's dozer ahead, by the cave");
 }
 
+// Dec 27: the outpost cleared, by the ute the soldiers were working on (encounters/OutpostUte.js).
+export function startAtOutpostUte(game) {
+  startFromOutpostCleared(game, { quiet: true });
+  game.progress.setFlag('outpostUte', false);
+  game.outpostUte?.reset();
+  const s = game.outpostUte?.stand;
+  // (Off its driver's side, a few steps away.)
+  if (s) game.player.teleport(s.x + Math.cos(s.heading) * 6, s.z - Math.sin(s.heading) * 6, s.heading + Math.PI / 2);
+  game.toast.show("Debug: the outpost cleared, the ute ahead. Get in");
+}
+
 // The whole jump, on the live game.
 export function startFromOutpostCleared(game, { explored = false, quiet = false } = {}) {
   const g = game;

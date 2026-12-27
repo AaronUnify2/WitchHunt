@@ -1876,6 +1876,26 @@ const RECIPES = {
     s.tone(o, { seconds: 0.9, wave: 'sine', freq: 90, endFreq: 25, gain: 0.9 });
   },
   // ---- the dozer ----
+  // Dec 27: the ute's bad starter (opts.seconds of it turning over), an engine missing, and one dying.
+  uteCrank(s, pos, { seconds = 1.3 } = {}) {
+    const o = s.out(pos?.x, pos?.z, 0.9, 120);
+    s.tone(o, { seconds, wave: 'sawtooth', freq: 236, endFreq: 188, gain: 0.05, attack: 0.05, vibrato: 16 });
+    for (let t = 0, i = 0; t < seconds - 0.08; t += 0.135 + 0.012 * (i++ % 3)) {
+      s.tone(o, { seconds: 0.12, wave: 'sawtooth', freq: 74, endFreq: 46, gain: 0.32, attack: 0.012, delay: t });
+      s.noiseBurst(o, { seconds: 0.09, type: 'bandpass', freq: 420, endFreq: 260, q: 1.6, gain: 0.32, attack: 0.008, delay: t });
+    }
+  },
+  engineMiss(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.8, 90);
+    s.noiseBurst(o, { seconds: 0.16, freq: 520, endFreq: 140, gain: 0.55, attack: 0.004 });
+    s.tone(o, { seconds: 0.2, wave: 'sawtooth', freq: 58, endFreq: 26, gain: 0.35 });
+  },
+  engineDies(s, pos) {
+    const o = s.out(pos?.x, pos?.z, 0.9, 120);
+    s.tone(o, { seconds: 1.3, wave: 'sawtooth', freq: 44, endFreq: 20, gain: 0.34, attack: 0.02, vibrato: 7 });
+    for (const [t, g] of [[0, 0.6], [0.26, 0.45], [0.62, 0.38], [1.15, 0.22]]) s.noiseBurst(o, { seconds: 0.2, freq: 460, endFreq: 110, gain: g, attack: 0.006, delay: t });
+    s.noiseBurst(o, { seconds: 1.1, type: 'highpass', freq: 3800, endFreq: 5200, gain: 0.045, attack: 0.2, delay: 1.5 }); // (ticking, cooling)
+  },
   dozerStart(s, pos) {
     const o = s.out(pos?.x, pos?.z, 0.9, 200);
     s.tone(o, { seconds: 1.4, wave: 'sawtooth', freq: 30, endFreq: 18, gain: 0.4, attack: 0.15 });

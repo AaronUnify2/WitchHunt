@@ -43,9 +43,9 @@ describe("the cave's shape", () => {
     }
   });
 
-  it('builds as one mesh with its clutches of eggs', () => {
+  it('builds as one mesh (and the black round it that keeps the daylight out) with its clutches of eggs', () => {
     const m = buildBigfootCave(C.look);
-    expect(m.group.children.length).toBe(1);
+    expect(m.group.children.map((c) => c.name)).toEqual(['', 'caveShell']);
     expect(m.eggs.length).toBeGreaterThan(6);
     for (const e of m.eggs) expect(Math.abs(e.x)).toBeLessThan(halfAt(e.z));
     m.dispose();

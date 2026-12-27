@@ -1633,3 +1633,16 @@ Three agents who'd never seen the game played Days 1 to 3. These are the changes
 - [ ] **What happened there:** before you play the tape, what do you think went on? And after it, does the camp match?
 - [ ] **The campers' tape:** can you see the three at the fire, and the camp round them?
 - [ ] **Captain Porchlight** (Day 2, dusk): do Junie's two lines work now they're together?
+
+## Round 168: the dozer and the ute (Dec 27, late)
+
+Debug menu, story starts: "Day 3: the army's dozer and the cave" and "The outpost's ute".
+
+- [ ] **The dozer at Laurel Gap (Day 3, after the Pile):** did you get on it without being told? Did you know what to do with it?
+- [ ] **The rubble:** does it feel like shoving rocks? Too quick, too slow?
+- [ ] **The cave:** what do you think happened to the people in there? Do the eyes and "Coming in Part Two" land?
+- [ ] **The ute (the outpost, once it's clear):** did you notice it before you could use it?
+- [ ] **Starting it:** did you guess what the noise would bring?
+- [ ] **The last wave:** 40 of the dead, from in front, then round to the right. Too easy, too hard? Did you ever not know where they were?
+- [ ] **Driving it to the plane:** when the engine died, what did you think was going on?
+- [ ] **The dozer to the plane** (if you're patient): the same.

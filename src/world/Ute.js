@@ -158,12 +158,17 @@ export class Ute extends Quad {
     if (this.lamp) return;
     this.buildHeadlamp();
     const g = this.qc.gunLamp;
-    this.gunLamp = new THREE.SpotLight(g.color, 0, g.distance, (g.angle * Math.PI) / 180, g.penumbra, g.decay);
-    this.gunLamp.name = 'ute gun lamp';
-    this.gunLamp.castShadow = false;
-    this.gunLamp.position.set(0.18, 0.1, -0.5);
-    this.gunLamp.target.position.set(0.18, 0.1 - g.aimDrop, -0.5 - g.aimDistance);
-    this.model.turret.pitch.add(this.gunLamp, this.gunLamp.target);
+    const at = [0.18, 0.1, -0.5];
+    const aim = [0.18, 0.1 - g.aimDrop, -0.5 - g.aimDistance];
+    if (this.headlamps) this.gunLamp = this.headlamps.lend({ parent: this.model.turret.pitch, h: g, at, aim, vehicle: this, first: true });
+    else {
+      this.gunLamp = new THREE.SpotLight(g.color, 0, g.distance, (g.angle * Math.PI) / 180, g.penumbra, g.decay);
+      this.gunLamp.name = 'ute gun lamp';
+      this.gunLamp.castShadow = false;
+      this.gunLamp.position.set(...at);
+      this.gunLamp.target.position.set(...aim);
+      this.model.turret.pitch.add(this.gunLamp, this.gunLamp.target);
+    }
     // A small lamp housing clamped to the shield's top, its lens lit with it.
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.09, 12).rotateX(Math.PI / 2), softly(new THREE.MeshLambertMaterial({ color: 0x1a1a1a })));
     lens.position.set(0.18, 0.1, -0.46);
@@ -198,12 +203,25 @@ export class Ute extends Quad {
     if (this.stored) return;
     const fx = -Math.sin(this.heading);
     const fz = -Math.cos(this.heading);
-    for (const o of this.qc.circles) {
-      const c = { x: this.x - fx * o, z: this.z - fz * o, r: this.qc.radius, top: this.y + 2.0, ute: true };
+    const { circles, radius } = this.riding ? this.qc.standing : this.qc;
+    for (const o of circles) {
+      const c = { x: this.x - fx * o, z: this.z - fz * o, r: radius, top: this.y + 2.0, ute: true };
+      // Dec 27: stood still with him in it, the dead come up against its sides (they walked in, under the gun, where it
+      // can't be pointed). Narrower, so they can still get at him; shots, reaches and the lamp go by.
+      if (this.riding) Object.assign(c, { vr: 0.01, glareOnly: true });
       this.colliders.insert(c);
       this.colliderList.push(c);
     }
     this.parked = true;
+  }
+
+  // Solid while it's stood still with him in it, not while it's going.
+  standOrGo(input) {
+    const going = Math.hypot(this.vel.x, this.vel.z) > 0.4 || (this.seat === 'cab' && !this.climb && !this.engineDead && Math.abs(input.getMove().y) > 0.1);
+    if (going === this.parked) {
+      if (going) this.unpark();
+      else this.park();
+    }
   }
 
   unpark() {
@@ -224,7 +242,7 @@ export class Ute extends Quad {
   // ---- the lights ----------------------------------------------------------------------------------
 
   setLamp(on) {
-    this.lampOn = Boolean(on);
+    this.lampOn = Boolean(on) && !this.engineDead;
     if (this.lamp) this.lamp.intensity = this.lampOn ? this.qc.headlamp.intensity * (this.glare ?? 1) : 0;
     this.updateGunLamp();
     const L = this.model?.lamps;
@@ -304,7 +322,7 @@ export class Ute extends Quad {
       if (this.seat === 'cab' && !this.climb && input.wasPressed('reload')) this.honk();
       if (!this.lampOn && this.daylight < this.qc.headlamp.autoBelow) this.setLamp(true); // (it's got dark since he got in: his own torch is put away)
       if (this.lampOn) this.updateLampGlare(dt);
-      if (input.wasPressed('other') && !this.climb) this.swapSeat();
+      if (input.wasPressed('other') && !this.climb && !this.engineOff) this.swapSeat();
       const slow = Math.abs(this.speed) < this.qc.dismountSpeed;
       if (slow && !this.climb) {
         const text = this.wheelSnare ? `Snare round a wheel! Hold ${X}: get out` : this.seat === 'gun' ? `Hold ${X}: jump down` : `Hold ${X}: get out of the ute`;
@@ -316,7 +334,7 @@ export class Ute extends Quad {
       if (this.wheelSnare) freeing = d < this.qc.snare.range - 1;
       else if (d < this.qc.mountRange - 1.2 && !this.locked) {
         const { lz } = this.toLocal(p.x, p.z);
-        const toGun = lz > UTE.tray.front - 0.1;
+        const toGun = lz > UTE.tray.front - 0.1 && !this.engineOff; // (it's got to be started first)
         offer = toGun
           ? { key: 'ute-gun', prompt: `Hold ${X}: climb up to the gun`, seconds: this.qc.mountSeconds, act: () => this.mount('gun') }
           : { key: 'ute-on', prompt: `Hold ${X}: get in the ute`, seconds: this.qc.mountSeconds, act: () => this.mount('cab') };
@@ -337,7 +355,7 @@ export class Ute extends Quad {
       this.hud.progress = this.hold.key !== null ? this.hold.progress : 0;
     }
     if (this.riding) {
-      this.updateNoise(dt);
+      if (!this.engineDead) this.updateNoise(dt);
       if (this.seat === 'gun' && !this.climb) this.updateGun(dt, input);
       else this.coolGun(dt);
     } else {
@@ -377,7 +395,7 @@ export class Ute extends Quad {
     this.gunYaw = this.heading;
     this.gunPitch = -0.05;
     this.combat.sfx?.play('carDoor', this);
-    this.combat.sfx?.engine?.(true, 0, 0, 'ute');
+    this.combat.sfx?.engine?.(!this.engineDead, 0, 0, 'ute');
     this.lampTouched = false;
     this.setLamp(this.daylight < this.qc.headlamp.autoBelow);
     this.applySeat();
@@ -494,6 +512,7 @@ export class Ute extends Quad {
       this.carry(player); // a frame with no time in it: nothing moves (and nothing divides by it)
       return;
     }
+    this.standOrGo(input);
     const prevHeading = this.heading;
     // His look, kept relative to the ute in the cab (so the view turns with it).
     if (this.seat === 'cab' && !this.climb) {
@@ -511,7 +530,7 @@ export class Ute extends Quad {
     const stuck = player.rooted || this.wheelSnare || this.climb;
     const driving = this.seat === 'cab' && !stuck;
     const move = driving ? input.getMove() : ZERO;
-    const throttle = move.y;
+    const throttle = this.engineDead && !(move.y < 0 && this.speed > 0.5) ? 0 : move.y; // (the brakes still work)
     const steerIn = move.x;
     this.handbrakeOn = this.seat === 'gun' || (driving && input.isDown('jump')) || Boolean(this.climb);
     this.step(dt, throttle, steerIn, driving);
@@ -524,7 +543,7 @@ export class Ute extends Quad {
     }
     if (this.seat === 'gun' && !this.climb) this.steerGun(dt, player);
     this.carry(player);
-    this.combat.sfx?.engine?.(true, Math.min(1, (this.rpm - q.idleRpm) / (q.redline - q.idleRpm)), driving ? Math.abs(throttle) : 0, 'ute');
+    this.combat.sfx?.engine?.(!this.engineDead, Math.min(1, Math.max(0, (this.rpm - q.idleRpm) / (q.redline - q.idleRpm))), driving ? Math.abs(throttle) : 0, 'ute');
   }
 
   // One step of the physics: throttle -1..1, steer -1..1.
@@ -577,7 +596,7 @@ export class Ute extends Quad {
         acc = vf > want ? Math.max(-q.acceleration * 0.6 * -throttle, (want - vf) / dt) : 0;
       }
     } else {
-      const drag = q.coast + (this.gear <= 1 ? q.engineBrake : 0);
+      const drag = this.engineDead ? q.deadDrag : q.coast + (this.gear <= 1 ? q.engineBrake : 0);
       acc = -Math.sign(vf) * Math.min(Math.abs(vf) / dt, drag);
     }
     // The brush drags; over the brush's top speed it slows hard.
@@ -603,7 +622,8 @@ export class Ute extends Quad {
       for (const o of q.circles) {
         const c = { x: pos.x - fx * o, z: pos.z - fz * o };
         const b = { ...c };
-        resolveCircles(c, q.radius, this.colliders.query(c.x, c.z, q.radius, this.nearby), true);
+        const near = this.colliders.query(c.x, c.z, q.radius, this.nearby);
+        resolveCircles(c, q.radius, this.parked ? near.filter((o) => !this.colliderList.includes(o)) : near, true);
         const len = Math.hypot(c.x - b.x, c.z - b.z);
         if (len > bestLen) {
           bestLen = len;
@@ -658,6 +678,7 @@ export class Ute extends Quad {
       if (Math.abs(vf) < 0.5 && driving) this.rpmTarget = q.idleRpm + Math.max(0, throttle) * 1.4; // revving at a stop
       if (this.shiftTimer > 0) this.rpmTarget *= 0.8;
     }
+    if (this.engineDead) this.rpmTarget = 0;
     this.rpm += (this.rpmTarget - this.rpm) * Math.min(1, dt * 9);
     // The springs: nose up on the gas, down on the brakes, leaning out of turns.
     const along = (vf - this.prevSpeed) / Math.max(dt, 1e-3);
@@ -725,7 +746,7 @@ export class Ute extends Quad {
     const m = this.model;
     m.root.position.set(this.x, this.y, this.z);
     m.root.rotation.set(pitch, this.heading, roll, 'YXZ');
-    const shudder = this.riding ? Math.sin(performance.now() * 0.045) * 0.0025 * (0.6 + this.rpm * 0.25) : 0;
+    const shudder = this.riding && !this.engineDead ? Math.sin(performance.now() * 0.045) * 0.0025 * (0.6 + this.rpm * 0.25) : 0;
     m.body.rotation.set(this.sus.pitch + shudder, 0, this.sus.roll);
     m.body.position.y = -Math.abs(this.sus.pitch) * 0.3;
     for (const w of m.wheels) {
@@ -742,7 +763,8 @@ export class Ute extends Quad {
     I.steeringWheel.rotation.z = (-this.steer / q.maxSteer) * 1.6;
     this.model.setGauges({ speed: Math.abs(this.speed) * 3.6, rpm: this.rpm, fuel: q.fuel, temp: this.temp, lamp: this.lampOn, brake: this.handbrakeOn });
     this.model.setOdometer(this.odometer);
-    if (this.clock) {
+    if (this.stalled) this.model.setClock(''); // (dead with the rest of it)
+    else if (this.clock) {
       const h = this.clock.hourOfDay;
       const hh = Math.floor(h) % 24;
       const mm = Math.floor((h - Math.floor(h)) * 60);
@@ -1034,7 +1056,7 @@ export class Ute extends Quad {
     const t = this.heat;
     const k = Math.max(0, (t - 0.35) / 0.65);
     const mat = this.model.turret.barrel;
-    mat.emissive.setHex(this.qc.look.heatGlow).multiplyScalar(k * k * 2.2);
+    mat.emissive.setHex(this.qc.look.heatGlow).multiplyScalar(k * k * 1.2);
     if (this.locked && Math.random() < 0.3) {
       const m = this.v.muzzle;
       this.model.turret.muzzle.getWorldPosition(m);

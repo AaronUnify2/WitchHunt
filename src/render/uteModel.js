@@ -747,6 +747,7 @@ function drawCluster(ctx, w, h, odometer, look) {
 function drawClock(ctx, w, h, text, look) {
   ctx.fillStyle = '#0a0602';
   ctx.fillRect(0, 0, w, h);
+  if (!text) return; // (no power)
   ctx.fillStyle = look.radioInk;
   ctx.font = `bold ${Math.round(h * 0.62)}px monospace`;
   ctx.textAlign = 'center';

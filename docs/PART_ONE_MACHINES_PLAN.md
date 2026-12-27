@@ -40,3 +40,15 @@
 1. **When can you use the ute?** A (recommended): after the outpost's cleared. Starting it brings one last wave, and you're on the gun; then you drive it to the plane. B: from the start, to use on the soldiers. The outpost gets a lot easier.
 2. **The end of the cave?** A (recommended): two red eyes open in the dark and look at you, then COMING IN PART TWO. B: just the wall and the words.
 3. **The dozer afterwards?** A (recommended): it's yours for the rest of Part One. B: it stays at the tunnel.
+
+He picked A for all three (Dec 27).
+
+## As built (Dec 27)
+
+- **The dozer:** as planned. The rubble is sixteen loose rocks and boughs that roll aside and stay where they end up (`data/laurelRubble.json`). An ammo crate by the dozer was moved: its prompt took the button.
+- **The cave:** painted hands, soldiers and a deer wrapped and hung, the eggs. The eyes at about 3 seconds, the words at 6.
+- **The ute:** nose toward the checkpoint, welding bottles, a cut plate on trestles, a drum, ammunition round it (`tools/rooms/utework.py`). The starter: turns over and dies, catches and dies, catches. Then groans from all round, and he's up at the gun; he can get down again if he likes.
+- **The wave:** the first lot comes from where the gun's pointing, the next from the road, the next from behind, then all three.
+- **Changed on the way:** the dead could walk into the parked ute and stand under the gun. Now they stop at its sides.
+- **Near the plane:** the engine misses, the lamps going with it, for about 30 m; then it, the lamps, the radio and the clock are all dead and it rolls to a stop.
+- **Left out:** towing the quad behind the dozer.

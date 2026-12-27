@@ -4445,6 +4445,7 @@ export const config = {
     brake: 16,
     coast: 1.6, // rolling resistance off the gas
     engineBrake: 1.2, // extra drag off the gas in a low gear
+    deadDrag: 5.5, // m/s² with the engine dead: it rolls to a stop
     undergrowthMultiplier: 0.42, // four-wheel drive: the brush slows it less than the quad
     brushDrag: 2.5, // m/s² extra in thick brush
     wheelbase: 3.18,
@@ -4455,6 +4456,7 @@ export const config = {
     handbrake: { grip: 1.4, yawBoost: 1.7, drag: 5 }, // A / Space: the rear lets go, it slides round
     radius: 1.0, // each of its three body circles
     circles: [-1.75, 0, 1.75], // ...along it (z)
+    standing: { circles: [-1.9, -0.95, 0, 0.95, 1.9], radius: 0.86 }, // ...stood still with him in it: how close the dead get (their reach is 1.25 m, centre to centre)
     bumpSpeed: 2.5,
     bumpKeep: 0.35,
     bumpShake: 1.4,
@@ -5875,6 +5877,31 @@ export const config = {
   // it stands: map.roadNorth.dozer). hear: metres its engine carries; loud: how loud, stood by it; smoke: a puff every
   // `every` seconds with him within `within` metres.
   laurelDozer: { hear: 85, loud: 0.85, smoke: { every: 0.5, within: 70 } },
+
+  // Dec 27: the ute at the outpost (encounters/OutpostUte.js; where it stands: data/outpost.json `ute`).
+  outpostUte: {
+    // Its bad starter: [seconds from getting in, what, how long]. miss: it doesn't catch; catch: it runs; cough: it dies.
+    start: [[0.5, 'crank', 1.3], [1.8, 'miss'], [2.7, 'crank', 1.5], [4.2, 'catch'], [5.0, 'cough'], [5.9, 'crank', 1.2], [7.1, 'catch'], [7.8, 'heard'], [9.0, 'gun']],
+    heard: { count: 9, near: 26, far: 80, over: 2.6 }, // the dead who heard it: how many groans, from how far (metres), over how long
+    alert: 400, // metres: any about already, this near, come too
+    // The last wave: when (seconds from being at the gun; sooner, once no more than `left` of the lot before are up), how
+    // many, and from where (the outpost's frame): the trees west and east of the compound, and the road.
+    rushes: [
+      { at: 0, count: 8, left: 0, from: [[38, 22]] }, // in front of the gun as he gets up to it; then on round to the right
+      { at: 9, count: 8, left: 2, from: [[16, -42]] },
+      { at: 18, count: 10, left: 2, from: [[-52, 14]] },
+      { at: 28, count: 14, left: 3, from: [[38, 22], [16, -42], [-52, 14]] },
+    ],
+    speed: [0.55, 0.8], // x his sprint
+    spread: 7, // metres: how strung out a lot is
+    mix: ['citizen', 'army', 'citizen', 'police', 'citizen', 'army'],
+    leaves: 95, // metres: he's driven off, and that's that
+    gaveUp: 90, // seconds after the last lot: any still up are stuck somewhere, and it's his
+  },
+  // Dec 27: near the crashed plane the ute's and the dozer's engines die (world/DyingEngines.js), metres from the wreck
+  // (its first look is at crashedPlane.encounter.sweepDistance, 46: he's on foot by then). runs, misses: seconds it goes
+  // and cuts out for, [as it begins, just before it dies].
+  dyingEngines: { falters: 104, dies: 74, runs: [1.5, 0.35], misses: [0.12, 0.5] },
 
   // Build queue item 2: the bug-zapper night at the station (encounters/BugZapper.js; story spine, beat 7,
   // stage 1). Scaffolding: every number a first guess.

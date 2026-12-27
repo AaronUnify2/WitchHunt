@@ -176,7 +176,7 @@ export class Dozer extends Quad {
   }
 
   setLamp(on) {
-    this.lampOn = Boolean(on);
+    this.lampOn = Boolean(on) && !this.engineDead;
     if (this.lamp) this.lamp.intensity = this.lampOn ? this.qc.headlamp.intensity * (this.glare ?? 1) : 0;
     this.model?.lamps.work.emissive.setHex(this.lampOn ? 0xfff0d0 : 0x000000).multiplyScalar(this.lampOn ? 3 : 0);
   }
@@ -240,7 +240,7 @@ export class Dozer extends Quad {
       if (Math.abs(this.speed) < this.qc.dismountSpeed && Math.abs(this.turn) < 0.3) {
         offer = { key: 'dozer-off', prompt: this.wheelSnare ? `Snare round a track! Hold ${X}: get off` : `Hold ${X}: get off the dozer`, seconds: this.qc.dismountSeconds, act: () => this.dismount() };
       }
-      this.updateBladeInput(dt, input);
+      if (!this.engineDead) this.updateBladeInput(dt, input);
       this.updateWinch(dt, input);
       this.updateClimbers(dt);
     } else if (canInteract && !this.player.platform && !this.player.riding) {
@@ -380,14 +380,14 @@ export class Dozer extends Quad {
       this.lookYaw -= this.lookYaw * k;
       player.pitch += (q.restPitch - player.pitch) * k;
     }
-    const stuck = player.rooted || this.wheelSnare;
+    const stuck = player.rooted || this.wheelSnare || this.engineDead;
     const move = stuck ? ZERO : input.getMove();
     this.step(dt, move.y, move.x);
     player.yaw = this.heading + this.lookYaw;
     this.pose();
     this.carry(player);
     const work = Math.min(1, this.straining * 1.5 + (this.pushing ? 0.6 : 0) + this.pile * 0.12 + (this.blade < -0.5 && Math.abs(this.speed) > 0.3 ? 0.35 : 0));
-    this.combat.sfx?.engine?.(true, Math.min(1, Math.abs(this.speed) / q.maxSpeed + Math.abs(this.turn) * 0.3), Math.min(1, Math.abs(move.y) + Math.abs(move.x) * 0.5), 'dozer', work);
+    this.combat.sfx?.engine?.(!this.engineDead, Math.min(1, Math.abs(this.speed) / q.maxSpeed + Math.abs(this.turn) * 0.3), Math.min(1, Math.abs(move.y) + Math.abs(move.x) * 0.5), 'dozer', work);
     if (work > 0.4 && Math.random() < dt * 6) this.puff(1);
   }
 
@@ -1099,7 +1099,7 @@ export class Dozer extends Quad {
   }
 
   updateSmoke(dt) {
-    if (this.riding && Math.random() < dt * 2.5) this.puff(1); // it idles smoky
+    if (this.riding && !this.engineDead && Math.random() < dt * 2.5) this.puff(1); // it idles smoky
     let any = false;
     this.smoke.forEach((s, i) => {
       if (s.life <= 0) return;

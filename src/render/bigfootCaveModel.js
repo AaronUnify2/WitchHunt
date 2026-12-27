@@ -95,6 +95,11 @@ export function buildBigfootCave(look) {
   const group = new THREE.Group();
   group.name = 'bigfootCave';
   group.add(mesh);
+  // Dec 27: black all round the outside of it. Without, the day outside showed as white specks where two rocks meet.
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(CAVE.maxHalf * 2 + 8, 16, CAVE.length + 10), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, fog: false }));
+  shell.position.set(0, 4, CAVE.length / 2);
+  shell.name = 'caveShell';
+  group.add(shell);
   let glow = null;
   if (made) {
     const eggsMesh = made.meshes.eggs;
@@ -121,6 +126,8 @@ export function buildBigfootCave(look) {
       group.removeFromParent();
       geometry.dispose();
       material.dispose();
+      shell.geometry.dispose();
+      shell.material.dispose();
     },
   };
 }

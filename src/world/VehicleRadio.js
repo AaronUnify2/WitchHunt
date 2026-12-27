@@ -113,8 +113,8 @@ export class VehicleRadio {
   // outside: he's out in the woods with it, not in some room a long way under them.
   update(dt, controls, { playing, outside = true, quiet = false, talk = false }) {
     const v = this.aboard;
-    if (playing && !quiet && v && controls?.wasPressed('radio')) this.press(v);
-    if (this.on && this.at.gone) this.turnOff();
+    if (playing && !quiet && v && !v.stalled && controls?.wasPressed('radio')) this.press(v);
+    if (this.on && (this.at.gone || this.at.stalled)) this.turnOff(); // (stalled, Dec 27: everything on it's dead)
     if (this.on && playing && !quiet) {
       if (this.at.riding) this.leftFor = 0;
       else {

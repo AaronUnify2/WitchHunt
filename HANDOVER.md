@@ -3,6 +3,19 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The dozer at Laurel Gap and the ute at the outpost (Dec 27, late)
+
+On the branch, waiting for his yes. The plan and what was built: docs/PART_ONE_MACHINES_PLAN.md. PLAYTEST round 168, OPEN_QUESTIONS #1238-1247. Tests: `tests/laurelDozer.test.js`, `outpostUte.test.js`, the end of `experimentalVehicles.test.js`.
+
+- **Part One borrows the Part Two dozer and the Part Four ute** (one of each in the game). `lent()` / `lent` is "till `planeDone`"; after that `CordonDozer` and `UteChase` have them as before. Flags `laurelDozer` and `outpostUte`: his, stood where he leaves it.
+- **`encounters/LaurelDozer.js`**, the rubble (`data/laurelRubble.json`, `RoadNorth.js`), and the cave behind it (`BigfootCave.js`: in Part One it ends in two eyes and COMING IN PART TWO).
+- **`encounters/OutpostUte.js`**: the bad starter is `config.outpostUte.start` (a list of what happens when), the last wave `rushes`. While it's on, `Outpost.uteBusy` holds back the outpost's own lines and the dogfight.
+- **`world/DyingEngines.js`**: near the crashed plane the ute's and the dozer's engines miss, then die (`stalled`). Not the quad: he rides that to the ship.
+- **`world/VehicleLamp.js`: one real headlamp between all the vehicles**, lent to the one he's on, else to one left lit. Don't give a vehicle a light of its own: each one costs on every surface, lit or not.
+- **A ute stood still with him in it is solid now** (`Ute.standOrGo`, `config.ute.standing`): the dead used to walk into it, under the gun, where he couldn't shoot them. That helps the ute chase too.
+- The black box round the cave (`caveShell`) is there because daylight came through where two rocks meet.
+- **Not done:** the quad can't be towed. If he takes the ute, the quad stays at the outpost; Part Two takes the quad wherever it is.
+
 ## The vehicles and the campground, made ahead of time (Dec 27, late)
 
 On main (he said yes, Dec 27). PLAYTEST round 167, OPEN_QUESTIONS #1233-1237. Tests: `tests/quadModel.test.js`, `carModels.test.js`, `uteModel.test.js`, `camp.test.js`.
@@ -13,7 +26,6 @@ On main (he said yes, Dec 27). PLAYTEST round 167, OPEN_QUESTIONS #1233-1237. Te
 - **The campground** (`render/CampsiteProps.js`): groups `before` and `after` are what the attack changed; `asItWas(true)` while `clip.camcorder` plays, called off the cutscene's start and end in `Campsite.js`. The blood is drawn in code from `campsite.json` `props.blood`, and hidden on the tape. **Move a piece in `camp.py` and move its search, collider or lid in `campsite.json` too.**
 - **`ajar.made`** in a place's data names a lid's model in that place's file (`SearchLids.dress`).
 - The wood, the table and the stump stop Tom only (`playerOnly`): a zombie chasing him doesn't step round things, so one square on to a wall stands there (it did that at the log wall already).
-- **Next:** the ute at the outpost and the dozer at Laurel tunnel, his picks all A (docs/PART_ONE_MACHINES_PLAN.md).
 
 ## His three picks from it, and the Western's third script (Dec 27, night)
 

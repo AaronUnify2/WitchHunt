@@ -329,6 +329,16 @@
 | 1235 | What did the attack leave at the campground? | Only what the tape shows: a chair and a mug knocked over, the middle shelter clawed through and one bed dragged out by it, blood where each of the four fell and off to the trees. | `tools/rooms/camp.py`, `campsite.json` `props.blood` |
 | 1236 | Things moved at the campground. | The cooler's by the camp kitchen (it stood alone near the path), the backpack's against the wood, and there's a food tub at each shelter's front. What's in them is the same. | `campsite.json` `searches` |
 | 1237 | Should the camp's furniture stop the dead? | No, only Tom: one chasing him doesn't step round things, and the horde comes through here. | `Campsite.js` `buildColliders` |
+| 1238 | Where does the dozer come from? | The army left it running at the rubble, after the Pile's dead. No key, no message. | `LaurelDozer.js` |
+| 1239 | What stops him at the end of the cave? | The torch goes out, two red eyes open, and the words come up. He can't go on past that; he can walk back out, and it doesn't happen again. | `BigfootCave.js` |
+| 1240 | What if he dies in the ute's last wave? | It's back in the compound, not started. The wave starts over when he does. | `OutpostUte.js` `reset()` |
+| 1241 | What if he drives off through the last wave? | That counts: 95 m away and the ute's his. | `config.outpostUte.leaves` |
+| 1242 | How big is the last wave? | 40, in four lots (8, 8, 10, 14), the next one sooner if he's quick. With perfect aim it's 37 seconds. | `config.outpostUte.rushes` |
+| 1243 | Can he use the ute on the outpost's soldiers? | No, there's no prompt till the outpost's clear. The gun has no end of rounds. | `OutpostUte.js` |
+| 1244 | How far from the plane do engines die? | They start missing at 104 m and die at 74 m, well before the first look at the plane (46 m). | `config.dyingEngines` |
+| 1245 | Does the ute's radio die too? | Yes, and the clock on the dash. | `VehicleRadio.js`, `Ute.js` |
+| 1246 | Can he bring the quad along with the dozer or the ute? | No. It waits where he left it. | - |
+| 1247 | The yellow driving messages on getting into the ute and the dozer. | Gone (his rule on on-screen text). The small line of buttons along the bottom stays. | `Ute.js`, `Dozer.js` |
 
 ## The mothership as a tower climb (Nov 26)
 

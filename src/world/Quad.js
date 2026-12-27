@@ -343,12 +343,23 @@ export class Quad {
   // three.js rebuild its shaders: a hitch), dark at intensity 0 when off.
   buildHeadlamp() {
     const h = this.qc.headlamp;
+    // Dec 27: one real light between all of them (world/VehicleLamp.js), when there's one to share.
+    if (this.headlamps) {
+      this.lamp = this.headlamps.lend({ parent: this.mesh, h, at: [0, h.y, h.front], aim: [0, h.y - h.aimDrop, h.front - h.aimDistance], vehicle: this });
+      return;
+    }
     this.lamp = new THREE.SpotLight(h.color, 0, h.distance, (h.angle * Math.PI) / 180, h.penumbra, h.decay);
     this.lamp.name = 'quad headlamp';
     this.lamp.castShadow = false;
     this.lamp.position.set(0, h.y, h.front);
     this.lamp.target.position.set(0, h.y - h.aimDrop, h.front - h.aimDistance);
     this.mesh.add(this.lamp, this.lamp.target);
+  }
+
+  // Dec 27: its engine's not running, and won't: never started (engineOff: encounters/OutpostUte.js), or near the crashed
+  // plane (stalled, missing: world/DyingEngines.js). It rolls to a stop; no lamps, no noise.
+  get engineDead() {
+    return Boolean(this.engineOff || this.stalled || this.missing);
   }
 
   setLamp(on) {

@@ -13,6 +13,8 @@ import { SpatialGrid } from '../src/world/SpatialGrid.js';
 import { EventBus } from '../src/core/EventBus.js';
 import { Rng } from '../src/core/Rng.js';
 import { DEBUG } from '../src/debug/DebugMenu.js';
+import { resolveCircles } from '../src/world/collision.js';
+import { rayBlockers } from '../src/combat/hitscan.js';
 
 const sprint = config.player.walkSpeed * config.player.sprintMultiplier;
 
@@ -486,5 +488,56 @@ describe('plasma: the burst', () => {
     expect(dmg(far)).toBe(0);
     expect(plasma.balls.every((b) => !b.active)).toBe(true);
     plasma.dispose();
+  });
+});
+
+describe('Dec 27: the ute stood still with him in it', () => {
+  const still = (ute, player, input = pad()) => {
+    for (let i = 0; i < 5; i++) ute.drive(1 / 60, input, player);
+  };
+  const inside = (colliders, x, z) => {
+    const at = { x, z };
+    resolveCircles(at, config.zombies.radius ?? 0.35, colliders.query(at.x, at.z, 1, []));
+    return at;
+  };
+
+  it('the dead stop at its sides, near enough to reach him, and shots go by', () => {
+    const { ute, colliders, player } = makeUte();
+    ute.place(0, 0, 0);
+    ute.mount('gun');
+    still(ute, player);
+    for (const z of [-1.5, -0.5, 0.5, 1.4]) {
+      const at = inside(colliders, 0.5, z);
+      const off = Math.hypot(at.x, at.z - z);
+      expect(off).toBeGreaterThan(0.4);
+      expect(at.x).toBeGreaterThan(1);
+      expect(at.x).toBeLessThan(config.zombies.attackReach);
+    }
+    const eye = { x: 0, y: 2.5, z: 1.6 };
+    const dir = new THREE.Vector3(2, -1.4, 0).normalize();
+    expect(rayBlockers(eye, dir, colliders.query(0, 0, 4, []), 2, { rayDistance: (o, d, max) => max })).toBe(2);
+  });
+
+  it("isn't in its own way when he drives off", () => {
+    const { ute, colliders, player } = makeUte();
+    ute.place(0, 0, 0);
+    ute.mount('cab');
+    still(ute, player);
+    expect([ute.x, ute.z]).toEqual([0, 0]);
+    for (let i = 0; i < 60; i++) ute.drive(1 / 60, pad({ x: 0, y: 1 }), player);
+    expect(ute.z).toBeLessThan(-1);
+    expect(Math.abs(ute.x)).toBeLessThan(0.01);
+    expect(inside(colliders, ute.x + 0.5, ute.z).x).toBeCloseTo(ute.x + 0.5);
+  });
+
+  it("goes nowhere with its engine dead, and its lamps stay out", () => {
+    const { ute, player } = makeUte();
+    ute.place(0, 0, 0);
+    ute.engineOff = true;
+    ute.mount('cab');
+    for (let i = 0; i < 60; i++) ute.drive(1 / 60, pad({ x: 0, y: 1 }), player);
+    expect([ute.x, ute.z]).toEqual([0, 0]);
+    ute.setLamp(true);
+    expect(ute.lampOn).toBe(false);
   });
 });

@@ -17,6 +17,7 @@ the game reads them with `src/render/rooms.js`.
 - `quad.py`, `cars.py` (five of them, and what's under their hoods), `leavings.py` (what's left in them), `ute.py`; `vehicles.py` is what they share. An origin on the
   ground under the middle, its nose to +z.
 - `camp.py`: the campers' camp, the one place out of doors. In the campground's frame, its x turned round (`at_()` does it). `before` and `after` are what the attack changed.
+- `laurel.py` (the rubble at the tunnel, each rock its own), `cave.py` (the Mothman's cave behind it), `utework.py` (what the soldiers had round the ute at the outpost, in the ute's own frame).
 - `station.py`, `store.py`, `farmhouse.py`: the places. Metres, y up, yaw in degrees as three.js has it, a piece's front to +z.
   The station's x and z are its cabin's; the store's and the farmhouse's x is their clearing frame's turned round.
 

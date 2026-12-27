@@ -40,6 +40,7 @@ export const LATER = [
   ...PILE_FILES.map((person) => ({ person })),
   { room: 'laurel' }, // (what's shoved over the cave by the tunnel, and the cave: the same place)
   { room: 'cave' },
+  { room: 'utework' }, // (what the soldiers had round the ute at the outpost)
   { person: 'lindaPrice' }, // (the news again, once he's been to the tunnel)
   { room: 'farmhouse' },
   { person: 'grey' },
