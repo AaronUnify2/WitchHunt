@@ -323,7 +323,7 @@
 | 1229 | Must he build it? | Junie's word waits on it; night comes anyway after four minutes. | `FirstDay.js` |
 | 1230 | When Ellen speaks of the children. | After the journal: by their beds, or as he leaves. She doesn't know either. | `PruittFarm.js` `updateKids` |
 | 1231 | The Western's third script: the title, and what's gone. | DEATH OF A RANGER. "See you soon, Ranger" and the torches leaving the gate are out, so the armour's the last thing seen. | docs/WESTERN_PLAN.md |
-| 1232 | **OPEN: should the shotgun really tear alien shields?** The film says it does; now it hits them like any gun. | Twice the damage to them (not built). | `greyBoss.js`, `shipElite.js` |
+| 1232 | **Answered (Aaron, Dec 27: yes).** Should the shotgun really tear alien shields? And he isn't to be told before he first fights the alien; the film may say it. | Twice the damage while the shield's up, both shotguns, all three shields. | `config.alienShield.tornBy` |
 
 ## The mothership as a tower climb (Nov 26)
 

@@ -124,7 +124,7 @@ export class CrashedPlane {
       headBottom: h.headBottom,
       headRadius: h.headRadius,
       headshotMultiplier: h.headshotMultiplier,
-      takeHit: (amount, part) => this.hitGrey(amount, part),
+      takeHit: (amount, part, weapon) => this.hitGrey(amount, part, weapon),
     };
     this.combat.weapons.extraTargets.push(this.target);
     this.blockers = [];
@@ -605,7 +605,7 @@ export class CrashedPlane {
     this.combat.hurtPlayer(this.ec.shootout.damage, 1, { x: g.x, z: g.z });
   }
 
-  hitGrey(amount, part) {
+  hitGrey(amount, part, weapon = null) {
     const g = this.grey;
     if (!['quickdraw', 'scramble', 'shootout', 'boss'].includes(this.state)) return false;
     g.flash = this.cfg.aliens.grey.hitFlashSeconds;
@@ -617,7 +617,7 @@ export class CrashedPlane {
         this.notify?.('Quick draw! Its shield is down.');
         return false;
       }
-      if (!this.boss.hit(amount, part, this.ec.hit.headshotMultiplier)) return false;
+      if (!this.boss.hit(amount, part, this.ec.hit.headshotMultiplier, weapon?.id)) return false;
       this.greyDown(false);
       return true;
     }

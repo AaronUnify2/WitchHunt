@@ -11,7 +11,7 @@
 // Events: 'ship:band' { x, y, z }.
 
 import * as THREE from 'three';
-import { absorb, regen } from './greyBoss.js';
+import { absorb, regen, tears } from './greyBoss.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -96,7 +96,7 @@ export class ShipGuard {
   hit(amount, weapon = null) {
     if (!this.armed) return amount;
     this.woken = true;
-    const r = absorb({ shield: this.shield, health: 1e9 }, amount);
+    const r = absorb({ shield: this.shield, health: 1e9 }, tears(amount, weapon?.id, this.ship.cfg?.alienShield?.tornBy));
     const through = this.shield > 0 ? 0 : amount;
     const was = this.shield;
     this.shield = r.shield;

@@ -5,11 +5,12 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## His three picks from it, and the Western's third script (Dec 27, night)
 
-On the branch; main waits on his word. PLAYTEST round 166, OPEN_QUESTIONS #1227-1232. Tests: `tests/threePicks.test.js`.
+On main (he said yes, Dec 27). PLAYTEST round 166, OPEN_QUESTIONS #1227-1232. Tests: `tests/threePicks.test.js`.
 
 - **The shield's cracks** (`render/shieldCracks.js`, `config.crashedPlane.encounter.boss.cracks`): how many and how far they've run comes from the shield's share alone, so refilling closes them with no code of its own. Only the Grey at the plane has them; the Marshal and Tom's own shield could use the same class.
 - **The children** (`PruittFarm.updateKids`, line `farm.kids.ellen`): after the journal's line, 2.5 quiet seconds after he's looked at the beds, or once he's outside.
 - **Wyatt's barricade** (`story/WyattBarricade.js`): he's placed out by the torn panel once Tom has the campers' battery, and goes home, only while Tom can't see. Goal step `barricade`, flag `day1Barricade`; Junie's `day1.13` waits on it; night doesn't (`nightfall.timeout`). `station.freeBarricade` is what makes that one free. The tower's lookout puts Wyatt home on a run's first tick, so he checks and goes out again.
+- **The shotguns tear alien shields** (`config.alienShield.tornBy`, `tears()` in `greyBoss.js`): double, while the shield's up. **Never tell the player before he first fights the Grey** (Aaron); the Western, straight after it, is where it's said. A test keeps it out of the dialogue.
 - **The Western, third version:** docs/WESTERN_PLAN.md. Waiting on `public/audio/sfx/western2.mp3` and its line times; then the pictures. What gets up at the end is Part Two's Marshal.
 
 ## Can a first-time player follow it? (Dec 27, evening)

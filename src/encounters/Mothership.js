@@ -383,7 +383,7 @@ export class Mothership {
       const g = { i, zone: p.zone, role: p.role, stage: p.stage, waitAlarm: Boolean(p.waitAlarm), post: { x: p.x, y: p.y, z: p.z, facing: p.facing }, x: p.x, y: p.y, z: p.z, facing: p.facing, alive: true };
       g.health = mech ? G.mechanic.health : G.health;
       g.look = { active: true, x: 0, y: 0, z: 0, facing: p.facing, state: 'idle', timer: 0, walked: 0, flash: 0, stage: p.stage, seed: i * 1.7 };
-      g.target = { x: 0, y: 0, z: 0, targetable: false, alive: true, hitRadius: h.hitRadius, height: h.height, headBottom: h.headBottom, headRadius: h.headRadius, headshotMultiplier: h.headshotMultiplier, flitDamage: G.flitDamage, takeHit: (amount) => this.hitGrey(g, amount) };
+      g.target = { x: 0, y: 0, z: 0, targetable: false, alive: true, hitRadius: h.hitRadius, height: h.height, headBottom: h.headBottom, headRadius: h.headRadius, headshotMultiplier: h.headshotMultiplier, flitDamage: G.flitDamage, takeHit: (amount, part, weapon) => this.hitGrey(g, amount, weapon) };
       this.combat?.weapons?.extraTargets?.push(g.target);
       return g;
     });
@@ -1027,9 +1027,9 @@ export class Mothership {
     }
   }
 
-  hitGrey(g, amount) {
+  hitGrey(g, amount, weapon = null) {
     if (!this.inside || !g.alive) return false;
-    g.health -= g === this.guard.g ? this.guard.hit(amount) : amount;
+    g.health -= g === this.guard.g ? this.guard.hit(amount, weapon) : amount;
     g.look.flash = this.cfg.aliens.grey.hitFlashSeconds;
     this.alertZone(g.zone, 'hit');
     this.alertGrey(g);

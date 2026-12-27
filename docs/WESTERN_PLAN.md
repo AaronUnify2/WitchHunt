@@ -11,7 +11,7 @@ It's the last thing a player sees of Part One, straight after the Mothman knocks
 1. Tell the duel at the plane from the other side, then lie about it to the player who won it.
 2. Say what the greys are: not evil in their own eyes. They've watched our pictures and took the black hat for the hero. (docs/DESIGN.md has had this since Nov 8: the crew took the outlaw's side, Sheriff the lawman's. The white hat here is the first hint of him.)
 3. Prove the Unlit Room right on screen: they tell it, and the thing gets up. What gets up is THE MARSHAL, the elite at the top of the ship in Part Two.
-4. Teach something true: the shotgun is what their shields fear.
+4. Say something true: the shotguns do double damage to their shields (`config.alienShield.tornBy`). Aaron: the player isn't told before he first fights the alien; this film, after it, is where it's said.
 
 ## How it got here
 

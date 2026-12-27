@@ -4,6 +4,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { config } from '../src/config.js';
 import { crackExtent, crackGeometry, ShieldCracks } from '../src/render/shieldCracks.js';
+import { GreyBoss, tears } from '../src/encounters/greyBoss.js';
+import { ShipGuard } from '../src/encounters/shipGuard.js';
+import { EliteMind } from '../src/encounters/shipElite.js';
 import { PruittFarm } from '../src/encounters/PruittFarm.js';
 import { WyattBarricade, inSight } from '../src/story/WyattBarricade.js';
 import { stationLayout } from '../src/base/stationLayout.js';
@@ -61,6 +64,58 @@ describe("the grey's shield shows its damage", () => {
     }
     c.update(1, 1, 1);
     expect(drawn()).toBe(0);
+  });
+});
+
+describe("the shotgun and the aliens' shields (Aaron: bonus damage, and he isn't told before the first of them)", () => {
+  const { tornBy } = config.alienShield;
+
+  it('hits a shield twice as hard, and nothing else does', () => {
+    for (const id of ['shotgun', 'autoShotgun']) {
+      expect(config.weapons[id].pellets).toBeGreaterThan(1);
+      expect(tears(48, id, tornBy)).toBe(96);
+    }
+    for (const id of ['rifle', 'sniper', 'pistol', 'flit', '', undefined]) expect(tears(48, id, tornBy)).toBe(48);
+  });
+
+  it("the grey's: through the shield double, bare no more than ever", () => {
+    const b = Object.create(GreyBoss.prototype);
+    Object.assign(b, { bc: boss, tornBy, shield: 100, health: 450, flitT: 9, range: () => 1, crackFrom() {}, popFx() {} });
+    b.hit(40, 'body', 2, 'shotgun');
+    expect(b.shield).toBe(20);
+    b.hit(40, 'body', 2, 'shotgun');
+    expect([b.shield, b.health]).toEqual([0, 450]);
+    b.hit(40, 'body', 2, 'shotgun');
+    expect(b.health).toBe(410);
+    b.shield = 100;
+    b.hit(40, 'body', 2, 'rifle');
+    expect(b.shield).toBe(60);
+  });
+
+  it("the ship's guard's and the Marshal's the same", () => {
+    const g = Object.create(ShipGuard.prototype);
+    Object.defineProperty(g, 'armed', { value: true });
+    Object.defineProperty(g, 'g', { value: { x: 0, z: 0 } });
+    Object.assign(g, { ship: { cfg: config }, shield: 100, burstFx() {} });
+    expect(g.hit(30, { id: 'shotgun' })).toBe(0);
+    expect(g.shield).toBe(40);
+    const m = Object.create(EliteMind.prototype);
+    Object.defineProperty(m, 'live', { value: true });
+    Object.assign(m, { cfg: config.mothership.elite, tornBy, shield: 110, health: 620, bloom: 1, cue() {}, stagger() {} });
+    m.hit(30, 'body', 'shotgun');
+    expect(m.shield).toBe(50);
+    m.hit(30, 'body', 'rifle');
+    expect(m.shield).toBe(20);
+  });
+
+  it('is handed the gun that fired, all the way down', () => {
+    expect(src('encounters/CrashedPlane.js')).toContain('takeHit: (amount, part, weapon) => this.hitGrey(amount, part, weapon)');
+    expect(src('encounters/Mothership.js')).toContain('takeHit: (amount, part, weapon) => this.hitGrey(g, amount, weapon)');
+    expect(src('encounters/shipElite.js')).toContain('this.mind.tornBy = ');
+  });
+
+  it("isn't said anywhere before the film", () => {
+    for (const l of dialogue.lines) if (!l.id.startsWith('western.') && !l.cut) expect(/shotgun/i.test(l.text) && /shield/i.test(l.text), l.id).toBe(false);
   });
 });
 

@@ -4384,6 +4384,9 @@ export const config = {
   terminal: { hitch: 1.05, length: 1.6, screen: [1.5, 0.56], mast: 0.85, setUpSeconds: 1.9, takeSeconds: 0.9, range: 2.8, drawWithin: 26, yardInside: 1.5, radius: 0.85 },
 
   alienShield: {
+    // Dec 27 (Aaron: "shotgun doing bonus damage against the alien shield is a good idea"; not told before the first of
+    // them's fought: the aliens' own film says so afterwards): x its damage to a shield, by weapon. Bare: as ever.
+    tornBy: { shotgun: 2, autoShotgun: 2 },
     color: 0x5fd8ff, // the grey's own orb, a little greener
     // fillSeconds: of driving (over minSpeed m/s), empty to full.
     // cells: how many the gauge shows it as. (Aaron, Dec 22: "triple the usage": everything below takes a third of what it did.)

@@ -18,7 +18,7 @@
 // Events: 'ship:elite' { x, y, z } (the world's frame, its chest): it's beaten. Flag shipElite.
 
 import * as THREE from 'three';
-import { absorb, regen } from './greyBoss.js';
+import { absorb, regen, tears } from './greyBoss.js';
 import { R, WALL } from '../world/mothershipTower.js';
 import { EliteRenderer } from '../render/EliteRenderer.js';
 
@@ -373,7 +373,7 @@ export class EliteMind {
       this.stagger(G.flit);
       return false;
     }
-    const r = absorb(this, !this.bare && part === 'head' ? amount / this.cfg.hit.headshotMultiplier : amount);
+    const r = absorb(this, this.bare ? amount : tears(part === 'head' ? amount / this.cfg.hit.headshotMultiplier : amount, id, this.tornBy));
     this.shield = r.shield;
     this.health = r.health;
     this.cue('struck', { popped: r.popped, bare: this.bare && !r.popped });
@@ -815,6 +815,7 @@ export class ShipElite {
   wake() {
     if (this.mind || !this.due || !this.renderer) return;
     this.mind = new EliteMind(this.ec, this.rooms, this.ship.rng, (name, d) => this.cue(name, d), this.cfg.player.radius);
+    this.mind.tornBy = this.cfg.alienShield?.tornBy; // Dec 27: the shotguns
     this.look.state = 'idle';
     this.look.walked = 0;
   }

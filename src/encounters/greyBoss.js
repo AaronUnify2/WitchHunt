@@ -14,7 +14,7 @@
 //  - Too close while its shield's up, a bolt arcs to him every `arc.every` s: damage and a shove back. Bare, no
 //    arcs: the reward for closing in once the shield pops.
 //
-// Pure parts (exported for the tests): absorb(), regen(), inCone(), pickFlit().
+// Pure parts (exported for the tests): absorb(), tears(), regen(), inCone(), pickFlit().
 
 import * as THREE from 'three';
 import { resolveCircles } from '../world/collision.js';
@@ -28,6 +28,11 @@ export function absorb(state, amount) {
     return { shield, health: state.health, popped: shield <= 0 };
   }
   return { shield: 0, health: state.health - amount, popped: false };
+}
+
+// What a hit does to a shield that's up: the shotguns tear them (tornBy: config.alienShield). id: the weapon's.
+export function tears(amount, id, tornBy) {
+  return amount * (tornBy?.[id] ?? 1);
 }
 
 // The shield over dt: waiting out its delay since the last hit, then refilling to max over refill seconds.
@@ -69,6 +74,7 @@ export class GreyBoss {
   // ctx: { scene, player, combat, colliders, ground, sfx, cutscenes, crashSite, hasLineTo(from, to) }.
   constructor(cfg, ctx) {
     this.bc = cfg.crashedPlane.encounter.boss;
+    this.tornBy = cfg.alienShield?.tornBy; // Dec 27: the shotguns
     Object.assign(this, ctx);
     this.buildFx();
     this.active = false;
@@ -163,10 +169,10 @@ export class GreyBoss {
   }
 
   // A hit (amount after the weapon's head bonus; part 'head' | 'body'). Returns true if it's dead.
-  hit(amount, part, headshotMultiplier) {
+  hit(amount, part, headshotMultiplier, id = '') {
     const b = this.bc;
     // No head bonus through the shield: the orb takes the round, wherever it was aimed.
-    const dmg = this.shield > 0 && part === 'head' ? amount / headshotMultiplier : amount;
+    const dmg = this.shield > 0 ? tears(part === 'head' ? amount / headshotMultiplier : amount, id, this.tornBy) : amount;
     const r = absorb({ shield: this.shield, health: this.health }, dmg);
     this.shield = r.shield;
     this.health = r.health;
