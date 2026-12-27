@@ -1,5 +1,5 @@
 {
-  "_note": "Session 18 (Aaron: you had to stand on the right side of a tent to search it): the tents' search points are their centres, with a 3.2 m reach, so any side works. The abandoned campsite (M9.2; DESIGN.md \"Abandoned campsite\", agreed with Aaron in Session 15). Positions are in the campsite's own frame: from where the path from home enters the clearing, x metres to your right as you walk in, z metres ahead (the clearing's centre is z 0; the entrance is z = -radius). yaw: degrees, turning from facing ahead toward your right. car: the campers' car (vehicles.json types; the campsite's placement gives it a sure battery and no alarm), parked at the edge by the path. tents: kind a (an A-frame) or dome; slashed: torn open from the inside, the slit on its far side (found, not presented). searches: the hold-X search points, in the order a player meets them walking in: guaranteed items (camcorder: the lore item; shotgun: the gun, with `rounds` more shells; or a loot.json item with amount) and a rolled table (loot.json items, each rolled on its own). Session 16 (Aaron): the stick figures are gone (cluttered, and they floated); the dome tent's search point is its centre, reach 3 m, so any side works. Session 15b (Aaron): the camcorder is in the torn tent (deep in the camp) and the shotgun in the green dome tent; whichever comes first, the wave starts on the shotgun and the tape plays on the camcorder. props: set dressing (chairs, packs, the fire ring, blood, the ritual marks cut into trunks at the edge). wave: the zombies that burst from the treeline when the shotgun is taken: count, the spread of their arrival (seconds), and where they come from (arcs of the clearing's edge, in degrees in the campsite frame: 0 ahead, 90 to the right, -90 to the left; distance past the edge). Session 25 (Aaron: \"more of a survival camping campsite, like Luke from Outdoor Boys would have, with the log wall around the fire\"): every story beat and search kept, re-skinned: the three tents are tarp-and-pole lean-tos with bough beds (kind leanto; their open sides face the fire; the torn tent is the slashed shelter), a log reflector wall behind the fire (props.reflector: x, z, yaw, length, logs; solid), a pot on a tripod over the fire ring (props.tripod), the woodpile as the firewood stack. No axe in a stump (Session 19, Aaron: an axe you can't pick up reads as a weapon you should be able to). Session 25, round 2 (Aaron: \"if you build a fire with a heat shield, you put your camp around the heat shield\"): the log wall stands on the entrance side of the fire, throwing its heat back into the camp, and the three lean-tos sit close in an arc on the warm side, 3.6 m from the fire, their open fronts to it; the slashed one in the middle, deepest in, the blood leading off behind it to the treeline. The firewood stack by the wall, chairs either side of the fire.",
+  "_note": "Session 18 (Aaron: you had to stand on the right side of a tent to search it): the tents' search points are their centres, with a 3.2 m reach, so any side works. The abandoned campsite (M9.2; DESIGN.md \"Abandoned campsite\", agreed with Aaron in Session 15). Positions are in the campsite's own frame: from where the path from home enters the clearing, x metres to your right as you walk in, z metres ahead (the clearing's centre is z 0; the entrance is z = -radius). yaw: degrees, turning from facing ahead toward your right. car: the campers' car (vehicles.json types; the campsite's placement gives it a sure battery and no alarm), parked at the edge by the path. tents: kind a (an A-frame) or dome; slashed: torn open from the inside, the slit on its far side (found, not presented). searches: the hold-X search points, in the order a player meets them walking in: guaranteed items (camcorder: the lore item; shotgun: the gun, with `rounds` more shells; or a loot.json item with amount) and a rolled table (loot.json items, each rolled on its own). Session 16 (Aaron): the stick figures are gone (cluttered, and they floated); the dome tent's search point is its centre, reach 3 m, so any side works. Session 15b (Aaron): the camcorder is in the torn tent (deep in the camp) and the shotgun in the green dome tent; whichever comes first, the wave starts on the shotgun and the tape plays on the camcorder. props: what the model (tools/rooms/camp.py, in this frame) doesn't hold: the log wall's collider, the ritual marks (angle round the clearing's edge, metres out, size), blood: where each of the four fell on the tape ({ x, z, r }) and where they were dragged ({ path, width }). wave: the zombies that burst from the treeline when the shotgun is taken: count, the spread of their arrival (seconds), and where they come from (arcs of the clearing's edge, in degrees in the campsite frame: 0 ahead, 90 to the right, -90 to the left; distance past the edge). Session 25 (Aaron: \"more of a survival camping campsite, like Luke from Outdoor Boys would have, with the log wall around the fire\"): every story beat and search kept, re-skinned: the three tents are tarp-and-pole lean-tos with bough beds (kind leanto; their open sides face the fire; the torn tent is the slashed shelter), a log reflector wall behind the fire (props.reflector: x, z, yaw, length, logs; solid), a pot on a tripod over the fire ring (props.tripod), the woodpile as the firewood stack. No axe in a stump (Session 19, Aaron: an axe you can't pick up reads as a weapon you should be able to). Session 25, round 2 (Aaron: \"if you build a fire with a heat shield, you put your camp around the heat shield\"): the log wall stands on the entrance side of the fire, throwing its heat back into the camp, and the three lean-tos sit close in an arc on the warm side, 3.6 m from the fire, their open fronts to it; the slashed one in the middle, deepest in, the blood leading off behind it to the treeline. The firewood stack by the wall, chairs either side of the fire. Dec 27 (Aaron: \"a lot of shapes that don't actually register as being anything ... the witch doesn't throw their stuff around\"): the camp's made ahead of time, tidy, with only the attack's own marks on it; the cooler's by the camp kitchen, the backpack against the woodstack, a food tub by each shelter's front.",
   "car": {
     "x": -8,
     "z": -12.5,
@@ -36,8 +36,8 @@
     {
       "id": "cooler",
       "label": "search the cooler",
-      "x": 3,
-      "z": -7.5,
+      "x": 4.95,
+      "z": -1.75,
       "seconds": 1.4,
       "gives": [
         {
@@ -56,11 +56,34 @@
           "min": 2,
           "max": 3
         }
-      ]
+      ],
+      "ajar": {
+        "kind": "box",
+        "x": 4.95,
+        "y": 0,
+        "z": -1.75,
+        "yaw": -75,
+        "w": 0.66,
+        "h": 0.376,
+        "d": 0.4,
+        "color": 4857880,
+        "made": "cooler"
+      }
     },
     {
       "id": "tent1",
-      "ajar": {"kind": "box", "x": 2.35, "y": 0, "z": 2.35, "yaw": -120, "w": 0.52, "h": 0.26, "d": 0.34, "color": 2303770},
+      "ajar": {
+        "kind": "box",
+        "x": 2.99,
+        "y": 0,
+        "z": 2.16,
+        "yaw": -120,
+        "w": 0.56,
+        "h": 0.27,
+        "d": 0.36,
+        "color": 2303770,
+        "made": "tote"
+      },
       "label": "search the shelter",
       "range": 3.2,
       "x": 3.12,
@@ -97,10 +120,22 @@
     },
     {
       "id": "pack1",
-      "ajar": {"kind": "box", "x": -2.35, "y": 0, "z": -1.95, "yaw": 150, "w": 0.34, "h": 0.2, "d": 0.24, "color": 3814180},
+      "ajar": {
+        "kind": "box",
+        "x": -1.9,
+        "y": 0,
+        "z": -0.4,
+        "yaw": 180,
+        "w": 0.36,
+        "h": 0.47,
+        "d": 0.2,
+        "color": 4864552,
+        "rest": 0.16,
+        "made": "pack"
+      },
       "label": "search the backpack",
-      "x": -2.8,
-      "z": -2.2,
+      "x": -1.9,
+      "z": -0.6,
       "seconds": 1.2,
       "gives": [
         {
@@ -119,7 +154,18 @@
     },
     {
       "id": "tent2",
-      "ajar": {"kind": "box", "x": -3.6, "y": 0, "z": 2.7, "yaw": 120, "w": 0.52, "h": 0.26, "d": 0.34, "color": 2761239},
+      "ajar": {
+        "kind": "box",
+        "x": -2.99,
+        "y": 0,
+        "z": 2.16,
+        "yaw": 120,
+        "w": 0.56,
+        "h": 0.27,
+        "d": 0.36,
+        "color": 2761239,
+        "made": "tote"
+      },
       "label": "search the shelter",
       "range": 3.2,
       "x": -3.12,
@@ -139,7 +185,18 @@
     },
     {
       "id": "tent3",
-      "ajar": {"kind": "box", "x": 0.75, "y": 0, "z": 4.15, "yaw": 180, "w": 0.52, "h": 0.26, "d": 0.34, "color": 2764595},
+      "ajar": {
+        "kind": "box",
+        "x": 0.8,
+        "y": 0,
+        "z": 4.12,
+        "yaw": 180,
+        "w": 0.56,
+        "h": 0.27,
+        "d": 0.36,
+        "color": 2764595,
+        "made": "tote"
+      },
       "label": "search the slashed shelter",
       "range": 3.2,
       "x": 0.0,
@@ -174,65 +231,53 @@
       "z": 1.5,
       "radius": 0.85
     },
-    "chairs": [
-      {
-        "x": -2.0,
-        "z": 2.1,
-        "yaw": 73,
-        "fallen": false
-      },
-      {
-        "x": 2.1,
-        "z": 1.7,
-        "yaw": -70,
-        "fallen": true
-      },
-      {
-        "x": 1.5,
-        "z": -1.4,
-        "yaw": -140,
-        "fallen": false
-      }
-    ],
-    "packs": [
-      {
-        "x": -2.8,
-        "z": -2.2,
-        "yaw": 30
-      },
-      {
-        "x": -8.5,
-        "z": 6.5,
-        "yaw": 100
-      }
-    ],
-    "cooler": {
-      "x": 3,
-      "z": -7.5,
-      "yaw": 15
-    },
-    "lantern": {
-      "x": -1.7,
-      "z": 5.6
-    },
     "blood": [
       {
-        "x": 0.5,
-        "z": 7.4,
-        "r": 0.7
-      },
-      {
-        "x": -0.9,
-        "z": 8.3,
-        "r": 0.4
-      },
-      {
-        "x": 1.6,
-        "z": 9.4,
+        "x": 1.75,
+        "z": 0.9,
         "r": 0.5
+      },
+      {
+        "x": 1.05,
+        "z": 3.05,
+        "r": 0.45
+      },
+      {
+        "x": -1.2,
+        "z": 2.65,
+        "r": 0.5
+      },
+      {
+        "x": -5.5,
+        "z": -1.65,
+        "r": 0.55
+      },
+      {
+        "path": [
+          [
+            0.15,
+            5.6
+          ],
+          [
+            0.3,
+            7.0
+          ],
+          [
+            0.9,
+            8.6
+          ],
+          [
+            0.75,
+            10.6
+          ],
+          [
+            1.6,
+            13.2
+          ]
+        ],
+        "width": 0.62
       }
     ],
-    "sticks": [],
     "marks": [
       {
         "angle": 25,
@@ -240,89 +285,56 @@
       },
       {
         "angle": -40,
-        "out": 0.8
+        "out": 0.8,
+        "size": 0.9
       },
       {
         "angle": 80,
-        "out": 0.7
+        "out": 0.7,
+        "size": 1.08
       }
     ],
     "dressing": {
-      "_note": "Session 19 (style pass 2): set dressing with no colliders (small enough to walk through or step over), in the campsite's frame. scorch: a blackened ring round the fire. grate and pot: on the fire ring. woodpile, table (a camp stove on it), (Session 19, Aaron: the chopping stump and its axe taken out again: an axe you can't pick up reads as a weapon you should be able to), clothesline (two posts, a towel and a shirt), sleepingBag (spilling out of the torn tent's door), litter (tins, bottles, a paper plate).",
-      "scorch": 1.15,
-      "stump": { "x": -3.75, "z": -0.55, "yaw": 20 },
-      "woodpile": {
-        "x": -2.6,
-        "z": -0.3,
-        "yaw": 0
-      },
-      "table": {
-        "x": 5.6,
-        "z": 0.4,
-        "yaw": -30
+      "_note": "What has something to do with the game's rules (the rest is in the model: tools/rooms/camp.py). stump: the chopping block, a hatchet stuck in it (data/hatchets.json); clothesline: its two posts, for the torch's glare check. woodstack and table: solid.",
+      "stump": {
+        "x": -3.75,
+        "z": -0.55,
+        "yaw": 20
       },
       "clothesline": {
         "a": {
-          "x": -9.2,
-          "z": 0.6
+          "x": -7.92,
+          "z": 5.9
         },
         "b": {
-          "x": -6.6,
-          "z": -2.6
+          "x": -5.58,
+          "z": 3.3
         }
       },
-      "bucket": {"x": -3.3, "z": 2.7},
-      "rounds": {"x": -1.7, "z": 0.7, "yaw": 15},
-      "seatLogs": [{"x": -5.6, "z": 2.6, "yaw": 25, "len": 2.6}, {"x": -6.3, "z": 4.3, "yaw": -12, "len": 2.1}],
-      "coals": true,
-      "_nov25": "Nov 25 (Aaron's concept art of the campground): olive and khaki tarps, a stack of log rounds by the reflector, seat logs on the ground, a bucket, the fire still smouldering (coals), the chairs worn grey canvas.",
-      "sleepingBag": {
-        "x": 0.9,
-        "z": 3.9,
-        "yaw": 160
+      "woodstack": {
+        "a": {
+          "x": -2.38,
+          "z": 0.05
+        },
+        "b": {
+          "x": -1.55,
+          "z": 0.05
+        },
+        "thick": 0.2,
+        "height": 0.75
       },
-      "litter": [
-        {
-          "x": 1.2,
-          "z": -0.6,
-          "kind": "tin"
+      "table": {
+        "a": {
+          "x": 4.63,
+          "z": -0.73
         },
-        {
-          "x": -1.7,
-          "z": 2.0,
-          "kind": "bottle"
+        "b": {
+          "x": 4.87,
+          "z": 0.03
         },
-        {
-          "x": 1.6,
-          "z": 2.4,
-          "kind": "tin"
-        },
-        {
-          "x": -2.1,
-          "z": 0.9,
-          "kind": "plate"
-        },
-        {
-          "x": 3.6,
-          "z": -3.1,
-          "kind": "bottle"
-        },
-        {
-          "x": -5.2,
-          "z": -1.4,
-          "kind": "tin"
-        },
-        {
-          "x": 5.8,
-          "z": 8.4,
-          "kind": "tin"
-        },
-        {
-          "x": 0.6,
-          "z": 3.2,
-          "kind": "plate"
-        }
-      ]
+        "thick": 0.27,
+        "height": 0.75
+      }
     },
     "reflector": {
       "x": 0,
@@ -330,8 +342,7 @@
       "yaw": 0,
       "length": 2.4,
       "logs": 5
-    },
-    "tripod": true
+    }
   },
   "smoke": {
     "x": 0,

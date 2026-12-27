@@ -5005,50 +5005,21 @@ export const config = {
       tent: { halfWidth: 1.05, height: 1.3, length: 2.3 },
       dome: { radius: 1.25, height: 1.15 },
       leanto: { width: 2.6, height: 1.45, depth: 2.0 }, // Session 25: the survival camp's tarp lean-tos
+      madeLift: 1.3, // Dec 27: the made camp's paint, a little brighter (tools/rooms/camp.py)
       coal: 0xff6a20, // Nov 25: the fire's coals, glowing (unlit, not a prop colour: the glare rule's for the baked props)
-      trunkRadius: 0.32,
-      // Dull and dark: pale props glare under the torch (Aaron).
+      // The plain shapes that stand in till the made camp's here. Dull and dark: pale props glare under the torch (Aaron).
       colors: {
-        pole: 0x2a2a28,
         slit: 0x0c0b0a,
         stone: 0x3c3a36,
         ash: 0x1c1b1a,
         char: 0x151210,
-        frame: 0x3a3c3e,
-        cloth: 0x3a3a32, // Nov 25 (the concept art): worn grey canvas (was blue)
-        bucket: 0x4a4c4a,
-        pack: 0x4a3a28,
-        packFlap: 0x3a2c1e,
-        cooler: 0x6a3428,
-        coolerLid: 0x7a7468,
-        blood: 0x2a0806,
-        twine: 0x3a3428,
         stick: 0x3a2c1e,
         bark: 0x2e241a,
         cut: 0x6a5c44,
-        // Session 19 (style pass 2): the dressing.
         guy: 0x2a2822,
         peg: 0x3a3a38,
-        tentPole: 0x2e3032,
-        scorch: 0x201a14,
-        grate: 0x1e1c1a,
-        pot: 0x2a2826,
-        tin: 0x3a3c3a,
-        tinLabel: 0x4a2a22,
-        bottle: 0x1e2a1c,
-        wood: 0x3a2c1e,
         woodEnd: 0x4a3c2a,
         stump: 0x2e241a,
-        axeHead: 0x2a2c2e,
-        axeHandle: 0x4a3622,
-        table: 0x3a3428,
-        stove: 0x2c4a30,
-        line: 0x1c1b18, // Dec 22: darker: at eye height it blazed in the torch
-        towel: 0x3a2020,
-        shirt: 0x202a36,
-        sleepingBag: 0x3a2a40,
-        bagLining: 0x2a2420,
-        paper: 0x5a564a,
         // Session 25: the survival camp.
         lashPole: 0x3a2e20,
         cord: 0x4a4232,

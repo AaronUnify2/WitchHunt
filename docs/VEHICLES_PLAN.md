@@ -51,3 +51,12 @@ Where they are: the quad, all of Part One; the cars, everywhere from Day 1; the 
 ## Not in this unless he asks
 
 The alien quad, the dozer. (If the quad's frame changes, the greys' rebuilt one ought to match it later.)
+
+## As built (Dec 27)
+
+His picks: all A. The quad, five kinds of car (the wagon's new) and the ute, in `public/rooms/`, each with the plain old one standing in till it's downloaded.
+Pictures: `docs/concept-art/before-vehicles-dec27.jpg`, `after-cars-dec27.jpg`, `after-ute-dec27.jpg`.
+
+- About two in five family cars have something left in them (the plan said one in three).
+- The flashlight's put away in the ute: at arm's length it burned everything to white, whatever the paint. A little of its spill's left.
+- The ute's gunner has Tom's hands; its driver has none (he'd asked for that).

@@ -31,6 +31,7 @@ export const LATER = [
   { person: 'newsAnchor' }, // (on the news as the first night ends)
   ...['sedan', 'pickup', 'police', 'wagon', 'army', 'leavings'].map((room) => ({ room })), // (the cars along the roads: he passes them on his way to the store)
   { room: 'store' },
+  { room: 'camp' }, // (the campers' camp, the next place after it)
   { person: 'witch' }, // (she's at the trees as he leaves it)
   ...WORM_CLOTHES.map((person) => ({ person })), // (and what comes up at the sigils she plants after)
   { person: 'prickle' },

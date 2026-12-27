@@ -3,6 +3,18 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The vehicles and the campground, made ahead of time (Dec 27, late)
+
+On the branch, **not on main yet**. PLAYTEST round 167, OPEN_QUESTIONS #1233-1237. Tests: `tests/quadModel.test.js`, `carModels.test.js`, `uteModel.test.js`, `camp.test.js`.
+
+- **All from `tools/rooms/`** (`vehicles.py` what they share, `quad.py`, `cars.py`, `leavings.py`, `ute.py`, `camp.py`), into `public/rooms/`. Each comes while he plays (`core/gameFiles.js` `LATER`), and the old plain one stands in till then. So anything that changes one's shape has to leave both working.
+- **The cars** (`render/carModels.js`): the whole thing near, a plain one from the same file further off, none once it's lost in the fog. `pickLeavings` never puts the same thing in two cars.
+- **The ute** (`render/uteModel.js`): while he's in it the flashlight's beam is put away with a little spill left (`config.ute.torchLeft`; `Flashlight.stowed` may be a number), and its lamps come on by themselves in the dark. The dozer's too.
+- **The campground** (`render/CampsiteProps.js`): groups `before` and `after` are what the attack changed; `asItWas(true)` while `clip.camcorder` plays, called off the cutscene's start and end in `Campsite.js`. The blood is drawn in code from `campsite.json` `props.blood`, and hidden on the tape. **Move a piece in `camp.py` and move its search, collider or lid in `campsite.json` too.**
+- **`ajar.made`** in a place's data names a lid's model in that place's file (`SearchLids.dress`).
+- The wood, the table and the stump stop Tom only (`playerOnly`): a zombie chasing him doesn't step round things, so one square on to a wall stands there (it did that at the log wall already).
+- **Next:** the ute at the outpost and the dozer at Laurel tunnel, once he's picked (docs/PART_ONE_MACHINES_PLAN.md).
+
 ## His three picks from it, and the Western's third script (Dec 27, night)
 
 On main (he said yes, Dec 27). PLAYTEST round 166, OPEN_QUESTIONS #1227-1232. Tests: `tests/threePicks.test.js`.

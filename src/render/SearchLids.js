@@ -6,7 +6,8 @@
 //  - 'drawer': a drawer out of whatever it's set against;
 //  - 'door': a cupboard's or a cooler's door, hung on one side (`frame`: a glass one, just its frame; `shelves`: what's
 //    behind it is the room's own, seen past it).
-// hinge: 'right': a door hung on its other side. rest: how far open it waits, if not as its kind does.
+// hinge: 'right': a door hung on its other side. rest: how far open it waits, if not as its kind does. made: (Dec 27) the
+// name of its model in its place's made file, its lid's the same + 'Lid': dress(made) puts them on it (render/rooms.js).
 // One small mesh or two each, no light, no collider.
 //
 // init(scene, searches, place(ajar) -> { x, y, z, yaw } (world: lidPlace()), wide(id) at once); update(dt, wide(id), near).
@@ -103,12 +104,28 @@ export class SearchLids {
           mesh([slab(w, h, 0.028, (w / 2) * side, h / 2, 0, a.color), handle], hinge);
         }
       }
-      const lid = { id: s.id, kind: a.kind, rest: a.rest, side: a.hinge === 'right' ? -1 : 1, d, hinge, t: wide(s.id) ? 1 : 0 };
+      const lid = { id: s.id, kind: a.kind, rest: a.rest, side: a.hinge === 'right' ? -1 : 1, d, hinge, root, made: a.made, t: wide(s.id) ? 1 : 0 };
       this.lids.push(lid);
       this.pose(lid);
       this.group.add(root);
     }
     scene.add(this.group);
+  }
+
+  // The made models (buildRoom's), in place of the plain boxes.
+  dress(made) {
+    for (const lid of this.lids ?? []) {
+      if (!made.meshes[lid.made]) continue;
+      for (const [parent, name] of [[lid.root, lid.made], [lid.hinge, `${lid.made}Lid`]]) {
+        for (const old of parent.children.filter((o) => o.isMesh)) {
+          old.removeFromParent();
+          old.geometry.dispose();
+        }
+        const mesh = new THREE.Mesh(made.meshes[name].geometry, made.material);
+        mesh.castShadow = mesh.receiveShadow = true;
+        parent.add(mesh);
+      }
+    }
   }
 
   pose(lid) {

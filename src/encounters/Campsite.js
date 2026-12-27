@@ -37,10 +37,12 @@ import { clearingFrame, frameToWorld, frameEdge, frameYaw, frameAnchor } from '.
 import { segmentCollider } from '../world/collision.js';
 import { rollLoot } from '../combat/loot.js';
 import { HoldAction } from '../player/HoldAction.js';
-import { CampsiteProps } from '../render/CampsiteProps.js';
+import { CampsiteProps, trunkAt } from '../render/CampsiteProps.js';
 import { Rng } from '../core/Rng.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 import { noticeReach } from '../ai/detection.js';
+
+const TAPE = 'clip.camcorder'; // the campers' own tape of that night
 
 export class Campsite {
   constructor(cfg, bus, data = campsiteData) {
@@ -107,11 +109,11 @@ export class Campsite {
     this.cutscenes?.namedAnchors?.set('campsite', () => this.frameAnchor());
     this.car = this.findCar();
     this.props = new CampsiteProps(this.cc.look, this.data, this.cfg.props?.weather);
-    this.props.init(scene, this.frame, this.ground);
     if (scene?.add) {
       this.lids = new SearchLids();
       this.lids.init(scene, this.data.searches, lidPlace(this.frame, (x, z) => this.ground.heightAt(x, z)));
     }
+    this.props.init(scene, this.frame, this.ground, (made) => this.lids?.dress(made));
     this.buildColliders(ctx.colliders);
     // Its loot is rolled from the cluster's seed (the same every run), like its cars.
     this.lootRng = new Rng(`${this.cfg.map.cluster.seed}:campsite-loot`);
@@ -122,6 +124,9 @@ export class Campsite {
     this.reset();
     this.unsubscribers = [
       this.bus.on('player:hurt', () => this.hold.interrupt()),
+      // Dec 27: the tape was shot before she came: nothing knocked over, no blood, the shelter whole.
+      this.bus.on('cutscene:started', ({ id }) => this.props.asItWas(id === TAPE)),
+      this.bus.on('cutscene:ended', () => this.props.asItWas(false)),
       this.bus.on('campsite:turn', () => this.figureTurn()), // day2.screamer's emits
       this.bus.on('campsite:scream', (d) => this.figureScream(d?.rise)),
       this.bus.on('campsite:fireTurn', () => this.fireTurn()), // sweep.campsite's last shot
@@ -208,6 +213,20 @@ export class Campsite {
       this.glarePole(grid, a.x, a.z, ya, 1.8);
       this.glarePole(grid, b.x, b.z, yb, 1.8);
     }
+    // Dec 27: what's solid enough to stop you: the split wood, the kitchen's table, the stump. Only Tom: the horde comes through
+    // here, and one of them square on to a thing it can't step round stands there. And the dead trunks at the edge.
+    for (const w of [this.data.props.dressing.woodstack, this.data.props.dressing.table]) {
+      const [a, b] = [w.a, w.b].map((end) => frameToWorld(this.frame, end.x, end.z));
+      const y = this.ground.heightAt(a.x, a.z);
+      grid.insert({ ...segmentCollider(a.x, a.z, b.x, b.z, w.thick, y - 0.5, y + w.height, false), playerOnly: true });
+    }
+    const s = this.data.props.dressing.stump;
+    const block = frameToWorld(this.frame, s.x, s.z);
+    grid.insert({ x: block.x, z: block.z, r: 0.28, top: this.ground.heightAt(block.x, block.z) + 0.46, playerOnly: true });
+    for (const mark of this.data.props.marks) {
+      const w = trunkAt(this.frame, mark);
+      grid.insert({ x: w.x, z: w.z, r: 0.28 * (mark.size ?? 1), top: this.ground.heightAt(w.x, w.z) + 4 });
+    }
     const L = this.cc.look.tent;
     for (const t of this.data.tents) {
       const at = frameToWorld(this.frame, t.x, t.z);
@@ -256,7 +275,7 @@ export class Campsite {
 
   // playing: the world runs. canInteract: the controls are Tom's (no ledger, no other prompt first).
   update(dt, input, playing, canInteract) {
-    this.props.update(dt, this.searched.has('cooler'));
+    this.props.update(dt);
     this.lids?.update(dt, (id) => this.searched.has(id), nearLids(this.player.position, this.frame));
     if (!playing) {
       this.hud.prompt = '';
@@ -848,14 +867,14 @@ export class Campsite {
   // Session 15b: has the camcorder's tape played (or been skipped)? The cars
   // wait for it on Day 1.
   get tapeSeen() {
-    return this.camcorderFound && this.tapeWatched && this.cutscenes.current?.id !== 'clip.camcorder';
+    return this.camcorderFound && this.tapeWatched && this.cutscenes.current?.id !== TAPE;
   }
 
   playClip() {
     this.pendingClip = -1;
     this.tapeWatched = true;
     this.watch?.cancel('camcorder');
-    this.cutscenes.play('clip.camcorder', {
+    this.cutscenes.play(TAPE, {
       anchors: { campsite: this.frameAnchor() },
       // Nov 16 (Aaron): the tape and its dialogue play out on their own: line 7, then (its "next") day1.car: check
       // their car. The dead come when that's opened, not off the tape.

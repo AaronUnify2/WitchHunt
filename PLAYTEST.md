@@ -1621,3 +1621,15 @@ Three agents who'd never seen the game played Days 1 to 3. These are the changes
 - [ ] **The farmhouse:** read Marcy's journal, then look at the children's beds. Does Ellen's line land, or is it better left unsaid?
 - [ ] **Day 1, home with the battery:** Wyatt's at the torn fence with his boards. Fence patched and battery in, build it with him. Does it hold things up?
 - [ ] **After it:** did you know what scrap was for?
+
+## Round 167: the vehicles and the campground (Dec 27, late)
+
+- [ ] **The quad:** Tom's hands on the bars. Do they turn with it the way they should?
+- [ ] **The cars:** look in through the windows, and open a hood. Can you tell what's in there? Is there a car you'd call out of place?
+- [ ] **What's left behind** (about two in five family cars): did you notice any? Did one make you stop?
+- [ ] **The red light on the dash:** did it warn you off a car, or did you find out the loud way?
+- [ ] **The ute** (debug menu, story start "The ute chase"): the gun seat by day and by night. Is there enough light to shoot by?
+- [ ] **The campground:** is there anything there you can't put a name to?
+- [ ] **What happened there:** before you play the tape, what do you think went on? And after it, does the camp match?
+- [ ] **The campers' tape:** can you see the three at the fire, and the camp round them?
+- [ ] **Captain Porchlight** (Day 2, dusk): do Junie's two lines work now they're together?

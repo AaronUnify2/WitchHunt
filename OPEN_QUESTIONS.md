@@ -324,6 +324,11 @@
 | 1230 | When Ellen speaks of the children. | After the journal: by their beds, or as he leaves. She doesn't know either. | `PruittFarm.js` `updateKids` |
 | 1231 | The Western's third script: the title, and what's gone. | DEATH OF A RANGER. "See you soon, Ranger" and the torches leaving the gate are out, so the armour's the last thing seen. | docs/WESTERN_PLAN.md |
 | 1232 | **Answered (Aaron, Dec 27: yes).** Should the shotgun really tear alien shields? And he isn't to be told before he first fights the alien; the film may say it. | 1.5 times the damage while the shield's up (his number), both shotguns, all three shields. | `config.alienShield.tornBy` |
+| 1233 | How many cars have something left in them? | About two in five of the family cars and pickups, each thing once on a map. Nothing on show looks like loot. | `carModels.js` `pickLeavings` |
+| 1234 | The flashlight in the ute. | Put away: up close it burned the shield, the gun and the dash out to white. A little spill's left, and the ute's own lamps come on in the dark. | `config.ute.torchLeft` |
+| 1235 | What did the attack leave at the campground? | Only what the tape shows: a chair and a mug knocked over, the middle shelter clawed through and one bed dragged out by it, blood where each of the four fell and off to the trees. | `tools/rooms/camp.py`, `campsite.json` `props.blood` |
+| 1236 | Things moved at the campground. | The cooler's by the camp kitchen (it stood alone near the path), the backpack's against the wood, and there's a food tub at each shelter's front. What's in them is the same. | `campsite.json` `searches` |
+| 1237 | Should the camp's furniture stop the dead? | No, only Tom: one chasing him doesn't step round things, and the horde comes through here. | `Campsite.js` `buildColliders` |
 
 ## The mothership as a tower climb (Nov 26)
 
