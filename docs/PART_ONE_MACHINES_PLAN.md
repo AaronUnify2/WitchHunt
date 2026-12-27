@@ -1,7 +1,7 @@
 # The dozer at Laurel Gap and the ute at the outpost: the plan
 
 *Dec 27, 2026. Aaron: "I'm thinking I'm gonna take a little development pause once part 1's finished. So, could you put the ute with the turret in the outpost area as something the player can find and interact with there? And could you go ahead and put the bulldozer at the Laurel tunnel we might need to make it that you can push the debris out the way, go into the cave where the Mothman lives, but maybe you hit an invisible barrier, and we'll just say coming in part 2."*
-**Waiting for his three picks (the end).** Their new models are in docs/VEHICLES_PLAN.md (the ute's is picked; the dozer keeps its own for now).
+**His picks (Dec 27): all A.** Their new models are in docs/VEHICLES_PLAN.md (the ute's is picked; the dozer keeps its own for now).
 
 ## What's there already
 
