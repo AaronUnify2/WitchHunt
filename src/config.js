@@ -4320,6 +4320,7 @@ export const config = {
     // in the undergrowth), till it's down to `stop` m/s.
     bail: { carry: 0.75, out: 5, hop: 2.4, shake: 0.7, coast: 1.7, brush: 4, stop: 0.4 },
     wheel: { radius: 0.32, width: 0.26 },
+    parkedSteer: 0.45, // Dec 27: how far round its front wheels are left when nobody's on it (-1 left .. 1 right)
     // Into the dead at speed (scaled by speed: full at maxSpeed). A citizen
     // has 60 health at level 1: a full-speed hit drops one.
     ram: { minSpeed: 4, reach: 0.9, damage: 70, mutantScale: 0.4, stagger: 0.8, knockback: 4, keep: 0.75, mutantKeep: 0.15, shake: 0.5,

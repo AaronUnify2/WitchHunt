@@ -232,13 +232,14 @@ def eyes(*floors, step=0.9, heights=(0.45, 1.05, 1.68, 2.3)):
 # ---- putting things together --------------------------------------------------------------------------------------------
 
 class Part:
-    def __init__(self, shape, paint, d, glow=False): self.shape, self.paint, self.d, self.glow = shape, paint, d, glow
+    """mask: three numbers (0..1) of its own for the game, saved where the colours go (a car's: vehicles.py)."""
+    def __init__(self, shape, paint, d, glow=False, mask=(1, 1, 1)): self.shape, self.paint, self.d, self.glow, self.mask = shape, paint, d, glow, mask
 
 class Thing:
     """Some shapes, each with its paint and how finely it's painted (d, against the room's)."""
     def __init__(self): self.parts = []
-    def add(self, shape, paint, x=0, y=0, z=0, yaw=0, pitch=0, roll=0, d=1.0, grow=1, glow=False): self.parts.append(Part(shape.placed(x, y, z, yaw, pitch, roll, grow), paint, d, glow)); return self
-    def put(self, thing, x=0, y=0, z=0, yaw=0, pitch=0, roll=0, grow=1): self.parts += [Part(p.shape.placed(x, y, z, yaw, pitch, roll, grow), p.paint, p.d, p.glow) for p in thing.parts]; return self
+    def add(self, shape, paint, x=0, y=0, z=0, yaw=0, pitch=0, roll=0, d=1.0, grow=1, glow=False, mask=(1, 1, 1)): self.parts.append(Part(shape.placed(x, y, z, yaw, pitch, roll, grow), paint, d, glow, mask)); return self
+    def put(self, thing, x=0, y=0, z=0, yaw=0, pitch=0, roll=0, grow=1): self.parts += [Part(p.shape.placed(x, y, z, yaw, pitch, roll, grow), p.paint, p.d, p.glow, p.mask) for p in thing.parts]; return self
 
 class Texels:
     """What a paint's given: q, n: where on the piece as it was made, and facing; p, w: the same in the room; edge: metres
@@ -310,7 +311,7 @@ class Room:
                 if group != g: continue
                 pg = pages[part.page]; ids = np.flatnonzero(part.keep[pg.src])
                 if not len(ids): continue
-                f = pg.idx[ids]; used, inv = np.unique(f, return_inverse=True); src = pg.vmap[used]; c = np.ones((len(used), 3)) if stamp is None else np.clip((1 - ao * shades[k][src])[:, None] * tint, 0, 1) ** 2.2  # (the game multiplies in light, not in paint)
+                f = pg.idx[ids]; used, inv = np.unique(f, return_inverse=True); src = pg.vmap[used]; c = np.tile(np.asarray(part.mask, float), (len(used), 1)) if stamp is None else np.clip((1 - ao * shades[k][src])[:, None] * tint, 0, 1) ** 2.2  # (the game multiplies in light, not in paint)
                 P.append(part.shape.v[src]); N.append(part.shape.n[src]); U.append(pg.uv[used]); C.append(c); I.append(inv.reshape(-1, 3) + base); base += len(used)
             groups[g] = [start, sum(len(i) for i in I) * 3 - start]
         P, N, U, C, I = (np.concatenate(a) for a in (P, N, U, C, I)); lo, hi = P.min(0), P.max(0)

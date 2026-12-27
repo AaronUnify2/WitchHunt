@@ -30,6 +30,8 @@ import { resolveCircles, nearestHit } from './collision.js';
 import { HoldAction } from '../player/HoldAction.js';
 import { frameToWorld, frameYaw } from './clearingFrame.js';
 import { DEBUG } from '../debug/DebugMenu.js';
+import { whenRoom } from '../render/rooms.js';
+import { QuadModel } from '../render/quadModel.js';
 
 export class Quad {
   constructor(cfg, bus) {
@@ -316,6 +318,24 @@ export class Quad {
     bodyMesh.receiveShadow = true;
     this.mesh.add(bodyMesh);
     this.scene.add(this.mesh);
+    whenRoom('quad', () => this.useModel([bodyMesh, this.lampMesh, this.tailMesh]));
+  }
+
+  // Dec 27 (docs/VEHICLES_PLAN.md): the one made ahead of time, in the plain one's place once its file's here.
+  useModel(plain) {
+    if (this.disposed) return;
+    for (const m of plain) {
+      m.removeFromParent();
+      m.geometry.dispose();
+      m.material.dispose();
+    }
+    const view = this.combat?.viewModel;
+    this.model = new QuadModel(this.qc.wheel, view?.material ? { cfg: this.cfg.viewModel.hands, material: view.material } : null);
+    this.lampMesh = this.model.lamp;
+    this.tailMesh = this.model.tail;
+    this.mesh.add(this.model.group);
+    this.setLamp(this.lampOn);
+    this.model.update(1, this.qc.parkedSteer, 0, this.riding);
   }
 
   // The headlamp: a spotlight on the front of the quad, aimed ahead and a
@@ -357,6 +377,7 @@ export class Quad {
     // Engine shudder while it's running.
     const shudder = this.riding || this.ghost ? Math.sin(performance.now() * 0.06) * 0.004 * (1 + Math.abs(this.speed) * 0.1) : 0;
     this.mesh.rotation.set(pitch + shudder, this.heading, roll, 'YXZ');
+    this.model?.update(dt, this.riding ? (this.steering ?? 0) : this.ghost ? 0 : this.qc.parkedSteer, this.speed * dt, this.riding && !this.halting);
   }
 
   // ---- getting on and off ---------------------------------------------------------------------------
@@ -558,9 +579,9 @@ export class Quad {
     const m = new THREE.Mesh(geo, mat);
     m.name = 'quadShovel';
     m.castShadow = false;
-    // Lengthwise along the rear rack's right-hand rail, the blade flat at the back.
-    m.position.set(0.3, 0.92, 0.82);
-    m.rotation.set(Math.PI / 2, 0, Math.PI / 2, 'YXZ');
+    // Lengthwise along the rear rack's right-hand side, by the tool box, the blade flat at the back.
+    m.position.set(0.42, 0.915, 0.72);
+    m.rotation.set(-Math.PI / 2, 0, 0);
     m.visible = false;
     this.shovelMesh = m;
     this.mesh.add(m);
@@ -702,6 +723,7 @@ export class Quad {
     const pedals = stuck ? 0 : (input.isDown?.('attack') ? 1 : 0) - (input.isDown?.('aim') ? 1 : 0);
     const throttle = Math.max(-1, Math.min(1, move.y + pedals));
     const steer = move.x;
+    this.steering = steer; // (the bars and the front wheels: render/quadModel.js)
     // Undergrowth off the pathways holds it back hard.
     const brush = this.ground.undergrowthAt(this.x, this.z);
     const top = q.maxSpeed * (1 + (q.undergrowthMultiplier - 1) * brush);
@@ -923,9 +945,11 @@ export class Quad {
   }
 
   dispose() {
+    this.disposed = true;
     for (const off of this.unsubscribers ?? []) off();
     this.combat?.sfx?.engine?.(false);
     this.lamp?.dispose();
+    this.model?.dispose();
     this.mesh?.removeFromParent();
     this.mesh?.traverse((o) => {
       o.geometry?.dispose();

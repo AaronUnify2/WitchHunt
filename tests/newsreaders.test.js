@@ -29,7 +29,7 @@ const scene = (id) => all.find((c) => c.id === id);
 describe('the newsreaders', () => {
   it('the old figures stand in till their files come; Dale comes first of all, Linda before the farmhouse', () => {
     expect(old.every((r) => r.people[0].material.vertexColors)).toBe(true);
-    expect(LATER[0]).toEqual({ person: 'newsAnchor' });
+    expect(LATER.find((l) => l.person)).toEqual({ person: 'newsAnchor' }); // (only the quad's before him: it's in the yard)
     const at = (f) => LATER.findIndex(f);
     expect(at((l) => l.person === 'lindaPrice')).toBeLessThan(at((l) => l.room === 'farmhouse'));
   });

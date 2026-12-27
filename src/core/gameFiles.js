@@ -27,6 +27,7 @@ export const RANK = {
 // What comes while he plays, in the order he's likely to meet it: Earl's store at the first dawn (and his mutant), the campground
 // and its tape, the Hanged, the Pile, the farmhouse, the crash and the outpost's greys.
 export const LATER = [
+  { room: 'quad' }, // (in the yard from the first minute; its plain one stands there till then)
   { person: 'newsAnchor' }, // (on the news as the first night ends)
   { room: 'store' },
   { person: 'witch' }, // (she's at the trees as he leaves it)
