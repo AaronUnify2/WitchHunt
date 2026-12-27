@@ -1646,3 +1646,12 @@ Debug menu, story starts: "Day 3: the army's dozer and the cave" and "The outpos
 - [ ] **The last wave:** 40 of the dead, from in front, then round to the right. Too easy, too hard? Did you ever not know where they were?
 - [ ] **Driving it to the plane:** when the engine died, what did you think was going on?
 - [ ] **The dozer to the plane** (if you're patient): the same.
+
+## Round 169: your notes from this playtest (Dec 27, late)
+
+- [ ] **The campground (Day 1):** Wyatt says "Their car's still there, Dad. Check their shelters." Does it sit right now?
+- [ ] **The shovel:** in your hands, on the quad, in the garage, at Earl's. Does it belong with the rest of the game?
+- [ ] **Off the quad:** your hands come off the bars with you.
+- [ ] **Tom's arms:** thick enough? (On the quad and with every weapon.)
+- [ ] **Till dark on Day 1:** Junie's on the couch in the lounge, Wyatt's in the armchair. At night they're back in the comms room.
+- [ ] **The Pile's charge:** it comes up on either side now, higher or lower, never the same side three times running. It's an army satchel with a red light on it. Easy enough to spot on both sides?

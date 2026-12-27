@@ -339,6 +339,10 @@
 | 1245 | Does the ute's radio die too? | Yes, and the clock on the dash. | `VehicleRadio.js`, `Ute.js` |
 | 1246 | Can he bring the quad along with the dozer or the ute? | No. It waits where he left it. | - |
 | 1247 | The yellow driving messages on getting into the ute and the dozer. | Gone (his rule on on-screen text). The small line of buttons along the bottom stays. | `Ute.js`, `Dozer.js` |
+| 1248 | Where can the Pile's charge come up? | Either side of its face, never the same side three times running, 40 to 57 degrees round from the middle, higher or lower. Never round the back, and never over its eyes. The close-in one takes its turn in the same order. | `config.pile.charge.angle`, `.high`, `config.pile.bonus.angle`, `Pile.placeCharge` |
+| 1249 | What does the charge look like? | Changed from a plain green box to an army satchel charge: canvas, buckled, a yellow band, a firing box and its red light. | `PileRenderer.js` `satchelGeometry`, `config.pile.look.charge` |
+| 1250 | When are Junie and Wyatt in the lounge? | Day 1 only, from when he has the campers' battery till dark. They change places while he's out of the cabin. Wyatt goes there after the barricade. | `FamilyStations.inLounge`, `config.station.layout.cabin.lounge` |
+| 1251 | Which shovels changed? | All of them: his, the garage's, the quad's, Earl's (older, rustier) and the sawmill's. | `src/render/shovelModel.js` |
 
 ## The mothership as a tower climb (Nov 26)
 

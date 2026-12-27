@@ -341,7 +341,8 @@ export class PileRenderer {
     const p = this.pile;
     const put = (mesh, at) => {
       mesh.position.set(at.x, at.y + 0.2, at.z); // (its middle, in what can be hit)
-      mesh.rotation.set(0, Math.atan2(at.x - p.x, at.z - p.z), 0.16, 'YXZ');
+      const off = Math.atan2(at.x - p.x, at.z - p.z) - p.face;
+      mesh.rotation.set(0, p.face + Math.atan2(Math.sin(off), Math.cos(off)) * 0.45, 0.16, 'YXZ'); // turned most of the way to him
     };
     this.charge.visible = fight && p.cycle === 'charge';
     if (this.charge.visible) {

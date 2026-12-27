@@ -3,6 +3,15 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Aaron's playtest notes (Dec 27, last)
+
+On main (he said yes, Dec 27). PLAYTEST round 169, OPEN_QUESTIONS #1248-1251. Tests: `tests/playtestDec27.test.js`, `pile.test.js`.
+
+- **`render/shovelModel.js`**: one shovel for everywhere (his hands, the garage, the quad's rack, Earl's, the sawmill's). Pass `light` for his hand (no lights there); without it the colours are dimmed for the torch.
+- **The quad's model is told when nobody's riding** (`Quad.update`): it was only updated while driven, so Tom's hands stayed on the bars.
+- **`Station.seatFamily(seats)`**: where the family are at home, if it isn't the comms room. `placeFamily(i, null)` goes there. Day 1 till dark it's the lounge (`FamilyStations.placeLounge`).
+- **The Pile's charges** pick their place as they come up (`Pile.placeCharge`: side, angle, high), instead of one fixed side.
+
 ## The dozer at Laurel Gap and the ute at the outpost (Dec 27, late)
 
 On main (he said yes, Dec 27). The plan and what was built: docs/PART_ONE_MACHINES_PLAN.md. PLAYTEST round 168, OPEN_QUESTIONS #1238-1247. Tests: `tests/laurelDozer.test.js`, `outpostUte.test.js`, the end of `experimentalVehicles.test.js`.

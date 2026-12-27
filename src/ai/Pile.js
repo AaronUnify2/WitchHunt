@@ -1096,7 +1096,7 @@ export class Pile {
 
   spotOn({ side, angle }, sway = 0) {
     const a = this.face + side * angle + sway;
-    const r = this.coreRadius + 0.3; // proud of the bodies round it
+    const r = this.coreRadius + 0.2; // proud of the bodies round it
     return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r, a };
   }
 
