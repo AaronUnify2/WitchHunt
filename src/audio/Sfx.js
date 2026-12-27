@@ -642,7 +642,13 @@ export class Sfx {
 
   // Dec 22: how far off the vehicle's engine is, as a share of its level: 1 under him (Quad, rolling on without him).
   engineOff(channel) {
-    return channel === 'engineNodes' ? this.engineFar ?? 1 : 1;
+    return channel === 'engineNodes' ? this.engineFar ?? 1 : channel === 'parkedNodes' ? this.parkedFar ?? 1 : 1;
+  }
+
+  // Dec 27: a machine left running (the army's dozer at Laurel Gap): its engine ticking over, heard this much (0: off).
+  parkedEngine(voice, far = 0) {
+    this.parkedFar = far;
+    this.engine(far > 0.004, 0, 0, voice, 0, 'parkedNodes');
   }
 
   // Session 28: the chainsaw's engine, a held note of its own (so a vehicle's engine and the saw

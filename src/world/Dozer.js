@@ -295,13 +295,7 @@ export class Dozer extends Quad {
     this.combat.sfx?.engine?.(true, 0, 0, 'dozer');
     this.puff(10);
     this.lampTouched = false;
-    this.setLamp(this.daylight < this.qc.headlamp.autoBelow);
-    const pad = this.device !== 'keyboardMouse';
-    this.combat.hud?.pickup?.(
-      pad
-        ? 'The dozer: left stick to drive (no gas: it pivots), RT blade down (dig), LT blade up, B winch at what you look at, hold Y reel in, A horn, hold X (stopped) to get off.'
-        : 'The dozer: WASD to drive, left mouse blade down (dig), right mouse blade up, R winch, hold F reel in, Space horn, hold E (stopped) to get off.',
-    );
+    this.setLamp(this.lampOn || this.daylight < this.qc.headlamp.autoBelow); // (left lit, as at Laurel Gap: it stays lit)
     this.bus.emit('dozer:mounted');
   }
 

@@ -79,7 +79,8 @@ export class CordonDozer {
   }
 
   // ctx: { site (DozerCampSite), dozer (world/Dozer.js), alienQuad (world/AlienQuad.js: comes home behind it), player, combat, station, cutscenes, dialogue,
-  // subtitles, progress, paper, enemies, demo, notify, sfx }.
+  // subtitles, progress, paper, enemies, demo, notify, sfx, lent() (Dec 27: the dozer's Laurel Gap's till Part Two:
+  // encounters/LaurelDozer.js) }.
   init(ctx) {
     Object.assign(this, ctx);
     this.hold = new HoldAction(this.cfg.station.hold.releaseDrain);
@@ -118,6 +119,8 @@ export class CordonDozer {
     this.quiet = null;
     if (!this.ready) return;
     this.site.setBattery(!this.has('dozerBattery') && !this.batteryTaken);
+    this.away = Boolean(this.lent?.());
+    if (this.away) return;
     const d = this.dozer;
     if (!this.has('dozerTaken')) {
       if (!d.riding) {
@@ -135,6 +138,10 @@ export class CordonDozer {
 
   update(dt, input, playing, canInteract) {
     if (!this.ready || this.demo?.active) return;
+    if (this.away) {
+      if (this.lent()) return;
+      this.reset();
+    }
     const d = this.dozer;
     if (!d.stored) this.last = { x: d.x, z: d.z, heading: d.heading };
     if (playing) this.updateStory(dt);
@@ -310,6 +317,7 @@ export class CordonDozer {
   }
 
   onMounted() {
+    if (this.away) return;
     if (this.ready && !this.dozer.locked) this.hitch();
     if (this.has('dozerTaken') || !this.ready || this.dozer.locked) return;
     this.set('dozerTaken');

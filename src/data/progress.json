@@ -182,6 +182,7 @@
     {"id": "tunnelSeen", "about": "Day 3: Tom has seen the tunnel, caved in by the army: the outpost's been overrun and every road out is sealed."},
     {"id": "pileSeen", "about": "Day 3: the Pile's cutscene (pile.emerge) has played; a retry brings it up without it (Nov 25)."},
     {"id": "tunnelCleared", "about": "Day 3: the Pile at the tunnel is dead (ai/Pile.js; Nov 25, Aaron): the Pruitts' generator can be heard late in the day."},
+    {"id": "laurelDozer", "about": "Dec 27: he's driven the army's dozer from Laurel Gap (encounters/LaurelDozer.js): his for the rest of Part One, stood where he leaves it."},
     {"id": "ramPart", "about": "The moonshiners' holler: a sprung bear trap's jaws taken (Nov 25, Aaron: Tom fits the quad's spiked ram himself, out of one of the traps)."},
     {"id": "quadRam", "about": "The jaws bolted across the quad's front rack: its ram hits far harder (config.quad.ram.spiked; Nov 25, Aaron)."},
     {"id": "copperCoilTaken", "about": "The moonshiners' holler: the still's copper worm taken from the flake stand (lore copperCoil: the dozer's flamethrower, for later)."},

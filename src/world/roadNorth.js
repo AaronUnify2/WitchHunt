@@ -15,6 +15,7 @@
 
 import { cliffZ } from './mapGeometry.js';
 import { roadFrame } from './road.js';
+import RUBBLE from '../data/laurelRubble.json';
 
 // geo: the map's geometry. north: the road north (road.js buildBranch).
 // cfg: config.map.roadNorth. Returns the layout (see the fields below).
@@ -41,11 +42,12 @@ export function roadNorthLayout(geo, north, cfg) {
   const outcrop = { x0: x0 + o.west, x1: x0 + o.east, z0: line - 2, z1: line + o.reach, line };
   const br = cfg.brush;
   const brush = { x: mouth.x, z: mouth.z + br.depth / 2 + br.gap, hx: br.width / 2, hz: br.depth / 2 };
-  // Session 21 (Aaron: it should come away a piece at a time): the brush is
-  // pieces: bushes packed in a jittered grid (the back ones bigger, up the
-  // rock) and deadfall trunks leaned against it. Each its own collider; the
-  // dozer's blade knocks each away as it reaches it.
-  brush.pieces = brushPieces(brush, br);
+  // Session 21 (Aaron: it should come away a piece at a time): each piece has
+  // its own collider; the dozer's blade knocks each away as it reaches it.
+  brush.pieces = rubblePieces(mouth);
+  // Dec 27: the dozer that did it, stood where the army left it, its nose at the mouth.
+  const dz = cfg.dozer;
+  const dozer = { x: mouth.x + dz.east, z: brush.z + brush.hz + dz.back, yaw: dz.yaw, driver: { x: mouth.x + dz.driver[0], z: brush.z + brush.hz + dz.driver[1], yaw: dz.driver[2] } };
   // Earl's signs on the way up: frames along the road north (yaw: facing).
   const signs = cfg.signs.map((s) => {
     const f = roadFrame(north, s.along < 0 ? north.length + s.along : s.along);
@@ -64,33 +66,16 @@ export function roadNorthLayout(geo, north, cfg) {
     { x: x0, z: line + 6, r: p.width / 2 + 3 },
     { x: (outcrop.x0 + outcrop.x1) / 2, z: (outcrop.z0 + outcrop.z1) / 2, r: Math.hypot(outcrop.x1 - outcrop.x0, outcrop.z1 - outcrop.z0) / 2 + 2 },
     { x: brush.x, z: brush.z, r: Math.hypot(brush.hx, brush.hz) + 2 },
+    { x: dozer.x, z: dozer.z, r: dz.clear },
   ];
-  return { end: { x: end.x, z: end.z }, line, portal, barrier, outcrop, mouth, brush, crates, signs, prints, open };
+  return { end: { x: end.x, z: end.z }, line, portal, barrier, outcrop, mouth, brush, dozer, crates, signs, prints, open };
 }
 
-// The brush's pieces ({ x, z, r, kind: 'bush' | 'log', back: 0..1 toward the rock, seed }), from a fixed seed.
-function brushPieces(b, cfg) {
-  let seed = 4021;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  const out = [];
-  const cols = cfg.cols;
-  const rows = cfg.rows;
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      const x = b.x - b.hx + ((i + 0.5) / cols) * b.hx * 2 + (rand() - 0.5) * 0.6;
-      const z = b.z - b.hz + ((j + 0.5) / rows) * b.hz * 2 + (rand() - 0.5) * 0.4;
-      const back = 1 - (z - (b.z - b.hz)) / (b.hz * 2);
-      out.push({ x, z, r: 0.75 + rand() * 0.35 + back * 0.4, kind: 'bush', back, seed: 300 + out.length });
-    }
-  }
-  for (let k = 0; k < cfg.logs; k++) {
-    const x = b.x - b.hx * 0.7 + (k / Math.max(1, cfg.logs - 1)) * b.hx * 1.4 + (rand() - 0.5) * 0.5;
-    out.push({ x, z: b.z + b.hz * (0.1 + rand() * 0.5), r: 0.7, kind: 'log', back: 0.5, seed: 500 + k, lean: (rand() - 0.5) * 0.7 });
-  }
-  return out;
+// Dec 27 (docs/PART_ONE_MACHINES_PLAN.md): what's over the mouth is what the army's dozer shoved down there: rock off the
+// blasting and the trees that came with it (src/data/laurelRubble.json, made in tools/rooms/laurel.py). Each { x, z, r, up,
+// yaw, kind, rest: { x, z } (where the blade leaves it) }.
+function rubblePieces(mouth) {
+  return RUBBLE.pieces.map((p) => ({ x: mouth.x + p.dx, z: mouth.z + p.dz, r: p.r, up: p.up, yaw: p.yaw, kind: p.kind, rest: { x: mouth.x + p.rest[0], z: mouth.z + p.rest[1] } }));
 }
 
 // Is (x, z) in the brush in front of the cave (grown by `pad` metres)?

@@ -25,13 +25,19 @@
 //     family's radio reaches the south again and the Caller is gone
 //     (story/Comms.js already ends its hold on that flag).
 //
+// Before all that (Dec 27, Part One; docs/PART_ONE_MACHINES_PLAN.md): once the army's dozer has shoved the rock off the
+// mouth he can go in and look. Nothing hatches and nothing's saved. Past the eggs he gets no further: his torch dies, two
+// red eyes open in the dark in front of him and look at him ('cave:watched': COMING IN PART TWO), and they shut. Again
+// if he goes back to the way in and comes on again.
+//
 // Saved through story flags (caveEntered, mothmanDead, bigfootFreed,
 // blessingBuried). Saved inside, Tom's put back at the mouth; a fight under
 // way starts over. Off in Demo mode.
 //
-// Events: 'cave:entered', 'cave:mothmanDead', 'cave:freed', 'cave:blessing'; from her scene: 'lair:glow' { k }
+// Events: 'cave:watched', 'cave:entered', 'cave:mothmanDead', 'cave:freed', 'cave:blessing'; from her scene: 'lair:glow' { k }
 // (the floor round him lights green), 'lair:pour' (it goes into him), 'lair:rise' { to } ('perch', 'mantle').
 
+import { hasRoom, wantRoom } from '../render/rooms.js';
 import * as THREE from 'three';
 import { HoldAction } from '../player/HoldAction.js';
 import { LairMoth, inLair } from '../ai/lairMoth.js';
@@ -117,6 +123,7 @@ export class BigfootCave {
         spawn: () => ({ ...this.toWorld(0, 1.5), yaw: Math.PI }), // facing in (+z)
         exit: () => ({ x: this.mouth.x, z: this.mouth.z + this.cc.exitBack, yaw: 0 }),
         light: (this.light = { ...this.cc.light }),
+        far: () => CAVE.length + 12, // (its far end's past the draw distance: the sky showed through)
         onEnter: () => this.onEnter(),
         onLeave: () => this.onLeave(),
       });
@@ -132,6 +139,11 @@ export class BigfootCave {
 
   get inside() {
     return this.interiors?.id === ID;
+  }
+
+  // Only in for a look: the Mothman's up and about, and this isn't where he's fought yet.
+  get visiting() {
+    return !this.has('mothmanZapped');
   }
 
   has(flag) {
@@ -156,7 +168,6 @@ export class BigfootCave {
     this.freedAt = null;
     this.given = false;
     if (this.station?.state) this.station.state.blessing = this.has('blessingBuried');
-    if (this.roadNorth) this.roadNorth.caveBuilt = true; // its own "built with its story" note goes
     if (this.inside) this.resetFight();
   }
 
@@ -169,9 +180,21 @@ export class BigfootCave {
 
   load(scene, floorY) {
     this.floorY = floorY;
-    this.model = buildBigfootCave(this.cc.look);
-    this.model.group.position.set(this.mouth.x, floorY, this.mouth.z);
-    scene.add(this.model.group);
+    const build = () => {
+      this.model = buildBigfootCave(this.cc.look);
+      this.model.group.position.set(this.mouth.x, floorY, this.mouth.z);
+      scene.add(this.model.group);
+    };
+    build();
+    // On a slow line its file may not be down yet: it's fetched first, and the rock takes the stand-in's place as it lands.
+    if (!hasRoom('cave') && typeof fetch === 'function') {
+      const stand = this.model;
+      wantRoom('cave')?.then?.(() => {
+        if (this.model !== stand || !hasRoom('cave')) return; // (he's gone out again, or it never came)
+        stand.dispose();
+        build();
+      }, () => {});
+    }
     // The Mothman, on the ground.
     this.mothRenderer = new MothmanRenderer(this.cfg.mothman);
     this.mothRenderer.init(scene, 1);
@@ -231,14 +254,17 @@ export class BigfootCave {
     this.gaze?.off();
     this.fire?.burn(0);
     this.shineK = 0;
-    this.stage = this.has('mothmanDead') ? 'dead' : 'lying'; // 'lying' | 'scene' | 'fight' | 'dead'
+    this.watch = null;
+    this.watchable = true;
+    this.moth.active = !this.visiting;
+    this.stage = this.visiting ? 'visit' : this.has('mothmanDead') ? 'dead' : 'lying'; // 'visit' | 'lying' | 'scene' | 'fight' | 'dead'
     this.target.targetable = false;
     this.big.state = this.has('bigfootFreed') ? 'stand' : 'bound';
     this.freedAt = null;
   }
 
   onEnter() {
-    this.set('caveEntered');
+    if (!this.visiting) this.set('caveEntered');
     this.hatched = new Set();
     this.flashlight?.setOn?.(true);
     if (this.sfx) this.sfx.muffled = 1; // things happen in here
@@ -253,7 +279,7 @@ export class BigfootCave {
     if (!this.ready || this.inside) return false;
     this.player.riding?.dismount?.();
     // Out here, before he goes in: a death in there tries again from the mouth.
-    if (!this.has('mothmanDead')) this.bus.emit('checkpoint:here', { label: 'the cave', x: this.player.position.x, z: this.player.position.z, yaw: this.player.yaw ?? 0 });
+    if (!this.visiting && !this.has('mothmanDead')) this.bus.emit('checkpoint:here', { label: 'the cave', x: this.player.position.x, z: this.player.position.z, yaw: this.player.yaw ?? 0 });
     return this.interiors.enter(ID);
   }
 
@@ -280,6 +306,7 @@ export class BigfootCave {
 
   updateInside(dt) {
     const tom = this.toCave(this.player.position);
+    if (this.stage === 'visit') return this.updateVisit(dt, tom);
     // 2: the eggs hatch as he comes level with each clutch. (The last chamber's are the Mothman's to wake.)
     if (!this.has('mothmanDead')) {
       this.model.eggs.forEach((e, i) => {
@@ -310,7 +337,55 @@ export class BigfootCave {
     }
   }
 
+  // ---- in for a look (Part One) ----------------------------------------------------------------------
+
+  updateVisit(dt, tom) {
+    const V = this.cc.visit;
+    const from = this.cc.light;
+    if (tom.z > V.stop) this.player.position.z = this.mouth.z + V.stop; // (nothing he can see: he just doesn't)
+    if (!this.watch) {
+      this.watchable ||= tom.z < V.again;
+      this.light.ambientDay = this.light.ambientNight = from.ambientDay;
+      if (this.watchable && tom.z >= V.from) this.startWatch();
+      return;
+    }
+    // His torch dies; the dark comes in; then they open.
+    const w = this.watch;
+    const was = w.t;
+    w.t += dt;
+    const past = (t) => was < t && w.t >= t;
+    const shut = V.opens + V.looks;
+    const dark = Math.min(1, w.t / V.darkIn) * Math.min(1, Math.max(0, (V.over - w.t) / V.lightIn));
+    this.light.ambientDay = this.light.ambientNight = from.ambientDay * (1 - dark) + V.ambient * dark;
+    const k = Math.min(1, Math.max(0, (w.t - V.opens) / V.lids)) * Math.min(1, Math.max(0, (shut - w.t) / V.lids));
+    const m = this.moth;
+    m.timer += dt;
+    m.active = w.t > V.opens - 0.5 && w.t < shut + 0.5;
+    m.eyes = V.eyes * k;
+    // Up off the ground and at his face, then a step nearer.
+    const at = this.toWorld(0, V.standAt - V.comes * Math.min(1, Math.max(0, (w.t - V.opens - V.lids) / (V.looks - V.lids))));
+    m.x = at.x;
+    m.z = at.z;
+    m.facing = Math.atan2(this.player.position.x - m.x, this.player.position.z - m.z);
+    if (past(V.opens)) this.sfx?.play('mothWake', m);
+    if (past(V.opens + 0.4)) this.sfx?.play('heartbeat');
+    if (past(V.opens + V.card)) this.bus.emit('cave:watched');
+    if (w.t < V.over) return;
+    this.watch = null;
+    m.active = false;
+  }
+
+  startWatch() {
+    const V = this.cc.visit;
+    this.watch = { t: 0 };
+    this.watchable = false;
+    this.flashlight?.gutter?.(V.over - 0.4);
+    Object.assign(this.moth, { active: false, y: this.floorY, state: 'perch', timer: 0, pitch: 0, roll: 0, look: 0, eyes: 0, mothPose: null });
+    this.sfx?.play('mothFlutter', this.toWorld(0, V.standAt));
+  }
+
   draw(dt) {
+    this.model.update?.(dt, this.daylight?.() ?? 1);
     this.mothRenderer.update([this.moth], dt);
     this.green.update(dt);
     this.feed.update(dt);
@@ -318,7 +393,7 @@ export class BigfootCave {
     const b = this.big;
     b.timer += dt;
     b.look = 0;
-    this.cocoons[0].group.visible = b.state === 'bound';
+    this.cocoons[0].group.visible = b.state === 'bound' && this.stage !== 'visit';
     this.cocoons[1].group.visible = b.state !== 'bound';
     // Out of the cocoon he's a pace and a half in front of it.
     const at = this.toWorld(CAVE.cocoon.x, CAVE.cocoon.z);
@@ -548,7 +623,7 @@ export class BigfootCave {
     }
     if (this.player.riding) return null;
     // Out in the world: the mouth, and the spot at home.
-    if (this.roadNorth?.brushCleared && this.has('mothmanZapped') && dist(this.mouth) < this.cc.mouthRange) return { key: 'in', prompt: `Hold ${X}: go in`, seconds: 1.0, act: () => this.enter() };
+    if (this.roadNorth?.brushCleared && dist(this.mouth) < this.cc.mouthRange) return { key: 'in', prompt: `Hold ${X}: go in`, seconds: 1.0, act: () => this.enter() };
     if (this.has('bigfootFreed') && !this.has('blessingBuried') && this.station && dist(this.burySpot) < this.cc.interactRange) return { key: 'bury', prompt: `Hold ${X}: bury the Blessing`, busy: 'Digging…', seconds: this.cc.burySeconds, act: () => this.bury() };
     return null;
   }
@@ -581,6 +656,11 @@ export class BigfootCave {
     const cat = menu.category(DEBUG.story);
     cat.addItem(() => `The Bigfoot cave: go in (${this.inside ? 'inside' : this.has('mothmanDead') ? 'Mothman dead' : 'not yet'})`, () => {
       this.set('mothmanZapped');
+      this.enter();
+    });
+    cat.addItem('The Bigfoot cave: in for a look (Part One: the eyes)', () => {
+      this.leave();
+      for (const f of ['mothmanZapped', ...CAVE_FLAGS]) this.progress?.setFlag(f, false);
       this.enter();
     });
     cat.addItem('The Bigfoot cave: her, over the Mothman (the last chamber)', () => {

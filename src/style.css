@@ -2200,7 +2200,7 @@ body.in-cutscene .vhud {
   bottom: 2.2%;
   transform: translateX(-50%);
   font-size: 0.72em;
-  opacity: 0.55;
+  opacity: 0.8;
   white-space: nowrap;
 }
 

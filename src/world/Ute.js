@@ -381,16 +381,6 @@ export class Ute extends Quad {
     this.lampTouched = false;
     this.setLamp(this.daylight < this.qc.headlamp.autoBelow);
     this.applySeat();
-    const pad = this.device !== 'keyboardMouse';
-    this.combat.hud?.pickup?.(
-      seat === 'cab'
-        ? pad
-          ? 'In the ute: left stick to drive, A: handbrake, B: horn, D-pad right: headlamps, Y: up to the gun, hold X (slow) to get out.'
-          : 'In the ute: WASD to drive, Space: handbrake, R: horn, H: headlamps, F: up to the gun, hold E (slow) to get out.'
-        : pad
-          ? 'On the gun: RT fires, LT steadies it. It overheats: let it cool. Y: back to the wheel, hold X to jump down.'
-          : 'On the gun: left mouse fires, right mouse steadies it. It overheats: let it cool. F: back to the wheel, hold E to jump down.',
-    );
     this.bus.emit('ute:mounted', { seat });
   }
 
@@ -1319,7 +1309,7 @@ export class Ute extends Quad {
       this.vhud.show(this, 'ute-cab', {
         gear: this.gear,
         handbrake: this.handbrakeOn && this.seat === 'cab',
-        hint: pad ? 'A handbrake · B horn · Y gun · D-pad right lights' : 'Space handbrake · R horn · F gun · H lights',
+        hint: pad ? 'Y gun · A handbrake · B horn · D-pad right lights · hold X out' : 'F gun · Space handbrake · R horn · H lights · hold E out',
       });
     }
   }

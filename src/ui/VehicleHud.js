@@ -149,7 +149,7 @@ export class VehicleHud {
     this.set('blade', lift, (b) => (this.bladeG.style.transform = `translateY(${-b * 10}px)`));
     const state = d.blade < -0.5 ? 'BLADE DOWN · DIGGING' : d.blade > 0.6 ? 'BLADE UP' : 'BLADE CARRIED';
     this.set('state', `${state}${d.pile ? ` · ${d.pile} before the blade` : ''}`, (t) => (this.dzState.textContent = t));
-    this.set('stats', `${Math.round(d.speed)} km/h · trees ${d.trees} · trail ${Math.round(d.trail)} m`, (t) => (this.dzStats.textContent = t));
+    this.set('stats', `${Math.round(d.speed)} km/h`, (t) => (this.dzStats.textContent = t));
     this.set('winch', d.winch, (t) => (this.dzWinch.textContent = t));
     this.set('aimed', d.aimed, (on) => this.el.classList.toggle('aimed', on));
     const strain = Math.round(d.straining * 20) / 20;

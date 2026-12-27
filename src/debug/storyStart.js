@@ -124,6 +124,17 @@ export function startAtPile(game, { quiet = false } = {}) {
   if (!quiet) g.toast.show('Debug: Day 3, the Laurel Gap tunnel ahead. Walk on and the Pile comes up');
 }
 
+// Dec 27: the Pile dead, the army's dozer standing at the cave with its engine running (encounters/LaurelDozer.js).
+export function startAtLaurelDozer(game) {
+  startAtPile(game, { quiet: true });
+  for (const f of ['tunnelSeen', 'pileSeen', 'tunnelCleared']) game.progress.setFlag(f);
+  game.tunnel?.reset();
+  game.laurelDozer?.reset();
+  const s = game.world.map.roadNorth?.dozer;
+  if (s) game.player.teleport(s.x + 6, s.z + 16, 0.35);
+  game.toast.show("Debug: Day 3, the Pile dead. The army's dozer ahead, by the cave");
+}
+
 // The whole jump, on the live game.
 export function startFromOutpostCleared(game, { explored = false, quiet = false } = {}) {
   const g = game;

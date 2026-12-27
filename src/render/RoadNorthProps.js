@@ -13,8 +13,8 @@
 //  - The spur of rock east of the road, out from the cliff: big weathered
 //    boulders (the cliff's own rock texture) heaped round a dark opening in
 //    its south face, the cave's mouth.
-//  - The brush packed in front of the mouth: thick, dark bushes, briars and
-//    deadfall leaned against the rock. Gone (setBrush(false)) once the
+//  - What the army's dozer shoved over the mouth (Dec 27): rock and the
+//    trees that came with it. Either side of it (setBrush(false)) once the
 //    dozer's cleared it: then the mouth shows, a black hole into the rock.
 //  - Earl's hand-painted signs on the way up (BIGFOOT XING; HOME OF
 //    BIGFOOT for anyone coming out of the tunnel), and three huge prints
@@ -29,6 +29,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bakeParts, noise3, weatherFor } from './propKit.js';
 import { makeCanvas, toTexture, css } from './proceduralTextures.js';
 import { ChunkCuller } from './ChunkCuller.js';
+import { buildRoom, whenRoom } from './rooms.js';
+
+const UP = new THREE.Vector3(0, 1, 0);
+const roll = new THREE.Vector3();
+const up = new THREE.Vector3();
+const turned = new THREE.Quaternion();
 
 // Dec 21: the open bore's painting (a canvas, w x h): black, a faint far portal at the vanishing point, two rows of
 // lamps along the walls shrinking toward it, and the road's edges.
@@ -593,72 +599,37 @@ export class RoadNorthProps {
   // The mouth's black: a dark card deep in the bore, so the hole reads as deep under the torch.
   mouthDark() {
     const m = this.layout.mouth;
-    const g = this.hold(new THREE.PlaneGeometry(m.width * 1.2, m.height * 1.2));
-    const mat = this.hold(new THREE.MeshBasicMaterial({ color: 0x030303 }));
+    const g = this.hold(new THREE.PlaneGeometry(m.width * 1.7, m.height * 1.8));
+    const mat = this.hold(new THREE.MeshBasicMaterial({ color: 0x010101, fog: false }));
     const card = new THREE.Mesh(g, mat);
     card.position.set(m.x, this.mouthBase + m.height * 0.5, m.z - m.depth + 0.3);
     this.group.add(card);
   }
 
-  // ---- the brush -----------------------------------------------------------------------------------
+  // ---- what's over the mouth -----------------------------------------------------------------------
 
-  // Session 21 (Aaron: it should clear a piece at a time): each piece of the
-  // brush (world/roadNorth.js brushPieces) is baked on its own, then all are
-  // merged into one mesh, each piece's vertices a known range, so a piece can
-  // be knocked away by itself (popPiece) and the brush is still one draw call.
+  // Session 21 (Aaron: it should clear a piece at a time); Dec 27: what the army's dozer shoved there: rock and the
+  // trees that came down with it (tools/rooms/laurel.py; world/roadNorth.js rubblePieces). A mesh each: the blade rolls
+  // one aside (popPiece) and it stays where it's left. Lumps stand in for them till their file's in.
   buildBrush() {
     const k = this.k;
     const br = this.layout.brush;
     const gy = (x, z) => this.ground.heightAt(x, z);
-    const geos = [];
-    this.pieces = [];
-    let start = 0;
-    br.pieces.forEach((p, i) => {
-      const parts = new Map();
-      const add = (geo, color, x, y, z, yaw = 0, rx = 0, rz = 0) => {
-        const g = geo.index ? geo.toNonIndexed() : geo;
-        if (g !== geo) geo.dispose();
-        g.deleteAttribute('uv');
-        g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, yaw, rz)), new THREE.Vector3(1, 1, 1)));
-        if (!parts.has(color)) parts.set(color, []);
-        parts.get(color).push(g);
-      };
-      const y0 = gy(p.x, p.z);
-      if (p.kind === 'bush') {
-        // A lumpy clump (two lobes), a couple of dead sticks through it, briar canes arching over the front.
-        const s = p.r * (1.15 + p.back * 0.5);
-        add(rockBlob(s * (0.9 + this.rand() * 0.3), s * (0.75 + p.back * 0.45), s * 0.9, p.seed, 0.32), [k.leafDark, k.leaf, k.leafBrown][i % 3], p.x, y0 + s * 0.45, p.z, this.rand() * 6);
-        add(rockBlob(s * 0.6, s * 0.55, s * 0.6, p.seed + 50, 0.35), [k.leaf, k.leafDark, k.leafDark][i % 3], p.x + (this.rand() - 0.5) * s, y0 + s * 0.35, p.z + (this.rand() - 0.5) * s * 0.6, this.rand() * 6);
-        for (let t = 0; t < 2; t++) {
-          const len = 1.6 + this.rand() * 2;
-          add(new THREE.CylinderGeometry(0.03, 0.06, len, 4).translate(0, len / 2, 0), t ? k.twig : k.deadwood, p.x + (this.rand() - 0.5) * s, y0 - 0.1, p.z + (this.rand() - 0.5) * s * 0.5, this.rand() * 6, -0.4 - this.rand() * 0.5, (this.rand() - 0.5) * 0.7);
-        }
-        for (let t = 0; t < 3; t++) {
-          const len = 1.2 + this.rand() * 1.2;
-          add(new THREE.CylinderGeometry(0.012, 0.02, len, 3).translate(0, len / 2, 0), k.briar, p.x + (this.rand() - 0.5) * s * 1.2, y0, p.z + s * 0.3, this.rand() * 6, 0.6 + this.rand() * 0.5, (this.rand() - 0.5) * 0.6);
-        }
-      } else {
-        // A deadfall trunk leaned against the rock, a couple of its branches.
-        const len = 6.5;
-        add(new THREE.CylinderGeometry(0.2, 0.28, len, 7).translate(0, len / 2, 0), k.deadwood, p.x, y0 - 0.2, p.z, 0, -0.95, p.lean);
-        for (let t = 0; t < 2; t++) add(new THREE.CylinderGeometry(0.04, 0.08, 1.8, 4).translate(0, 0.9, 0), k.twig, p.x + (t ? 0.3 : -0.3), y0 + 1.2 + t * 1.1, p.z - 0.8 - t * 0.7, this.rand() * 6, -0.3, t ? 0.8 : -0.8);
-      }
-      const geo = bakeParts(parts, { weather: this.weather, baseAt: (x, y, z) => gy(x, z), seed: 22 + i });
-      const count = geo.getAttribute('position').count;
-      this.pieces.push({ start, count, x: p.x, y: y0 + p.r * 0.6, z: p.z, state: 'up', t: 0, dx: 0, dz: 1 });
-      start += count;
-      geos.push(geo);
+    this.rubble = new THREE.Group();
+    this.rubble.name = 'cave rubble';
+    this.group.add(this.rubble);
+    const plain = { rock: this.hold(new THREE.MeshLambertMaterial({ color: k.rock })), wood: this.hold(new THREE.MeshLambertMaterial({ color: k.deadwood })) };
+    this.pieces = br.pieces.map((p, i) => {
+      const long = p.kind === 'tree';
+      const geo = long ? new THREE.CylinderGeometry(0.14, 0.2, 5.4, 7).rotateZ(Math.PI / 2) : rockBlob(p.r, p.r * (p.kind === 'boughs' ? 0.5 : 0.9), p.r, 40 + i, 0.3).translate(0, p.r * 0.5, 0);
+      const mesh = new THREE.Mesh(this.hold(geo), long || p.kind === 'boughs' ? plain.wood : plain.rock);
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.rubble.add(mesh);
+      const y = gy(p.x, p.z);
+      return { mesh, leafy: p.kind === 'boughs', r: p.r, yaw: (p.yaw * Math.PI) / 180, long, from: new THREE.Vector3(p.x, y + p.up, p.z), to: new THREE.Vector3(p.rest.x, gy(p.rest.x, p.rest.z) + (long ? 0.35 : -0.06 * p.r), p.rest.z), state: 'up', t: 0 };
     });
-    const merged = mergeGeometries(geos);
-    for (const g of geos) g.dispose();
-    this.brushBase = Float32Array.from(merged.getAttribute('position').array);
-    merged.getAttribute('position').setUsage(THREE.DynamicDrawUsage);
-    merged.computeBoundingSphere();
-    this.brushMesh = new THREE.Mesh(this.hold(merged), this.material ?? this.hold(new THREE.MeshLambertMaterial({ vertexColors: true })));
-    this.brushMesh.castShadow = true;
-    this.brushMesh.receiveShadow = true;
-    this.brushMesh.name = 'cave brush';
-    this.group.add(this.brushMesh);
+    for (const p of this.pieces) this.posePiece(p);
+    whenRoom('laurel', () => this.dressRubble());
     // What's left once the dozer's been through: churned earth and a few snapped canes.
     const left = new Map();
     const put = (geo, color, x, y, z, yaw, rx) => {
@@ -680,7 +651,7 @@ export class RoadNorthProps {
       put(rockBlob(0.7 + this.rand() * 0.5, 0.18, 0.6, 400 + i, 0.4), k.earth, bx, gy(bx, bz), bz, this.rand() * 6, 0);
     }
     const leftGeo = bakeParts(left, { weather: this.weather, seed: 23 });
-    this.clearedMesh = new THREE.Mesh(this.hold(leftGeo), this.brushMesh.material);
+    this.clearedMesh = new THREE.Mesh(this.hold(leftGeo), this.material ?? this.hold(new THREE.MeshLambertMaterial({ vertexColors: true })));
     this.clearedMesh.visible = false;
     this.clearedMesh.receiveShadow = true;
     this.group.add(this.clearedMesh);
@@ -710,11 +681,34 @@ export class RoadNorthProps {
     this.lids.instanceMatrix.needsUpdate = true;
   }
 
-  // Shown (true) until the dozer clears it: every piece back, or all gone and the churned ground left.
+  // The pieces as they're made (their file's groups are p0, p1 ..., each about its own foot and turned as it lies), and
+  // what's left of the man who drove it.
+  dressRubble() {
+    const room = buildRoom('laurel', { pivots: 'own' });
+    if (!room || !this.rubble) return;
+    this.hold({ dispose: () => room.dispose() });
+    this.pieces.forEach((p, i) => {
+      const mesh = room.meshes[`p${i}`];
+      if (!mesh) return;
+      p.mesh.removeFromParent();
+      p.mesh = mesh;
+      p.yaw = 0;
+      mesh.castShadow = !p.leafy;
+      this.rubble.add(mesh);
+      this.posePiece(p);
+    });
+    const d = room.meshes.driver;
+    const at = this.layout.dozer.driver;
+    if (!d) return;
+    d.position.set(at.x, this.ground.heightAt(at.x, at.z), at.z);
+    d.rotation.y = at.yaw;
+    this.group.add(d);
+  }
+
+  // Shown (true) until the dozer clears it: every piece back, or all of it either side and the churned ground left.
   setBrush(on) {
-    if (!this.brushMesh) return;
-    for (let i = 0; i < this.pieces.length; i++) {
-      const p = this.pieces[i];
+    if (!this.pieces) return;
+    for (const p of this.pieces) {
       p.state = on ? 'up' : 'gone';
       p.t = on ? 0 : 1;
       this.posePiece(p);
@@ -722,50 +716,42 @@ export class RoadNorthProps {
     this.clearedMesh.visible = !on;
   }
 
-  // Knock piece i away from the blade (dx, dz: the way it's shoved): it tumbles off and shrinks to nothing.
-  // instant: gone at once (loading a save).
+  // Knock piece i off the pile: it rolls away to its side of the mouth. instant: there at once (loading a save).
   popPiece(i, dx = 0, dz = 1, instant = false) {
     const p = this.pieces?.[i];
     if (!p || p.state !== 'up') return;
-    const len = Math.hypot(dx, dz) || 1;
-    p.dx = dx / len;
-    p.dz = dz / len;
     p.state = instant ? 'gone' : 'going';
     p.t = instant ? 1 : 0;
     if (instant) this.posePiece(p);
   }
 
-  // Lay a piece's vertices out for its t (0 standing .. 1 gone).
+  // A settled piece shoved along (the blade meets it again): to (x, z).
+  movePiece(i, x, z) {
+    const p = this.pieces?.[i];
+    if (!p) return;
+    p.to.set(x, this.ground.heightAt(x, z) + (p.long ? 0.35 : -0.06 * p.r), z);
+    if (p.state === 'gone') this.posePiece(p);
+  }
+
+  // Where a piece is for its t (0: on the pile .. 1: at rest): out in an arc, over once on the way.
   posePiece(p) {
-    const pos = this.brushMesh.geometry.getAttribute('position');
-    const a = pos.array;
-    const b = this.brushBase;
-    const t = p.t;
-    const scale = 1 - t * t;
-    const ox = p.dx * t * 3.2;
-    const oz = p.dz * t * 3.2;
-    const oy = Math.sin(Math.PI * Math.min(1, t * 1.2)) * 1.4 - t * 0.6;
-    // A tumble: turn about the shove's sideways axis as it goes.
-    const ang = t * 2.2;
-    const c = Math.cos(ang);
-    const sn = Math.sin(ang);
-    for (let v = p.start; v < p.start + p.count; v++) {
-      const k = v * 3;
-      let x = (b[k] - p.x) * scale;
-      let y = (b[k + 1] - p.y) * scale;
-      let z = (b[k + 2] - p.z) * scale;
-      // Rotate in the plane of the shove (along it, and up).
-      const along = x * p.dx + z * p.dz;
-      const side = -x * p.dz + z * p.dx;
-      const al = along * c - y * sn;
-      y = along * sn + y * c;
-      x = al * p.dx - side * p.dz;
-      z = al * p.dz + side * p.dx;
-      a[k] = p.x + x + ox;
-      a[k + 1] = p.y + y + oy;
-      a[k + 2] = p.z + z + oz;
+    const e = 1 - (1 - p.t) ** 2;
+    const m = p.mesh;
+    m.position.lerpVectors(p.from, p.to, e);
+    m.position.y += Math.sin(Math.PI * p.t) * (p.long ? 0.5 : 0.35);
+    const dx = p.to.x - p.from.x;
+    const dz = p.to.z - p.from.z;
+    const d = Math.hypot(dx, dz) || 1;
+    if (p.long) {
+      m.quaternion.setFromAxisAngle(UP, p.yaw + e * 0.9 * Math.sign(dx || 1)); // (a trunk's swung round)
+      return;
     }
-    pos.needsUpdate = true;
+    // About its middle, not its foot.
+    const mid = p.r * 0.6;
+    m.quaternion.setFromAxisAngle(roll.set(dz / d, 0, -dx / d), e * Math.PI * 2);
+    m.position.add(up.set(0, -mid, 0).applyQuaternion(m.quaternion));
+    m.position.y += mid;
+    if (p.yaw) m.quaternion.multiply(turned.setFromAxisAngle(UP, p.yaw));
   }
 
   // Each frame: the pieces on their way.

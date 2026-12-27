@@ -126,9 +126,27 @@ describe('the end of the road north', () => {
     expect(l.brush.z - l.brush.hz).toBeLessThan(l.mouth.z + 1);
     expect(l.brush.hx * 2).toBeGreaterThan(l.mouth.width);
     expect(inBrush(l, l.mouth.x, l.mouth.z + 1)).toBe(true);
-    // In pieces (Session 21, Aaron): bushes and trunks, every one in front of the mouth's line.
-    expect(l.brush.pieces.length).toBe(nc.brush.cols * nc.brush.rows + nc.brush.logs);
-    for (const p of l.brush.pieces) expect(inBrush(l, p.x, p.z, 0.6)).toBe(true);
+    // In pieces (Session 21, Aaron): Dec 27: rock and trees, every one in front of the mouth's line; what's blocking the way
+    // in is rock, and none of it's left there after.
+    expect(l.brush.pieces.length).toBeGreaterThan(12);
+    for (const p of l.brush.pieces) {
+      expect(inBrush(l, p.x, p.z, 0.6)).toBe(true);
+      expect(Math.abs(p.rest.x - l.mouth.x) - p.r).toBeGreaterThan(l.mouth.width / 2 - 0.1);
+      expect(p.rest.z).toBeGreaterThan(l.mouth.z);
+    }
+    for (let x = l.mouth.x - 1.9; x <= l.mouth.x + 1.9; x += 0.1) expect(l.brush.pieces.some((p) => p.kind !== 'boughs' && !p.up && Math.abs(p.x - x) < p.r)).toBe(true);
+  });
+
+  it("has the army's dozer stood off it with room to drive, clear of the barrier, its nose at the mouth (Dec 27)", () => {
+    const d = l.dozer;
+    const ground = makeGround(SEEDS[0]);
+    expect(ground.openAt(d.x, d.z)).toBeGreaterThan(0.9);
+    expect(d.z - (l.brush.z + l.brush.hz)).toBeGreaterThan(5);
+    expect(Math.hypot(d.x - l.barrier.x, d.z - l.barrier.z)).toBeGreaterThan(12);
+    // Straight ahead of its blade (heading 0: north).
+    const off = d.x - Math.sin(d.yaw) * (d.z - l.brush.z) - l.brush.x;
+    expect(Math.abs(off)).toBeLessThan(2.5);
+    expect(d.z - 3).toBeGreaterThan(l.brush.z + l.brush.hz + 2);
   });
 
   it('keeps the ground open (no trees) at the road\'s end, on the spur and in the brush', () => {
@@ -169,7 +187,7 @@ function makeRoadNorth(map) {
   const notes = [];
   const inserted = [];
   const player = { position: { x: 0, z: 0 }, riding: null, teleport(x, z) { this.position.x = x; this.position.z = z; } };
-  const dozer = { riding: false, speed: 0, qc: { bladeFront: 3 }, x: 0, z: 0, toWorld(lx, lz) { return { x: this.x + lx, z: this.z - lz }; } };
+  const dozer = { riding: false, speed: 0, qc: { bladeFront: -3 }, x: 0, z: 0, toWorld(lx, lz) { return { x: this.x + lx, z: this.z + lz }; }, toLocal(x, z) { return { lx: x - this.x, lz: z - this.z }; } };
   const rn = new RoadNorth(config, bus);
   rn.init({
     world: { map, ground: { heightAt: () => 0 }, roadNorthProps: null },
@@ -186,16 +204,15 @@ describe('the brush and the cave (in play)', () => {
   const map = maps[0];
   const l = map.roadNorth;
 
-  it('says the brush is too thick when Tom walks into it; the barrier only rattles (Dec 22: its board says it)', () => {
+  it('says nothing when Tom walks into it, nor at the barrier (Dec 27: the dozer stands there with its nose at it)', () => {
     const { rn, notes, player } = makeRoadNorth(map);
     player.position.x = l.brush.x;
     player.position.z = l.brush.z + l.brush.hz + 0.5;
     rn.update(0.1, true);
-    expect(notes.some((n) => n.includes('Too thick'))).toBe(true);
     player.position.x = l.barrier.x;
     player.position.z = l.barrier.z + 0.6;
     rn.update(0.1, true);
-    expect(notes.some((n) => n.includes('ROAD CLOSED'))).toBe(false);
+    expect(notes).toEqual([]);
     expect(rn.brushCleared).toBe(false);
     expect(rn.hud.prompt).toBe('');
   });
@@ -213,7 +230,7 @@ describe('the brush and the cave (in play)', () => {
     dozer.z = l.brush.z + l.brush.hz + 10;
     rn.update(0.1, true);
     expect(pieces).toHaveLength(0);
-    dozer.z = l.brush.z + l.brush.hz + 3.4;
+    dozer.z = l.brush.z + l.brush.hz + 2.4;
     rn.update(0.1, true);
     const first = pieces.length;
     expect(first).toBeGreaterThan(0);
@@ -235,10 +252,45 @@ describe('the brush and the cave (in play)', () => {
     for (const c of inserted.filter((x) => x.what === 'brush')) expect(c.off).toBe(true);
     expect(inserted.filter((x) => x.what === 'barrier' && x.off)).toHaveLength(0);
     dozer.riding = false;
-    player.position.x = l.mouth.x;
-    player.position.z = l.mouth.z + 2;
+    // They're lying either side of the way in, solid to him, and it's open.
+    const lying = inserted.filter((x) => x.what === 'rubble' && !x.off);
+    expect(lying.length).toBeGreaterThan(8);
+    for (const c of lying) expect(c.playerOnly).toBe(true);
+    const way = { x: l.mouth.x, z: l.mouth.z + 1 };
+    resolveCircles(way, 0.4, lying, true);
+    expect(way).toEqual({ x: l.mouth.x, z: l.mouth.z + 1 });
+  });
+
+  it('what it left can be shoved again, out of the way of the machine and never back over the mouth (Dec 27)', () => {
+    const { rn, dozer } = makeRoadNorth(map);
+    rn.clearBrush('debug');
+    const [i, s] = [...rn.settled].find(([, q]) => q.x > l.mouth.x + 4 && q.z > l.mouth.z + 3);
+    dozer.riding = true;
+    dozer.speed = 2;
+    dozer.x = s.x + 0.2;
+    dozer.z = s.z + 3;
+    const from = { x: s.x, z: s.z };
     rn.update(0.1, true);
-    expect(rn.hud.prompt).toContain('cave');
+    const to = rn.settled.get(i);
+    expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeGreaterThan(0.2);
+    expect(to.collider.x).toBe(to.x);
+    // Every one of them, wherever it's driven: the way in stays clear.
+    for (const [, q] of rn.settled) {
+      dozer.x = q.x + 1;
+      dozer.z = q.z + 2.5;
+      rn.update(0.1, true);
+    }
+    for (const [n, q] of rn.settled) {
+      const p = l.brush.pieces[n];
+      if (p.kind !== 'tree' && q.z < l.mouth.z + 4) expect(Math.abs(q.x - l.mouth.x) - p.r * 0.75).toBeGreaterThan(l.mouth.width / 2);
+    }
+  });
+
+  it('a save from when bushes stood there loads (Dec 27)', () => {
+    const { rn } = makeRoadNorth(map);
+    rn.loadState({ brushCleared: false, popped: [2, 19, 21], crates: [] });
+    expect([...rn.popped]).toEqual([2]);
+    expect(rn.brushCleared).toBe(false);
   });
 
   it('saves which pieces are down, and puts them back down quietly on loading', () => {

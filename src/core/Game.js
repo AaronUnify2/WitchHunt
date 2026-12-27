@@ -71,6 +71,7 @@ import { Terminal } from '../world/Terminal.js';
 import { Dozer } from '../world/Dozer.js';
 import { DozerCampSite } from '../world/DozerCampSite.js';
 import { CordonDozer } from '../encounters/CordonDozer.js';
+import { LaurelDozer } from '../encounters/LaurelDozer.js';
 import { BugZapper } from '../encounters/BugZapper.js';
 import { BigfootCave } from '../encounters/BigfootCave.js';
 import { MegaNight } from '../encounters/MegaNight.js';
@@ -135,7 +136,7 @@ import { Beetles } from '../ai/Beetles.js';
 import { Comms } from '../story/Comms.js';
 import { Caller } from '../story/Caller.js';
 import { RadioStatus } from '../ui/RadioStatus.js';
-import { startFromOutpostCleared, startFromLater, startAtPile, STORY_POINTS } from '../debug/storyStart.js';
+import { startFromOutpostCleared, startFromLater, startAtPile, startAtLaurelDozer, STORY_POINTS } from '../debug/storyStart.js';
 import { CrashSite } from '../world/CrashSite.js';
 import { SaveStore } from './SaveStore.js';
 import { checkpointLabel, checkpointFor, retrySave, retryAmmo } from './checkpoints.js';
@@ -855,9 +856,12 @@ export class Game {
     this.experimental = [this.ute, this.alienQuad, this.dozer];
     // Build queue item 1: the family's plan and the army's dozer (encounters/CordonDozer.js).
     this.cordonDozer = new CordonDozer(this.cfg, this.bus);
-    this.cordonDozer.init({ site: this.dozerCampSite, dozer: this.dozer, alienQuad: this.alienQuad, player: this.player, combat: this.combat, station: this.station, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, paper: this.paper, enemies: this.combat.enemies, demo: this.demo, sfx: this.combat.sfx, notify: (text) => this.toast.show(text) });
+    this.cordonDozer.init({ lent: () => !this.progress.has('planeDone'), site: this.dozerCampSite, dozer: this.dozer, alienQuad: this.alienQuad, player: this.player, combat: this.combat, station: this.station, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, paper: this.paper, enemies: this.combat.enemies, demo: this.demo, sfx: this.combat.sfx, notify: (text) => this.toast.show(text) });
     this.combat.promptSources.push(this.cordonDozer.hud);
     this.vehicles.busy?.push(this.cordonDozer.hud);
+    // Dec 27: the same dozer, in Part One: left running at Laurel Gap (encounters/LaurelDozer.js).
+    this.laurelDozer = new LaurelDozer(this.cfg, this.bus);
+    this.laurelDozer.init({ layout: this.world.map.roadNorth, dozer: this.dozer, player: this.player, progress: this.progress, demo: this.demo, sfx: this.combat.sfx });
     for (const v of this.experimental) {
       this.combat.promptSources.push(v.hud);
       this.vehicles.busy?.push(v.hud);
@@ -1190,7 +1194,7 @@ export class Game {
     this.mineFight = new MineFight(this.cfg, this.bus);
     // Build queue item 3: the Bigfoot cave (encounters/BigfootCave.js). Its beetles are the mine's (the pool for interiors).
     this.bigfootCave = new BigfootCave(this.cfg, this.bus);
-    this.bigfootCave.init({ scene: this.scene, world: this.world, roadNorth: this.roadNorth, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, beetles: this.mineBeetles, flashlight: this.flashlight, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx });
+    this.bigfootCave.init({ daylight: () => daylightLevel(this.clock.phase, this.clock.phaseProgress), scene: this.scene, world: this.world, roadNorth: this.roadNorth, interiors: this.interiors, player: this.player, combat: this.combat, station: this.station, beetles: this.mineBeetles, flashlight: this.flashlight, cutscenes: this.cutscenes, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx });
     this.combat.promptSources.push(this.bigfootCave.hud);
     this.vehicles.busy?.push(this.bigfootCave.hud, this.roadNorth.hud);
     // Round 2 (Aaron's play-test, Nov 13): the Screamer; Wyatt up the tower; Night 2's defence at the station.
@@ -1223,7 +1227,7 @@ export class Game {
     this.vehicles.busy?.push(this.carArmory.hud);
     // Build queue item 7: the ute chase and the garage (encounters/UteChase.js).
     this.uteChase = new UteChase(this.cfg, this.bus);
-    this.uteChase.init({ scene: this.scene, ground: this.world.ground, colliders: this.colliders, armory: this.carArmory, ute: this.ute, player: this.player, combat: this.combat, enemies: this.combat.enemies, station: this.station, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify });
+    this.uteChase.init({ lent: () => !this.progress.has('planeDone'), scene: this.scene, ground: this.world.ground, colliders: this.colliders, armory: this.carArmory, ute: this.ute, player: this.player, combat: this.combat, enemies: this.combat.enemies, station: this.station, dialogue: this.dialogue, subtitles: this.subtitles, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, notify });
     this.combat.promptSources.push(this.uteChase.hud);
     this.vehicles.busy?.push(this.uteChase.hud);
     this.mineFight.init({ enemies: this.combat.enemies, beetles: this.mineBeetles, moths: this.moths, combat: this.combat, player: this.player, notify, rng: this.rng.fork('mine') });
@@ -1478,6 +1482,7 @@ export class Game {
       reloadWithSeed(this.seed);
     };
     start.addItem('Day 3: the Pile at the tunnel (boss fight)', go('pile')); // Nov 25 (Aaron)
+    start.addItem("Day 3: the army's dozer and the cave (the Pile dead)", go('laurel')); // Dec 27
     start.addItem('Outpost cleared: the compound still to explore', go('outpost'));
     start.addItem('Outpost cleared and explored: the checkpoint next', go('outpostExplored'));
     // Session 33: later points (the plane, Junie), each on top of the outpost explored.
@@ -1925,6 +1930,7 @@ export class Game {
       bus.on('release:partOneEnded', () => this.endPartOne()),
       // The game's in four parts (Aaron, Dec 22): each one's card as it begins; it plays straight on.
       bus.on('plane:done', () => this.partCard.show('PART TWO')),
+      bus.on('cave:watched', () => !this.progress.has('planeDone') && this.partCard.show('COMING IN PART TWO')), // Dec 27: Bigfoot's cave, in Part One
       bus.on('mega:done', () => this.partCard.show('PART THREE')),
       bus.on('cave:blessing', () => this.partCard.show('PART FOUR')),
       // M7: killing the witch wins the run. She bursts apart, the dead
@@ -2007,6 +2013,7 @@ export class Game {
   // Nov 17: a debug story start (on a fresh run: see the debug menu's start items).
   jumpTo(point) {
     if (point === 'pile') startAtPile(this);
+    else if (point === 'laurel') startAtLaurelDozer(this);
     else if (point === 'outpost') startFromOutpostCleared(this, { explored: false });
     else if (point === 'outpostExplored') startFromOutpostCleared(this, { explored: true });
     else if (STORY_POINTS.some((s) => s.id === point)) startFromLater(this, point);
@@ -2384,6 +2391,7 @@ export class Game {
     this.stairs.reset();
     this.dozer.loadState(d.dozer); // build queue item 1: where the dozer stood
     this.cordonDozer.reset();
+    this.laurelDozer.reset();
     this.bugZapper.reset();
     this.bigfootCave.reset();
     this.megaNight.reset();
@@ -2819,6 +2827,7 @@ export class Game {
     if (story) this.junieTaken.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Session 26
     if (story) this.church.update(dt, controls, outdoors, !locked && !busy && !this.player.riding);
     if (story) this.stairs.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding);
+    if (first) this.laurelDozer.update(dt, playing && this.combat.alive); // Dec 27
     if (story) this.cordonDozer.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.bugZapper.update(dt, controls, playing && this.combat.alive, !locked && !busy);
     if (story) this.bigfootCave.update(dt, controls, playing && this.combat.alive, !locked && !busy);

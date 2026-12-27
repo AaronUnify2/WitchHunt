@@ -1,0 +1,21 @@
+{
+  "_note": "Dec 27 (docs/PART_ONE_MACHINES_PLAN.md): what the army's dozer shoved down over the cave's mouth at Laurel Gap: blasted rock and the trees that came with it. Metres from the mouth's middle: dx east, dz out from the face (south), up off the ground; r: how much room it takes (its collider, and what the blade has to reach). rest: where the blade leaves it, either side of the way in. tools/rooms/laurel.py makes each piece (its group is p0, p1 ...): move one here and make them again.",
+  "pieces": [
+    { "kind": "slab", "dx": -1.75, "dz": 0.75, "up": 0, "r": 1.15, "yaw": 12, "rest": [-4.3, 1.5] },
+    { "kind": "rock", "dx": 0.05, "dz": 0.75, "up": 0, "r": 1.05, "yaw": 40, "rest": [-5.6, 2.3] },
+    { "kind": "slab", "dx": 1.8, "dz": 0.8, "up": 0, "r": 1.2, "yaw": -18, "rest": [4.4, 1.4] },
+    { "kind": "rock", "dx": -3.0, "dz": 1.9, "up": 0, "r": 1.1, "yaw": 100, "rest": [-6.9, 1.6] },
+    { "kind": "rock", "dx": -1.0, "dz": 2.15, "up": 0, "r": 1.2, "yaw": 200, "rest": [-4.6, 3.5] },
+    { "kind": "rock", "dx": 1.0, "dz": 2.25, "up": 0, "r": 1.1, "yaw": 310, "rest": [4.7, 3.4] },
+    { "kind": "rock", "dx": 2.95, "dz": 1.95, "up": 0, "r": 1.15, "yaw": 65, "rest": [6.6, 1.9] },
+    { "kind": "rock", "dx": -2.3, "dz": 3.5, "up": 0, "r": 0.85, "yaw": 20, "rest": [-6.2, 4.2] },
+    { "kind": "rock", "dx": -0.1, "dz": 3.65, "up": 0, "r": 0.95, "yaw": 150, "rest": [5.6, 4.9] },
+    { "kind": "rock", "dx": 2.1, "dz": 3.55, "up": 0, "r": 0.8, "yaw": 250, "rest": [7.6, 3.7] },
+    { "kind": "rock", "dx": -0.35, "dz": 1.35, "up": 1.55, "r": 0.8, "yaw": 280, "rest": [-3.6, 5.1] },
+    { "kind": "tree", "dx": -2.7, "dz": 2.7, "up": 1.0, "r": 0.9, "yaw": 62, "rest": [-5.2, 5.6] },
+    { "kind": "tree", "dx": 2.2, "dz": 2.6, "up": 1.15, "r": 0.9, "yaw": -48, "rest": [5.2, 6.2] },
+    { "kind": "boughs", "dx": 0.55, "dz": 2.9, "up": 0.7, "r": 0.8, "yaw": 15, "rest": [3.7, 5.4] },
+    { "kind": "boughs", "dx": -3.7, "dz": 3.1, "up": 0, "r": 0.85, "yaw": 130, "rest": [-7.6, 3.4] },
+    { "kind": "boughs", "dx": 3.8, "dz": 3.1, "up": 0, "r": 0.85, "yaw": 230, "rest": [8.3, 2.7] }
+  ]
+}

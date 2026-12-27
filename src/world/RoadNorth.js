@@ -2,16 +2,14 @@
 // the story: world/roadNorth.js; drawn by render/RoadNorthProps.js).
 //  - The ROAD CLOSED barrier stops everyone (nobody in or out). Walking
 //    into it says so; the tunnel behind has fallen in anyway.
-//  - The brush packed in front of the cave stops Tom (not the dozer).
-//    Walking into it says it's too thick to push through: it would take
-//    a machine. The dozer's blade, driven into it, knocks it away a piece
-//    at a time (Aaron), each bush and trunk as the blade reaches it; once
+//  - What's shoved up against the cave's mouth (Dec 27: rock and trees)
+//    stops Tom (not the dozer). The dozer's blade, driven into it, rolls it
+//    away a piece at a time (Aaron), each as the blade reaches it, to one
+//    side or the other, where it stays (and can be shoved again); once
 //    most of it's gone the rest comes down too: the mouth shows, a black
 //    hole into the rock, the story flag caveFound is set (the map stops
 //    calling the place Road's end), and it's saved, piece by piece.
-//  - Once it's clear, standing at the mouth: what's there (the cave
-//    itself is built with its story beat, M12; Session 21's interior
-//    system is how it will load).
+//  - Once it's clear: the cave (encounters/BigfootCave.js).
 //  - Dec 22 (Aaron: "put some ammunition in them for me? I ran out of bullets
 //    around there"): the army's loose ammo crates (the layout's `crates`):
 //    hold X by one and its lid comes off: rounds for a gun he carries. Once
@@ -36,11 +34,13 @@ export class RoadNorth {
   // notify(text), sfx, fx, clearing (LandClearing: the bare earth left), dozer, combat (the crates' rounds) }.
   init(ctx) {
     Object.assign(this, ctx);
+    this.grid = ctx.colliders;
     this.layout = ctx.world.map.roadNorth;
     this.props = ctx.world.roadNorthProps ?? null;
     this.brushCleared = false;
     this.popped = new Set(); // pieces of the brush knocked away
-    this.bumpTimers = { barrier: 0, brush: 0 };
+    this.settled = new Map(); // piece -> { x, z, collider }: where each has come to rest
+    this.bumpTimers = { barrier: 0 };
     this.colliders = [];
     this.opened = new Set(); // the ammo crates emptied
     this.hold = new HoldAction(this.cfg.station.hold.releaseDrain);
@@ -68,19 +68,16 @@ export class RoadNorth {
     if (!playing) return;
     // The dozer's blade, driven into the brush, knocks it away a piece at a time.
     const d = this.dozer;
-    if (!this.brushCleared && d?.riding && Math.abs(d.speed ?? 0) > 0.3) this.bladeHits(d);
-    if (this.player.riding) return;
+    if (d?.riding && Math.abs(d.speed ?? 0) > 0.3) {
+      if (!this.brushCleared) this.bladeHits(d);
+      this.shoveSettled(d);
+    }
+    if (this.player.riding || this.player.platform) return; // (indoors: the cave lies under this same ground)
     const pos = this.player.position;
     const near = this.rc.bumpDistance;
-    // Walking into the barrier, or the brush.
+    // Walking into the barrier.
     const bar = this.colliders.find((c) => c.what === 'barrier');
     if (bar && distanceToSegment(bar, pos.x, pos.z) < bar.t + near) this.bump('barrier'); // (its own sign says ROAD CLOSED)
-    if (!this.brushCleared && this.nearBrush(pos.x, pos.z, near)) this.bump('brush', 'Briars and deadfall, packed solid against the rock. Too thick to push through. It would take a machine to shift this.');
-    // At the cave's mouth, once it shows.
-    if (this.brushCleared) {
-      const m = this.layout.mouth;
-      if (!this.caveBuilt && Math.hypot(pos.x - m.x, pos.z - m.z) < this.rc.mouthRange) this.hud.prompt = 'A cave, going deep into the rock. It smells of wet fur. (Built with its story: M12)';
-    }
     if (input) this.updateCrates(dt, input, free);
   }
 
@@ -121,12 +118,6 @@ export class RoadNorth {
     this.bus?.emit('roadNorth:crate', { index: i, item, amount });
   }
 
-  // Is (x, z) within `pad` of a piece of brush still standing?
-  nearBrush(x, z, pad) {
-    const pieces = this.layout.brush.pieces;
-    return pieces.some((p, i) => !this.popped.has(i) && Math.hypot(x - p.x, z - p.z) < p.r + pad);
-  }
-
   // The pieces the blade reaches (points across its width), knocked away the way it's driving.
   bladeHits(d) {
     const front = d.qc.bladeFront;
@@ -152,11 +143,14 @@ export class RoadNorth {
     const col = this.colliders.find((c) => c.what === 'brush' && c.piece === i);
     if (col) col.off = true;
     this.props?.popPiece(i, dx, dz, quiet);
+    this.settle(i);
     if (!quiet) {
       const p = this.layout.brush.pieces[i];
       this.clearing?.carve?.(p.x, p.z, p.r + 0.4);
       this.sfx?.play('scrape', { x: p.x, z: p.z });
+      this.sfx?.play(p.kind === 'tree' || p.kind === 'boughs' ? 'treeCrack' : 'bodyThud', { x: p.x, z: p.z });
       this.fx?.dust?.(p.x, this.world.ground.heightAt(p.x, p.z) + 0.5, p.z);
+      this.player?.shake?.(0.18);
       this.bus?.emit('roadNorth:brushPiece', { index: i });
       // Most of it gone: the rest comes down with it.
       const total = this.layout.brush.pieces.length;
@@ -164,11 +158,54 @@ export class RoadNorth {
     }
   }
 
-  bump(key, text) {
+  // Where piece i's come to rest: solid there (to Tom).
+  settle(i) {
+    const p = this.layout.brush.pieces[i];
+    if (this.settled.has(i) || p.kind === 'boughs') return;
+    this.settled.set(i, { x: p.rest.x, z: p.rest.z, collider: null });
+    this.moveSettled(i, p.rest.x, p.rest.z);
+  }
+
+  moveSettled(i, x, z) {
+    const s = this.settled.get(i);
+    const p = this.layout.brush.pieces[i];
+    if (s.collider) {
+      const grid = this.grid;
+      s.collider.off = true;
+      const cell = grid?.cells?.get(grid.key(Math.floor(s.collider.x / grid.cellSize), Math.floor(s.collider.z / grid.cellSize)));
+      const at = cell ? cell.indexOf(s.collider) : -1;
+      if (at >= 0) cell.splice(at, 1);
+    }
+    s.x = x;
+    s.z = z;
+    s.collider = { x, z, r: p.kind === 'tree' ? 0.45 : p.r * 0.85, top: this.world.ground.heightAt(x, z) + p.r * 1.2, playerOnly: true, what: 'rubble', rubble: i };
+    this.grid?.insert(s.collider);
+  }
+
+  // The dozer meets one again: out of the way of its blade and its sides, but never back over the mouth.
+  shoveSettled(d) {
+    const m = this.layout.mouth;
+    for (const [i, s] of this.settled) {
+      if (Math.hypot(s.x - d.x, s.z - d.z) > 6) continue;
+      const r = this.layout.brush.pieces[i].r * 0.75;
+      const { lx, lz } = d.toLocal(s.x, s.z);
+      const half = this.rc.bladeHalf + r;
+      const front = d.qc.bladeFront - r;
+      const back = 2 + r;
+      if (Math.abs(lx) >= half || lz <= front || lz >= back) continue;
+      const ahead = lz - front;
+      const beside = half - Math.abs(lx);
+      const to = ahead < beside && d.speed > 0 ? d.toWorld(lx, front) : d.toWorld(Math.sign(lx || 1) * half, lz);
+      if (to.z < m.z + 1.2 || (Math.abs(to.x - m.x) < m.width / 2 + r + 0.4 && to.z < m.z + 4)) continue;
+      this.moveSettled(i, to.x, to.z);
+      this.props?.movePiece?.(i, to.x, to.z);
+    }
+  }
+
+  bump(key) {
     if (this.bumpTimers[key] > 0) return;
     this.bumpTimers[key] = this.rc.bumpCooldown;
-    if (text) this.notify?.(text);
-    else this.sfx?.play('fenceHit', this.player.position);
+    this.sfx?.play('fenceHit', this.player.position);
   }
 
   // The brush gone: the mouth shows, the flag's set, bare earth where it was.
@@ -183,6 +220,7 @@ export class RoadNorth {
       const col = this.colliders.find((c) => c.what === 'brush' && c.piece === i);
       if (col) col.off = true;
       this.props?.popPiece(i, dx, dz, quiet);
+      this.settle(i);
     });
     for (const c of this.brushColliders) c.off = true;
     this.props?.showCleared?.();
@@ -191,7 +229,6 @@ export class RoadNorth {
       for (let x = b.x - b.hx; x <= b.x + b.hx; x += 2) for (let z = b.z - b.hz; z <= b.z + b.hz; z += 2) this.clearing?.carve?.(x, z, 1.6);
       this.sfx?.play('scrape', { x: b.x, z: b.z });
       this.fx?.dust?.(b.x, this.world.ground.heightAt(b.x, b.z) + 0.6, b.z);
-      this.notify?.('The last of the brush comes away. Behind it, a black opening in the rock: a cave.');
       this.player?.shake?.(0.5);
     }
     this.progress?.setFlag('caveFound');
@@ -207,7 +244,8 @@ export class RoadNorth {
 
   loadState(d) {
     if (!d) return;
-    for (const i of d.popped ?? []) if (Number.isInteger(i)) this.popPiece(i, 0, 1, true);
+    // (A save from before Dec 27 counted the bushes that stood here.)
+    for (const i of d.popped ?? []) if (Number.isInteger(i) && i < (this.layout?.brush.pieces.length ?? 0)) this.popPiece(i, 0, 1, true);
     if (d.brushCleared) this.clearBrush('load');
     this.opened = new Set((d.crates ?? []).filter((i) => Number.isInteger(i))); // (none in a save from before Dec 22)
     this.layout?.crates.forEach((_, i) => this.props?.setCrateOpen?.(i, this.opened.has(i)));

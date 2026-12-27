@@ -724,7 +724,10 @@ export const config = {
         mouth: { width: 3.8, height: 3.3, depth: 5.5 },
         colliderRadius: 1.8,
       },
-      brush: { width: 9, depth: 5, gap: 0.3, cols: 6, rows: 3, logs: 4 }, // the thicket in front of the mouth (metres); Session 21 (Aaron): in pieces, cols x rows bushes and logs trunks, knocked away one at a time (bladeReach, bladeHalf, brushClearAt below)
+      brush: { width: 9, depth: 5, gap: 0.3 }, // what's in front of the mouth (metres): Dec 27: the rock and trees the army's dozer shoved there (src/data/laurelRubble.json), knocked away a piece at a time (bladeReach)
+      // Dec 27 (docs/PART_ONE_MACHINES_PLAN.md): the army's dozer, by it: metres east of the mouth's middle, metres back from
+      // the pile's edge, its heading (0: north), the ground kept clear round it, and its driver's things ([dx, dz, yaw]).
+      dozer: { east: -0.5, back: 7.2, yaw: 0.1, clear: 6, driver: [-3.4, 6.2, 0.7] },
       // Earl's signs on the way up. along: metres from the fork (negative: from the
       // road's end); side: metres off the centre line, as road.js's frames count
       // it (+ is the left of the heading on the map: west on the road north,
@@ -740,7 +743,7 @@ export const config = {
       // rounds: how many a crate holds (a kind he's no gun for: rifle rounds instead).
       crates: {
         at: [
-          [-6.5, 12, 0.4, 'rifleAmmo'], [6, 18, 2.1, 'shotgunAmmo'], [-8.5, 27, 1.2, 'rifleAmmo'], [10.5, 26, -0.5, 'shotgunAmmo'],
+          [-6.5, 12, 0.4, 'rifleAmmo'], [6, 18, 2.1, 'shotgunAmmo'], [-8.5, 27, 1.2, 'rifleAmmo'], [8, 31, -0.5, 'shotgunAmmo'],
           [15, 36, 0.8, 'rifleAmmo'], [-5.5, 38, 2.7, 'shotgunAmmo'], [7.5, 45, 0.2, 'rifleAmmo'],
           [-15.6, 17.4, 1.5, 'shotgunAmmo'], [-10.5, 19.2, 0.7, 'rifleAmmo'], [-14.5, 15.15, 0.2, 'shotgunAmmo', 0.48],
         ],
@@ -757,7 +760,7 @@ export const config = {
       look: {
         rockTextureMeters: 8,
         lampPeriod: 1.1, // seconds per blink (the two barricades out of step)
-        popSeconds: 0.55, // Session 21: a piece of brush knocked away tumbles off and shrinks to nothing over this long
+        popSeconds: 0.95, // a piece knocked away rolls off to one side over this long
         weather: { rust: [0x2e2a24, 0x3a3a38] },
         concrete: 0x56544d,
         concreteDark: 0x403e39,
@@ -790,12 +793,9 @@ export const config = {
         earlYellowInk: 0x241c12, // its figure and lettering
         earlTint: 0xa0a0a0,
         signBack: 0x2e261c,
-        leafDark: 0x1c2614,
-        leaf: 0x26341a,
-        leafBrown: 0x3a2e1a,
+        rock: 0x4a463f, // (what stands in for the pieces till their file's in)
         twig: 0x2e2418,
         deadwood: 0x3a3226,
-        briar: 0x3a1e1a,
         earth: 0x2e2418,
       },
     },
@@ -5819,6 +5819,12 @@ export const config = {
     mouthRange: 3.2, // metres from the mouth: "go into the cave"
     exitBack: 3, // metres out from the mouth Tom's put when he leaves
     interactRange: 1.9,
+    // Dec 27 (his pick: "two red eyes open in the dark and look at you"): Part One, once the mouth's clear. He can go as far
+    // in as `stop`; at `from` the torch dies and the dark comes in (darkIn seconds, down to `ambient`); the eyes open
+    // (lids seconds) `opens` seconds in, at standAt, and look at him for `looks`, coming `comes` metres nearer; the card's
+    // `card` seconds after they open; by `over` it's as it was (lightIn). Again once he's been back past `again`. Metres
+    // in from the mouth; eyes: x their glow.
+    visit: { stop: 34.4, from: 32.6, again: 12, standAt: 42.5, comes: 1.6, darkIn: 0.7, ambient: 0.035, opens: 2.6, lids: 0.35, looks: 6.4, card: 1.6, over: 11.2, lightIn: 1.4, eyes: 3 },
     hatchWithin: 5.5, // metres from a clutch of eggs: its beetles hatch
     hatch: 2, // beetles a clutch
     // The fight in the last chamber (ai/lairMoth.js). He's got up again and he can't fly in there: he goes for Tom on
@@ -5864,6 +5870,11 @@ export const config = {
     light: { ambientDay: 0.9, ambientNight: 0.9, ambientColor: 0x5a6470, fogColor: 0x040506, fogNear: 2, fogFar: 30 },
     look: { colors: { floor: 0x2a2622, roof: 0x1c1a18, rock: 0x34302b, rockDark: 0x24211e, egg: 0x4e5438, eggDark: 0x3a3f2c, ash: 0x2c2a28, mat: 0x4a3e2a, wood: 0x3e3022, woodPale: 0x5e5038 } },
   },
+
+  // Dec 27 (docs/PART_ONE_MACHINES_PLAN.md): the army's dozer, left running at Laurel Gap (encounters/LaurelDozer.js; where
+  // it stands: map.roadNorth.dozer). hear: metres its engine carries; loud: how loud, stood by it; smoke: a puff every
+  // `every` seconds with him within `within` metres.
+  laurelDozer: { hear: 85, loud: 0.85, smoke: { every: 0.5, within: 70 } },
 
   // Build queue item 2: the bug-zapper night at the station (encounters/BugZapper.js; story spine, beat 7,
   // stage 1). Scaffolding: every number a first guess.

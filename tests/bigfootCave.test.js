@@ -124,6 +124,49 @@ describe('the last chamber', () => {
     expect(r.seen.checkpoints.length).toBe(1);
   });
 
+  it('in Part One it is only a look: past the eggs his torch dies, two eyes open, and he gets no further (Dec 27)', () => {
+    const r = rig({ flags: [] });
+    const V = C.visit;
+    const watched = [];
+    const torch = [];
+    r.cave.flashlight = { setOn: () => {}, gutter: (s) => torch.push(s) };
+    r.bus.on('cave:watched', () => watched.push(r.cave.moth.eyes));
+    expect(r.cave.pick('X')?.key).toBe('in'); // (the mouth's clear: nothing else is asked of him)
+    r.cave.enter();
+    r.cave.resetFight();
+    expect(r.seen.checkpoints).toEqual([]);
+    expect(r.set.has('caveEntered')).toBe(false);
+    // Past the eggs: nothing hatches.
+    r.to(0, 25);
+    r.run(1);
+    expect(r.seen.hatched).toBe(0);
+    expect(r.cave.moth.active).toBe(false);
+    r.to(0, V.from + 0.1);
+    r.run(V.opens - 1);
+    expect(torch).toHaveLength(1);
+    expect(r.cave.moth.active).toBe(false); // the dark first
+    r.run(1 + V.card + 0.2);
+    expect(r.cave.moth.active).toBe(true);
+    expect(watched).toEqual([V.eyes]);
+    // On into the dark: he doesn't.
+    r.to(0, 60);
+    r.run(0.1);
+    expect(r.player.position.z - 200).toBeLessThan(V.stop + 0.01);
+    expect(r.cave.target.targetable).toBe(false);
+    r.run(V.over);
+    expect(r.cave.moth.active).toBe(false);
+    expect(r.cave.light.ambientDay).toBe(C.light.ambientDay);
+    // Not again for standing there; back toward the way in and on again, yes.
+    r.run(5);
+    expect(watched).toHaveLength(1);
+    r.to(0, V.again - 1);
+    r.run(0.1);
+    r.to(0, V.from + 0.5);
+    r.run(V.over + 0.2);
+    expect(watched).toHaveLength(2);
+    expect(r.set.size).toBe(0);
+  });
+
   it("she's over him as Tom comes in, once; then he's up and at him", () => {
     let done = null;
     const r = rig({ scene: (o) => (done = o.onDone) });

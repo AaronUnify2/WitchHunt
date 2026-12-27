@@ -38,6 +38,8 @@ export const LATER = [
   ...CAMPERS.map((person) => ({ person })),
   ...HANGED.map((person) => ({ person })),
   ...PILE_FILES.map((person) => ({ person })),
+  { room: 'laurel' }, // (what's shoved over the cave by the tunnel, and the cave: the same place)
+  { room: 'cave' },
   { person: 'lindaPrice' }, // (the news again, once he's been to the tunnel)
   { room: 'farmhouse' },
   { person: 'grey' },

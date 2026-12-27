@@ -83,7 +83,8 @@ export class UteChase {
   }
 
   // ctx: { scene, ground, colliders, armory (CarArmory), ute, player, combat, enemies, station, dialogue,
-  // subtitles, progress, demo, notify, sfx, rng() }.
+  // subtitles, progress, demo, notify, sfx, rng(), lent() (Dec 27: the ute's the outpost's till Part Two:
+  // encounters/OutpostUte.js) }.
   init(ctx) {
     Object.assign(this, ctx);
     this.rng ??= Math.random;
@@ -117,6 +118,8 @@ export class UteChase {
     this.shotIn = 0;
     if (!this.has('uteEscaped')) this.progress?.setFlag('uteTaken', false);
     if (!this.ready) return;
+    this.away = Boolean(this.lent?.());
+    if (this.away) return;
     const u = this.ute;
     if (!this.has('uteEscaped')) {
       if (!u.riding) {
@@ -135,7 +138,7 @@ export class UteChase {
   }
 
   unlock() {
-    if (this.ute) this.ute.locked = false;
+    if (this.ute && !this.away) this.ute.locked = false;
   }
 
   // ---- the garage (a first-pass shed: three bays under one roof, open-fronted) --------------
@@ -224,6 +227,10 @@ export class UteChase {
 
   update(dt, input, playing, canInteract) {
     if (!this.ready || this.demo?.active) return;
+    if (this.away) {
+      if (this.lent()) return;
+      this.reset();
+    }
     const u = this.ute;
     if (!u.stored) this.last = { x: u.x, z: u.z, heading: u.heading };
     if (playing) this.updateChase(dt);
@@ -238,7 +245,7 @@ export class UteChase {
   }
 
   onMounted() {
-    if (!this.ready || this.has('uteTaken') || !this.has('sheriffFreed') || this.ute.locked) return;
+    if (this.away || !this.ready || this.has('uteTaken') || !this.has('sheriffFreed') || this.ute.locked) return;
     this.set('uteTaken');
     this.state = 'chase';
     this.t = 0;
