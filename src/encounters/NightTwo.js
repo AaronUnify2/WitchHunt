@@ -252,7 +252,7 @@ export class NightTwo {
     const w = this.combat?.weapons;
     if (w && this.nc.reserveRounds > 0) {
       w.addAmmo('rifle', this.nc.reserveRounds);
-      this.combat.hud?.pickup?.(`+${this.nc.reserveRounds} rifle rounds: the station's reserve`);
+      this.combat.hud?.pickup?.(`+${this.nc.reserveRounds} service rifle rounds: the station's reserve`);
     }
     this.dialogue?.play('night2.prep.ellen');
     this.dialogue?.play('night2.prep.wyatt');

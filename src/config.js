@@ -639,6 +639,7 @@ export const config = {
     // The off-path forest still only slows, so they're a soft funnel: their
     // wings run into the trees to make going round a long, slow detour.
     gates: {
+      raise: { range: 2.4, seconds: 1.2 }, // Dec 27: the checkpoint's, raised by hand once the outpost's cleared
       bumpDistance: 1.6, // metres: walking this close to a shut gate tells you why it's shut
       bumpCooldown: 8, // seconds before the same gate tells you again
       pipeGate: { width: 5, wing: 7, height: 1.1, color: 0x3c3a22, post: 0x2c2a20, sign: 'PRIVATE \u2014 PRUITT LAND' },
@@ -3741,8 +3742,8 @@ export const config = {
   // westernHeight: the aliens' Western's sets, above the studio's; porchHeight: Captain Porchlight's stage, above those;
   // filmHeight: the other films' (the training film's hall, the Unlit Room, Earl's kitchen), above that.
   // Dec 22 (Aaron missed both): lateWithin: gone on without a report, he's called again coming back within this many
-  // metres of home; farmWaits: seconds the farm call waits on report 2 unwatched, and tellWaits: on Ellen's radio after it.
-  news: { studioHeight: 400, westernHeight: 600, porchHeight: 760, filmHeight: 880, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 150, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
+  // metres of home; farmWaits: seconds the farm call waits on report 2 unwatched (150 till Dec 27: it took the goal away from someone walking home to it), and tellWaits: on Ellen's radio after it.
+  news: { studioHeight: 400, westernHeight: 600, porchHeight: 760, filmHeight: 880, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 420, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
 
   firstDay: {
     // Day 1 can't be failed: Tom's health stops at this share of full.
@@ -4066,7 +4067,8 @@ export const config = {
     justUsLeaving: 26, // Plan #17: metres south of the centre (toward the checkpoint): 'It's just us now' plays here at the latest
     callAfterDawn: 9,
     dogfightAfterGap: 2, // Nov 15: seconds after the dogfight's cutscene before Ellen's line on the plane
-    callAfterGlimpse: 20, callFightRange: 30, // Nov 15 (the farm's plan): 20 quiet seconds in a row (no line, no cutscene, nothing hostile within callFightRange m), not 6 // Aaron (Nov 14): seconds after the Mothman's glimpse at the farm before Ellen sends Tom on to the outpost // Round 2: seconds after Night 2's dawn: Ellen's call to adventure (after the dawn lines)
+    callAfterGlimpse: 15, // (20 till Dec 27: half a minute with nothing to do)
+    callFightRange: 30, // Nov 15 (the farm's plan): 20 quiet seconds in a row (no line, no cutscene, nothing hostile within callFightRange m), not 6 // Aaron (Nov 14): seconds after the Mothman's glimpse at the farm before Ellen sends Tom on to the outpost // Round 2: seconds after Night 2's dawn: Ellen's call to adventure (after the dawn lines)
     callRoundsAfter: 30, // (Plan #3: no longer played.) Session 17: seconds after Ellen's call, Wyatt on the soldiers' rounds (on its own)
     // (Session 18: Wyatt's ask to look through the scope now waits for beatGap's quiet, not a fixed time.)
     combatRange: 30, // metres: a living zombie or beetle this close is a fight on (the C-7 sweep waits)
@@ -7242,7 +7244,8 @@ export const config = {
     // down that Wyatt hears the generator (wherever Tom is); raceRate: how many times as fast the day then runs, until
     // dayLeft seconds before dusk (where the call used to come), so he reaches the farm near dusk as before.
     clock: { dayLeft: 70, holdBeforeDusk: 14, holdMax: 300, afterPile: 20, raceRate: 10 },
-    moths: { count: 14, wakeAt: 8, scatterBeyond: 17 },
+    mothRoof: 3, // Dec 27: metres over the farmhouse floor the moths' cloud keeps while Tom is in it (its roof is 4.3 up; they mill 3 to 5 over this)
+    moths: { count: 14, wakeAt: 8, scatterBeyond: 17, last: 2, torchSaid: 4 }, // Dec 27: last: this few left in the air and they give up; torchSaid: seconds they're at his torch in the dark before Junie says so
     glimpse: { within: 40, after: 0.5, lureEvery: 6, max: 8, light: 14, lightIn: 0.7, lightColor: 0x9db4e0, lightReach: 22 }, // light: the cold light that comes up on him for it (Aaron, Nov 14: hard to see in the dark)
     plot: { near: 30, moths: 0 }, // Aaron (Nov 14): three fewer (it was 8); Nov 25: none (the Hanged are the plot's fight: "the moths make the hanged scene feel a bit busy")
     // Nov 24 (Aaron: "there's a veggie garden in the backyard. I will award you points for decorating with the creepiest

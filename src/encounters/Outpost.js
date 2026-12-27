@@ -746,6 +746,7 @@ export class Outpost {
   // The first time the scope's raised up the tower (Session 17, Aaron: only there; no more crossing the
   // barricade). Up there without it seen, a hint says how; after the fight, Wyatt asks him to look.
   updateDogfight() {
+    if (this.combat?.weapons) this.combat.weapons.nextUp = this.onTower && !this.dogfightSeen && this.dogfightReady ? 'sniper' : null;
     if (this.dogfightSeen || !this.cutscenes || this.cutscenes.active || this.witchOn || !this.dogfightReady || this.witchPassing()) return;
     const w = this.combat?.weapons;
     if (!this.onTower) {

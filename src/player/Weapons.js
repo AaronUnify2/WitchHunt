@@ -673,6 +673,8 @@ export class Weapons {
   rotate(dir) {
     const kinds = this.cfg.rotation ?? [];
     if (!kinds.length) return this.select(this.index + dir);
+    // Dec 27: one the moment asks for by name (encounters/Outpost.js, up the watchtower): the next press brings it out.
+    if (this.nextUp && this.nextUp !== this.id && this.order.includes(this.nextUp)) return this.selectId(this.nextUp);
     const here = kinds.findIndex((k) => k.id === this.kindOf(this.id));
     for (let step = 1; step <= kinds.length; step++) {
       const i = (((here < 0 ? (dir > 0 ? -1 : 0) : here) + dir * step) % kinds.length + kinds.length) % kinds.length;

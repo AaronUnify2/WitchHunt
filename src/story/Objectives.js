@@ -217,7 +217,7 @@ export class Objectives {
     // Aaron (Nov 14): no trip to the chained main gate. The dawn after Night 2 they send him to the farm, to see
     // if Marcy's all right (farmCall); the outpost comes up once the Mothman's been seen there (outpostCall).
     if (pf?.frame && has('farmCall') && !has('outpostCleared') && !op?.approachStarted) {
-      if (!has('farmVisited')) return step('farm', "Check on Marcy at the Pruitts' farm.", pf.frame);
+      if (!has('farmVisited') || g.cutscenes?.current?.data?.id === 'sweep.farm') return step('farm', "Check on Marcy at the Pruitts' farm.", pf.frame);
       if (!has('farmMothsDone')) return steps('farmMoths', 'Get rid of the moths on the porch.', [pf.spot('steps'), pf.spot('generator')]);
       // Dec 22 (the text audit): no words: something heavy creaks in the dead oak (PruittFarm.updateLure), and the star.
       if (!has('mothmanGlimpsed')) return step('farmYard', '', pf.spot('yard'));
@@ -240,7 +240,7 @@ export class Objectives {
       if (!op.roundsTaken) extras.push(op.points.find((x) => x.id === 'report') ?? op.roundsAt());
       // Dec 25 (docs/OUTPOST_PLAN.md): the soldiers, then the cocoons: the one goal till both are done.
       const list = op.menDown ? [] : [op.gapAt, ...extras];
-      if (!op.menDown && op.garrison.left <= 3) for (const { z } of op.garrison.men) list.push({ x: z.x, z: z.z });
+      if (!op.menDown && (op.garrison.left <= 3 || op.brood.done)) for (const { z } of op.garrison.men) list.push({ x: z.x, z: z.z });
       if (!op.brood.done && (op.menDown || op.brood.state === 'awake')) {
         const charge = op.points.find((x) => x.id === 'armoury');
         if (charge && !op.searched.has('armoury')) list.push(charge);

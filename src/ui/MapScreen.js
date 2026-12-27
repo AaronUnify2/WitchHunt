@@ -80,7 +80,9 @@ export class MapScreen {
     this.objectiveEl.classList.toggle('hidden', !o?.text);
     const sigilKey = (sigils ? '   ◆ (green) Sigil' : '') + (witch ? '   ✕ (violet) The witch (debug)' : '');
     const vehicleKey = (this.vehicles ? '   ▮ Vehicle (grey: emptied)' : '') + (this.trailCams ? '   ▪ Trail cam, blue (red: saw something)' : '');
-    this.legend.textContent = `${this.objective?.at ? '★ Where to go   ' : ''}${this.quad ? '▣ (orange) Quad bike   ' : ''}■ Home   ${this.near ? '' : "▲ Witch's hut   "}◆ Place   ● Sigil ground   ○ Clearing${vehicleKey}${sigilKey}   ${this.words ? this.words('D-pad up / B: close') : 'D-pad up / B: close'}`;
+    // Dec 27: only the kinds he's found (it named the witch's hut before anyone had).
+    const found = (kind) => this.map.clearings.some((c) => c.kind === kind && (this.showGraph || this.fog.isRevealed(c.x, c.z)));
+    this.legend.textContent = `${this.objective?.at ? '★ Where to go   ' : ''}${this.quad ? '▣ (orange) Quad bike   ' : ''}■ Home   ${found('hut') ? "▲ Witch's hut   " : ''}◆ Place${found('sigilGround') ? '   ● Sigil ground' : ''}${found('wild') ? '   ○ Clearing' : ''}${vehicleKey}${sigilKey}   ${this.words ? this.words('D-pad up / B: close') : 'D-pad up / B: close'}`;
   }
 
   resize() {

@@ -547,6 +547,9 @@ export class OutpostProps {
     const h = s.halt;
     const y = this.groundAt(h.x, h.z);
     for (const d of [-0.8, 0.8]) this.box(0.1, 2.2, 0.1, h.x, h.z, y, k.timberDark, h.yaw, { ox: d });
+    // Dec 27: and the one by the way in from the tear (buildSigns).
+    const q = s.quiet;
+    if (q) for (const d of [-0.8, 0.8]) this.box(0.1, 2.2, 0.1, q.x, q.z, this.groundAt(q.x, q.z), k.timberDark, q.yaw, { ox: d });
   }
 
   gear(x, z, kind, yaw) {
@@ -1311,24 +1314,28 @@ export class OutpostProps {
 
   buildSigns() {
     const s = this.data.staging.halt;
-    const y = this.groundAt(s.x, s.z);
     // Session 17 (Aaron: one side read backwards): a face each way, each the right way round.
     const halt = signTexture(['HALT', 'MILITARY CHECKPOINT', 'NO CIVILIANS BEYOND THIS POINT', 'USE OF DEADLY FORCE AUTHORIZED'], '#5a2018');
-    const a = (s.yaw * Math.PI) / 180;
     // Session 19 (the draw-call budget): both faces one mesh (was two), and the containers' codes one (was seven).
     const place = (g, x, z, yy, yawDeg) => {
       const w = frameToWorld(this.frame, x, z);
       g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(w.x, yy, w.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, this.rotY(yawDeg), 0, 'YXZ')), new THREE.Vector3(1, 1, 1)));
       return g;
     };
-    const faces = [1, -1].map((side) => {
-      const off = side * 0.006;
-      return place(new THREE.PlaneGeometry(2.0, 1.25), s.x + Math.sin(a) * off, s.z + Math.cos(a) * off, y + 1.55, side > 0 ? s.yaw : s.yaw + 180);
-    });
-    const haltMesh = new THREE.Mesh(this.hold(mergeGeometries(faces)), this.hold(new THREE.MeshLambertMaterial({ map: this.hold(halt) })));
-    faces.forEach((g) => g.dispose());
-    haltMesh.receiveShadow = true;
-    this.group.add(haltMesh);
+    const board = (at, map) => {
+      const a = (at.yaw * Math.PI) / 180;
+      const faces = [1, -1].map((side) => {
+        const off = side * 0.006;
+        return place(new THREE.PlaneGeometry(2.0, 1.25), at.x + Math.sin(a) * off, at.z + Math.cos(a) * off, this.groundAt(at.x, at.z) + 1.55, side > 0 ? at.yaw : at.yaw + 180);
+      });
+      const mesh = new THREE.Mesh(this.hold(mergeGeometries(faces)), this.hold(new THREE.MeshLambertMaterial({ map: this.hold(map) })));
+      faces.forEach((g) => g.dispose());
+      mesh.receiveShadow = true;
+      this.group.add(mesh);
+    };
+    board(s, halt);
+    // Dec 27 (a new player never knew it could be done quietly: the warning was only in papers past the fight).
+    if (this.data.staging.quiet) board(this.data.staging.quiet, signTexture(['QUIET', 'LIVE CARGO AT BAY C-9', 'NO GUNFIRE PAST THIS POINT', 'NOISE WAKES THEM'], '#6a5210'));
     // The containers' codes, on both long sides (C-7 is the Mothman's: CONTAINMENT C-7 on the feed): one atlas, one mesh.
     const codes = { empty: 'C-3', resin: 'C-4', mothman: 'C-7', brood: 'C-9' };
     const kinds = Object.keys(codes);

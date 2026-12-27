@@ -38,7 +38,7 @@ import { DEBUG, ENEMY_TABS } from '../debug/DebugMenu.js';
 import { buildFencePlan } from './fencePlan.js';
 import { sharpenOffer, edgeWord } from '../combat/chainsawState.js';
 
-const AMMO_NAMES = { pistol: 'pistol rounds', rifle: 'rifle rounds', shotgun: 'shotgun shells', alienShells: 'alien shells' };
+const AMMO_NAMES = { pistol: 'pistol rounds', rifle: 'service rifle rounds', shotgun: 'shotgun shells', alienShells: 'alien shells' };
 
 // Session 32: is the first aid box offered? Once Tom's hurt, or once he's been away from it (not while he
 // still stands where the game put him, beside it). Pure.

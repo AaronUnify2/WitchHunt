@@ -395,7 +395,8 @@ export class Witch {
           this.ritual(dt);
           break;
         case 'attacking':
-          this.fight(dt);
+          if (this.leaves?.() && !this.final) this.disengage(); // Dec 27
+          else this.fight(dt);
           break;
         case 'rising':
           this.riseTimer -= dt;
@@ -431,7 +432,7 @@ export class Witch {
       return;
     }
     this.lastSeen += dt;
-    if (this.tier === 'abstract' || !this.combat.alive) return;
+    if (this.tier === 'abstract' || !this.combat.alive || this.leaves?.()) return;
     const trance = this.state === 'planting';
     const s = playerSenses(this.combat.senses, this.cfg.detection, this.wc.notice, this.senses);
     if (trance) {
@@ -451,7 +452,7 @@ export class Witch {
   // A shot she hears (any shot within its noise x her hearing; in the
   // ritual only within ritualHearing): she knows where you are.
   heard(noise) {
-    if (this.state === 'resting' || this.state === 'dead' || this.tier === 'abstract' || this.calm > 0) return;
+    if (this.state === 'resting' || this.state === 'dead' || this.tier === 'abstract' || this.calm > 0 || this.leaves?.()) return;
     const p = this.player.position;
     const range = this.state === 'planting' ? Math.min(noise * this.wc.notice, this.wc.ritualHearing) : noise * this.wc.notice;
     if (this.distance > range) return;
@@ -469,7 +470,7 @@ export class Witch {
 
   // A loud noise at (x, z) she can hear within `range`: she comes.
   heardAt(x, z, range) {
-    if (this.state === 'resting' || this.state === 'dead' || this.calm > 0) return;
+    if (this.state === 'resting' || this.state === 'dead' || this.calm > 0 || this.leaves?.()) return;
     if (Math.hypot(this.x - x, this.z - z) > range) return;
     this.lastSeen = 0;
     this.lastX = x;

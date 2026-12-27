@@ -2,16 +2,21 @@
 // the soft-gated path order). Each gate (world/gates.js) blocks Tom on its
 // path until its story progress flag is set, then opens for good (unless
 // the debug menu clears the flag). Walking into a shut one tells you why.
-// The checkpoint's gate is the cordon's; this opens and shuts it too.
+// The checkpoint's gate is the cordon's; this opens and shuts it too. Dec 27 (a new player found it "shut, nobody's
+// answering", then simply open): once the outpost's cleared Tom raises it himself (hold X, or ride the quad up to it).
 
 import { gateCollider, distanceToSegment } from './gates.js';
 import { GateProps } from '../render/GateProps.js';
+import { HoldAction } from '../player/HoldAction.js';
 
 export class Gates {
   constructor(cfg, bus) {
     this.cfg = cfg;
     this.gc = cfg.map.gates;
     this.bus = bus;
+    this.hud = { prompt: '', progress: 0 }; // (the checkpoint's)
+    this.hold = new HoldAction();
+    this.hold.init();
   }
 
   // ctx: { world, colliders, player, progress (StoryProgress), notify(text), sfx }.
@@ -37,10 +42,33 @@ export class Gates {
     this.unsubscribers = [this.bus.on('story:flag', () => this.sync())];
   }
 
+  // Its flag's up; the checkpoint's has to be raised as well.
+  isOpen(g) {
+    const has = (f) => this.progress.has(f);
+    return has(g.opensOn) && (g.kind !== 'checkpoint' || has('checkpointRaised') || has('crossedCordon'));
+  }
+
+  // The checkpoint's, ready to be raised: Tom at it holds X; on the quad he only has to pull up to it.
+  updateRaise(dt, input) {
+    const g = this.list.find((x) => x.kind === 'checkpoint');
+    const p = this.player.position;
+    const at = g && !g.open && this.progress.has(g.opensOn) && distanceToSegment(g.collider, p.x, p.z) < this.gc.raise.range + (this.player.riding ? 1.5 : 0);
+    const X = input?.activeDevice === 'gamepad' ? 'X' : 'E';
+    const done = this.hold.update(dt, at ? g.id : null, Boolean(input?.isDown?.('interact')), this.gc.raise.seconds);
+    this.hud.prompt = at && !this.player.riding ? `Hold ${X}: raise the gate` : '';
+    this.hud.progress = this.hold.progress;
+    if (!at || !(done || this.player.riding)) return;
+    this.hud.prompt = '';
+    this.hud.progress = 0;
+    this.sfx?.play('door', g);
+    this.progress.setFlag('checkpointRaised');
+    this.sync();
+  }
+
   // Every gate open or shut as its flag says.
   sync() {
     for (const g of this.list) {
-      const open = this.progress.has(g.opensOn);
+      const open = this.isOpen(g);
       if (open === g.open && g.synced) continue;
       g.open = open;
       g.synced = true;
@@ -51,12 +79,16 @@ export class Gates {
     }
   }
 
-  update(dt, playing) {
-    if (!playing) return;
+  update(dt, playing, input = null) {
+    if (!playing) {
+      this.hud.prompt = '';
+      return;
+    }
+    this.updateRaise(dt, input);
     const p = this.player.position;
     for (const g of this.list) {
       g.told = Math.max(0, g.told - dt);
-      if (g.open || g.told > 0) continue;
+      if (g.open || g.told > 0 || this.progress.has(g.opensOn)) continue;
       if (Math.hypot(p.x - g.x, p.z - g.z) > g.half + 10) continue;
       if (distanceToSegment(g.collider, p.x, p.z) > this.gc.bumpDistance) continue;
       g.told = this.gc.bumpCooldown;

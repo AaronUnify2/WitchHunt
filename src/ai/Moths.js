@@ -356,7 +356,9 @@ export class Moths {
     this.centre.y = t.y;
     if (Math.hypot(this.centre.x - t.x, this.centre.z - t.z) > 30) Object.assign(this.centre, { x: t.x, y: t.y, z: t.z });
     // Who darts next.
-    if (!this.leaving) {
+    const roof = this.roof?.() ?? null; // Dec 27: Tom's indoors: they circle over the roof, and can't get at him
+    if (roof !== null) this.centre.y = Math.max(this.centre.y, roof);
+    if (!this.leaving && roof === null) {
       this.dartTimer -= dt;
       if (this.dartTimer <= 0) {
         const every = hab?.hc.dartEvery ?? this.pace?.dartEvery ?? c.dartEvery;
@@ -407,6 +409,11 @@ export class Moths {
           break;
         }
         case 'dart': {
+          if (roof !== null) {
+            m.state = 'peel';
+            m.timer = 0;
+            break;
+          }
           const ty = t.y + c.dartAt;
           const target = { x: t.x, y: ty, z: t.z };
           steerTo(m, m.v, target, hab ? hab.dartSpeed() : c.dartSpeed, c.steer * 2.2, dt);

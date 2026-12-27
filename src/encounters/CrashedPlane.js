@@ -717,8 +717,11 @@ export class CrashedPlane {
     this.timer = 0;
     this.bus.emit('plane:flare');
     this.sfx?.play('flareGun');
+    // Ellen's "Find cover!" is the cutscene's own (Dec 27: she said it twice, there and as the fight began).
     const start = () => this.startMothman();
-    if (!this.cutscenes?.play('plane.flare', { onDone: start })) start();
+    if (this.cutscenes?.play('plane.flare', { onDone: start })) return;
+    start();
+    this.dialogue?.play('plane.mothman.ellen');
   }
 
   startMothman() {
@@ -728,7 +731,6 @@ export class CrashedPlane {
     this.offLeft = this.bus.on('flyer:left', () => this.mothmanGone());
     // Session 32 (Aaron: "he has to knock you unconscious"): he can't be driven off.
     fl.send({ script: this.ec.mothmanScript, story: true, unbeatable: true, tune: this.ec.mothmanTune });
-    this.dialogue?.play('plane.mothman.ellen');
   }
 
   // Session 32: it can't be driven off any more (Session 26's smashed radio and the night sat out in the wreck

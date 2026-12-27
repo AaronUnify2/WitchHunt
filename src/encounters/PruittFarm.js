@@ -262,6 +262,9 @@ export class PruittFarm {
     this.heldDay = 0;
     this.roosted = false;
     this.mothsOut = false; // ours are in the air
+    this.mothsGoing = false; // Dec 27: they've had enough
+    this.torchT = 0;
+    this.torchSaid = false;
     this.shot = false;
     this.killed = 0;
     this.generatorOn = true;
@@ -387,7 +390,7 @@ export class PruittFarm {
       if (!this.roosted && !this.has('farmMothsDone') && d < this.fc.mothsAt) this.roost();
       if (!this.has('farmVisited') && d < (this.fc.sweepAt ?? this.fc.radius - this.fc.arriveInset)) this.arrive(); // Nov 25: further out
     }
-    this.updateMoths(l);
+    this.updateMoths(l, dt);
     this.updateGlimpse(dt, l, d);
     this.updateLure(dt, d);
     this.updatePlot();
@@ -473,7 +476,7 @@ export class PruittFarm {
     if (!n) this.mothsDone();
   }
 
-  updateMoths(l) {
+  updateMoths(l, dt) {
     if (!this.mothsOut || !this.moths) return;
     const m = this.fc.moths;
     const hanging = this.moths.roosting(GROUP);
@@ -495,6 +498,23 @@ export class PruittFarm {
       }
       return;
     }
+    // Dec 27 (a new player shut the generator off with them already in the air, and nothing came of it; then had to shoot
+    // the last of fourteen): in the dark they want his torch, and with that out too they go; and the last few give up.
+    const up = this.moths.moths.filter((x) => x.active && x.group === GROUP && x.state !== 'corpse' && x.state !== 'dying');
+    const dark = !this.generatorOn;
+    const torch = Boolean(this.flashlight?.on);
+    if (up.length && !this.mothsGoing) {
+      if (dark && !torch) {
+        this.mothsGoing = true;
+        this.dialogue?.play('farm.moths.leave');
+      } else if (up.length <= m.last) this.mothsGoing = true;
+      else if (dark && (this.torchT = (this.torchT ?? 0) + dt) > m.torchSaid && !this.torchSaid) {
+        this.torchSaid = true;
+        this.dialogue?.play('farm.moths.torch');
+        this.hint?.('Y: flashlight', 'F: flashlight', () => !this.flashlight?.on);
+      }
+    }
+    if (this.mothsGoing) for (const x of up) if (x.state !== 'leave') x.state = 'leave';
     // None hanging: over once the last of them is down or gone.
     if (!this.moths.moths.some((x) => x.active && x.group === GROUP && x.state !== 'corpse' && x.state !== 'dying')) this.mothsDone();
   }

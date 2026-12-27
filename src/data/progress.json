@@ -121,6 +121,7 @@
     {"id": "miloMorning", "about": "Milo's barn: the first dawn after the act. That morning Milo is outside the barn as just a man, with a tin mug of instant coffee.", "trigger": {"on": "dawn", "after": ["miloAct"]}},
     {"id": "miloCoffee", "about": "Milo's barn: Tom took the mug. 'Instant. Sorry.'"},
     {"id": "caveFound", "about": "Session 21 (M10.2): the Bigfoot cave's mouth is found: the brush in front of it at the end of the road north is cleared (the dozer's blade: world/RoadNorth.js). Until then the map and the debug lines call its clearing Road's end (encounters.json hiddenAs). Story beat 7 (M12) can set it too, from the family's plan and Earl's maps.", "standIn": false},
+    {"id": "checkpointRaised", "about": "Tom has raised the checkpoint's gate, the outpost cleared (Dec 27; world/Gates.js).", "standIn": false},
     {"id": "crossedCordon", "about": "Tom has crossed the cordon: the frontier is open, and the witch plants anywhere from now on.", "standIn": false, "trigger": {"on": "south", "after": ["outpostCleared"]}},
     {"id": "cuttingVisited", "about": "The railway cutting: Tom has come into the cut and seen the last train of 1903 (encounters/RailwayCutting.js: the arrival sweep)."},
     {"id": "cuttingCallerHeard", "about": "The railway cutting: the Caller has called from inside the second coach in Amos Pruitt's voice, for Levi."},

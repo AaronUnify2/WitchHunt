@@ -754,6 +754,12 @@ export class Game {
     this.witchEscape = new WitchEscape(this.cfg, this.bus);
     this.witchEscape.init({ witch: this.witch, player: this.player, progress: this.progress, dialogue: this.dialogue, quad: this.quad, outpost: this.outpost });
     this.witch.unhurt = () => !this.demo.active && this.witchEscape.early; // Dec 22 (the text audit): bullets don't stop her before the checkpoint
+    // Dec 27 (a new player had her on him the whole of the outpost's fight, unkillable, raising more of the dead, with
+    // Ellen saying to get away and the goal saying to clear it): she lets him alone there till it's cleared.
+    this.witch.leaves = () => {
+      const at = this.outpost.approachStarted && !this.progress.has('outpostCleared') ? this.outpost.frame : null;
+      return Boolean(at && Math.hypot(this.player.position.x - at.x, this.player.position.z - at.z) < this.cfg.witchEscape.outpostRange);
+    };
     this.outpost.witchBusy = () => this.witchEscape.engaged;
     this.outpost.mothsAbout = () => Boolean(this.moths?.active && !this.moths.leaving); // Nov 15: the call waits out a fight with them
     this.outpost.witch = this.witch; // Plan #18: her pass through the cleared outpost at nightfall
@@ -896,8 +902,11 @@ export class Game {
     this.deepForest.init({ moths: this.moths, player: this.player, ground: this.world.ground, clock: this.clock, interiors: this.interiors, cutscenes: this.cutscenes, rng: this.rng.fork('deepForest'), beetles: this.forestBeetles });
     // Round 2 (Aaron's play-test, Nov 13): the Pruitt farm, Day 3's way into the outpost.
     this.farm = new PruittFarm(this.cfg, this.bus);
-    this.farm.init(this.scene, { placeLights: this.placeLights, radio: this.radio, watch: this.watch, world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding() });
+    this.farm.init(this.scene, { placeLights: this.placeLights, radio: this.radio, watch: this.watch, world: this.world, player: this.player, combat: this.combat, colliders: this.colliders, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, clock: this.clock, moths: this.moths, flyer: this.flyer, flashlight: this.flashlight, lore: this.lore, paper: this.paper, card: this.card, gates: this.gates, director: this.director, vehicles: this.vehicles, demo: this.demo, notify, drawDistance: () => this.drawDistance, newsOn: () => this.news.holding(), hint: (...a) => this.outpost?.hint?.(...a) });
     this.combat.promptSources.push(this.farm.hud);
+    this.combat.promptSources.push(this.gates.hud); // Dec 27: the checkpoint's gate, raised by hand
+    // Dec 27: indoors at the farm: they come through no ceiling (metres up their cloud's middle keeps).
+    this.moths.roof = () => (this.farm.frame && this.farm.inHouse() ? this.world.ground.heightAt(this.player.position.x, this.player.position.z) + this.cfg.pruittFarm.mothRoof : null);
     // Nov 25 (Aaron): Day 3's fight at the tunnel, the Pile (ai/Pile.js; drawn by render/PileRenderer.js).
     this.pile = new Pile(this.cfg.pile, this.bus, {
       ground: this.world.ground,
@@ -2755,7 +2764,7 @@ export class Game {
     this.vehicles.update(dt, input, playing, !locked); // (Dec 22: an alarm wails on through a cutscene the world runs in)
     if (!this.demo.active) this.nightWatch.update(dt, this.clock.phase, playing); // Session 22: the demo sends its own
     this.progress.update(dt, playing && first);
-    this.gates.update(dt, playing && first && !locked);
+    this.gates.update(dt, playing && first && !locked, controls);
     // Dec 25: hatchets, found and thrown (combat/Hatchets.js). One to take comes before whatever else is there to search.
     const talking = this.director.hud.prompt || this.station.hud.prompt || this.vehicles.hud.prompt || this.familyTalk.hud.prompt;
     this.hatchets.update(dt, first && !riding ? controls : this.lockedInput, playing && first, !locked && !talking);
