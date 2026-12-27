@@ -22,8 +22,8 @@ function place(seed) {
 }
 
 describe('vehicle data', () => {
-  it('has the four agreed types, each with parts, lids, spots and loot from loot.json', () => {
-    expect(Object.keys(data.types).sort()).toEqual(['army', 'pickup', 'police', 'sedan']);
+  it('has the five agreed types, each with parts, lids, spots and loot from loot.json', () => {
+    expect(Object.keys(data.types).sort()).toEqual(['army', 'pickup', 'police', 'sedan', 'wagon']);
     for (const t of Object.values(data.types)) {
       expect(t.size).toHaveLength(3);
       expect(t.parts.length).toBeGreaterThan(3);

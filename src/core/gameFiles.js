@@ -29,6 +29,7 @@ export const RANK = {
 export const LATER = [
   { room: 'quad' }, // (in the yard from the first minute; its plain one stands there till then)
   { person: 'newsAnchor' }, // (on the news as the first night ends)
+  ...['sedan', 'pickup', 'police', 'wagon', 'army', 'leavings'].map((room) => ({ room })), // (the cars along the roads: he passes them on his way to the store)
   { room: 'store' },
   { person: 'witch' }, // (she's at the trees as he leaves it)
   ...WORM_CLOTHES.map((person) => ({ person })), // (and what comes up at the sigils she plants after)

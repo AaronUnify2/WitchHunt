@@ -330,12 +330,12 @@ export class Quad {
       m.material.dispose();
     }
     const view = this.combat?.viewModel;
-    this.model = new QuadModel(this.qc.wheel, view?.material ? { cfg: this.cfg.viewModel.hands, material: view.material } : null);
-    this.lampMesh = this.model.lamp;
-    this.tailMesh = this.model.tail;
-    this.mesh.add(this.model.group);
+    this.made = new QuadModel(this.qc.wheel, view?.material ? { cfg: this.cfg.viewModel.hands, material: view.material } : null);
+    this.lampMesh = this.made.lamp;
+    this.tailMesh = this.made.tail;
+    this.mesh.add(this.made.group);
     this.setLamp(this.lampOn);
-    this.model.update(1, this.qc.parkedSteer, 0, this.riding);
+    this.made.update(1, this.qc.parkedSteer, 0, this.riding);
   }
 
   // The headlamp: a spotlight on the front of the quad, aimed ahead and a
@@ -377,7 +377,8 @@ export class Quad {
     // Engine shudder while it's running.
     const shudder = this.riding || this.ghost ? Math.sin(performance.now() * 0.06) * 0.004 * (1 + Math.abs(this.speed) * 0.1) : 0;
     this.mesh.rotation.set(pitch + shudder, this.heading, roll, 'YXZ');
-    this.model?.update(dt, this.riding ? (this.steering ?? 0) : this.ghost ? 0 : this.qc.parkedSteer, this.speed * dt, this.riding && !this.halting);
+    // (made: its own model. The alien quad, which is built on this one, keeps its own in `model`.)
+    this.made?.update(dt, this.riding ? (this.steering ?? 0) : this.ghost ? 0 : this.qc.parkedSteer, this.speed * dt, this.riding && !this.halting);
   }
 
   // ---- getting on and off ---------------------------------------------------------------------------
@@ -949,7 +950,7 @@ export class Quad {
     for (const off of this.unsubscribers ?? []) off();
     this.combat?.sfx?.engine?.(false);
     this.lamp?.dispose();
-    this.model?.dispose();
+    this.made?.dispose();
     this.mesh?.removeFromParent();
     this.mesh?.traverse((o) => {
       o.geometry?.dispose();

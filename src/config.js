@@ -2990,6 +2990,13 @@ export const config = {
     },
     ajar: 0.13, // Dec 22 (the text audit): a door or boot nobody's been through stands this far open (0 to 1)
     lidSeconds: 0.45, // a door, boot or bonnet swings open in this long
+    // Dec 27: the cars made ahead of time (render/carModels.js).
+    made: {
+      near: { shut: 30, open: 60, keep: 4, gone: 140 }, // metres (gone: past the fog, not drawn at all): closer than this it's drawn in full (its hood up or its alarm going: from further); it stays so till `keep` past that
+      lift: 1.45, // their pictures are this much brighter in the game (it's dark in there)
+      leavings: 0.4, // this share of the family cars and pickups has something left behind in it (ten things, each once)
+      dashLight: { colour: 0xff2a18, every: 1.4, on: 0.16 }, // a car whose alarm's still armed: a small red light on its dash, this often (seconds), lit this long
+    },
     colliderPiece: 1.2, // metres: each body is split into pieces this long along its length (keeps the collision grid's reach small)
     seenDistance: 40, // metres: a vehicle goes on the map once you've been this close
     map: { show: false, minimapPixels: 7, screenPixels: 9, color: '#8fb8dc', doneColor: '#6e7072' }, // steel blue: tan read as part of the dashed pathways. Session 21 (Aaron: they clutter the map once you've explored): show: false, off both maps

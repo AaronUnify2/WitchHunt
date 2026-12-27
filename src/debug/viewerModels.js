@@ -1212,6 +1212,7 @@ function vehicleModel(ctx) {
       };
       renderer.refresh(v);
       renderer.setLamps(v, s.pose === 'alarm' && Math.floor(s.poseTime * 3) % 2 === 0);
+      renderer.update(dt, { x: s.x, y: s.y, z: s.z });
     },
     reroll() {
       seed++;

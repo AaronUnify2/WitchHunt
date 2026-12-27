@@ -79,6 +79,47 @@
         ]
       }
     },
+    "wagon": {
+      "_note": "Dec 27 (Aaron's pick 2A): a family's station wagon, its roof rack loaded. Its own file (tools/rooms/cars.py); till that's in, a plain car stands there. Its tailgate drops a little.",
+      "name": "station wagon",
+      "model": "sedan",
+      "size": [4.48, 1.78, 1.45],
+      "paints": ["#3a4a34", "#4a3a2c", "#3a4450", "#54483a", "#4c2e28"],
+      "parts": [
+        [0.24, 0.64, 0.64, -0.77, 0.32, 1.35, "tyre"],
+        [0.24, 0.64, 0.64, 0.77, 0.32, 1.35, "tyre"],
+        [0.24, 0.64, 0.64, -0.77, 0.32, -1.35, "tyre"],
+        [0.24, 0.64, 0.64, 0.77, 0.32, -1.35, "tyre"]
+      ],
+      "lamps": [
+        [0.19, 0.1, 0.03, -0.47, 0.71, 2.214, "head"],
+        [0.19, 0.1, 0.03, -0.68, 0.71, 2.205, "head"],
+        [0.19, 0.1, 0.03, 0.47, 0.71, 2.214, "head"],
+        [0.19, 0.1, 0.03, 0.68, 0.71, 2.205, "head"],
+        [0.44, 0.13, 0.03, -0.54, 0.79, -2.222, "tail"],
+        [0.44, 0.13, 0.03, 0.54, 0.79, -2.222, "tail"]
+      ],
+      "lids": {
+        "bonnet": {"box": [1.66, 0.04, 1.39, 0, 0.886, 1.465], "hinge": "back", "angle": 1.1, "colour": "body"},
+        "boot": { "box": [1.36, 0.37, 0.04, 0, 0.77, -2.24], "hinge": "bottom", "angle": 0.4, "colour": "body" },
+        "door": {"box": [0.035, 0.52, 1.06, -0.873, 0.66, 0.11], "hinge": "frontSide", "angle": 0.4, "colour": "body", "hollow": [0.06, 0.5, 1.0, -0.86, 0.66, 0.1]}
+      },
+      "batteryAt": [0.45, 0.867, 1.75],
+      "spots": {"door": "search the car", "boot": "search the back", "bonnet": "lift the hood"},
+      "loot": {
+        "door": [
+          {"item": "scrap", "chance": 0.7, "min": 1, "max": 3},
+          {"item": "firstAid", "chance": 0.15},
+          {"item": "shotgunAmmo", "chance": 0.12, "min": 1, "max": 3},
+          {"item": "pistolAmmo", "chance": 0.1, "min": 2, "max": 6}
+        ],
+        "boot": [
+          {"item": "scrap", "chance": 0.85, "min": 2, "max": 5},
+          {"item": "firstAid", "chance": 0.2},
+          {"item": "shotgunAmmo", "chance": 0.15, "min": 2, "max": 4}
+        ]
+      }
+    },
     "pickup": {
       "name": "pickup truck",
       "model": "pickup",
@@ -203,18 +244,18 @@
   },
   "placement": {
     "path": {
-      "weights": {"sedan": 0.5, "pickup": 0.35, "police": 0.1, "army": 0.05}
+      "weights": {"sedan": 0.34, "wagon": 0.16, "pickup": 0.35, "police": 0.1, "army": 0.05}
     },
     "default": {
       "count": [1, 1],
       "chance": 0.35,
-      "weights": {"sedan": 0.5, "pickup": 0.4, "police": 0.05, "army": 0.05}
+      "weights": {"sedan": 0.34, "wagon": 0.16, "pickup": 0.4, "police": 0.05, "army": 0.05}
     },
     "roadside": {
       "count": [3, 5],
       "chance": 1,
       "row": true,
-      "weights": {"sedan": 0.4, "pickup": 0.2, "police": 0.35, "army": 0.05}
+      "weights": {"sedan": 0.27, "wagon": 0.13, "pickup": 0.2, "police": 0.35, "army": 0.05}
     },
     "checkpoint": {
       "count": [2, 3],

@@ -274,7 +274,7 @@ class Room:
         solid = [k for k, i in enumerate(self.items) if i[1] not in ('glow', 'pane') and i[1] not in self.info.get('ghosts', ())]; scene = Rays([V[k] for k in solid] + V[len(self.items):], [F[k] for k in solid] + F[len(self.items):])
         # What nobody can ever see is left out.
         for part, group, *_ in self.items: part.keep = np.ones(len(part.shape.f), bool)
-        jobs = [k for k, i in enumerate(self.items) if i[1] == 'room']
+        jobs = [k for k, i in enumerate(self.items) if i[1] == 'room' and self.info.get('cull', True)]
         for k, keep in zip(jobs, forked(lambda j: seen(self.items[jobs[j]][0].shape, self.eyes, scene), len(jobs))): self.items[k][0].keep = keep
         was = sum(len(i[0].shape.f) for i in self.items)
         # The picture's pages: a piece each, but a stamp's only once.

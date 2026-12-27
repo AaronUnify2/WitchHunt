@@ -187,9 +187,11 @@ export class Vehicles {
 
   // ---- each frame ----------------------------------------------------------------
 
-  // playing: false while a menu or the map is open. hands: false in a cutscene (the controls aren't his).
-  update(dt, input, playing, hands = true) {
+  // playing: false while a menu or the map is open. hands: false in a cutscene (the controls aren't his). eye: where it's all
+  // being seen from (a cutscene's camera may be a long way from him).
+  update(dt, input, playing, hands = true, eye = this.player.camera?.position) {
     const p = this.player.position;
+    this.renderer.update(dt, eye);
     if (playing) {
       this.time += dt;
       this.burning.length = 0;

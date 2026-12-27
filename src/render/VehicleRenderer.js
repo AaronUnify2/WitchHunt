@@ -31,9 +31,14 @@
 // from the ground and dust on the top surfaces, dried blood smeared down
 // one side now and then, a window cracked from a point or smashed through
 // to the dark inside. config.vehicles.looks.wear sets the chances.
+//
+// Dec 27 (Aaron: "you can step up the quality"): a type whose file is here (render/carModels.js) is drawn by CarModels, and
+// everything of its own in these meshes is put away (useMade). Until its file's in, it looks as it always did.
 
 import * as THREE from 'three';
 import { VEHICLE_MODELS, mirrorGeometry } from './vehicleModels.js';
+import { CarModels, CAR_FILES, pickLeavings } from './carModels.js';
+import { whenRoom } from './rooms.js';
 
 const UP_SINK = 0.04; // metres the body sits into the ground
 export const LIDS = ['bonnet', 'boot', 'door', 'door2']; // door2: the passenger door, the driver's mirrored
@@ -105,6 +110,7 @@ float wNoise( vec3 x ) {
   return mix( mix( mix( wHash( i ), wHash( i + vec3( 1, 0, 0 ) ), f.x ), mix( wHash( i + vec3( 0, 1, 0 ) ), wHash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
               mix( mix( wHash( i + vec3( 0, 0, 1 ) ), wHash( i + vec3( 1, 0, 1 ) ), f.x ), mix( wHash( i + vec3( 0, 1, 1 ) ), wHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
 }
+float wGlass = 0.0; // how solid the glass is there (render/carModels.js: its windows are seen through)
 vec3 vehicleWear( vec3 col ) {
   vec3 p = vLocal + vec3( vWear.x * 1.7, vWear.x * 0.3, vWear.x * 2.3 );
   float painted = step( 0.5, vPaint ) * step( vPaint, 1.5 );
@@ -119,6 +125,7 @@ vec3 vehicleWear( vec3 col ) {
   float grime = smoothstep( 0.9, 0.3, vLocal.y ) * vWear.z * ( 0.35 + 0.65 * wNoise( p * vec3( 6.0, 2.0, 6.0 ) ) );
   col = mix( col, uDirt, grime * 0.8 * ( 1.0 - glass * 0.5 ) );
   col = mix( col, uDust, smoothstep( 0.6, 0.95, vLocalNormal.y ) * vWear.z * 0.35 * ( 0.5 + wNoise( p * 8.0 ) ) );
+  wGlass = 0.07 + 0.4 * grime + 0.16 * smoothstep( 0.45, 0.85, wNoise( p * vec3( 2.5, 5.0, 2.5 ) ) ) * vWear.z;
   // Dried blood: smeared on one side and run down it.
   if ( vWear.w > 0.5 ) {
     float sideSign = fract( vWear.x * 0.37 ) > 0.5 ? 1.0 : -1.0;
@@ -136,16 +143,21 @@ vec3 vehicleWear( vec3 col ) {
     float a = atan( q.y, q.z + q.x * 0.7 );
     float rays = smoothstep( 0.955, 0.99, wNoise( vec3( a * 6.0, r * 1.5, vWear.x ) ) ) * smoothstep( 0.55, 0.08, r );
     float rings = smoothstep( 0.49, 0.5, abs( fract( r * 7.0 + wNoise( vec3( a * 2.0, 0.0, vWear.x ) ) * 0.5 ) - 0.5 ) ) * smoothstep( 0.3, 0.06, r );
-    col = mix( col, uCrack, clamp( rays + rings * 0.5, 0.0, 1.0 ) );
+    float line = clamp( rays + rings * 0.5, 0.0, 1.0 );
+    col = mix( col, uCrack, line );
+    wGlass = max( wGlass, line * 0.85 );
     if ( vWear2.w > 1.5 ) {
       float hole = 0.22 + 0.12 * wNoise( vec3( a * 3.0, 0.0, vWear.x ) );
-      col = mix( col, vec3( 0.004 ), smoothstep( hole + 0.01, hole - 0.01, r ) );
+      float gone = smoothstep( hole + 0.01, hole - 0.01, r );
+      col = mix( col, vec3( 0.004 ), gone );
+      wGlass *= 1.0 - gone;
     }
   }
   // Session 14: burnt out (vWear2.w 3): charred black and rust, the glass gone.
   if ( vWear2.w > 2.5 ) {
     float char = wNoise( p * 3.0 ) * 0.6 + wNoise( p * 11.0 ) * 0.4;
     col = mix( col * 0.12, uRust * 0.35, smoothstep( 0.45, 0.8, char ) * painted );
+    wGlass = 0.0;
     col = mix( col, vec3( 0.004 ), glass );
   }
   return col;
@@ -174,12 +186,11 @@ export class VehicleRenderer {
     for (const v of vehicles) if (data.types[v.type].model) modelCount[v.type] = (modelCount[v.type] ?? 0) + 1;
     this.modelMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
     const wear = looks.wear;
+    const uniforms = Object.fromEntries(
+      [['uRust', 'rustColour'], ['uDirt', 'dirtColour'], ['uDust', 'dustColour'], ['uBlood', 'bloodColour'], ['uCrack', 'crackColour']].map(([u, k]) => [u, { value: new THREE.Color(wear[k]) }]),
+    );
     this.modelMaterial.onBeforeCompile = (shader) => {
-      shader.uniforms.uRust = { value: new THREE.Color(wear.rustColour) };
-      shader.uniforms.uDirt = { value: new THREE.Color(wear.dirtColour) };
-      shader.uniforms.uDust = { value: new THREE.Color(wear.dustColour) };
-      shader.uniforms.uBlood = { value: new THREE.Color(wear.bloodColour) };
-      shader.uniforms.uCrack = { value: new THREE.Color(wear.crackColour) };
+      Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${WEAR_VERTEX}`)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;\nvLocalNormal = normal;\nvPaint = aPaint;\nvWear = aWear;\nvWear2 = aWear2;')
@@ -277,9 +288,11 @@ export class VehicleRenderer {
         for (const mesh of Object.values(model.meshes)) mesh.setColorAt(look.model, paint);
         model.meshes.body.setMatrixAt(look.model, base);
         // Its extras (a toolbox, a rack), each by its chance.
-        for (const name of model.extras) model.meshes[name].setMatrixAt(look.model, this.rng.chance(t.extras?.[name] ?? 0) ? base : this.hidden);
+        look.extras = model.extras.filter((name) => this.rng.chance(t.extras?.[name] ?? 0));
+        for (const name of model.extras) model.meshes[name].setMatrixAt(look.model, look.extras.includes(name) ? base : this.hidden);
         // Its wear.
         const w = this.rollWear(t, model.windows, v);
+        Object.assign(look, w);
         for (const g of Object.values(model.geometries)) {
           g.attributes.aWear.setXYZW(look.model, ...w.wear);
           g.attributes.aWear2.setXYZW(look.model, ...w.wear2);
@@ -359,6 +372,39 @@ export class VehicleRenderer {
     this.group = new THREE.Group();
     this.group.add(this.solid, this.wedge, this.wheel, this.lamp, ...modelMeshes);
     scene.add(this.group);
+
+    // The ones made ahead of time, as each type's file comes in.
+    const made = this.cfg.made;
+    this.made = new CarModels(made, this.group, {
+      wearFragment: WEAR_FRAGMENT,
+      uniforms,
+      lidMatrix: (v, name, out) => this.lidMatrix(v.look.base, this.lids[v.type][name], v.open[name] ?? 0, null, out),
+      leavings: pickLeavings(vehicles, this.rng.fork('leavings'), made.leavings),
+    });
+    for (const type of CAR_FILES) {
+      const mine = vehicles.filter((v) => v.type === type);
+      if (mine.length) whenRoom(type, () => !this.disposed && this.useMade(type, mine));
+    }
+  }
+
+  // A type's file is here: its vehicles are CarModels' from now on, and what stood in for them goes.
+  useMade(type, vehicles) {
+    this.made.add(type, vehicles);
+    for (const mesh of Object.values(this.models[type]?.meshes ?? {})) mesh.visible = false;
+    for (const v of vehicles) {
+      const { from, to } = v.look;
+      for (const [mesh, k] of [[this.solid, 'si'], [this.wedge, 'di'], [this.wheel, 'wi'], [this.lamp, 'li']]) {
+        for (let i = from[k]; i < to[k]; i++) mesh.setMatrixAt(i, this.hidden);
+        if (to[k] > from[k]) mesh.instanceMatrix.needsUpdate = true;
+      }
+      v.look.made = true;
+      this.hoodLight(v);
+    }
+  }
+
+  // Each frame, for what's drawn. eye: where it's seen from.
+  update(dt, eye) {
+    this.made?.update(dt, eye);
   }
 
   // One vehicle's wear, from the looks' rng: { wear: [seed, rust, dirt,
@@ -410,6 +456,8 @@ export class VehicleRenderer {
   // Session 14: the car's burnt out: charred paint, the glass gone, its
   // wheels and boxes (the stand-ins) blackened.
   setBurnt(v, colour) {
+    v.look.burnt = new THREE.Color(colour);
+    if (v.look.made) this.made.touch(v);
     const model = this.models[v.type];
     if (!model) return;
     const c = new THREE.Color(colour);
@@ -431,6 +479,10 @@ export class VehicleRenderer {
   // up and it's still there.
   refresh(v) {
     const look = v.look;
+    if (look.made) {
+      this.made.touch(v);
+      return;
+    }
     const lids = this.lids[v.type];
     const model = this.models[v.type];
     for (const name of LIDS) {
@@ -539,6 +591,13 @@ export class VehicleRenderer {
       if (i1 > i0) mesh.instanceMatrix.needsUpdate = true;
     };
     const { from, to } = look;
+    if (look.made) {
+      look.base = base;
+      v.groundY = y;
+      this.made.touch(v);
+      this.hoodLight(v);
+      return;
+    }
     carry(this.solid, from.si, to.si);
     carry(this.wedge, from.di, to.di);
     carry(this.wheel, from.wi, to.wi);
@@ -555,17 +614,30 @@ export class VehicleRenderer {
     const look = v.look;
     if (look.lampsOn === on) return;
     look.lampsOn = on;
+    if (look.made) {
+      this.made.touch(v);
+      this.hoodLight(v);
+      return;
+    }
     look.lampKeys.forEach((key, k) => this.lamp.setColorAt(look.lampAt + k, this.colours[on ? `${key}On` : key] ?? this.colours[key]));
     this.lamp.instanceColor.needsUpdate = true;
-    // Dec 22 (the text audit): the alarm's: by the battery, under the open hood.
-    if (on && v.hasBattery) {
-      const [x, y, z] = this.data.types[v.type].batteryAt;
-      this.setBox(this.lamp, look.hoodLamp, look.base, [0.16, 0.1, 0.16, x - Math.sign(x) * 0.3, y + 0.16, z]);
+    this.hoodLight(v);
+  }
+
+  // Dec 22 (the text audit): the alarm's light: by the battery, under the open hood.
+  hoodLight(v) {
+    const look = v.look;
+    if (look.lampsOn && v.hasBattery) {
+      const [x, y, z] = look.made ? this.made.batteryOf(v.type) : this.data.types[v.type].batteryAt;
+      this.setBox(this.lamp, look.hoodLamp, look.base, look.made ? [0.1, 0.06, 0.1, x, y + 0.27, z + 0.03] : [0.16, 0.1, 0.16, x - Math.sign(x) * 0.3, y + 0.16, z]);
     } else this.lamp.setMatrixAt(look.hoodLamp, this.hidden);
     this.lamp.instanceMatrix.needsUpdate = true;
+    this.lamp.boundingSphere = null;
   }
 
   dispose() {
+    this.disposed = true;
+    this.made?.dispose();
     this.group?.removeFromParent();
     this.box?.dispose();
     this.wedgeGeometry?.dispose();
