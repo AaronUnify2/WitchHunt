@@ -81,7 +81,7 @@ const FEELING = [
   ['good', -0.05, 'fond', 0.05],
   ['soon', 0.25, 'sorry', 0.45], // (he knows who)
 ];
-// His blinks: [cue, seconds after it, how long shut]. One eye's always a hair behind the other.
+// His blinks: [cue, seconds after it, how long shut]. One eye's a hair behind the other (much more and it'd be a wink).
 const BLINKS = [
   ['captain', 1.0, 0.07],
   ['bed', 1.75, 0.04],
@@ -106,7 +106,7 @@ export function faceAt(t, cues, come = COME) {
     }
     return k;
   };
-  return { ...f, shut: { R: shut(0), L: shut(0.045) } };
+  return { ...f, shut: { R: shut(0), L: shut(0.018) } };
 }
 
 // Which part of the show time t is in, and how far into it: [name, seconds]. (Before `hello`: the title.)
