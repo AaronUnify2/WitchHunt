@@ -79,7 +79,11 @@ export class Flashlight {
       this.spill.intensity *= k;
     }
     // stowed (Game sets it): he's in the dozer's cab, where its own roof and grille threw the beam back in his face.
-    if (this.stowed) this.light.intensity = this.spill.intensity = 0;
+    // A number (the ute, Dec 27): his hands are full, and that much of its spill's left, on the dash or the gun in front of him.
+    if (this.stowed) {
+      this.light.intensity = 0;
+      this.spill.intensity *= this.stowed === true ? 0 : this.stowed;
+    }
   }
 
   // Dec 22 (the Mothman's wings, in the cave): knocked out for this long, still switched on.

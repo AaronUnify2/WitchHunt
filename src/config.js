@@ -4520,6 +4520,7 @@ export const config = {
     strikeScale: { cab: 0.5, gunner: 0.85 }, // the dead's swipes through the door, up at the tray
     witchSpeedScale: 1.6,
     // Session 25 (Aaron: "a bit bright, everything reflects more than it should; a little wider, but duller"): 1600 cd at 24 deg was.
+    torchLeft: { gun: 0.05, cab: 0.16 }, // Dec 27: how much of his torch's spill is left on the dash or the gun while he's in it (the beam's put away: it whited both out)
     headlamp: { autoBelow: 0.35, color: 0xfff1d8, intensity: 850, distance: 100, decay: 1.4, angle: 30, penumbra: 0.7, y: 1.05, front: -2.6, aimDistance: 32, aimDrop: 1.1, lens: 0xfff2c8,
       glare: { fullDistance: 7, minFactor: 0.3, response: 8, spread: 0.1 } }, // dims up close (as the quad's), but the roadside trees don't kill it
     // The gun's lamp, on the shield: it looks where the gun looks (on with the headlamps, D-pad right / H).
@@ -4543,6 +4544,9 @@ export const config = {
       warnBrake: 0xff2a1a,
       blood: 0x3a0606,
       flash: 0xffc070,
+      gunLift: 2, // and its gun and shield, that he looks along
+      madeLift: 1.35, // Dec 27: the one made ahead of time (public/rooms/ute.*), as much brighter than it's painted
+      glass: 0.14, // how much its windows hide
       headLens: 0x3a3a34,
       spotLens: 0x34342e,
       tailLens: 0x3a0c08,

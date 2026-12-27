@@ -31,7 +31,7 @@ import * as THREE from 'three';
 import { Quad } from './Quad.js';
 import { resolveCircles } from './collision.js';
 import { HoldAction } from '../player/HoldAction.js';
-import { buildUte, UTE } from '../render/uteModel.js';
+import { buildUte, UTE, softly } from '../render/uteModel.js';
 import { rayEnemiesAll, rayBlockers, falloff, spreadDirection, partMultiplier, helmetPart } from '../combat/hitscan.js';
 import { DEBUG } from '../debug/DebugMenu.js';
 
@@ -95,7 +95,8 @@ export class Ute extends Quad {
     this.wheelSnare = null;
     this.mash = 0;
     this.colliderList = [];
-    this.model = buildUte(this.qc);
+    const view = this.combat?.viewModel;
+    this.model = buildUte(this.qc, view?.material ? { cfg: this.cfg.viewModel.hands, material: view.material } : null);
     this.mesh = this.model.root;
     this.scene.add(this.mesh);
     this.lamp = null; // its lights are made the first time it's brought (ensureLights): none in the scene until then
@@ -164,7 +165,7 @@ export class Ute extends Quad {
     this.gunLamp.target.position.set(0.18, 0.1 - g.aimDrop, -0.5 - g.aimDistance);
     this.model.turret.pitch.add(this.gunLamp, this.gunLamp.target);
     // A small lamp housing clamped to the shield's top, its lens lit with it.
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.09, 12).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x1a1a1a }));
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.09, 12).rotateX(Math.PI / 2), softly(new THREE.MeshLambertMaterial({ color: 0x1a1a1a })));
     lens.position.set(0.18, 0.1, -0.46);
     this.model.turret.pitch.add(lens);
     this.gunLens = new THREE.Mesh(new THREE.CircleGeometry(0.05, 12).rotateY(Math.PI), new THREE.MeshLambertMaterial({ color: 0x2a2a26, emissive: 0x000000 }));
@@ -301,6 +302,7 @@ export class Ute extends Quad {
     if (this.riding) {
       if (!this.climb) this.updateLamp(input); // the headlamps (and, on the gun, its lamp)
       if (this.seat === 'cab' && !this.climb && input.wasPressed('reload')) this.honk();
+      if (!this.lampOn && this.daylight < this.qc.headlamp.autoBelow) this.setLamp(true); // (it's got dark since he got in: his own torch is put away)
       if (this.lampOn) this.updateLampGlare(dt);
       if (input.wasPressed('other') && !this.climb) this.swapSeat();
       const slow = Math.abs(this.speed) < this.qc.dismountSpeed;
@@ -416,7 +418,7 @@ export class Ute extends Quad {
   // What shows for the seat he's in: the cab inside, or his hands on the gun.
   applySeat() {
     const cab = this.riding && this.seat === 'cab';
-    this.model.interior.group.visible = cab;
+    this.model.showCab(cab);
     this.model.turret.hands.visible = this.riding && this.seat === 'gun';
     this.player.fovMultiplier = 1;
   }
@@ -456,7 +458,7 @@ export class Ute extends Quad {
     this.vel.z = 0;
     this.speed = 0;
     this.braking = false;
-    this.model.interior.group.visible = false;
+    this.model.showCab(false);
     this.model.turret.hands.visible = false;
     this.park();
     this.setLamp(false);

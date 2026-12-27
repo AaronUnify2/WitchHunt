@@ -2586,7 +2586,8 @@ export class Game {
       this.flashlight.brighten(this.sweepTorch.bright);
     } else if (playing) {
       this.flashlight.platform = this.player.platform;
-      this.flashlight.stowed = this.player.riding === this.dozer; // (its own lamps are lit)
+      const on = this.player.riding; // (these two light their own lamps when it's dark)
+      this.flashlight.stowed = on && on === this.ute ? this.cfg.ute.torchLeft[on.seat] ?? true : Boolean(on) && on === this.dozer;
       this.flashlight.yTaken = Boolean(this.player.riding) && this.player.riding === this.ute; // Dec 23: Y's the other seat there
       this.flashlight.sneak(this.player.crouched && !this.player.riding);
       const glare = this.station.familyGlare(this.player.position, this.combat.glareExtras(this.player.position)); // Dec 22: and the family's faces

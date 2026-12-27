@@ -23,9 +23,17 @@
 //    plain face where there's no canvas, as in the tests).
 // The renderer of all of it is the game's own: Lambert vertex colours,
 // glows that the bloom catches.
+//
+// Dec 27 (docs/VEHICLES_PLAN.md): its body, tray, wheels and gun are made
+// ahead of time (tools/rooms/ute.py -> public/rooms/ute.*) and take the
+// places of the ones built here once their file's in; the dash, the lamps'
+// lenses and everything that moves stay these.
 
 import * as THREE from 'three';
 import { VEHICLE_KIT } from './vehicleModels.js';
+import { buildRoom, whenRoom } from './rooms.js';
+import { softTorch } from './torchSoft.js';
+import { buildHand, buildSleeve } from '../player/hands.js';
 
 const { extrude, box, panel, rod, reshape, paint, merge, arch, flip } = VEHICLE_KIT;
 
@@ -751,7 +759,30 @@ function drawClock(ctx, w, h, text, look) {
 
 // ---- the whole ute ------------------------------------------------------------------------------
 
-export function buildUte(cfg) {
+const SOFT = { knee: 0.14, top: 0.42, spread: 1.8 }; // his torch on it
+const CLOSE = { knee: 0.06, top: 0.19, spread: 1.8 }; // and at arm's length: the gun and its shield, the dash
+export function softly(material, soft = CLOSE) {
+  material.onBeforeCompile = (shader) => softTorch(shader, soft);
+  material.customProgramCacheKey = () => `ute${JSON.stringify(soft)}`;
+  return material;
+}
+const PLAIN = ['shell', 'tray', 'wheel', 'turret cradle', 'gun', 'barrel']; // what the made one takes the place of
+
+// Tom's hands on the spade grips (player/hands.js says what a hold is), in the gun's own space: his thumbs in on the trigger.
+const GRIP = { x: 0.15, z: 0.491, r: 0.0255 };
+const gripHold = (side) => {
+  const s = side === 'right' ? 1 : -1;
+  return {
+    side, at: [s * (GRIP.x + GRIP.r * 0.92), 0.002, GRIP.z + GRIP.r * 0.4], palm: [-s, 0, -0.42], fingers: [-s * 0.42, 0.02, -1],
+    thumb: [[-s * 0.7, 0.5, 0.35], [-s * 0.95, 0.25, -0.1], [-s * 0.95, 0.0, -0.3]], nail: [0, 0.4, 1],
+    held: [{ rod: [s * GRIP.x, -0.066, GRIP.z, s * GRIP.x, 0.07, GRIP.z, GRIP.r] }],
+  };
+};
+export const GUN_HOLDS = { right: gripHold('right'), left: gripHold('left') };
+const ELBOWS = { right: [0.33, -0.27, 0.95], left: [-0.33, -0.27, 0.95] };
+
+// hands: { cfg: config.viewModel.hands, material } (what his hands are drawn with on foot), or null: plain gloves.
+export function buildUte(cfg, hands_ = null) {
   const look = cfg.look;
   const colours = look.colours;
   const U = UTE;
@@ -851,12 +882,21 @@ export function buildUte(cfg) {
   ejector.position.set(0.1, 0.0, -0.05);
   pitch.add(ejector);
   // The gunner's hands on the spade grips (seen from behind the gun).
-  const handParts = [];
-  for (const sx of [-1, 1]) {
-    handParts.push(tone(box(0.07, 0.11, 0.08, sx * 0.15, 0.0, 0.5, 0.025), 'glove', colours));
-    handParts.push(tone(tube([sx * 0.16, -0.03, 0.54], [sx * 0.24, -0.3, 0.9], 0.045, 8), 'sleeve', colours));
+  const hands = new THREE.Group();
+  hands.name = 'gunner hands';
+  for (const [side, hold] of Object.entries(hands_ ? GUN_HOLDS : {})) {
+    const { geometry, wrist } = buildHand(hold, hands_.cfg);
+    const hand = new THREE.Mesh(geometry, hands_.material);
+    hand.position.copy(wrist);
+    const sleeve = new THREE.Mesh(buildSleeve(hands_.cfg, side), hands_.material);
+    sleeve.position.copy(wrist);
+    const d = new THREE.Vector3(...ELBOWS[side]).sub(wrist);
+    sleeve.scale.z = Math.max(1, d.length() / hands_.cfg.sleeve.length);
+    sleeve.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize());
+    hand.frustumCulled = sleeve.frustumCulled = false;
+    hands.add(hand, sleeve);
   }
-  const hands = addMesh(merge(handParts), lambert(), pitch, 'gunner hands');
+  pitch.add(hands);
   hands.visible = false;
 
   // The cab inside: hidden unless Tom's at the wheel.
@@ -865,7 +905,7 @@ export function buildUte(cfg) {
   interior.visible = false;
   body.add(interior);
   // A faint glow off the gauges' backlights, so the dash isn't a black hole by night.
-  const inside = addMesh(buildInteriorShell(colours), lambert({ emissive: look.dashGlow }), interior, 'cab');
+  const inside = addMesh(buildInteriorShell(colours), softly(lambert({ emissive: look.dashGlow })), interior, 'cab');
   inside.castShadow = false;
   // The steering wheel (with his hands): tilted toward him; `turn` spins it.
   const W = U.wheel;
@@ -875,7 +915,7 @@ export function buildUte(cfg) {
   interior.add(wheelMount);
   const steeringWheel = new THREE.Group();
   wheelMount.add(steeringWheel);
-  addMesh(buildSteeringWheel(colours, look), lambert(), steeringWheel, 'steering wheel').castShadow = false;
+  addMesh(buildSteeringWheel(colours, look), softly(lambert()), steeringWheel, 'steering wheel').castShadow = false;
 
   // The cluster's face and its needles (unlit: backlit gauges you can read by night).
   const C = U.cluster;
@@ -1048,7 +1088,58 @@ export function buildUte(cfg) {
   };
   setGauges({ speed: 0, rpm: 0, fuel: 0.4, temp: 0.2, lamp: false, brake: false });
 
+  const turret = { yaw, pitch, barrel: barrelMat, flash, muzzle, ejector, hands };
+
+  // The made one, in the plain one's place. From the driver's seat the game's own cab shows, not the one seen through the windows.
+  let made = null;
+  let gone = false;
+  let inCab = false;
+  const showCab = (on) => {
+    inCab = on;
+    interior.visible = on;
+    if (!made) return;
+    made.meshes.cab.visible = !on;
+    made.meshes.glass.visible = !on;
+  };
+  whenRoom('ute', () => {
+    if (gone) return;
+    for (const m of meshes.filter((x) => PLAIN.includes(x.name))) {
+      m.removeFromParent();
+      m.geometry.dispose();
+      m.material.dispose();
+    }
+    made = buildRoom('ute', { pivots: 'own', soft: SOFT });
+    const { room, cab, glass, wheel, mount, gun, barrel } = made.meshes;
+    made.material.side = THREE.DoubleSide; // (sheet steel)
+    made.material.color.setScalar(look.madeLift);
+    glass.material = new THREE.MeshLambertMaterial({ map: made.material.map, transparent: true, opacity: look.glass, depthWrite: false, side: THREE.DoubleSide });
+    glass.castShadow = false;
+    glass.renderOrder = 1;
+    cab.castShadow = false;
+    mount.material = gun.material = softly(made.material.clone());
+    barrel.material = softly(made.material.clone()); // (its own: it glows)
+    turret.barrel = barrel.material;
+    for (const m of [mount, barrel]) m.material.color.setScalar(look.gunLift);
+    body.add(room, cab, glass);
+    mount.position.set(0, 0, 0);
+    gun.position.set(0, 0, 0);
+    barrel.position.set(0, 0, 0);
+    yaw.add(mount);
+    pitch.add(gun, barrel);
+    for (const w of wheels) {
+      const m = new THREE.Mesh(wheel.geometry, wheel.material);
+      m.name = 'wheel';
+      m.rotation.y = w.side < 0 ? Math.PI : 0;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      w.spin.add(m);
+    }
+    showCab(inCab);
+  });
+
   const dispose = () => {
+    gone = true;
+    made?.dispose();
     root.removeFromParent();
     const seen = new Set();
     root.traverse((o) => {
@@ -1056,7 +1147,7 @@ export function buildUte(cfg) {
         seen.add(o.geometry);
         o.geometry.dispose();
       }
-      if (o.material && !seen.has(o.material)) {
+      if (o.material && o.material !== hands_?.material && !seen.has(o.material)) {
         seen.add(o.material);
         o.material.map?.dispose();
         o.material.dispose();
@@ -1070,8 +1161,9 @@ export function buildUte(cfg) {
     wheels,
     lamps,
     meshes,
-    turret: { yaw, pitch, barrel: barrelMat, flash, muzzle, ejector, hands },
+    turret,
     interior: { group: interior, steeringWheel, needles, wipers, splats, mirror, mirrorMat, freshPivot, gear, handbrake, warn },
+    showCab,
     setGauges,
     setClock,
     setOdometer,

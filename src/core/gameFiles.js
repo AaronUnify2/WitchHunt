@@ -41,6 +41,7 @@ export const LATER = [
   { room: 'farmhouse' },
   { person: 'grey' },
   { person: 'elite' },
+  { room: 'ute' }, // (with a gun in its tray: the outpost, and Part Two)
 ];
 
 // Sounds a scene can't start without, long ones: they come in the story's order too, not with the everyday ones.

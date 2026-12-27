@@ -234,6 +234,7 @@ export class Dozer extends Quad {
     let freeing = false;
     if (this.riding) {
       this.updateLamp(input);
+      if (!this.lampOn && this.daylight < this.qc.headlamp.autoBelow) this.setLamp(true); // (it's got dark since he got in: his own torch is put away)
       if (this.lampOn) this.updateLampGlare(dt);
       if (input.wasPressed('jump')) this.honk();
       if (Math.abs(this.speed) < this.qc.dismountSpeed && Math.abs(this.turn) < 0.3) {
