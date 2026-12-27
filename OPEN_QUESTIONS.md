@@ -294,7 +294,7 @@
 | 1205 | **His face feels the song:** proud, urgent, gentle with the girl, sorry at "He's not the same". When the man comes it goes blank. | A puppet's can't; and he knows who that is. | `FEELING` |
 | 1206 | **The man in the suit stands to one side** at the end, not in the middle. | He hid the last blink. | `soon`, `porchlightFilm.js` |
 | 1207 | **Earl himself stays Earl** among the worm people. | Ellen and Wyatt know him by his cap, and he has the keys. | `StormShelter.placeEarl` |
-| 1208 | **Ellen's line there still says they're raising the dead** ("Those things are raising the dead. Every one we dig up is fewer of them."). It doesn't quite fit now. | Your words to change. | `shelter.dug.ellen` |
+| 1208 | **Ellen's line there** is now "That's where they're coming from. Every one we dig up is fewer of them." | **Answered (Aaron, Dec 27):** she'd said "raising the dead", which didn't fit the worm people. | `shelter.dug.ellen` |
 | 1209 | **A worm person takes 1.7 seconds to go down,** and can't hurt you once it starts. | Slow enough to see the shape go. | `config.wormPeople.dropSeconds` |
 | 1210 | **Ellen:** a finer jaw and chin, bigger eyes, lifted brows, a smaller nose, fuller lips, less of a frown. Same hair and clothes. | "Not much". | `softer`, `tools/people/ellen.py` |
 | 1211 | **The hatchets:** in a log by Earl's stove, on two nails by the shelter's ladder, in the lid of a crate at the outpost. | Where each would be. | `hatchets.json` |

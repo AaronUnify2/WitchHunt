@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { config } from './mapFixture.js';
 import { readRoom, addRoom } from '../src/render/rooms.js';
-import { PARTS, partAt, flap, pop, sings, starAt, faceAt, LAST_BLINK, buildPorchlightFilm, CAST, CHILDREN, COME } from '../src/render/porchlightFilm.js';
+import { PARTS, partAt, flap, pop, sings, starAt, faceAt, LAST_BLINK, SLACK, slackAt, loosePoint, buildPorchlightFilm, CAST, CHILDREN, COME } from '../src/render/porchlightFilm.js';
 import { REPORTS, reportState, NewsReports } from '../src/story/NewsReports.js';
 import { NightTwo } from '../src/encounters/NightTwo.js';
 import { Ambience, ambienceState } from '../src/audio/Ambience.js';
@@ -234,7 +234,30 @@ describe('the puppets', () => {
     // Rods to every hand; none to his.
     expect(Object.keys(rods)).toEqual(['girlR', 'girlL', 'boyR', 'boyL', 'dad']);
     expect(film.show.strings.length).toBe(6); // (the Captain's on strings: Dec 27)
+    // Dec 27 (Aaron's pick): saluting, the string to that hand goes slack; and his arm stays up.
+    const { strings, loose, arm: arms } = film.show;
+    at(cues.captain + SLACK - 0.02);
+    const up = arms.capR.hand.y;
+    expect(strings[0].m.visible && !loose.visible).toBe(true);
+    at(cues.captain + SLACK + 1.2);
+    expect(loose.visible && !strings[0].m.visible && strings[1].m.visible).toBe(true);
+    expect(arms.capR.hand.y).toBeGreaterThan(up - 0.02);
+    at(cues.bed + 0.4);
+    expect(strings[0].m.visible && !loose.visible).toBe(true); // (and nobody remarks on it)
     g.userData.dispose();
+  });
+});
+
+describe('the slack string', () => {
+  it('is taut, drops, and hangs in a loop below his hand', () => {
+    expect(slackAt(cues.captain, cues)).toBe(0);
+    expect(slackAt(cues.captain + SLACK + 1, cues)).toBeGreaterThan(0.95);
+    expect(slackAt(cues.dogs, cues)).toBe(0);
+    const [a, b] = [[0, 0.4, 0], [0, 1.7, 0]];
+    expect(loosePoint(a, b, 0, 1)).toEqual(a);
+    expect(loosePoint(a, b, 1, 1)[1]).toBeCloseTo(1.7, 1);
+    expect(loosePoint(a, b, 0.14, 1)[1]).toBeLessThan(0.3);
+    expect(loosePoint(a, b, 0.14, 0)[1]).toBeGreaterThan(0.5);
   });
 });
 

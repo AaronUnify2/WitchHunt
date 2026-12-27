@@ -12,7 +12,7 @@
 //  3. While the sigil's in the ground, more climb out of it, by day too,
 //     to keep the horde topped up (Ellen, the first time: they're coming
 //     up out of the ground). Dug up (the director's dig), they stop, and
-//     the family work it out: the sigils are raising the dead.
+//     the family work it out: the sigils are where they come from.
 //  4. Earl: once he's down his keys lie where he fell (a glint); hold X:
 //     the brass tag has the gas station safe's combination
 //     (earlCombination), and the family say so.
@@ -445,7 +445,7 @@ export class StormShelter {
     this.sigilDug = true;
     this.progress?.setFlag('shelterSigilDug');
     this.bus.emit('stormShelter:sigilDug');
-    // Aaron: they stopped coming up the moment it was dug: the sigils are raising the dead.
+    // Aaron: they stopped coming up the moment it was dug: the sigils are where they come from.
     this.dialogue?.play(this.risenTold ? 'shelter.dug.wyatt' : 'shelter.dug.wyattQuiet');
     this.dialogue?.play('shelter.dug.ellen');
   }

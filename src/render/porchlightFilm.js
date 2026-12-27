@@ -159,6 +159,9 @@ function showMaterial(map, light) {
 const A = new THREE.Vector3();
 const B = new THREE.Vector3();
 const C = new THREE.Vector3();
+const D = new THREE.Vector3();
+const E = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
 const Q = new THREE.Quaternion();
 
 // An arm in two pieces, its hand put at a point (in its puppet's own frame): the elbow goes out and down.
@@ -296,6 +299,11 @@ function assemble(group) {
     group.add(m);
     return { on, m };
   });
+  // (The one that goes slack, hanging in a loop: slackAt.)
+  const loose = new THREE.InstancedMesh(stringGeometry, rodMaterial, LOOSE);
+  loose.frustumCulled = false;
+  loose.visible = false;
+  group.add(loose);
   const home = Object.fromEntries(['redsky', 'rain', 'bolt', 'shadowArm', 'capBrowR', 'capBrowL'].map((k) => [k, part[k].position.clone()]));
   return {
     root,
@@ -303,6 +311,7 @@ function assemble(group) {
     arm,
     rods,
     strings,
+    loose,
     home,
     light,
     own,
@@ -311,6 +320,8 @@ function assemble(group) {
       rodGeometry.dispose();
       stringGeometry.dispose();
       for (const { m } of strings) m.removeFromParent();
+      loose.removeFromParent();
+      loose.dispose();
       for (const m of Object.values(part)) m.removeFromParent();
       room.dispose();
     },
@@ -320,6 +331,37 @@ function assemble(group) {
 // Where the Captain's strings are tied (on what, and where on it from its pivot), and how far up they go.
 const STRINGS = [['hand', 'R'], ['hand', 'L'], ['body', [-0.128, 0.258, -0.005]], ['body', [0.128, 0.258, -0.005]], ['head', [-0.096, 0.296, -0.035]], ['head', [0.096, 0.296, -0.035]]];
 const FLY = 1.7;
+// Dec 27 (Aaron's pick): saluting, the string to his raised hand goes slack; and his arm stays where it is. Nobody remarks on it.
+// How slack (0: taut), a little loose swing as it drops, until the picture changes.
+const LOOSE = 24; // pieces it's drawn in
+export const SLACK = 0.62; // seconds after he says who he is
+export function slackAt(t, cues) {
+  const u = t - cues.captain - SLACK;
+  return u <= 0 || t >= cues.dogs ? 0 : 1 - Math.exp(-6.5 * u) * Math.cos(9 * u);
+}
+// Where a loose string is, u of the way from the hand (a) up to where it comes from (b): down in a loop beside the arm, then up.
+export function loosePoint(a, b, u, k) {
+  const g = (u / 0.13) * Math.exp(1 - u / 0.13);
+  const out = Math.sin(Math.PI * Math.min(1, u / 0.62)); // (out to the side, where the wall's behind it)
+  return [lerp(a[0], b[0], u) - 0.17 * k * out, lerp(a[1], b[1], u) - 0.33 * k * g, lerp(a[2], b[2], u) + 0.06 * k * g];
+}
+
+// The loose one, drawn in pieces from the hand (at) toward where it comes from (way: how far, and which way).
+const M = new THREE.Matrix4();
+function hang(mesh, at, way, k) {
+  const a = at.toArray();
+  const b = [a[0] + way.x, a[1] + way.y, a[2] + way.z];
+  let from = a;
+  for (let i = 0; i < LOOSE; i++) {
+    const to = loosePoint(a, b, ((i + 1) / LOOSE) ** 1.6, k); // (finer where it's looped)
+    const d = C.set(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+    const l = d.length();
+    Q.setFromUnitVectors(UP, d.normalize());
+    mesh.setMatrixAt(i, M.compose(D.set(...from), Q, E.set(1, l, 1)));
+    from = to;
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
 
 // ---- working them ---------------------------------------------------------------------------------------------------
 
@@ -433,7 +475,7 @@ export function play(s, t, cues) {
     const up = (d) => (u - d <= 0 ? 0 : 1 - Math.exp(-7 * (u - d)) * Math.cos(9 * (u - d)));
     const wave = Math.sin(TAU * 1.9 * u) * clamp((u - 0.7) * 2) * (1 - ease(t, cues.captain - 0.5, cues.captain));
     captain({ y: -0.74 * (1 - up(0)), yaw: 0.08 * drift(t * 0.8, 3) });
-    const salute = ease(t, cues.captain, cues.captain + 0.45) - ease(t, cues.captain + 1.95, cues.captain + 2.35);
+    const salute = ease(t, cues.captain, cues.captain + 0.45); // (and he holds it: his string's gone slack, and his arm hasn't)
     head('cap', 0.04 * drift(t, 5) - 0.06 * salute, 0.08 * drift(t, 7), 0.07 * wave - 0.09 * salute);
     capHands(mix([-0.235 + 0.055 * wave, 0.335 - 0.012 * Math.abs(wave), 0.10], [-0.125, 0.42, 0.13], salute), [0.20, 0.155 + 0.012 * drift(t, 4), 0.125]);
     talk = (into > 0 && into < 1.1 && now === 'hello') || (now === 'captain' && into < 1.6) ? 1 : 0;
@@ -693,6 +735,7 @@ export function play(s, t, cues) {
   if (talk) jaw('cap', flap(t, 3.7, 2));
 
   // His face, and his strings: straight up from what they're tied to, drawing in a little.
+  const slack = slackAt(t, cues);
   if (root.cap.visible) {
     const f = faceAt(t, cues);
     for (const [n, side] of [['R', -1], ['L', 1]]) {
@@ -715,11 +758,13 @@ export function play(s, t, cues) {
       else (what === 'head' ? part.capHead : root.cap).localToWorld(A.set(...where));
       m.position.copy(stage.worldToLocal(A));
       B.set(root.cap.position.x + (m.position.x - root.cap.position.x) * 0.55, FLY, root.cap.position.z + (m.position.z - root.cap.position.z) * 0.3).sub(m.position);
+      if (what === 'hand' && where === 'R' && slack > 0) hang(s.loose, m.position, B, slack);
       m.scale.set(1, B.length(), 1);
       m.quaternion.setFromUnitVectors(C.set(0, 1, 0), B.normalize());
     }
   }
-  for (const { m } of s.strings) m.visible = root.cap.visible;
+  for (const { on, m } of s.strings) m.visible = root.cap.visible && !(slack > 0 && on[0] === 'hand' && on[1] === 'R');
+  s.loose.visible = root.cap.visible && slack > 0;
 
   // Their stars: one for doing as they were told; and then a great many.
   const lots = now === 'good' || now === 'soon';

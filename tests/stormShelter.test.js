@@ -92,9 +92,9 @@ describe('the storm shelter', () => {
     expect(config.landmarks.built).toContain('stormShelter');
   });
 
-  it('says the sigils raise the dead once it is dug up, and nothing says the children died (Aaron)', () => {
+  it('says the sigils are where they come from once it is dug up, and nothing says the children died (Aaron)', () => {
     const by = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l.text]));
-    expect(by['shelter.dug.ellen']).toMatch(/raising the dead/);
+    expect(by['shelter.dug.ellen']).toMatch(/where they're coming from/);
     // Nov 14 (less talk): Ellen's "maybe they got away" down in the shelter is cut. Nov 25 (Aaron): the kids were
     // never with Earl; on his tape Junie sees him lead the witch away from the farm.
     expect(by['tape.junie']).toMatch(/away from the farm/i);
