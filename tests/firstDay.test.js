@@ -175,9 +175,10 @@ describe('Day 1 lines', () => {
     expect(hasNewLine(lines, 'wyatt', facts(), new Set())).toBe(false);
   });
 
-  it("gives Junie her marker once the battery's in (lines 13 and 14)", () => {
+  it("gives Junie her marker once the battery's in and the barricade's up (lines 13 and 14)", () => {
     expect(hasNewLine(lines, 'junie', facts(), new Set())).toBe(false);
-    expect(pickLine(lines, 'junie', facts(['day1Battery']), new Set()).id).toBe('day1.13');
+    expect(hasNewLine(lines, 'junie', facts(['day1Battery']), new Set())).toBe(false); // Dec 27: Wyatt's waiting with his boards
+    expect(pickLine(lines, 'junie', facts(['day1Battery', 'day1Barricade']), new Set()).id).toBe('day1.13');
   });
 
   it('has its nudges marked as drafts for Aaron', () => {

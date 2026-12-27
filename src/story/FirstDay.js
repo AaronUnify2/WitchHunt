@@ -810,6 +810,8 @@ export class FirstDay {
     const st = this.station;
     for (const s of st.state.segments) s.health = s.max;
     st.state.fitBattery();
+    const torn = st.state.segments[Number(Object.keys(this.cfg.station.fence.startHealth)[0])]; // Dec 27: the first barricade's up (WyattBarricade)
+    if (torn) Object.assign(torn.barricade, { built: true, health: torn.barricade.max });
     st.syncColliders();
     // Session 20 (Aaron, #344): Skip intro hands over the shovel too (it leans by the door otherwise).
     if (this.station.shovelAtDoor) this.combat.giveWeapon(this.cfg.station.shovelByDoor.weapon);
@@ -823,7 +825,7 @@ export class FirstDay {
     this.campsite.completeAll();
     if (this.lore.give('camcorder')) this.lore.handIn('camcorder');
     this.mapUi.fog.reveal(st.layout.tower.x, st.layout.tower.z, st.layout.tower.revealRadius);
-    for (const id of ['towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'night1Held', 'night1Planted', 'night1', 'day2']) this.progress.setFlag(id);
+    for (const id of ['towerClimbed', 'campsiteVisited', 'shotgunFound', 'campsiteCleared', 'campsiteBattery', 'day1Home', 'day1Battery', 'day1Barricade', 'night1Held', 'night1Planted', 'night1', 'day2']) this.progress.setFlag(id);
     this.plantShelterSigil();
     const dawnLines = new Set(this.fc.skip.unheard);
     for (const l of this.dialogue.lines) if (l.script === 'day1' && !dawnLines.has(l.id)) this.dialogue.heard.add(l.id);

@@ -396,6 +396,17 @@ export class FamilyRenderer {
         set('head', -0.08, sway * 2);
         break;
       }
+      case 'carry': {
+        // Dec 27: an armful of boards held out in front of him (story/WyattBarricade.js): forearms level under them.
+        const breath = Math.sin(t * 1.4) * 0.012;
+        set('spine', -0.06 + breath);
+        set('shoulderR', -0.32, 0, -0.1);
+        set('shoulderL', -0.32, 0, 0.1);
+        set('elbowR', -1.3);
+        set('elbowL', -1.3);
+        set('neck', 0.04);
+        break;
+      }
       case 'aim': {
         // Aaron (Nov 14: Wyatt "standing there shooting bullets out of his chest"): a rifle at the shoulder: the
         // right hand back at the grip, the left out under the fore-end, his cheek down on the stock; breathing.

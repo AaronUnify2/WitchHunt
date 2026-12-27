@@ -846,7 +846,8 @@ export class Station {
     for (const [b, g, i] of pieces) {
       if (a < g.a0 - pad2 || a > g.a1 + pad2) continue;
       const cost = s.repairCost(b);
-      if (cost > 0) {
+      const free = i !== null && this.freeBarricade === i; // Dec 27: the first one, with Wyatt's boards (story/WyattBarricade.js)
+      if (cost > 0 && !free) {
         offer(Math.abs(r - R), this.repairOffer(b, cost, X), 1);
         continue;
       }
@@ -854,7 +855,9 @@ export class Station {
       // Session 18 (Aaron): the barricade's outside the fence (built from either side of it).
       const bar = b.barricade;
       const dBar = Math.abs(r - (R + sc.layout.barricadeOutside));
-      if (!bar.built) {
+      if (free && !bar.built) {
+        offer(Math.min(dBar, Math.abs(r - R)), { key: `barricade${i}`, prompt: `Hold ${X}: nail up the boards`, busy: 'Building…', seconds: h.build, act: () => this.buildBarricade(i, true) }, -1);
+      } else if (!bar.built) {
         const price = sc.costs.barricade;
         if (inv.scrap >= price) {
           offer(dBar, { key: `barricade${i}`, prompt: `Hold ${X}: build a barricade outside the ${g.name} (${price} scrap)`, busy: 'Building…', seconds: h.build, act: () => this.buildBarricade(i) }, 1);
@@ -907,8 +910,15 @@ export class Station {
     return `Fence repaired (-${spent} scrap)`;
   }
 
-  buildBarricade(i) {
+  // free: with boards somebody's brought.
+  buildBarricade(i, free = false) {
     const inv = this.combat.inventory;
+    if (free) {
+      this.state.buildBarricade(i, Infinity);
+      this.syncColliders();
+      this.combat.sfx.play('hammer');
+      return '';
+    }
     const spent = this.state.buildBarricade(i, inv.scrap);
     if (spent <= 0) return this.denied(`A barricade costs ${this.sc.costs.barricade} scrap`);
     inv.spendScrap(spent);

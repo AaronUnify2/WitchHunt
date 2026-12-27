@@ -108,6 +108,7 @@ import { PileRenderer } from '../render/PileRenderer.js';
 import { WitchRenderer } from '../render/WitchRenderer.js'; // Dec 1: the witch waiting at the tunnel
 import { ClearingWatch } from './clearingCheckpoints.js'; // Dec 1: a save as Tom comes into a clearing
 import { FamilyStations } from '../story/FamilyStations.js';
+import { WyattBarricade } from '../story/WyattBarricade.js';
 import { FogFunnel } from '../story/FogFunnel.js';
 import { JunieTaken } from '../encounters/JunieTaken.js';
 import { OldChurchSite } from '../world/OldChurchSite.js';
@@ -950,6 +951,9 @@ export class Game {
     // Round 2, step 5: the family at their stations (Ellen's string board, Junie at the monitors).
     this.stations = new FamilyStations(this.cfg, this.bus);
     this.stations.init(this.scene, { station: this.station, player: this.player, clock: this.clock, progress: this.progress, dialogue: this.dialogue, objective: () => this.objectives?.current, notify });
+    // Dec 27: Day 1's first barricade, built with Wyatt.
+    this.wyattBarricade = new WyattBarricade(this.cfg);
+    this.wyattBarricade.init({ station: this.station, player: this.player, clock: this.clock, progress: this.progress, dialogue: this.dialogue, subtitles: this.subtitles, cutscenes: this.cutscenes, ground: this.world.ground });
     this.familyTalk.reach = (i) => {
       const f = this.station.renderer.family[i];
       const zone = zoneOf(this.station.layout, this.player.position.x, this.player.position.z);
@@ -2386,6 +2390,7 @@ export class Game {
     this.screamers.clear();
     this.siegeDead.clear();
     this.sniper.reset();
+    this.wyattBarricade.reset();
     this.nightTwo.reset(); // Round 2
     this.farm.loadState(d.farm);
     this.familyPlot.loadState(d.familyPlot);
@@ -2807,6 +2812,7 @@ export class Game {
     if (first) this.siegePile.update(dt, playing && this.combat.alive); // the mega night's
     this.siegeDead.update(dt, playing && this.combat.alive); // Dec 22: the mega night's dead
     if (first) this.stations.update(dt); // Round 2, step 5
+    if (first) this.wyattBarricade.update(dt, playing);
     if (first && playing) this.funnel.update(dt); // Round 2, step 6
     if (first) this.comms.update(); // Session 26: the radio's reach
     if (story) this.junieTaken.update(dt, controls, playing && this.combat.alive, !locked && !busy && !this.player.riding); // Session 26

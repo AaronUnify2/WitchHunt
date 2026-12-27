@@ -313,11 +313,17 @@
 | 1219 | **He raises the checkpoint's gate by hand.** | It was shut, then simply open. | `Gates.js` |
 | 1220 | **Shorter and longer waits:** the outpost call 15 quiet seconds after the Mothman (was 20); the farm call holds 7 minutes for the news (was 2.5). | A dead spell; and the news goal vanished on the walk home. | `outpost.callAfterGlimpse`, `news.farmWaits` |
 | 1221 | **"Service rifle rounds"** and "hunting rifle rounds". | Two rifles, and one box just said "rifle". | `loot.json` |
-| 1222 | **OPEN: the Grey's shield.** Nothing says what breaks it. | Needs a tell of its own. | `CrashedPlane.js` |
-| 1223 | **OPEN: the Pruitt children.** Nobody speaks of them after Marcy's journal. | A line from Ellen? | `dialogue.json` |
-| 1224 | **OPEN: the ledger, scrap and barricades** are never brought up; a new player may miss them altogether. | Wyatt could show him one, once. | `Station.js` |
+| 1222 | **Answered (Aaron, Dec 27: A).** The Grey's shield: nothing said what breaks it. It cracks and dims as he hits it, then visibly heals. | Needs a tell of its own. | `CrashedPlane.js` |
+| 1223 | **Answered (Aaron, Dec 27: A).** The Pruitt children: one quiet line from Ellen. | A line from Ellen? | `dialogue.json` |
+| 1224 | **Answered (Aaron, Dec 27: A).** Scrap and barricades were never brought up. Wyatt builds the first one with him on Day 1. | Wyatt could show him one, once. | `Station.js` |
 | 1225 | **OPEN: "Those were its young":** whose? | The player couldn't tell it meant the Mothman. | `dialogue.json` |
 | 1226 | **OPEN: Camera seven on Day 2** sounded like an order to go there. | It's only meant to frighten. | `dialogue.json` |
+| 1227 | Where Wyatt's barricade goes (I'd told Aaron "a window"; the game has none to board). | Outside the torn panel of the fence, the one he's just patched. | `WyattBarricade.js` |
+| 1228 | What it costs. | Nothing: they're Wyatt's boards. The rest are 15 scrap each, as before. | `Station.js` `freeBarricade` |
+| 1229 | Must he build it? | Junie's word waits on it; night comes anyway after four minutes. | `FirstDay.js` |
+| 1230 | When Ellen speaks of the children. | After the journal: by their beds, or as he leaves. She doesn't know either. | `PruittFarm.js` `updateKids` |
+| 1231 | The Western's third script: the title, and what's gone. | DEATH OF A RANGER. "See you soon, Ranger" and the torches leaving the gate are out, so the armour's the last thing seen. | docs/WESTERN_PLAN.md |
+| 1232 | **OPEN: should the shotgun really tear alien shields?** The film says it does; now it hits them like any gun. | Twice the damage to them (not built). | `greyBoss.js`, `shipElite.js` |
 
 ## The mothership as a tower climb (Nov 26)
 

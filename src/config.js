@@ -3746,6 +3746,10 @@ export const config = {
   news: { studioHeight: 400, westernHeight: 600, porchHeight: 760, filmHeight: 880, callAfter: 4, tellAfter: 2, lateWithin: 130, farmWaits: 420, tellWaits: 25, spot: [-1.7, 1.1], screens: [-2.5, 3.6] },
 
   firstDay: {
+    // Dec 27 (Aaron's pick; story/WyattBarricade.js): Wyatt at the torn panel with his boards: metres inside the fence
+    // and to one side; near: Tom this close, he turns to him and speaks; unseen: further than this (or behind Tom) he
+    // can come and go; the boards across his arms (his own frame: x right, y up, z ahead).
+    barricade: { inside: 1.1, aside: 1.3, near: 6, unseen: 45, turnRate: 3, boards: { color: 0x6a5232, dark: 0x4e3b24, length: 1.35, at: [0, 1.06, 0.3] } },
     // Day 1 can't be failed: Tom's health stops at this share of full.
     cantFail: true,
     healthFloor: 0.2,
@@ -5421,6 +5425,10 @@ export const config = {
         name: 'THE GREY', caption: 'The Grey', captionSub: 'The crashed plane',
         health: 450, shield: 100, shieldRadius: 1.15, shieldDelay: 6, shieldRefill: 4, // Dec 3 (Aaron: too hard; his pick: slower back): 6 s before it refills (was 4), over 4 s (was 2.5)
         shieldColor: 0x7fd8ff, afterImage: 0x9a7cff,
+        // Dec 27: its cracks (render/shieldCracks.js): how many by the time it goes, each `arms` jagged arms running
+        // `reach` radians round the ball, `width` (x its radius) at the middle; spread: how far from where he shot;
+        // under failsUnder of the shield it flickers; pulse: how much brighter it beats as it refills.
+        cracks: { count: 5, arms: [3, 5], reach: 0.95, width: 0.034, color: 0xe4f6ff, opacity: 0.62, spread: 1.7, failsUnder: 0.34, pulse: 0.35 },
         flit: { every: [1.5, 3.0], everyBare: [0.9, 1.8], hitBare: [0.25, 0.6], dash: [4, 8], ring: [4, 15], seconds: 0.16 },
         shots: { every: [1.8, 3.0], aim: 0.5 },
         ray: { first: 7, every: 12, charge: 1.2, lock: 0.25, range: 28, halfAngle: 20, seconds: 5, hitAt: 0.15, sweep: 0.5, travel: 0.6, rings: 7, color: 0xb070ff },
@@ -7244,6 +7252,7 @@ export const config = {
     // down that Wyatt hears the generator (wherever Tom is); raceRate: how many times as fast the day then runs, until
     // dayLeft seconds before dusk (where the call used to come), so he reaches the farm near dusk as before.
     clock: { dayLeft: 70, holdBeforeDusk: 14, holdMax: 300, afterPile: 20, raceRate: 10 },
+    kidsAfter: 2.5, // Dec 27: quiet seconds before Ellen's line on the children
     mothRoof: 3, // Dec 27: metres over the farmhouse floor the moths' cloud keeps while Tom is in it (its roof is 4.3 up; they mill 3 to 5 over this)
     moths: { count: 14, wakeAt: 8, scatterBeyond: 17, last: 2, torchSaid: 4 }, // Dec 27: last: this few left in the air and they give up; torchSaid: seconds they're at his torch in the dark before Junie says so
     glimpse: { within: 40, after: 0.5, lureEvery: 6, max: 8, light: 14, lightIn: 0.7, lightColor: 0x9db4e0, lightReach: 22 }, // light: the cold light that comes up on him for it (Aaron, Nov 14: hard to see in the dark)

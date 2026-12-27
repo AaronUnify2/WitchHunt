@@ -10,6 +10,7 @@
     {"id": "campsiteCleared", "about": "The campsite's shotgun wave is cleared (M9.2, Campsite)."},
     {"id": "campsiteBattery", "about": "The battery pulled from the campers' car (M9.2, Campsite)."},
     {"id": "day1Home", "about": "Day 1: Tom is back in the compound after the campsite (M9.2, FirstDay: line 11)."},
+    {"id": "day1Barricade", "about": "Day 1: the first barricade is up outside the torn panel, built with Wyatt (Dec 27; story/WyattBarricade.js). Junie has her line."},
     {"id": "day1Battery", "about": "Day 1: a battery is in the fence box (M9.2, FirstDay). Lets Day 1's clock run on to dusk; Junie has her line."},
     {"id": "night1Planted", "about": "Night 1's scripted sigil is planted at the storm shelter (M9.2, FirstDay): Dec 22: as the last of the dead go down, seen by nobody."},
     {"id": "cameraSix", "about": "Dec 22: camera six's clip (clip.night1: the witch burying her first sigil) has been watched. Out of the story for now: Aaron's to say where it goes (FirstDay.playCameraSix)."},

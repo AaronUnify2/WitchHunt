@@ -4,7 +4,8 @@
 //  - Its own bar, the witch's style (Hud.boss, named, with its shield in blue over its health).
 //  - An energy shield round it like an orb: hits wear the shield down first (no head bonus through it); left
 //    alone `shield.delay` seconds it refills over `shield.refill` seconds, Master Chief style. The quick draw's
-//    hit no longer kills it: it shatters the shield as it first blooms.
+//    hit no longer kills it: it shatters the shield as it first blooms. Dec 27 (a new player couldn't tell that
+//    shooting it did anything): it cracks and dims as it wears down, and the cracks draw in again as it refills.
 //  - It still flits: blink-dashes of a few metres round the wreck every second or few (more often bare), with
 //    an after-image, and still takes its pistol shots.
 //  - The mind scramble ray: it stops, rings gather at its hand (`ray.charge` s, the tell: a window to hit it),
@@ -17,6 +18,7 @@
 
 import * as THREE from 'three';
 import { resolveCircles } from '../world/collision.js';
+import { ShieldCracks } from '../render/shieldCracks.js';
 
 // A hit on it: the shield takes it first (all of it, no spill: the shot that pops the shield is spent).
 // Returns { shield, health, popped }.
@@ -78,7 +80,8 @@ export class GreyBoss {
     this.orb = new THREE.Group();
     this.orbSkin = new THREE.Mesh(new THREE.SphereGeometry(b.shieldRadius, 24, 16), new THREE.MeshBasicMaterial({ color: b.shieldColor, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     this.orbLattice = new THREE.Mesh(new THREE.IcosahedronGeometry(b.shieldRadius * 1.02, 2), new THREE.MeshBasicMaterial({ color: b.shieldColor, wireframe: true, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    this.orb.add(this.orbSkin, this.orbLattice);
+    this.cracks = new ShieldCracks(b.cracks, b.shieldRadius, b.shieldColor);
+    this.orb.add(this.orbSkin, this.orbLattice, this.cracks.group);
     this.orb.visible = false;
     this.scene.add(this.orb);
     // The ray's rings.
@@ -127,6 +130,8 @@ export class GreyBoss {
     this.blink = null;
     this.aiming = 0;
     this.orb.visible = true;
+    this.cracks.reset();
+    this.healing = false;
   }
 
   stop() {
@@ -167,11 +172,20 @@ export class GreyBoss {
     this.health = r.health;
     this.since = 0;
     this.shieldFlash = 1;
+    this.healing = false;
+    this.crackFrom();
     if (r.popped) this.popFx();
     else if (this.shield > 0) this.sfx?.play('plasmaFizzle', this.grey);
     // Hit bare: it blinks away sooner.
     if (this.shield <= 0) this.flitT = Math.min(this.flitT, this.range(b.flit.hitBare));
     return this.health <= 0;
+  }
+
+  // The next crack starts on Tom's side of it.
+  crackFrom() {
+    const p = this.player.position;
+    const g = this.grey;
+    this.cracks.hit(p.x - g.x, p.y + 0.9 - g.y, p.z - g.z);
   }
 
   popFx() {
@@ -192,7 +206,10 @@ export class GreyBoss {
     let fire = null;
     // The shield.
     const r = regen({ since: this.since, shield: this.shield }, dt, { max: b.shield, delay: b.shieldDelay, refill: b.shieldRefill });
-    if (this.shield <= 0 && r.shield > 0) this.sfx?.play('plasmaCharge', g);
+    // (Heard as it starts to close up again, worn down or gone.)
+    const heals = r.shield > this.shield;
+    if (heals && !this.healing) this.sfx?.play('plasmaCharge', g);
+    this.healing = heals;
     this.since = r.since;
     this.shield = r.shield;
     this.bloom = Math.min(1, this.bloom + dt / 0.4);
@@ -380,8 +397,14 @@ export class GreyBoss {
       this.orb.position.set(g.x, g.y + 0.7, g.z);
       const s = (0.6 + 0.4 * this.bloom) * (0.85 + 0.15 * share);
       this.orb.scale.setScalar(s);
-      this.orbSkin.material.opacity = (0.08 + 0.12 * share + 0.35 * this.shieldFlash) * this.bloom;
-      this.orbLattice.material.opacity = (0.15 + 0.3 * share + 0.5 * this.shieldFlash) * this.bloom;
+      // Dimmer as it goes, and failing near the end; a slow pulse as it closes up.
+      this.time = (this.time ?? 0) + dt;
+      this.heal = Math.max(0, Math.min(1, (this.heal ?? 0) + (this.healing ? dt * 3 : -dt * 6)));
+      const pulse = 1 + this.heal * b.cracks.pulse * (0.5 + 0.5 * Math.sin(this.time * 9));
+      const fail = !this.healing && share < b.cracks.failsUnder && this.rand() < 0.3 ? 0.35 : 1;
+      this.orbSkin.material.opacity = (0.02 + 0.18 * share + 0.35 * this.shieldFlash) * this.bloom * pulse * fail;
+      this.orbLattice.material.opacity = (0.02 + 0.43 * share + 0.5 * this.shieldFlash) * this.bloom * pulse * fail;
+      this.cracks.update(share, this.heal, this.bloom * fail);
       this.orbLattice.rotation.y += dt * 0.6;
       this.orbLattice.rotation.x += dt * 0.25;
     }
@@ -431,6 +454,7 @@ export class GreyBoss {
   }
 
   dispose() {
+    this.cracks.dispose();
     for (const o of [this.orb, this.bolt, ...this.rings.map((r) => r.mesh)]) o.removeFromParent();
   }
 }

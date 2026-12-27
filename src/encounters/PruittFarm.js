@@ -391,6 +391,7 @@ export class PruittFarm {
       if (!this.has('farmVisited') && d < (this.fc.sweepAt ?? this.fc.radius - this.fc.arriveInset)) this.arrive(); // Nov 25: further out
     }
     this.updateMoths(l, dt);
+    this.updateKids(d);
     this.updateGlimpse(dt, l, d);
     this.updateLure(dt, d);
     this.updatePlot();
@@ -517,6 +518,16 @@ export class PruittFarm {
     if (this.mothsGoing) for (const x of up) if (x.state !== 'leave') x.state = 'leave';
     // None hanging: over once the last of them is down or gone.
     if (!this.moths.moths.some((x) => x.active && x.group === GROUP && x.state !== 'corpse' && x.state !== 'dying')) this.mothsDone();
+  }
+
+  // Dec 27 (Aaron's pick): Marcy's journal read and Ellen's word on her truck said, one quiet line about the children:
+  // a breath after he's looked at their beds, or once he's out of the house. Once, and not from far off.
+  updateKids(d) {
+    const say = this.dialogue;
+    if (!say?.heard?.has('farm.journal.ellen') || say.heard.has('farm.kids.ellen') || d > this.fc.radius * 1.5) return;
+    if (!this.looked.has('beds') && this.inHouse()) return;
+    if (this.cutscenes?.active || (say.quietFor ?? 0) < this.fc.kidsAfter) return;
+    say.play('farm.kids.ellen');
   }
 
   mothsDone() {
