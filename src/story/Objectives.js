@@ -112,7 +112,8 @@ export class Objectives {
         return step('repair', 'Patch the torn fence.', L.at((s.a0 + s.a1) / 2, L.radius));
       }
       if (clock.phase === 'dusk') return step('night1', 'Get ready at the fence.', L.gate.mid); // Dec 22: (a retry from the start of Night 1)
-      return step('junie', 'Talk to Junie.', L.cabin.frontDoor);
+      // Dec 27 (a new player hunted three rooms for her, then lost an afternoon to the talk): the star's on her, and it says so.
+      return step('junie', 'Sit with Junie till dark.', L.cabin.junieSpot ?? L.cabin.frontDoor);
     }
 
     // ---- Night 1 ----
@@ -151,6 +152,8 @@ export class Objectives {
           // Dec 22 (the text audit): no words: her singing drifts in from out there (GasStation.updateLure), and the star.
           return step('gasLook', '', frameToWorld(gas.frame, 0, (fc.z0 + fc.z1) / 2));
         }
+        // Dec 27: the note's still in his hands, and Ellen's call to the shelter comes as he closes it (the open game's goal showed).
+        return step('note', "Look around Earl's office.", at('note'));
       }
     }
 
@@ -190,8 +193,12 @@ export class Objectives {
       if (n2.state === 'after') return step('night2After', 'Hold the station.');
       // Aaron (Nov 14): the night falls when Wyatt has the lever gun: a battery first if he's carrying one.
       // Nov 15 (Aaron: "just have it ask you to speak to Wyatt"): the battery and the scrap are his to see to or not.
+      // Dec 27: Junie's show first (two orders came at once at the gate): nothing till she's called him in, then hers (g.news, above).
+      // ...and with the night here already, Wyatt comes for the rifle himself.
+      if (n2.state === 'prep' && n2.showOn?.()) return step('porchlight1', '');
+      if (n2.state === 'prep' && clock.phase === 'night') return step('night2', '');
       if (n2.state === 'prep') return step('night2Prep', "Take Earl's rifle up the tower to Wyatt.", L.tower.ladder);
-      return step('night2Home', "Get Earl's rifle home before night.", L.gate.mid);
+      return step('night2Home', clock.phase === 'day' ? "Get Earl's rifle home before night." : "Get Earl's rifle home.", L.gate.mid);
     }
     // ---- Day 3: the tunnel (Nov 25, Aaron) ----
     const tn = g.tunnel;

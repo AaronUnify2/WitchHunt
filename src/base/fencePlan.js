@@ -146,7 +146,7 @@ export function buildFencePlan(station) {
     spine: 1,
     cls: `box ${s.powered ? 'ok' : 'down'}`,
     label: 'Fence box (power)',
-    value: `charge ${charge}/${s.capacity}  ·  you carry ${inv.batteries} batter${inv.batteries === 1 ? 'y' : 'ies'}${canFit ? `  ·  A: fit one (+${p.batteryCharge})` : inv.batteries > 0 ? '  ·  full' : '  ·  bring a battery'}  ·  tonight drains about ${tonight}`,
+    value: `charge ${charge}/${s.capacity}  ·  you carry ${inv.batteries} batter${inv.batteries === 1 ? 'y' : 'ies'}${canFit ? `  ·  A: fit one (+${p.batteryCharge})` : inv.batteries > 0 ? '  ·  full' : '  ·  bring a battery'}  ·  tonight drains about ${tonight}, and more with every shock`,
     action: canFit ? () => station.fitBattery() : null,
   });
 

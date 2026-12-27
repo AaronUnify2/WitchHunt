@@ -537,7 +537,9 @@ export class NightWatch {
     const parts = [`Fence charge ${Math.round(st.charge)} of ${Math.round(st.capacity)}`];
     const damaged = st.segments.filter((g) => g.health < g.max).length;
     if (damaged) parts.push(`${damaged} fence panel${damaged === 1 ? '' : 's'} damaged`);
-    const sigils = this.director?.sigils?.list ?? [];
+    // Dec 27: on Dawn 1 a new player read "1 sigil still in the ground" as something they'd failed at. Till he's seen one, nothing.
+    const all = this.director?.sigils?.list ?? [];
+    const sigils = (this.clock?.day ?? 9) <= 2 && !all.some((s) => s.known) ? [] : all;
     if (sigils.length) {
       const where = sigils.length === 1 && sigils[0].known ? ` (${this.director.describe?.(sigils[0]) || 'marked'})` : '';
       parts.push(`${sigils.length} sigil${sigils.length === 1 ? '' : 's'} still in the ground${where}`);

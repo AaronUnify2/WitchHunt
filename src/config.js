@@ -3772,7 +3772,7 @@ export const config = {
     // and Junie's had her word (13-14, indoors), the day fades straight to night. afterTalk:
     // seconds after her talk; timeout: seconds after the work's done if Tom
     // never goes in to her.
-    nightfall: { afterTalk: 2.5, timeout: 60 },
+    nightfall: { afterTalk: 2.5, timeout: 240 }, // (60 till Dec 27: night fell on a new player still seeing to the fence)
     night1: {
       // Session 15b (Aaron): Night 1 is the first defence. 9 dead in waves
       // of 3, each from a new side: the campsite path (west), then south
@@ -4192,7 +4192,8 @@ export const config = {
     // light: its own (an earth room under a thrown-back hatch: dim, warm-grey).
     interior: {
       shaft: 1.6,
-      light: { ambientDay: 3.2, ambientNight: 1.1, ambientColor: 0x9a9080, fogColor: 0x080706, fogNear: 5, fogFar: 30 }, // ambientDay / ambientNight: daylight down the hatch by day, less by night (blended by the hour)
+      tv: { out: 0.5, color: 0x6f93ff, intensity: 5, distance: 7, decay: 1.3 }, // Dec 27: Earl's TV, left on (world/PlaceLights.js)
+      light: { ambientDay: 3.2, ambientNight: 1.8, ambientColor: 0x9a9080, fogColor: 0x080706, fogNear: 5, fogFar: 30 }, // (ambientNight 1.1 till Dec 27) ambientDay / ambientNight: daylight down the hatch by day, less by night (blended by the hour)
     },
     keysRange: 1.8,
     // Plan #14: Earl stays at his hatch until Tom's within wakeAt metres (or hurts him, or digs the hatch);
@@ -4271,6 +4272,7 @@ export const config = {
         tape: 0x2a2826, // Session 25: one tape, half out of the VCR (it was a box of them)
         tapeLabel: 0x6a6450,
         vcrLight: 0x8a2018,
+        screenOn: 0x3a62d8, // Dec 27: the TV, left on
         toy: 0x4a3420,
         cot: 0x2a3020,
         diary: 0x3a1410,
@@ -7305,6 +7307,7 @@ export const config = {
     // Aaron (Nov 14): the night falls when Tom hands Wyatt the lever gun on the tower. askAfter: seconds into
     // the prep before Wyatt calls down for it; prepMax: he comes for it himself and the night begins anyway
     // (prepLate: the same, if it's night already); handSeconds: the hold on the platform.
+    lightWarn: 45, // seconds of Day 2's light left (40 to the hour) when Ellen says so on the radio
     holdMax: 240, askAfter: 40, prepMax: 150, showWaits: 120, prepLate: 10, handSeconds: 1.0, reserveRounds: 20, holdBeforeDawn: 25, cantFall: true,
     horde: { first: 6, count: 10, out: 42, secondAfter: 22, second: 6 },
     // Dec 22 (Aaron: "I was running a bit ahead, and it felt like it took a while for the screamer to spawn"): quicker

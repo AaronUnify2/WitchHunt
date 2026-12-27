@@ -78,7 +78,7 @@ export class MapScreen {
     const o = this.objective;
     this.objectiveEl.textContent = o?.text ? `NEXT: ${this.words ? this.words(o.text) : o.text}` : '';
     this.objectiveEl.classList.toggle('hidden', !o?.text);
-    const sigilKey = (sigils ? '   ◆ (green) Sigil (debug)' : '') + (witch ? '   ✕ (violet) The witch (debug)' : '');
+    const sigilKey = (sigils ? '   ◆ (green) Sigil' : '') + (witch ? '   ✕ (violet) The witch (debug)' : '');
     const vehicleKey = (this.vehicles ? '   ▮ Vehicle (grey: emptied)' : '') + (this.trailCams ? '   ▪ Trail cam, blue (red: saw something)' : '');
     this.legend.textContent = `${this.objective?.at ? '★ Where to go   ' : ''}${this.quad ? '▣ (orange) Quad bike   ' : ''}■ Home   ${this.near ? '' : "▲ Witch's hut   "}◆ Place   ● Sigil ground   ○ Clearing${vehicleKey}${sigilKey}   ${this.words ? this.words('D-pad up / B: close') : 'D-pad up / B: close'}`;
   }

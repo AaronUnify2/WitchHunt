@@ -272,7 +272,7 @@ export class Game {
       quit: () => this.quitToMenu(),
       settings: (device) => this.settingsPanel.open(device),
       controls: (device) => this.controlsPage.open(device),
-      status: () => ({ when: `Day ${this.clock.day}, ${this.clock.formatTime()}`, objective: this.mapUi.screen.objective?.text ?? '' }),
+      status: () => ({ when: `Day ${this.clock.day + (this.clock.phase === 'dawn' ? 1 : 0)}, ${this.clock.formatTime()}`, objective: this.mapUi.screen.objective?.text ?? '' }),
     });
     this.pauseMenu.init(root);
     // Session 22 (Aaron): Demo mode, from the main menu (the station on its own; demo/DemoMode.js).
@@ -709,6 +709,7 @@ export class Game {
     // Session 16 (M9.3): the Pruitts' storm shelter.
     this.shelter = new StormShelter(this.cfg, this.bus);
     this.shelter.init(this.scene, {
+      placeLights: this.placeLights, // Dec 27: Earl's TV down there
       watch: this.watch, // Session 17: Earl's tapes wait for D-pad down
       world: this.world,
       player: this.player,
@@ -946,6 +947,8 @@ export class Game {
       return zone >= 2 && zoneOf(this.station.layout, f.position.x, f.position.z) === zone;
     };
     this.familyTalk.ask = (id) => this.stations.ask(id);
+    // Dec 27: Day 1's word with Junie ends the day, so the prompt says so (a new player lost his afternoon to it).
+    this.familyTalk.promptFor = (id) => (id === 'junie' && this.objectives?.current?.id === 'junie' ? 'sit with Junie till dark' : null);
     // Session 25: the crashed plane's story beats (the grey, the quick draw, the Mothman).
     this.plane = new CrashedPlane(this.cfg, this.bus);
     this.plane.init({
@@ -2590,7 +2593,7 @@ export class Game {
     this.mapUi.screen.near = !this.progress.has('crossedCordon'); // Dec 22: only the county he can walk, till then
     this.mapUi.dark = noMapIn(this.cfg.maps.noneIn, this.interiors.id);
     this.mapUi.setClock(this.clock.formatTime(), timeLeftText(this.cfg.clock, this.clock));
-    this.mapUi.update(dt, controls, this.player, enemies.living, running && !this.debugMenu.isOpen && this.combat.alive && !locked && !cs.active && !held, sigilsOnMap, tierColors, witchOnMap);
+    this.mapUi.update(dt, controls, this.player, enemies.living, running && !this.debugMenu.isOpen && this.combat.alive && !locked && !cs.active && !held && !this.card.isOpen, sigilsOnMap, tierColors, witchOnMap);
     // M8: a cutscene draws from its own camera, at its own hour (the grade and sky).
     // Session 13: the model viewer draws from its own camera, at its light's hour.
     const camera = viewer.active ? viewer.camera : cs.ownCamera ? cs.camera : this.player.camera;

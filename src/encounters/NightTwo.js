@@ -162,10 +162,21 @@ export class NightTwo {
       this.state = 'homeward';
     }
     this.updateKillScene(dt); // Dec 1
+    this.updateLight();
     if (this.state === 'homeward') this.updateHomeward(dt);
     else if (this.state === 'prep') this.updatePrep(dt);
     else if (this.state === 'night') this.updateNight(dt);
     else if (this.state === 'after') this.updateAfter(dt);
+  }
+
+  // Dec 27 (a new player was down in Earl's shelter as the light went, and nobody had said to be home by it): Ellen,
+  // about an hour short of dusk on Day 2, if he's out.
+  updateLight() {
+    const c = this.clock;
+    if (this.said.has('light') || c.day !== 2 || c.phase !== 'day' || this.has('wyattArmed')) return;
+    if (c.phaseRemaining > this.nc.lightWarn || this.cutscenes?.active || this.subtitles?.busy || this.home()) return;
+    this.said.add('light');
+    this.dialogue?.play('day2.light.ellen');
   }
 
   home() {
@@ -256,7 +267,10 @@ export class NightTwo {
   updatePrep(dt) {
     const n = this.nc;
     // Dec 24: Junie's called him in to Captain Porchlight (story/NewsReports.js): the dusk waits for it, up to a point.
-    if (this.showOn?.() && (this.showT += dt) < n.showWaits) this.prepT -= dt;
+    const show = Boolean(this.showOn?.());
+    if (this.showWas && !show) this.prepT = 0; // Dec 27: seen: the rifle's what's next, and there's time to take it up
+    this.showWas = show;
+    if (show && (this.showT += dt) < n.showWaits) this.prepT -= dt;
     this.prepT += dt;
     this.holdPhase('dusk', 2);
     if (this.cutscenes?.active || this.fading) return;

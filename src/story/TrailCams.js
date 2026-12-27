@@ -128,7 +128,7 @@ export class TrailCams {
     this.sfx?.play('radioCrackle');
     if (this.firstPlotReport(cam)) this.reportPlot(cam, sighting, quiet);
     else if (quiet) this.notify(`${cam.name.toUpperCase()}: it caught her. It's marked on your map`);
-    else this.notify(`${cam.name.toUpperCase()}: something moved past it. It's marked on your map`);
+    else if ((this.clock?.day ?? 9) > 2) this.notify(`${cam.name.toUpperCase()}: something moved past it. It's marked on your map`); // (Dec 27: on Day 2 it read as an order, over Ellen's own call; it's on the map)
     this.bus.emit('witch:trailCam', { cam, sighting });
   }
 

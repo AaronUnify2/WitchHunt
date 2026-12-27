@@ -105,7 +105,7 @@ export class FamilyTalk {
       this.hold.update(dt, null, false, 1);
     } else if (id) {
       const done = this.hold.update(dt, id, input.isDown('interact'), this.fc.holdSeconds);
-      this.hud.prompt = `Hold ${X}: talk to ${name}`;
+      this.hud.prompt = `Hold ${X}: ${this.promptFor?.(id) ?? `talk to ${name}`}`;
       this.hud.progress = this.hold.progress;
       if (done && this.dialogue.talkTo(id)) this.talkingTo = id;
     } else if (ask) {

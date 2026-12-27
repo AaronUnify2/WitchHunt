@@ -147,7 +147,10 @@ export class WeaponCross {
       return false;
     }
     this.close();
-    if (slot.weapon !== this.weapons.id) this.weapons.selectId(slot.weapon);
+    if (slot.weapon !== this.weapons.id) {
+      this.weapons.swapped = true;
+      this.weapons.selectId(slot.weapon);
+    }
     this.sfx?.play('switch');
     return true;
   }

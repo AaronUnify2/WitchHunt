@@ -204,6 +204,9 @@ describe('camera seven at the family plot (plan #10)', () => {
     expect(toasts).toHaveLength(0);
     expect(flags.has('plotCamSeen')).toBe(true);
     t.report(cam, cam.sightings[0]);
+    expect(toasts).toHaveLength(0); // Dec 27: not on Day 2 (it read as an order)
+    t.clock.day = 3;
+    t.report(cam, cam.sightings[0]);
     expect(toasts).toHaveLength(1);
   });
 });

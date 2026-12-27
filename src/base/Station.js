@@ -104,6 +104,7 @@ export class Station {
     this.renderer.init(scene, this.layout, this.ground, this.state, this.floorY);
     this.ledger = new Ledger(this.cfg.ledger, this.bus);
     this.ledger.init(ctx.root, () => this.ledgerPages(), () => this.ledgerSummary());
+    this.ledger.night = () => this.clock?.phase === 'night'; // (it said the night went on while he read by day)
     // Nov 14 (Aaron): the station plan on the cabin wall, live, held X at to open the fence plan (fencePoster.js).
     if (this.layout.cabin.poster && sc.poster) {
       this.poster = new FencePoster(sc.poster, this.layout.cabin.poster);
@@ -452,7 +453,7 @@ export class Station {
   takeShovel() {
     const id = this.sc.shovelByDoor.weapon;
     this.combat.giveWeapon(id);
-    this.combat.hud.pickup(`${this.cfg.weapons[id].name}: dig up sigils, or fight with it`);
+    this.combat.hud.pickup(this.cfg.weapons[id].name); // (Dec 27: "dig up sigils" meant nothing yet; the prompt at the first one says it)
     this.combat.sfx.play('pickup');
     this.bus.emit('station:shovel');
     return null;

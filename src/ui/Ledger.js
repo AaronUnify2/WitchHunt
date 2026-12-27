@@ -224,7 +224,7 @@ export class Ledger {
           ${plan}
         </div>
         <div class="ledger-message">${escapeHtml(this.message)}</div>
-        <p class="ledger-help">${words(help)} &middot; the night goes on while you read</p>
+        <p class="ledger-help">${words(help)}${this.night?.() ? ' &middot; the night goes on while you read' : ''}</p>
       </div>
     `;
     const sc = this.el.querySelector('.ledger-scroll');

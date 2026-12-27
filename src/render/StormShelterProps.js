@@ -678,6 +678,13 @@ export class StormShelterProps {
     const r = this.data.room;
     const k = this.cfg.colors;
     const f = this.floorY;
+    // Dec 27: the TV's still on, over the VCR with his tape in it (its light: encounters/StormShelter.js).
+    const on = new THREE.Mesh(this.hold(new THREE.BoxGeometry(0.006, 0.23, 0.27)), this.hold(new THREE.MeshBasicMaterial({ color: k.screenOn })));
+    on.name = 'tv on';
+    const at = frameToWorld(this.frame, this.rx(r.tv.x - 0.232), this.rz(r.tv.z));
+    on.position.set(at.x, f + r.tv.y + 0.25, at.z);
+    on.rotation.y = this.frame.yaw;
+    this.group.add(on);
     const t = r.table;
     this.box(0.15, 0.03, 0.21, this.rx(t.x + 0.05), this.rz(t.z - 0.05), f + t.h, k.diary, 8);
     this.diaryMesh = this.own('diary');

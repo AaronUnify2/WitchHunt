@@ -230,9 +230,10 @@
       "weights": {"pickup": 0.6, "sedan": 0.4}
     },
     "gasStation": {
+      "_note": "Dec 27: no pickups here ('their truck's gone', Wyatt says, and there was one at the pumps).",
       "count": [2, 3],
       "chance": 1,
-      "weights": {"sedan": 0.5, "pickup": 0.4, "police": 0.1}
+      "weights": {"sedan": 0.9, "police": 0.1}
     },
     "outpost": {
       "_note": "Session 17: the outpost's two trucks stand on authored spots (data/outpost.json trucks: the one jackknifed across the barricade's road gap, with a sure battery set by Outpost.js, and one parked on the near side).",

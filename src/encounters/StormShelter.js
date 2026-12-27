@@ -170,6 +170,9 @@ export class StormShelter {
     if (!this.interiors) return;
     const r = this.data.room;
     const ic = this.sc.interior;
+    // Dec 27 (a new player could hardly see the room): Earl's TV's still on, blue, his tape in the VCR under it.
+    const tv = this.roomPoint(r.tv.x - ic.tv.out, r.tv.z);
+    this.tvLamp = this.placeLights?.add({ ...ic.tv, x: tv.x, z: tv.z, y: 0, on: () => this.below });
     this.interiors.define({
       id: 'stormShelter',
       name: 'Storm shelter',
@@ -177,6 +180,7 @@ export class StormShelter {
       surfaceY: () => this.hatchY,
       load: (scene, floorY) => {
         this.floorY = floorY;
+        if (this.tvLamp) this.tvLamp.y = floorY + r.tv.y + 0.25;
         return this.props?.loadRoom(scene, floorY, floorY + r.height + ic.shaft) ?? null;
       },
       platform: () => this.platform(),
@@ -308,7 +312,7 @@ export class StormShelter {
 
   takeSpade() {
     this.combat.giveWeapon('shovel');
-    this.combat.hud?.pickup?.("Earl's spade: dig up sigils, or fight with it");
+    this.combat.hud?.pickup?.("Earl's spade");
     this.combat.sfx?.play('pickup');
     this.bus.emit('station:shovel');
   }
@@ -619,6 +623,8 @@ export class StormShelter {
       return { key: 'keys', prompt: `Hold ${X}: take Earl's keys`, seconds: h.keys, act: () => this.takeKeys() };
     }
     if (dist(this.hatchAt) < this.sc.interactRange) {
+      // Dec 27: Earl's keys first (a new player dug, hauled and climbed down looking for them; he lies right beside it).
+      if (this.hatch === 'buried' && this.sc.earl && !this.keysTaken) return null;
       if (this.hatch === 'buried') {
         if (!this.combat?.weapons?.has('shovel')) return { key: 'hatch-info', prompt: 'A steel hatch, buried under leaf litter and earth. You need a shovel', act: null };
         return { key: 'hatch-dig', prompt: `Hold ${X}: dig the hatch clear`, busy: 'Digging…', seconds: h.digHatch, act: () => this.digHatch() };

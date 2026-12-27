@@ -370,13 +370,18 @@ export class FirstDay {
     const did = (this.did ??= new Set());
     if (this.player.sprinting) did.add('sprint');
     if (hp?.healing) did.add('heal');
-    if (this.flashlight?.on) did.add('torch');
-    const once = (id, line, pad, key) => {
+    // Dec 27 (a new player turned it off in the first fight, hunting for the button that changes guns, and walked out
+    // into Night 1 without it): he knows the button once he's turned it ON with it, not because it began lit.
+    const lit = Boolean(this.flashlight?.on);
+    if (lit && pr.lit === false) did.add('torch');
+    pr.lit = lit;
+    if (this.combat.weapons?.swapped) did.add('swap');
+    const once = (id, line, pad, key, by = id) => {
       if (pr.shown.has(id)) return;
       pr.shown.add(id);
-      if (did.has(id)) return;
+      if (did.has(by)) return;
       if (line) this.dialogue.play(line);
-      this.hint?.(pad, key, () => did.has(id));
+      this.hint?.(pad, key, () => did.has(by));
     };
     const day1 = this.clock.day === 1 && this.clock.phase === 'day';
     // (Dec 22, the text audit: the torn fence shows itself, and the prompt's at it. The quad bike stands out in the yard
@@ -414,6 +419,14 @@ export class FirstDay {
     // healing the first time Tom's hurt with a kit to use.
     if (this.clock.day === 1 && this.combat.weapons?.has?.(this.cfg.station.towerRifle.weapon) && !this.player.platform && !this.cutscenes.active) {
       once('shoot', null, 'RT: fire  ·  LT: aim  ·  B: reload', 'Left click: fire  ·  Right click: aim  ·  R: reload');
+    }
+    // Dec 27 (a new player met the first dead with a hatchet in hand and no idea how to get back to the rifle): the
+    // first time something else has come to hand, and again as they come if he still hasn't.
+    const w = this.combat.weapons;
+    const rifle = this.cfg.station.towerRifle.weapon;
+    if (this.clock.day === 1 && w?.has?.(rifle) && w.id !== rifle && !this.player.riding && !this.player.platform && !this.cutscenes.active) {
+      once('swap', null, 'RB: next weapon', 'Wheel: next weapon');
+      if (this.campsite?.waveStarted && !this.campsite.waveCleared) once('swapFight', null, 'RB: next weapon', 'Wheel: next weapon', 'swap');
     }
     if (hp && hp.value < this.fc.prompts.healBelow && (this.combat.inventory?.healing ?? 0) > 0 && !this.cutscenes.active) {
       once('heal', null, 'D-pad right: heal', 'H: heal');

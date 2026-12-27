@@ -677,7 +677,10 @@ export class Weapons {
     for (let step = 1; step <= kinds.length; step++) {
       const i = (((here < 0 ? (dir > 0 ? -1 : 0) : here) + dir * step) % kinds.length + kinds.length) % kinds.length;
       const id = this.pickOf(kinds[i].id, (w) => this.hasRounds(w));
-      if (id && id !== this.id) return this.selectId(id);
+      if (id && id !== this.id) {
+        this.swapped = true; // Dec 27: he knows how (story/FirstDay.js's prompt)
+        return this.selectId(id);
+      }
     }
     return false;
   }
