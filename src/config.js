@@ -2902,6 +2902,7 @@ export const config = {
   ending: {
     victoryDelay: 4, // seconds after she dies before the ending cutscene (she bursts, the red drains, the dead fall)
     summaryInputDelay: 0.6, // seconds before A / Enter on the run summary starts a new run (M8: the ending is a cutscene)
+    partOneInputDelay: 4.6, // the same for END OF PART ONE, which comes up a line at a time (style.css .run-end.partOne)
     noReturnDelay: 5, // seconds from the radio call (both charges on the hut; Aaron, #130) to the point-of-no-return pop-up
   },
 
@@ -7415,8 +7416,8 @@ export const config = {
   // At 2 the knockdown carries on into Part Two as it always has, and Part Two on the menu starts there
   // (waking at the wreck at dawn: debug/storyStart.js startFromLater 'planeDone'), a checkpoint of sorts.
   release: {
-    part: 4, // Part Two on is out for Aaron's play-tests: nothing stops at the end of Part One now, a title card comes up as each part begins (ui/PartCard.js)
-    partOneEnd: { title: 'END OF PART ONE', line: 'Witch Hunt continues in Part Two, coming later.', prompt: 'A / Enter: back to the main menu' },
+    part: 1, // Dec 27 (Aaron): the game ends at the end of Part One again (4 for a while, for his Part Two play-tests: the debug menu's story starts still reach it all)
+    partOneEnd: { title: 'END OF PART ONE', line: 'Part Two coming soon', prompt: 'A / Enter: back to the main menu' },
   },
 
   // Session 22 (Aaron): Demo mode, from the main menu: "if it runs in demo

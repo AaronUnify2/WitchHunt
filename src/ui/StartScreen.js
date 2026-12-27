@@ -16,7 +16,7 @@
 //
 // Nov 17 (Aaron): Part Two, always listed: start at the wreck at dawn after
 // the crashed plane (a checkpoint of sorts; nothing else carries over).
-// Greyed out as 'coming later' until Part Two is released (config.release).
+// Greyed out as 'coming soon' until Part Two is released (config.release).
 //
 // Nov 2026 (Aaron): 'Tap to start' first, on opening the game: the tap that
 // lets the title music play (a browser won't play sound before one).
@@ -32,7 +32,7 @@ const TEXT = {
   resume: 'Tap to resume',
   begin: 'Tap to begin',
   noController: 'No controller yet: press any button on it to connect',
-  later: 'coming later',
+  later: 'coming soon',
 };
 
 const KEYS_UP = new Set(['ArrowUp', 'KeyW']);

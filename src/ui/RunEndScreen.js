@@ -94,7 +94,8 @@ export class RunEndScreen {
   update(dt, input) {
     if (!this.summaryShown) return;
     this.summaryTime += dt;
-    if (this.summaryTime <= this.cfg.summaryInputDelay) return;
+    // (Dec 27: the end of Part One stays up until its last line has: a press left over from the scene can't take it away.)
+    if (this.summaryTime <= (this.kind === 'partOne' ? this.cfg.partOneInputDelay : this.cfg.summaryInputDelay)) return;
     if (input.wasPressed('menuConfirm')) this.bus.emit(this.retry ? 'run:retryRequested' : 'run:newRequested');
     else if (this.retry && input.wasPressed('menuBack')) {
       // Nov 23: a retry is always offered now, so B gives up. Dec 22: on the second press (it wipes the checkpoint too).
