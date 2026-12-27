@@ -1617,7 +1617,7 @@ Three agents who'd never seen the game played Days 1 to 3. These are the changes
 ## Round 166: the shield, the children, the barricade (Dec 27, night)
 
 - [ ] **The Grey's shield (the crashed plane):** can you tell your shots are wearing it down? If you leave it alone, do you see it heal?
-- [ ] **The shotgun on the Grey's shield:** it does double damage now, and nothing tells you. Did you notice by yourself? Is the fight too short with it?
+- [ ] **The shotgun on the Grey's shield:** it does 1.5 times the damage now, and nothing tells you. Did you notice by yourself? Is the fight too short with it?
 - [ ] **The farmhouse:** read Marcy's journal, then look at the children's beds. Does Ellen's line land, or is it better left unsaid?
 - [ ] **Day 1, home with the battery:** Wyatt's at the torn fence with his boards. Fence patched and battery in, build it with him. Does it hold things up?
 - [ ] **After it:** did you know what scrap was for?

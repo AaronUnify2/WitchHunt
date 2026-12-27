@@ -70,19 +70,19 @@ describe("the grey's shield shows its damage", () => {
 describe("the shotgun and the aliens' shields (Aaron: bonus damage, and he isn't told before the first of them)", () => {
   const { tornBy } = config.alienShield;
 
-  it('hits a shield twice as hard, and nothing else does', () => {
+  it('hits a shield half as hard again, and nothing else does', () => {
     for (const id of ['shotgun', 'autoShotgun']) {
       expect(config.weapons[id].pellets).toBeGreaterThan(1);
-      expect(tears(48, id, tornBy)).toBe(96);
+      expect(tears(48, id, tornBy)).toBe(72);
     }
     for (const id of ['rifle', 'sniper', 'pistol', 'flit', '', undefined]) expect(tears(48, id, tornBy)).toBe(48);
   });
 
-  it("the grey's: through the shield double, bare no more than ever", () => {
+  it("the grey's: through the shield half as much again, bare no more than ever", () => {
     const b = Object.create(GreyBoss.prototype);
     Object.assign(b, { bc: boss, tornBy, shield: 100, health: 450, flitT: 9, range: () => 1, crackFrom() {}, popFx() {} });
     b.hit(40, 'body', 2, 'shotgun');
-    expect(b.shield).toBe(20);
+    expect(b.shield).toBe(40);
     b.hit(40, 'body', 2, 'shotgun');
     expect([b.shield, b.health]).toEqual([0, 450]);
     b.hit(40, 'body', 2, 'shotgun');
@@ -98,14 +98,14 @@ describe("the shotgun and the aliens' shields (Aaron: bonus damage, and he isn't
     Object.defineProperty(g, 'g', { value: { x: 0, z: 0 } });
     Object.assign(g, { ship: { cfg: config }, shield: 100, burstFx() {} });
     expect(g.hit(30, { id: 'shotgun' })).toBe(0);
-    expect(g.shield).toBe(40);
+    expect(g.shield).toBe(55);
     const m = Object.create(EliteMind.prototype);
     Object.defineProperty(m, 'live', { value: true });
     Object.assign(m, { cfg: config.mothership.elite, tornBy, shield: 110, health: 620, bloom: 1, cue() {}, stagger() {} });
     m.hit(30, 'body', 'shotgun');
-    expect(m.shield).toBe(50);
+    expect(m.shield).toBe(65);
     m.hit(30, 'body', 'rifle');
-    expect(m.shield).toBe(20);
+    expect(m.shield).toBe(35);
   });
 
   it('is handed the gun that fired, all the way down', () => {
