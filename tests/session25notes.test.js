@@ -88,9 +88,19 @@ describe('cutscenes and the dead (Session 25)', () => {
 });
 
 describe('the gas station (Session 25)', () => {
-  it('wakes the mutant within about 2 m', () => {
-    expect(gas.wake.near).toBeLessThanOrEqual(2);
-    expect(gas.wake.aisle).toBeLessThan(3.5);
+  it('wakes the mutant from the middle of the shop, on the way up to the statue (Dec 27, Aaron: without going down its aisle)', () => {
+    const { wake, mutant, store, building } = gas;
+    // From the door to the statue is through it, and it starts short of him, where he can see down the aisle.
+    for (const x of [building.door.x, store.statue.x]) {
+      expect(x).toBeGreaterThan(wake.x0);
+      expect(x).toBeLessThan(wake.x1);
+    }
+    expect(wake.z).toBeGreaterThan(store.statue.z + 2);
+    const [front, back] = store.shelves.filter((sh) => sh.x > 0 && !sh.fallen).map((sh) => sh.z).sort((p, q) => q - p);
+    expect(wake.z).toBeLessThan(front);
+    expect(wake.z).toBeGreaterThan(back);
+    expect(Math.abs(wake.z - mutant.z)).toBeLessThan(1);
+    expect(wake.near).toBeLessThanOrEqual(2); // any other way
   });
 
   it("sweeps round the store's west side (+x), clear of the store and the canopy, to the sign", () => {

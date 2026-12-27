@@ -39,13 +39,13 @@ describe('sweep.shelter (Dec 1)', () => {
 });
 
 describe('StormShelter.riseNow', () => {
-  it('puts one of the dead rising right by the sigil, unless it has been dug', () => {
+  it('puts a worm person rising right by the sigil, unless it has been dug', () => {
     const spawned = [];
     const s = Object.create(StormShelter.prototype);
     Object.assign(s, {
-      data: { lingerRadius: 6 }, hatchAt: { x: 0, z: 0 }, horde: [], sigilDug: false, bus: { emit() {} },
+      sc: config.stormShelter, data: { lingerRadius: 6 }, hatchAt: { x: 0, z: 0 }, horde: [], sigilDug: false, bus: { emit() {} },
       sigil: () => ({ x: 10, z: 5 }),
-      enemies: { spawnPlanned: (plan, x, z, o) => { spawned.push({ x, z, o }); o.out.push({ alive: true }); } },
+      enemies: { spawnPlanned: (plan, x, z, o) => { spawned.push({ x, z, o }); o.out.push({ alive: true, kind: 'zombie' }); }, becomeWorm: (z) => (z.worm = true) },
     });
     s.riseNow();
     expect(spawned).toHaveLength(1);
@@ -53,6 +53,7 @@ describe('StormShelter.riseNow', () => {
     expect(spawned[0].o.rise).toBe(true);
     expect(spawned[0].o.ringMax).toBeLessThan(1);
     expect(s.horde).toHaveLength(1);
+    expect(s.horde[0].worm).toBe(true); // Dec 27 (Aaron): worm people, all that's at the shelter
     s.sigilDug = true;
     s.riseNow();
     expect(spawned).toHaveLength(1);

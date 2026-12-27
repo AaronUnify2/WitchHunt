@@ -236,12 +236,14 @@ describe('the new poses (Dec 18)', () => {
     const j = posed('junie', 'bunk');
     for (const r of [w, j]) {
       expect(r.rot('root').x).toBeLessThan(-1.4); // lying down
-      expect(r.rot('root').y).toBeGreaterThan(0.9); // on their side, facing the room
       expect(r.shut).toBe(1);
     }
+    expect(j.rot('root').y).toBeGreaterThan(0.9); // on her side, facing the room
+    expect(Math.abs(w.rot('root').y)).toBeLessThan(0.2); // Dec 27 (Aaron): Wyatt flat on his back, his face to the room
+    expect(w.rot('neck').y + w.rot('head').y).toBeGreaterThan(0.6);
     expect(j.rot('elbowR').x).toBeLessThan(-1.2); // the hug
     const up = posed('wyatt', 'propped');
-    expect(up.rot('spine').z).toBeGreaterThan(0.3); // up on his elbow
+    expect(up.rot('spine').x + up.rot('chest').x).toBeGreaterThan(0.7); // up on his elbow
     expect(up.shut).toBeLessThan(1);
     // Each lies on their own mattress, in the comms room.
     const cabin = stationLayout(makeMap(1234).clearings[makeMap(1234).homeIndex], makeGround(1234), config.station.layout).cabin;

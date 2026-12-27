@@ -150,29 +150,36 @@ export function buildWormBody({ segs = 9, sides = 5 } = {}) {
 // ---- out of them ------------------------------------------------------------------------------------------------------------
 
 export const PILE = 46; // worms in it
-export const PILE_SECONDS = 4.6; // till the last of them's under
+export const PILE_SECONDS = 6; // till the last of them's under
+// How far down it's come, 0 to 1, u of the way through (Dec 27, Aaron: "like the form is no longer holding, but it doesn't
+// explode. It just collapses"): it hangs on, sagging, then goes, and settles. (The shader's sagging() is the same.)
+export const sagging = (u) => {
+  const k = Math.min(1, Math.max(0, u));
+  return 0.16 * Math.min(1, k * 3.2) * (1 - k) + k ** 2.1 * (1 - 0.14 * Math.sin(Math.PI * k));
+};
 
-// aFrom: where it's flung from (about the middle of the pile), its seed; aTo: where it lands, the way it lies and goes, how high in
+// aFrom: where it was in it (about the middle of the pile), its seed; it comes down with the rest till it slips out. aTo: where it lands, the way it lies and goes, how high in
 // the heap; aGo: when it sets off, how far it gets, its length, its thickness. uSlope: the ground's.
 const CRAWL = `
-  attribute vec2 aOn; attribute vec4 aFrom; attribute vec4 aTo; attribute vec4 aGo; uniform float uAge; uniform vec2 uSlope; varying vec3 vWorm;
+  attribute vec2 aOn; attribute vec4 aFrom; attribute vec4 aTo; attribute vec4 aGo; uniform float uAge; uniform float uFall; uniform vec2 uSlope; varying vec3 vWorm;
+  float sagging( float k ) { return 0.16 * min( 1.0, k * 3.2 ) * ( 1.0 - k ) + pow( k, 2.1 ) * ( 1.0 - 0.14 * sin( 3.14159 * k ) ); }
   vec3 wormLine( float q ) {
-    float s = aFrom.w; float air = clamp( uAge / ( 0.34 + 0.22 * s ), 0.0, 1.0 ); float down = air * air; float loose = 1.0 - smoothstep( 0.7, 1.0, air );
+    float s = aFrom.w; float slip = uFall * ( 0.20 + 0.55 * fract( s * 5.3 ) ); float air = clamp( ( uAge - slip ) / ( 0.42 + 0.30 * s ), 0.0, 1.0 ); float down = air * air; float loose = 1.0 - smoothstep( 0.7, 1.0, air );
     float gone = max( 0.0, uAge - aGo.x ); float pull = gone * ( 0.30 + 0.16 * fract( s * 9.7 ) ); pull += 0.018 * sin( gone * 11.0 ) * min( 1.0, gone * 3.0 );
     float along = ( q - 0.5 ) * aGo.z + pull; float still = 1.0 - smoothstep( 0.0, 0.5, gone );
     float bend = sin( along * 34.0 + s * 40.0 ) * 0.016 + still * sin( q * 6.5 + uAge * ( 9.0 + 5.0 * s ) + s * 60.0 ) * mix( 0.034, 0.055, loose ) * smoothstep( 0.0, 0.25, abs( q - 0.5 ) + 0.1 );
     vec2 way = vec2( sin( aTo.w ), cos( aTo.w ) ); float under = max( 0.0, along - aGo.y ); float flat_ = min( along, aGo.y + 0.045 * ( 1.0 - exp( - under / 0.045 ) ) );
-    vec2 at = mix( aFrom.xz, aTo.xy, air ) + normalize( aFrom.xz + 0.0001 ) * ( 1.5 + 0.9 * s ) * air * ( 1.0 - air ) + way * flat_ + vec2( way.y, - way.x ) * bend;
+    vec2 at = mix( aFrom.xz, aTo.xy, air ) + normalize( aFrom.xz + 0.0001 ) * ( 0.16 + 0.2 * s ) * air * ( 1.0 - air ) + way * flat_ + vec2( way.y, - way.x ) * bend;
     float heap = aTo.z * ( 1.0 - smoothstep( 0.2, 0.9, gone ) ); float writhe = still * ( 0.012 + 0.03 * loose ) * ( 1.0 + sin( q * 7.0 - uAge * 8.0 + s * 20.0 ) );
-    float y = mix( aFrom.y + 0.35 * air * ( 1.0 - air ), aGo.w * 0.8 + heap, down ) + writhe - under * 0.95 + dot( at, uSlope );
+    float y = mix( max( aFrom.y * ( 1.0 - 0.93 * sagging( clamp( uAge / uFall, 0.0, 1.0 ) ) ), aGo.w ), aGo.w * 0.8 + heap, down ) + writhe - under * 0.95 + dot( at, uSlope );
     return vec3( at.x, y, at.y );
   }`;
 
 export function wormPileMaterial(look) {
-  return skinned(look, { uAge: { value: 0 }, uSlope: { value: new THREE.Vector2() } }, 'worm-pile', (v) =>
+  return skinned(look, { uAge: { value: 0 }, uFall: { value: look.dropSeconds }, uSlope: { value: new THREE.Vector2() } }, 'worm-pile', (v) =>
     v
       .replace('#include <common>', `#include <common>\n${CRAWL}\n${TUBE}`)
-      .replace('#include <beginnormal_vertex>', 'wormTube( aGo.w ); vWorm = vec3( aOn.x, fract( aFrom.w * 3.7 ), 0.50 + 0.50 * smoothstep( - 0.5, 0.5, wormN.y ) ); vec3 objectNormal = wormN;')
+      .replace('#include <beginnormal_vertex>', 'wormTube( aGo.w * smoothstep( - 0.18, 0.0, uAge - uFall * ( 0.20 + 0.55 * fract( aFrom.w * 5.3 ) ) ) ); vWorm = vec3( aOn.x, fract( aFrom.w * 3.7 ), 0.50 + 0.50 * smoothstep( - 0.5, 0.5, wormN.y ) ); vec3 objectNormal = wormN;')
       .replace('#include <begin_vertex>', 'vec3 transformed = wormAt;'),
   );
 }
@@ -227,12 +234,12 @@ export class WormPile {
     const some = (a, b) => a + (b - a) * rand();
     for (let i = 0; i < PILE; i++) {
       const a = rand() * TAU;
-      const up = i < 20 ? some(0.72, 0.98) : some(0.15, 0.8); // (near half of them were its head and shoulders)
+      const up = i < 20 ? some(0.72, 0.98) : some(0.3, 0.8); // (near half of them were its head and shoulders)
       const r = some(0.02, 0.15);
       this.from.setXYZW(i, Math.sin(a) * r, height * up, Math.cos(a) * r, rand());
-      const out = 0.05 + 0.52 * rand() ** 1.5;
+      const out = 0.10 + 0.58 * rand() ** 1.25; // (out from under the clothes, most of them)
       this.to.setXYZW(i, Math.sin(a) * out, Math.cos(a) * out, 0.10 * Math.max(0, 1 - out / 0.34) * rand(), a + some(-0.9, 0.9));
-      this.go.setXYZW(i, some(1.15, 2.7), some(0.22, 0.62), some(0.15, 0.27), some(0.0095, 0.0145));
+      this.go.setXYZW(i, some(2.35, 4.0), some(0.22, 0.62), some(0.15, 0.27), some(0.0095, 0.0145));
     }
     this.from.needsUpdate = this.to.needsUpdate = this.go.needsUpdate = true;
     this.uniforms.uSlope.value.set(slopeX, slopeZ);

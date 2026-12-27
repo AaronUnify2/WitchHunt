@@ -4,7 +4,7 @@ the art, and sat down in a dark room it looked like she'd nothing on under her c
 import sys, math
 import numpy as np
 from kit import *
-from head import Head, srgb
+from head import Head, Blend, srgb
 from parts import *
 
 SKIN = srgb(0xc99d83); HAIR = srgb(0x35241a); COAT = srgb(0x3a5032); NAVY = srgb(0x26324c); BOOT = srgb(0x33251b)
@@ -14,7 +14,44 @@ D = lambda *q: [(x / 2.0667 + 400, y / 2.0667 + 240) for x, y in q]
 WINDOW = D((310, 172), (280, 178), (250, 193), (222, 226), (203, 270), (192, 320), (176, 372), (186, 430), (205, 475), (240, 512), (280, 530), (310, 535), (345, 528), (385, 508), (415, 470), (436, 425), (444, 372), (432, 322), (424, 272), (402, 226), (372, 192), (340, 176))
 
 sk = Skeleton({'shoulderL': (0.168, 1.402, -0.006), 'elbowL': (0.196, 1.128, -0.008), 'wristL': (0.21, 0.878, 0.014), 'hipL': (0.09, 0.92, 0), 'kneeL': (0.086, 0.5, 0.008), 'ankleL': (0.084, 0.085, -0.02)})
-H = Head('ellen', iris=0.0645, chin=1.482, window=WINDOW, skin=SKIN, age=0.45, rested=0.35, sharp=0.6, clear=0.9)
+DRAWN = Head('ellen', iris=0.0645, chin=1.482, window=WINDOW, skin=SKIN, sharp=0.6, clear=0.9)
+
+def softer(M, h):
+    """Dec 27 (Aaron: "make her just look a little bit more feminine", "not much"): the face in the picture, with a finer jaw
+    and chin, her eyes a little larger, the brows lifted off them, a smaller nose, fuller lips with their corners up."""
+    x, y, z = M[:, 0].copy(), M[:, 1].copy(), M[:, 2].copy(); g = lambda v, at, w: np.exp(-((v - at) / w) ** 2)
+    ax, s = np.abs(x), np.sign(x); my = (M[13, 1] + M[14, 1]) / 2; nose = M[2, 1]; cx = (abs(M[61, 0]) + abs(M[291, 0])) / 2
+    dx, dy, dz = np.zeros(len(M)), np.zeros(len(M)), np.zeros(len(M))
+    # The jaw and the chin: in, most at its corners; the cheekbones left where they are.
+    k = np.interp(y - h.chin, [-0.02, 0.0, 0.018, 0.040, 0.062, 0.082], [0.120, 0.120, 0.130, 0.105, 0.045, 0.0]); dx -= x * k * step(0.004, 0.024, ax)
+    dy += 0.0022 * g(y, h.chin, 0.014) * step(0.05, 0.02, ax)
+    # The eyes, about each one's middle.
+    for i in (468, 473):
+        ex, ey = M[i, :2]; f = np.exp(-(((x - ex) / 0.023) ** 2 + ((y - ey) / 0.0125) ** 2) ** 2); dx += (x - ex) * 0.085 * f; dy += (y - ey) * 0.20 * f
+        out = (x - ex) * np.sign(ex); dy += 0.0009 * np.exp(-(((out - 0.0135) / 0.006) ** 2 + ((y - ey) / 0.006) ** 2))  # their outer corners up
+    # The brows up, their outer half most (an arch, not a line across), and finer.
+    brow = np.mean(M[[105, 66, 334, 296, 53, 52, 283, 282], 1]); b = g(y, brow, 0.0085) * step(0.062, 0.050, ax)
+    dy += b * (0.0022 + 0.0014 * g(ax, 0.040, 0.013)) - (y - brow) * 0.34 * g(y, brow, 0.007) * step(0.062, 0.050, ax)
+    # The nose: narrower at its wings, its tip a little up and back.
+    n = np.exp(-((y - nose - 0.006) / 0.013) ** 2) * step(0.024, 0.016, ax); dx -= x * 0.21 * n; dy += 0.0019 * g(y, nose + 0.004, 0.009) * step(0.022, 0.010, ax); dz -= 0.0016 * g(y, nose + 0.006, 0.010) * step(0.014, 0.004, ax)
+    br = g(y, h.eye - 0.004, 0.016) * step(0.012, 0.004, ax); dx -= x * 0.13 * br
+    # The lips: fuller, forward; the corners up.
+    l = np.exp(-(((ax) / (cx * 0.95)) ** 4)) * g(y, my, 0.0125); dy += (y - my) * 0.20 * l; dx += x * 0.05 * l; dz += 0.0013 * np.exp(-((ax / (cx * 0.7)) ** 2)) * g(y, my, 0.009)
+    dy += 0.0027 * np.exp(-(((ax - cx) / 0.009) ** 2 + ((y - my) / 0.009) ** 2))
+    # A little fullness high on the cheeks.
+    dz += 0.0013 * np.exp(-(((ax - 0.041) / 0.014) ** 2 + ((y - h.eye + 0.030) / 0.013) ** 2))
+    return np.column_stack([x + dx, y + dy, z + dz])
+
+class Soft(Blend):
+    def look(self, P):
+        """The picture's skin, with less of its frown: the brows' inner ends lighter, the shade across her forehead and beside her mouth gone."""
+        c = super().look(P); M = self.M; ax, y = np.abs(P[:, 0]), P[:, 1]; brow = M[[107, 336, 55, 285], 1].mean()
+        k = 0.55 * np.exp(-((ax - 0.0125) / 0.0075) ** 2 - ((y - brow) / 0.0085) ** 2)
+        k = np.maximum(k, 0.7 * step(brow + 0.008, brow + 0.017, y) * step(brow + 0.055, brow + 0.040, y))
+        my, cx = (M[13, 1] + M[14, 1]) / 2, abs(M[61, 0]); k = np.maximum(k, 0.85 * step(cx + 0.0005, cx + 0.0055, ax) * step(M[2, 1] + 0.004, M[2, 1] - 0.004, y)); return c + (self.skin - c) * k[:, None]
+
+H = Soft([(DRAWN, 1.0)], softer, lambda h: DRAWN.metres(WINDOW), SKIN, neck=0.0485, lips=(0.62, 0.30, 0.285), age=0.2, nape=0.02, iris_colour=0x4a3222)
+H.clear = 0.9; H.rested = 0.55
 
 # ---- hair -----------------------------------------------------------------------------------------------------------
 KNOT = np.array([0, 1.562, -0.108])
@@ -24,6 +61,7 @@ def phi_of(P):
 def hair(P):
     w = H.on(H.win, P)
     t = -0.003 + 0.0135 * step(-0.004, 0.032, np.maximum(w, -P[:, 2] - 0.012))  # it comes up out of the skin at its edge
+    t += 0.0055 * step(0.010, 0.050, w) * step(1.640, 1.690, P[:, 1]) * step(-0.11, -0.02, P[:, 2] + 0.02)  # (fuller over the crown: Dec 27)
     t += 0.0072 * np.exp(-((P[:, 1] - H.ear_y - 0.012) / 0.034) ** 2 - ((P[:, 2] + 0.01) / 0.045) ** 2)  # over the top of the ear
     d = H.base(P) - t + 0.0006 * np.sin(phi_of(P) * 26 + 2 * np.sin(phi_of(P) * 7)) * step(0.01, 0.03, w)
     low = 1.567 + np.clip(P[:, 2], -0.12, 0.02) * 0.72  # over the top half of the ear, down to the nape

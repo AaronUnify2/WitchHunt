@@ -12,10 +12,12 @@ describe('papers in close-up', () => {
     expect(note.pages.length).toBe(1);
     const strip = dialogueData.lines.find((l) => l.id === 'gas.note').text;
     const plain = (t) => t.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
-    for (const bit of ["get the shelter ready for all of us", "isn't going to let anybody leave", 'the numbers are on my keys']) {
+    for (const bit of ["get the shelter ready for all of us", "isn't going to let anybody leave", "I'll be at the hatch, watching for you"]) {
       expect(plain(note.pages[0].text)).toContain(bit);
       expect(strip).toContain(bit);
     }
+    // Dec 27 (Aaron): what he'd write to his wife in an emergency, not what the player needs to know.
+    for (const text of [note.pages[0].text, strip]) expect(text).not.toMatch(/safe|keys|rifle/i);
   });
 
   it("has Earl's diary: five dated entries (Session 16: one in the 1990s, fond of Bigfoot); Session 19 (Aaron): no blank page after them", () => {

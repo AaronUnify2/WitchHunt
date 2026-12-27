@@ -6,11 +6,12 @@ import { config } from '../src/config.js';
 import { Zombie } from '../src/ai/Zombie.js';
 import { EnemyManager } from '../src/ai/EnemyManager.js';
 import { ZombieDirector } from '../src/ai/ZombieDirector.js';
+import { StormShelter } from '../src/encounters/StormShelter.js';
 import { Rng } from '../src/core/Rng.js';
 import { LATER, WORM_CLOTHES } from '../src/core/gameFiles.js';
 import { addPerson, readPerson } from '../src/render/people.js';
 import { WormRenderer } from '../src/render/WormRenderer.js';
-import { PILE, PILE_SECONDS } from '../src/render/wormBody.js';
+import { PILE, PILE_SECONDS, sagging } from '../src/render/wormBody.js';
 
 const look = config.wormPeople;
 const file = (id) => {
@@ -45,7 +46,7 @@ describe('worm people', () => {
     ZombieDirector.prototype.wormify.call(d, none, 0);
     expect(none[0].worm).toBeUndefined();
     const src = readFileSync(new URL('../src/ai/ZombieDirector.js', import.meta.url), 'utf8');
-    expect(src).toContain('if (!sigil.firstSigil) this.wormify(out);'); // (Night 1's own is about the dead)
+    expect(src).toContain('\n    this.wormify(out);'); // (every sigil's: Dec 27, Night 1's own too)
   });
 
   it('has no helmet or armour that cannot be seen, and is one of the dead again when its place is used again', () => {
@@ -76,7 +77,29 @@ describe('worm people', () => {
     }
   });
 
-  it('bursts once when it is killed; the worms go to ground and the clothes stay', () => {
+  it('comes down slowly, standing where it was killed: it hangs on, then goes, and never goes back up (Dec 27, Aaron: "it just collapses")', () => {
+    expect(sagging(0)).toBe(0);
+    expect(sagging(1)).toBeCloseTo(1);
+    for (let u = 0.02; u <= 1.001; u += 0.02) expect(sagging(u)).toBeGreaterThan(sagging(u - 0.02));
+    expect(sagging(0.35)).toBeLessThan(0.25);
+    expect(look.dropSeconds).toBeGreaterThan(1.2);
+    const src = EnemyManager.prototype.becomeWorm.toString();
+    expect(src).toContain('deathSeconds'); // (it isn't a corpse before it's down)
+    const r = make();
+    const z = worm({ state: 'dying', timer: 0 });
+    let was = Infinity;
+    for (let t = 0.05; t < look.dropSeconds; t += 0.1) {
+      z.timer = t;
+      r.update([z], 0.1);
+      const y = r.figures[0].bones.hips.position.y;
+      expect(y).toBeLessThan(was + 0.002);
+      was = y;
+      if (t < look.dropSeconds * 0.4) expect(r.figures[0].worms.visible).toBe(true);
+    }
+    r.dispose();
+  });
+
+  it('spills what was in it once when it is killed; the worms go to ground and the clothes stay', () => {
     const r = make();
     const z = worm({ state: 'dying', timer: 0.05 });
     r.update([z], 1 / 60);
@@ -85,6 +108,7 @@ describe('worm people', () => {
     expect(pile.mesh.visible).toBe(true);
     expect(pile.geometry.instanceCount).toBe(PILE);
     const age = pile.age;
+    z.timer = look.dropSeconds;
     r.update([z], 0.5);
     expect(pile.age).toBeGreaterThan(age);
     expect(r.piles).toHaveLength(1);
@@ -106,7 +130,22 @@ describe('worm people', () => {
     const stains = readFileSync(new URL('../src/render/GroundStains.js', import.meta.url), 'utf8');
     expect(stains.match(/\.worm/g)).toHaveLength(2);
     const combat = readFileSync(new URL('../src/combat/Combat.js', import.meta.url), 'utf8');
-    expect(combat).toContain("killed) this.sfx.play(bits ? 'wormsBurst' : 'kill'");
+    expect(combat).toContain("killed) this.sfx.play(bits ? 'wormsCollapse' : 'kill'");
     expect(combat.indexOf('this.wormRenderer.update(')).toBeLessThan(combat.indexOf('this.zombieRenderer.update(')); // (it says which are its own)
+  });
+});
+
+describe('the storm shelter (Dec 27, Aaron: "replace those zombies with worm people")', () => {
+  it('has worm people round the hatch and coming up at its sigil, and Earl still himself', () => {
+    const made = [];
+    const s = Object.create(StormShelter.prototype);
+    Object.assign(s, { sc: config.stormShelter, enemies: { becomeWorm: (z) => made.push(z) } });
+    const list = [{ kind: 'zombie' }, { kind: 'mutant' }];
+    s.asWorms(list);
+    expect(made).toEqual([list[0]]);
+    const src = StormShelter.prototype;
+    for (const f of ['sendHorde', 'updateRising', 'riseNow']) expect(src[f].toString(), f).toContain('this.asWorms(out)');
+    expect(src.placeEarl.toString()).not.toContain('asWorms');
+    expect(look.drawn).toBeGreaterThan(config.stormShelter.horde.count); // (every one of them's drawn)
   });
 });

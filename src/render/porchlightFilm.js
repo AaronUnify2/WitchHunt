@@ -8,7 +8,11 @@
 //  - Everything's worked out from the film's own time (the song's, in seconds) and the cues (the actor's `cues`: when each
 //    line begins, Aaron's timestamps), so it can be run to any moment, and retimed by changing them.
 //  - Nobody in it's afraid. The one who made it is in it: a man in a dark suit, at the back of things, whom nobody
-//    mentions. He's the only one with no rods to him. At the end he's at the front.
+//    mentions. He's the only one with nothing working him. At the end he's at the front.
+//  - Dec 27 (Aaron): the Captain isn't a puppet. He's something from another dimension, posing as one, working for the
+//    government; that comes out later. What gives him away here, and nobody says so: everyone else is worked by rods from
+//    under the rail, he hangs on strings; his eyes are bubbles and he blinks; and his face feels what he's singing
+//    (FEELING, BLINKS). When the man comes at the end everybody's a puppet again, him too, and he blinks once more.
 
 import * as THREE from 'three';
 import { buildRoom, dropRoom, wantRoom, whenRoom } from './rooms.js';
@@ -22,6 +26,7 @@ export const CAST = ['cap', 'girl', 'boy', 'dog', 'gran', 'dad', 'man'];
 const PARENT = { capBulb: 'capHead', capForeR: 'capArmR', capForeL: 'capArmL', dadFore: 'dadArm', manFore: 'manArm' };
 for (const k of ['cap', 'girl', 'boy', 'dog', 'gran', 'dad']) PARENT[`${k}Jaw`] = `${k}Head`;
 for (const k of CHILDREN) Object.assign(PARENT, { [`${k}ForeR`]: `${k}ArmR`, [`${k}ForeL`]: `${k}ArmL`, [`${k}StarsH`]: `${k}Head` });
+for (const s of ['R', 'L']) for (const k of ['Eye', 'Lid', 'Low', 'Brow']) PARENT[`cap${k}${s}`] = 'capHead';
 const ON_DOOR = ['blind', 'shadow', 'shadowArm', 'bolt'];
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -50,6 +55,59 @@ export function sings(t, solo = []) {
 }
 // Something put on with a press: nothing, a little too big, itself.
 export const pop = (u) => (u <= 0 ? 0 : 1 - Math.exp(-11 * u) * Math.cos(15 * u));
+
+// The Captain's face. lid: how open his eyes are (1: as a puppet's would be); low: the lids under them, pushed up by his
+// cheeks; up: his brows; worry: their inner ends raised; look: where his eyes are, [across, up] (-1..1).
+const FACES = {
+  still: { lid: 1, low: 0, up: 0, worry: 0, look: [0, 0] },
+  bright: { lid: 1, low: 0.22, up: 0.5, worry: 0.05, look: [0, 0] },
+  proud: { lid: 0.86, low: 0.45, up: 0.62, worry: 0, look: [0, 0.1] },
+  fond: { lid: 0.8, low: 0.78, up: 0.36, worry: 0.25, look: [0, 0] },
+  urgent: { lid: 1.12, low: 0, up: 1, worry: 0.6, look: [0.35, 0] },
+  gentle: { lid: 0.78, low: 0.3, up: 0.2, worry: 0.85, look: [-0.75, -0.25] },
+  sorry: { lid: 0.62, low: 0.18, up: -0.05, worry: 1, look: [0, -0.35] },
+  away: { lid: 0.62, low: 0.1, up: 0, worry: 1, look: [-0.8, 0.1] },
+};
+// What he feels and when: [cue, seconds after it, the face, how long it takes to come].
+const FEELING = [
+  ['hello', -5, 'bright', 0.1],
+  ['captain', -0.1, 'proud', 0.4],
+  ['captain', 1.45, 'fond', 0.5],
+  ['bed', -0.05, 'urgent', 0.05],
+  ['pane', -0.05, 'gentle', 0.05],
+  ['pane', 1.95, 'fond', 0.4],
+  ['leave', -0.05, 'away', 0.05], // (at the shut door)
+  ['leave', 1.15, 'sorry', 0.5],
+  ['good', -0.05, 'fond', 0.05],
+  ['soon', 0.25, 'sorry', 0.45], // (he knows who)
+];
+// His blinks: [cue, seconds after it, how long shut]. One eye's always a hair behind the other.
+const BLINKS = [
+  ['captain', 1.0, 0.07],
+  ['bed', 1.75, 0.04],
+  ['pane', 2.2, 0.05],
+  ['leave', 1.95, 0.16],
+  ['good', 1.25, 0.05],
+];
+export const LAST_BLINK = 1.15; // seconds after the man comes
+export function faceAt(t, cues, come = COME) {
+  const f = { ...FACES.still, look: [0, 0] };
+  const to = (g, k) => {
+    for (const n of ['lid', 'low', 'up', 'worry']) f[n] = lerp(f[n], g[n], k);
+    f.look = mix(f.look, g.look, k);
+  };
+  for (const [cue, after, name, over] of FEELING) to(FACES[name], ease(t, cues[cue] + after, cues[cue] + after + over));
+  to(FACES.still, t >= cues.soon + come ? 1 : 0); // (all at once: nobody home)
+  const shut = (late) => {
+    let k = 0;
+    for (const [cue, after, hold] of [...BLINKS, ['soon', come + LAST_BLINK, 0.12]]) {
+      const u = t - cues[cue] - after - late;
+      k = Math.max(k, smooth(u / 0.10) * (1 - smooth((u - 0.10 - hold) / 0.17)));
+    }
+    return k;
+  };
+  return { ...f, shut: { R: shut(0), L: shut(0.045) } };
+}
 
 // Which part of the show time t is in, and how far into it: [name, seconds]. (Before `hello`: the title.)
 export const PARTS = ['hello', 'captain', 'dogs', 'bed', 'grandma', 'pane', 'lights', 'count', 'more', 'daddy', 'face', 'leave', 'child', 'blind', 'good', 'soon'];
@@ -222,36 +280,52 @@ function assemble(group) {
   for (const k of ['cap', ...CHILDREN]) for (const s of ['R', 'L']) arm[k + s] = armOf(`${k}Arm${s}`, `${k}Fore${s}`);
   arm.dad = armOf('dadArm', 'dadFore');
   arm.man = armOf('manArm', 'manFore');
-  // The rods, from a hand down out of sight. One of them's got none.
+  // The rods, from a hand down out of sight. The man's got none; and the Captain's on strings, up out of sight.
   const rodGeometry = new THREE.CylinderGeometry(0.0028, 0.0028, 1, 6).translate(0, -0.5, 0);
   const rodMaterial = new THREE.MeshBasicMaterial({ color: 0x0c0c0e, fog: false });
   const rods = {};
   for (const name of Object.keys(arm)) {
-    if (name === 'man') continue;
+    if (name === 'man' || name.startsWith('cap')) continue;
     rods[name] = new THREE.Mesh(rodGeometry, rodMaterial);
     root[CAST.find((k) => name.startsWith(k))].add(rods[name]);
   }
-  const home = Object.fromEntries(['redsky', 'rain', 'bolt', 'shadowArm'].map((k) => [k, part[k].position.clone()]));
+  const stringGeometry = new THREE.CylinderGeometry(0.0021, 0.0021, 1, 5).translate(0, 0.5, 0);
+  const strings = STRINGS.map((on) => {
+    const m = new THREE.Mesh(stringGeometry, rodMaterial);
+    m.frustumCulled = false;
+    group.add(m);
+    return { on, m };
+  });
+  const home = Object.fromEntries(['redsky', 'rain', 'bolt', 'shadowArm', 'capBrowR', 'capBrowL'].map((k) => [k, part[k].position.clone()]));
   return {
     root,
     part,
     arm,
     rods,
+    strings,
     home,
     light,
     own,
     dispose() {
       for (const m of [felt, rodMaterial, ...Object.values(own)]) if (m !== own.glow) m.dispose();
       rodGeometry.dispose();
+      stringGeometry.dispose();
+      for (const { m } of strings) m.removeFromParent();
       for (const m of Object.values(part)) m.removeFromParent();
       room.dispose();
     },
   };
 }
 
+// Where the Captain's strings are tied (on what, and where on it from its pivot), and how far up they go.
+const STRINGS = [['hand', 'R'], ['hand', 'L'], ['body', [-0.128, 0.258, -0.005]], ['body', [0.128, 0.258, -0.005]], ['head', [-0.096, 0.296, -0.035]], ['head', [0.096, 0.296, -0.035]]];
+const FLY = 1.7;
+
 // ---- working them ---------------------------------------------------------------------------------------------------
 
 const DOOR_OPEN = -1.5;
+const LID = (62 * Math.PI) / 180; // his lids, from shut to as open as a puppet's eye
+const LOW = (40 * Math.PI) / 180;
 const FLOOR = 0.12; // a child's own middle, when they're stood on the bedroom's floor
 const UNDER = { girl: 0.68, boy: 1.06 }; // where each of them lies, under the bed
 const DAY = [1, 1, 1];
@@ -545,7 +619,7 @@ export function play(s, t, cues) {
     if (now === 'leave') {
       captain({ at: [R - 0.04, 0.13, -0.40], yaw: -0.45 }, [0.05, -0.12], 0.6);
       const nod = ease(t, cues.leave + 1.5, cues.leave + 1.9);
-      capHands([-0.20, lerp(0.14, 0.19, nod), 0.13], [0.20, 0.13, 0.13]);
+      capHands([-0.145, lerp(0.12, 0.16, nod), 0.14], [0.20, 0.13, 0.13]);
       talk = 1;
     }
     blind = 1.12;
@@ -608,7 +682,7 @@ export function play(s, t, cues) {
       const flare = Math.exp(-since * 5.5);
       key = 1.0 + 1.6 * flare;
       tint = mix([0.92, 0.96, 1.06], [1.1, 1.1, 1.05], flare);
-      put('man', { at: [0.02, -0.14, 0.98] });
+      put('man', { at: [0.33, -0.14, 0.98], yaw: -0.16 }); // (to one side: the Captain's face is over his shoulder)
       head('man', 0.03, 0, 0.12 * ease(since, 0.55, 1.25));
       const hold = ease(since, 0.25, 1.05);
       reach('man', mix([-0.185, -0.02, 0.10], [-0.070, 0.150, 0.34], hold));
@@ -617,6 +691,35 @@ export function play(s, t, cues) {
 
   if (root.man.visible && now !== 'soon') reach('man', [-0.18, -0.09, 0.05]); // (by his side)
   if (talk) jaw('cap', flap(t, 3.7, 2));
+
+  // His face, and his strings: straight up from what they're tied to, drawing in a little.
+  if (root.cap.visible) {
+    const f = faceAt(t, cues);
+    for (const [n, side] of [['R', -1], ['L', 1]]) {
+      const open = clamp(f.lid, 0, 1.2) * (1 - f.shut[n]);
+      const low = Math.max(f.low * 0.62, f.shut[n]);
+      part[`capLid${n}`].rotation.x = -LID * open;
+      part[`capLow${n}`].rotation.x = LOW * (1 - low);
+      part[`capEye${n}`].rotation.set(-0.30 * f.look[1], 0.34 * f.look[0], 0);
+      const b = part[`capBrow${n}`];
+      b.position.copy(home[`capBrow${n}`]);
+      b.position.y += 0.013 * f.up - 0.005 * f.shut[n] + 0.003 * f.worry;
+      b.position.z += 0.004 * f.up;
+      b.rotation.z = side * -0.46 * f.worry;
+    }
+    root.cap.updateWorldMatrix(true, true);
+    const stage = root.cap.parent;
+    for (const { on, m } of s.strings) {
+      const [what, where] = on;
+      if (what === 'hand') root.cap.localToWorld(A.copy(arm[`cap${where}`].hand));
+      else (what === 'head' ? part.capHead : root.cap).localToWorld(A.set(...where));
+      m.position.copy(stage.worldToLocal(A));
+      B.set(root.cap.position.x + (m.position.x - root.cap.position.x) * 0.55, FLY, root.cap.position.z + (m.position.z - root.cap.position.z) * 0.3).sub(m.position);
+      m.scale.set(1, B.length(), 1);
+      m.quaternion.setFromUnitVectors(C.set(0, 1, 0), B.normalize());
+    }
+  }
+  for (const { m } of s.strings) m.visible = root.cap.visible;
 
   // Their stars: one for doing as they were told; and then a great many.
   const lots = now === 'good' || now === 'soon';

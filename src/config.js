@@ -2472,13 +2472,14 @@ export const config = {
     share: 1, // of the ordinary dead her sigils raise (never Night 1's own, nor a mutant): 0.5 would be half and half
     drawn: 14, // most of them (and clothes left lying) drawn at once, the nearest; any more look like the ordinary dead till they're nearer
     piles: 8, // heaps of worms on the go at once
+    pileLift: 0.05, // metres they lie above the ground (the road's surface is this far over it: under that they couldn't be seen)
     height: 1.76, // metres, stood up, without the hat
     farMetres: 15, // further off than this their worms are made more roughly
-    dropSeconds: 0.42, // the clothes falling, once it's hit
+    dropSeconds: 1.7, // the whole of it coming down once it's killed: it stops holding, sags, and pours (Dec 27, Aaron: "it doesn't explode. It just collapses")
     cloth: [0xd2d2d2, 0xc8c8c8, 0xe6e6e6], // how much of its painted colour each lot of clothes keeps (the coat, the suit, the shirt)
     pale: 0xb48c7c, // a worm, from the palest
     deep: 0x74463c, // to the darkest
-    bits: { color: 0x9c6f62, hit: 7, head: 13, burst: 26, speed: 2.4 }, // what flies off one instead of blood
+    bits: { color: 0x9c6f62, hit: 7, head: 13, fall: 5, speed: 2.4 }, // what flies off one instead of blood
   },
   sigils: {
     cap: 5,
@@ -3848,7 +3849,7 @@ export const config = {
     // on the aisle's line z), charges, and throws him out of the front door onto the forecourt (thrown: to x, z
     // in the station's frame, in seconds, lifting him hop metres), then follows out of the door (follow). The two
     // blows' damage lands as it ends, never taking him under leaveAtLeast.
-    mutantScript: { jab: { back: 2.4, minX: 1.1, z: -7.4, seconds: 0.35, damage: 8 }, charge: { seconds: 0.5 }, thrown: { x: 1.8, z: 1.6, seconds: 0.75, hop: 0.7, damage: 14 }, follow: { x: 1.6, z: -2.4, seconds: 1.0 }, leaveAtLeast: 30 }, // Aaron: 180 was too easy (+60); Nov 16: doubled (240 before)
+    mutantScript: { jab: { back: 2.4, minX: 0.7, z: -7.4, seconds: 0.35, damage: 8 }, charge: { seconds: 0.5 }, thrown: { x: 1.8, z: 1.6, seconds: 0.75, hop: 0.7, damage: 14 }, follow: { x: 1.6, z: -2.4, seconds: 1.0 }, leaveAtLeast: 30 }, // Aaron: 180 was too easy (+60); Nov 16: doubled (240 before)
     mutantHints: { bodyHits: 3, backRange: 8, backCone: 50 }, // Plan #13: Wyatt names the head after this many body hits; the back when Tom's this close behind it (degrees off its tail)
     // Nov 24 (Aaron: Tom pauses on the dead mutant, then the camera swivels to the witch, who must be
     // visible; slower, so the momentum resets and the music lands): afterKill: seconds from the kill
@@ -4174,7 +4175,8 @@ export const config = {
     // 'earl'). While Night 1's sigil is still in the ground, more climb out
     // of it (one every `riseEvery` seconds while fewer than `count` are
     // up and Tom's within `riseRange` of it), by day too; dug up, that stops.
-    horde: { count: 12, riseEvery: 6, riseRange: 60, memory: 20 },
+    // worms: Dec 27 (Aaron): they're all worm people (config.wormPeople), but Earl.
+    horde: { count: 12, worms: true, riseEvery: 6, riseRange: 60, memory: 20 },
     hordeDistance: 70,
     hordeEarly: 22, // Round 2: before the family send him there (the shelter's beside the gas station now), only this close
     spade: { x: 4.2, z: -12.5, handle: 0x3a2a1c, blade: 0x2a2c2e }, // Round 2: Earl's spade by the track in (the shelter's frame), for a Tom with no shovel
@@ -4215,6 +4217,7 @@ export const config = {
         web: 0.35,
         lamp: { x: -0.6, z: -0.2 },
         coat: { x: -1.47, z: -0.85, yaw: 90 },
+        hatchetNails: { x: 0.85, y: 1.52 }, // under its head, either side of the handle
         calendar: { x: 0.2, z: 1.27 },
         spill: { x: 1.2, z: 1.0 },
       },
@@ -5122,6 +5125,7 @@ export const config = {
       // paint against everyone's (light), and what's lent them in the shade (fill), so they show against the tree; the
       // torch on their pale skin (render/torchSoft.js).
       hung: { glow: 0x58ff60, bright: 0.9, light: 1.35, fill: 0.09, torch: { knee: 0.16, top: 0.5, spread: 1.4 } },
+    soft: { knee: 0.18, top: 0.52, spread: 1.4 }, // Dec 27: what falls on them close to is held down (render/torchSoft.js): the desk lamp burnt Ellen's face out to white
     lamp: { grey: 0.14, own: 2.6, edge: 0.3 }, // Dec 22: a scene's camera lamp on them: this much grey on everything, this x their own colours, and this much of it where they turn from it
     poseRate: 8, // how fast they blend into a new pose (per second)
     blink: { every: 4.4, vary: 1.7, seconds: 0.17 }, // Dec 22: about this often (seconds), give or take, and this long shut to open

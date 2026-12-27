@@ -196,10 +196,10 @@ export class Combat {
         // Session 17: a helmet rings (no blood off it).
         const bits = zombie?.worm ? this.cfg.wormPeople.bits : null; // Dec 26: no blood in a worm person
         if (part === 'helmet') this.sfx.play('helmetPing', { x, z });
-        else if (bits) this.fx.emit?.(x, y, z, killed ? bits.burst : critical ? bits.head : bits.hit, this.wormBits, bits.speed);
+        else if (bits) this.fx.emit?.(x, y, z, killed ? bits.fall : critical ? bits.head : bits.hit, this.wormBits, killed ? bits.speed * 0.4 : bits.speed);
         else this.fx.blood(x, y, z, critical);
         if (part !== 'helmet') this.sfx.play(critical ? 'headshot' : 'flesh', { x, z });
-        if (killed) this.sfx.play(bits ? 'wormsBurst' : 'kill', { x, z });
+        if (killed) this.sfx.play(bits ? 'wormsCollapse' : 'kill', { x, z });
       }),
       // Dec 22 (the text audit): a hit on the witch that does nothing: dust and a dull knock, no blood, no hit marker.
       bus.on('witch:shrugged', ({ x, y, z }) => {

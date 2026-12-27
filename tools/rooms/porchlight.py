@@ -75,21 +75,32 @@ def group(R, name, thing, pivot, at_=(0, 0, 0)): PIVOTS[name] = [round(float(p +
 # ---- the Captain --------------------------------------------------------------------------------------------------------------
 
 MY = 0.352  # his mouth's height
+EYE, EYES, SHUT = 0.034, V(0.043, 0.437, 0.0865), 14  # a bubble's radius, where they are, and (degrees) how far down the lids meet
 def cap_head(P):
     m = P * 1.0; m[:, 0] = np.abs(P[:, 0]); d = S_(E(P, V(0, 0.412, 0), V(0.118, 0.122, 0.112)), E(P, V(0, 0.352, 0.010), V(0.126, 0.080, 0.112)), 0.05); d = S_(d, E(m, V(0.070, 0.372, 0.070), V(0.042, 0.036, 0.036)), 0.03)
     return S_(d, E(m, V(0.126, 0.400, -0.006), V(0.018, 0.032, 0.022)), 0.010)
 def captain():
     g = {}; up, low = split(cap_head, MY, 0.10); skin = felt(YELLOW, seam=0); h = Thing(); TON = (0.050, 0.045, 0.050)
     h.add(solid(up, (-0.17, 0.24, -0.15), (0.17, 0.56, 0.16), 0.0062, 2600), mouthed(skin, MY, 0.10), d=1.3)
-    for s in (-1, 1): h.put(eye(0.027, 0.034, 0.018), s * 0.043, 0.436, 0.1035, s * 14, -12)
+    # His eyes (Dec 27, Aaron: he isn't a puppet; "maybe he could blink", though they're only bubbles): round, white and wet
+    # where everybody else's are felt and a button, each with a lid over it and one under, and brows of their own. The show's
+    # JS works them (porchlightFilm.js, FEELING). The lids are made shut, where they'd be seen.
+    def bubble(T): a = np.degrees(np.arccos(np.clip(T.q[:, 1] / (np.linalg.norm(T.q, axis=1) + 1e-9), -1, 1))); o = col(0xf1ead8) * (1 + 0.03 * noise(T.q, 60))[:, None] * (1 - 0.30 * step(34, 62, a))[:, None]; o = np.where((a < 24)[:, None], col(0x0b0a0c), o); g = np.hypot(T.q[:, 0] + EYE * 0.20, T.q[:, 2] + EYE * 0.24); return np.where((g < EYE * 0.10)[:, None] & (T.q[:, 1] > 0)[:, None], col(0xf6f2e8), o)
+    def lidded(T): return felt(YELLOW)(T) * (1 - 0.10 * step(0.006, 0.0, np.abs(T.q[:, 1])))[:, None]
+    for s, n in ((-1, 'R'), (1, 'L')):
+        c = EYES * [s, 1, 1]; g['capEye' + n] = Thing().add(lathe([(EYE * math.sin(a), -EYE * math.cos(a)) for a in np.linspace(0, math.pi, 13)], 20, 80), bubble, *c, 0, 90, 0, d=2.2)
+        for name, tip, k in (('capLid', SHUT, 1.0), ('capLow', SHUT + 180, 0.985)):
+            q = EYE * 1.075 * k; cup = lathe([(q * math.cos(a), q * math.sin(a)) for a in np.linspace(0, math.pi / 2, 8)], 20, 80); rim = tube([(q * math.sin(a), 0, q * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 22, endpoint=False)], 0.0019, 5, closed=True); l = Thing(); l.add(cup, lidded, d=1.6); l.add(rim, felt(0xb98a2e, 0.06), d=1.6); g[name + n] = Thing().put(l, *c, 0, tip, 0)
+        def brow(P, s=s): P = np.asarray(P, float); m = P * 1.0; m[:, 0] = s * P[:, 0]; return kp.chain(m, [V(0.020, 0.486, 0.108), V(0.047, 0.4945, 0.101), V(0.074, 0.482, 0.086)], [0.0092, 0.0122, 0.007], 0.008) + 0.0024 * np.sin(m[:, 1] * 330 + m[:, 0] * 260)
+        g['capBrow' + n] = Thing().add(sculpt(brow, (min(s * 0.005, s * 0.092), 0.462, 0.07), (max(s * 0.005, s * 0.092), 0.516, 0.126), 0.0036, 340), yarn(WHITE, 0, 170, 0.22), d=1.6)
     h.add(ball(0.031, 16), felt(0xc65a22), y=0.366, z=0.122, d=1.4)
-    # A moustache like a cloud, whiskers, eyebrows: white yarn.
+    # A moustache like a cloud, and whiskers: white yarn.
     def tash(P): m = P * 1.0; m[:, 0] = np.abs(P[:, 0]); d = kp.chain(m, [V(0.010, 0.366, 0.118), V(0.052, 0.358, 0.122), V(0.098, 0.362, 0.098), V(0.130, 0.384, 0.074)], [0.021, 0.027, 0.020, 0.007], 0.010); return d + 0.0030 * np.sin(m[:, 1] * 420 + m[:, 0] * 160)
     h.add(solid(tash, (-0.16, 0.31, 0.04), (0.16, 0.41, 0.17), 0.0040, 1900), yarn(WHITE, 0, 190, 0.22), d=1.5)
     def fluff(P):
-        m = P * 1.0; m[:, 0] = np.abs(P[:, 0]); d = S_(kp.chain(m, [V(0.112, 0.446, 0.026), V(0.124, 0.396, 0.040), V(0.118, 0.345, 0.044)], [0.016, 0.022, 0.020], 0.01), kp.chain(m, [V(0.022, 0.486, 0.106), V(0.048, 0.494, 0.098), V(0.072, 0.482, 0.084)], [0.009, 0.012, 0.007], 0.008), 0.003)
+        m = P * 1.0; m[:, 0] = np.abs(P[:, 0]); d = kp.chain(m, [V(0.112, 0.446, 0.026), V(0.124, 0.396, 0.040), V(0.118, 0.345, 0.044)], [0.016, 0.022, 0.020], 0.01)
         return d + 0.0026 * np.sin(m[:, 1] * 330 + m[:, 2] * 260)
-    h.add(solid(fluff, (-0.16, 0.30, -0.02), (0.16, 0.53, 0.14), 0.0044, 1700), yarn(WHITE, 1, 170, 0.22), d=1.3)
+    h.add(solid(fluff, (-0.16, 0.30, -0.02), (0.16, 0.48, 0.14), 0.0044, 1150), yarn(WHITE, 1, 170, 0.22), d=1.3)
     # His cap, tipped back a little; what's in front of it's the lamp.
     k = Thing(); k.add(lathe([(0, 0.002), (0.112, 0.0), (0.114, 0.044), (0.150, 0.074), (0.146, 0.092), (0.075, 0.104), (0, 0.106)], 28, 50), felt(NAVY)); k.add(lathe([(0.1145, 0.006), (0.118, 0.008), (0.119, 0.034), (0.1155, 0.036)], 28, 60), felt(GOLD, 0.05)); k.add(tube([(0.149 * math.sin(a), 0.080, 0.149 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 30, endpoint=False)], 0.0045, 6, closed=True), felt(GOLD))
     peak = sheet(lambda u, v: (np.sin((u - 0.5) * 2.0) * (0.113 + 0.058 * v * np.cos((u - 0.5) * 2.6)), 0.006 - 0.022 * v ** 1.4, np.cos((u - 0.5) * 2.0) * (0.113 + 0.058 * v * np.cos((u - 0.5) * 2.6))), 18, 5, 0.006); k.add(peak, plain(0x15161c, 0.05))
@@ -107,6 +118,7 @@ def captain():
         for i in range(9): a = -1.35 + i * 2.7 / 8; b.add(rod((0, 0, 0), (0, -0.036, 0), 0.0036, 5), yarn(GOLD, 1), x=s * (0.128 + 0.036 * math.cos(a)), y=0.243 - 0.012, z=-0.005 + 0.032 * math.sin(a), d=0.9)
     g['capBody'] = b
     piv = {'capHead': (0, 0.285, -0.01), 'capJaw': (0, MY + 0.004, -0.060), 'capBulb': (0, 0.285, -0.01), 'capBody': (0, 0.0, 0)}
+    for s, n in ((-1, 'R'), (1, 'L')): piv.update({k + n: tuple(EYES * [s, 1, 1]) for k in ('capEye', 'capLid', 'capLow')}, **{'capBrow' + n: (s * 0.047, 0.492, 0.100)})
     for s, n in ((-1, 'R'), (1, 'L')):
         sh, el, wr = V(s * 0.150, 0.214, -0.005), V(s * 0.226, 0.112, 0.024), V(s * 0.190, 0.176, 0.122); g['capArm' + n] = sleeve(sh, el, 0.037, 0.031, NAVY); f = sleeve(el, wr, 0.031, 0.029, NAVY, True, GOLD); f.put(aimed(mitt(YELLOW, -s), wr, wr + V(-s * 0.2, 0.9, 0.15), 90 * s)); g['capFore' + n] = f; piv['capArm' + n] = tuple(sh); piv['capFore' + n] = tuple(el)
     return g, piv
@@ -354,7 +366,7 @@ def bedroom(R):
         for k in range(13): w.add(ball(0.0085, 5, 1.7), wool, x=x, y=-0.7 + o + k * 0.20, z=z, d=0.6)
     group(R, 'rain', w, (0, 0, 0), (X, 0, 0))
 
-GHOSTS = ('girlStar', 'girlStars', 'girlStarsH', 'boyStar', 'boyStars', 'boyStarsH', 'shadow', 'shadowArm', 'redsky', 'rain', 'hour', 'minute', 'bolt')  # not always there, so they leave no shade on anything
+GHOSTS = ('girlStar', 'girlStars', 'girlStarsH', 'boyStar', 'boyStars', 'boyStarsH', 'shadow', 'shadowArm', 'redsky', 'rain', 'hour', 'minute', 'bolt', *(k + s for k in ('capLid', 'capLow', 'capBrow') for s in 'RL'))  # not always there, so they leave no shade on anything
 def cast():
     yield 'cap', *captain(); yield 'girl', *child('girl'); yield 'boy', *child('boy'); yield 'dog', *dog(); yield 'gran', *grandma(); yield 'dad', *dad(); yield 'man', *man()
 

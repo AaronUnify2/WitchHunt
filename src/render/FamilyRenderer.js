@@ -43,8 +43,8 @@ function bodyOf(id, person) {
 // Dec 23: and their mouth (mouth: render/people.js, or null): the jaw drops as far as open.value says (0 shut, 1 as wide
 // as they talk: drop, metres), and it's dark between the lips.
 // Dec 23 (the Hanged, docs/HANGED_PLAN.md): hung (config people.<id>.hung, or null): a point of the witch's green in each
-// eye as far as lit.value says (0..1), and the torch held soft on their pale skin.
-function lampLit(material, lamp, lids = null, mouth = null, drop = 0, hung = null) {
+// eye as far as lit.value says (0..1), and the torch held soft on their pale skin. Dec 27: soft: everyone else's (family.soft).
+function lampLit(material, lamp, lids = null, mouth = null, drop = 0, hung = null, soft = undefined) {
   const own = { value: 1 };
   const shut = { value: 0 };
   const open = { value: 0 };
@@ -53,7 +53,7 @@ function lampLit(material, lamp, lids = null, mouth = null, drop = 0, hung = nul
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uOwn = own;
     faceShader(shader, { lids, mouth, drop, shut, open });
-    if (hung) softTorch(shader, hung.torch);
+    softTorch(shader, hung?.torch ?? soft);
     if (hung && lids) {
       shader.uniforms.uLit = lit;
       shader.uniforms.uLitTone = { value: new THREE.Color(hung.glow).multiplyScalar(hung.bright) };
@@ -155,7 +155,7 @@ export class FamilyRenderer {
     const material = map ? new THREE.MeshLambertMaterial({ map }) : new THREE.MeshLambertMaterial({ vertexColors: true });
     material.color.setScalar(this.cfg.albedo);
     if (person.hung && map) material.color.multiplyScalar(this.cfg.hung.light);
-    const { own, shut, open, lit } = lampLit(material, this.cfg.lamp, lids, mouth, this.cfg.talk?.drop, person.hung ? this.cfg.hung : null);
+    const { own, shut, open, lit } = lampLit(material, this.cfg.lamp, lids, mouth, this.cfg.talk?.drop, person.hung ? this.cfg.hung : null, this.cfg.soft);
     if (person.studio && map) studioLit(material, person.studio);
     const mesh = new THREE.SkinnedMesh(geometry, material);
     mesh.name = id;
@@ -856,37 +856,51 @@ export class FamilyRenderer {
       case 'bunk':
       case 'propped': {
         const breath = Math.sin(t * 0.9) * 0.015;
-        const up = p.pose === 'propped';
         const h = this.heightOf(p);
-        set('root', -1.5, up ? 1.0 : 1.2, 0);
+        if (p.idle !== 'hug') {
+          // Dec 27 (Aaron: "he's kind of in a weird position"): Wyatt flat on his back, a knee up against the wall, a hand on his
+          // chest, his face to the room. Woken: up on his elbow, looking down over the edge.
+          const up = p.pose === 'propped';
+          set('root', -Math.PI / 2 + (up ? 0.02 : 0), up ? 0.3 : 0.08, 0);
+          set('hipL', -0.04, 0, 0.06);
+          set('kneeL', 0.1);
+          set('ankleL', 0.35);
+          set('hipR', -0.72, 0, -0.1);
+          set('kneeR', 1.3);
+          set('ankleR', 0.1);
+          set('spine', (up ? 0.46 : 0.02) + breath, up ? 0.1 : 0, up ? 0.06 : 0);
+          set('chest', (up ? 0.4 : 0.03) + breath, up ? 0.1 : 0, up ? 0.06 : 0);
+          if (up) {
+            set('shoulderL', 0.66, 0, 0.74);
+            set('elbowL', -1.45, 0, 0);
+            set('shoulderR', -0.12, 0, -0.06);
+            set('elbowR', -0.5, 0.3, 0);
+            set('neck', 0.1, 0.35, 0);
+            set('head', 0.12, 0.5, 0);
+          } else {
+            set('neck', 0.14, 0.4, 0);
+            set('head', 0.1, 0.55, 0);
+            set('shoulderL', -0.1, -1.52, 0.16); // the near arm across his stomach
+            set('elbowL', -1.42, 0, 0);
+            set('shoulderR', 0.02, 0, -0.14); // the far one along his side
+            set('elbowR', -0.22);
+          }
+          pose[n] = 0.1 * h;
+          pose[n + 1] = 0.78 * h;
+          break;
+        }
+        set('root', -1.5, 1.2, 0);
         set('hipL', -1.0, 0, 0.04);
         set('kneeL', 1.5);
         set('hipR', -1.3, 0, 0.12);
         set('kneeR', 1.7);
         set('ankleL', 0.4);
         set('ankleR', 0.4);
-        set('spine', 0.14 + breath, 0, up ? 0.42 : 0);
-        set('chest', 0.1 + breath, 0, up ? 0.42 : 0);
-        if (up) {
-          // Up on his elbow, looking down over the edge at whoever's below.
-          set('shoulderL', -0.35, 0, 0.55);
-          set('elbowL', -1.7, 0.5, 0);
-          set('shoulderR', -0.3, 0.35, 0);
-          set('elbowR', -0.6);
-          set('neck', 0.15, 0.1, -0.2);
-          set('head', 0.2, 0.3, -0.2);
-        } else {
-          set('neck', 0.2, 0, -0.12);
-          set('head', 0.16, 0, -0.14);
-          if (p.idle === 'hug') {
-            holdRabbit(set);
-          } else {
-            set('shoulderL', -1.5, 0, 0.35); // the under arm out along the pillow
-            set('elbowL', -1.9);
-            set('shoulderR', -0.5, 0.5, 0.3); // the other across him, on the blanket
-            set('elbowR', -1.15);
-          }
-        }
+        set('spine', 0.14 + breath);
+        set('chest', 0.1 + breath);
+        set('neck', 0.2, 0, -0.12);
+        set('head', 0.16, 0, -0.14);
+        holdRabbit(set);
         pose[n] = 0.17 * h;
         pose[n + 1] = 0.78 * h;
         break;

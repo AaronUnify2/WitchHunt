@@ -196,7 +196,7 @@ export class ZombieDirector {
       }
     }
     if (spawned === 0) return;
-    if (!sigil.firstSigil) this.wormify(out);
+    this.wormify(out);
     sigil.raised += spawned;
     sigil.nightRaised += spawned;
     this.combat.sfx.play('rise', sigil);
@@ -204,8 +204,8 @@ export class ZombieDirector {
   }
 
   // Dec 26 (Aaron: "The sigils she plants are essentially mini portals to the other dimension... instead of zombies that come up,
-  // it's worms in people's clothing"): what a sigil raises is worms (config.wormPeople.share of it). Not a mutant, and not Night 1's
-  // own scripted sigil: what's said there is about the dead.
+  // it's worms in people's clothing"): what a sigil raises is worms (config.wormPeople.share of it), never a mutant.
+  // (Dec 27, Aaron: Night 1's own, at the storm shelter, the same; what stands round it: StormShelter.asWorms.)
   wormify(list, share = this.cfg.wormPeople?.share ?? 0) {
     for (const z of list) if (z.kind === 'zombie' && this.wormRng.chance(share)) this.enemies.becomeWorm(z);
   }

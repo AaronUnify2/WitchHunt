@@ -282,7 +282,6 @@ export class Game {
     this.watch = new WatchQueue(this.bus);
     this.watch.init(this.topStack);
     this.initFirstDay();
-    this.initHatchets();
     this.initExperimental(root);
     // Session 21 (M10.2): the end of the road north (the barrier, the brush the dozer clears, the cave's mouth).
     this.roadNorth = new RoadNorth(cfg, this.bus);
@@ -290,6 +289,7 @@ export class Game {
     this.combat.promptSources.push(this.roadNorth.hud);
     this.initSpikes();
     this.initSouth(root); // Session 26: Junie taken, the radio's reach
+    this.initHatchets(); // Dec 25 (after the places they're in)
     // Session 16 (Aaron): what to do next, on the map and the minimap.
     this.objectives = new Objectives(cfg, this.bus);
     this.objectives.init(this);
@@ -632,6 +632,7 @@ export class Game {
         }
         const frame = this[s.at]?.frame;
         if (!frame) return null;
+        if (s.at === 'shelter') return { ...this.shelter.roomPoint(s.x, s.z), y: this.interiors.floorFor(this.interiors.defs.get('stormShelter')), yaw: frameYaw(frame, s.yaw) };
         const at = frameToWorld(frame, s.x, s.z);
         return { ...at, y: s.at === 'gasStation' ? this.gasStation.floorY : floor(at.x, at.z), yaw: frameYaw(frame, s.yaw) };
       },

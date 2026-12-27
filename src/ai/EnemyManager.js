@@ -64,6 +64,7 @@ export class EnemyManager {
   // ground, variantMixAt(x, z) }.
   constructor(cfg, rng, bus, world) {
     this.cfg = cfg.zombies;
+    this.wormFall = cfg.wormPeople?.dropSeconds; // (Dec 27: a worm person's slower going down than the dead are)
     this.mutantCfg = cfg.mutant;
     this.detCfg = cfg.detection;
     this.stealthCfg = cfg.stealth;
@@ -280,6 +281,7 @@ export class EnemyManager {
   becomeWorm(z) {
     const c = this.cfg;
     z.worm = true;
+    z.deathSeconds = this.wormFall ?? z.deathSeconds;
     z.variant = 'citizen';
     z.helmet = 0;
     z.health = z.maxHealth = c.health * (c.variants.citizen?.health ?? 1) * this.stats.health;

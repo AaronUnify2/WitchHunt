@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { config } from './mapFixture.js';
 import { readRoom, addRoom } from '../src/render/rooms.js';
-import { PARTS, partAt, flap, pop, sings, starAt, buildPorchlightFilm, CAST, CHILDREN, COME } from '../src/render/porchlightFilm.js';
+import { PARTS, partAt, flap, pop, sings, starAt, faceAt, LAST_BLINK, buildPorchlightFilm, CAST, CHILDREN, COME } from '../src/render/porchlightFilm.js';
 import { REPORTS, reportState, NewsReports } from '../src/story/NewsReports.js';
 import { NightTwo } from '../src/encounters/NightTwo.js';
 import { Ambience, ambienceState } from '../src/audio/Ambience.js';
@@ -100,10 +100,37 @@ describe('the puppets', () => {
     for (const k of CAST) if (k !== 'man') want.push(`${k}Jaw`);
     for (const k of ['cap', ...CHILDREN]) want.push(`${k}ArmR`, `${k}ForeR`, `${k}ArmL`, `${k}ForeL`);
     for (const k of CHILDREN) want.push(`${k}Star`, `${k}Stars`, `${k}StarsH`);
+    for (const k of ['Eye', 'Lid', 'Low', 'Brow']) want.push(`cap${k}R`, `cap${k}L`);
     want.push('granArm', 'dadArm', 'dadFore', 'manArm', 'manFore');
     for (const g of want) expect(groups, g).toContain(g);
-    expect(room.header.indices / 3).toBeLessThan(95e3);
+    expect(room.header.indices / 3).toBeLessThan(97e3);
     expect((statSync('public/rooms/porchlight.bin').size + statSync('public/rooms/porchlight.webp').size) / 1e6).toBeLessThan(3.2);
+  });
+
+  // Dec 27 (Aaron): "let's make it that he is not actually a puppet": he blinks, and his face feels what he sings.
+  it('the Captain blinks, now and then, and once more when everybody has stopped; one eye a hair behind', () => {
+    const shut = [];
+    let was = 0;
+    for (let t = 0; t < cues.soon + 2.7; t += 1 / 60) {
+      const { R } = faceAt(t, cues).shut;
+      if (R > 0.99 && was <= 0.99) shut.push(t);
+      was = R;
+    }
+    expect(shut.length).toBeGreaterThanOrEqual(5);
+    expect(shut.length).toBeLessThanOrEqual(7); // (seldom enough to doubt it)
+    expect(shut[0]).toBeGreaterThan(cues.captain); // (his close-up)
+    expect(shut.at(-1)).toBeGreaterThan(cues.soon + COME + LAST_BLINK);
+    for (const [i, t] of shut.entries()) if (i) expect(t - shut[i - 1]).toBeGreaterThan(1.5);
+    const mid = shut[0] - 0.05;
+    expect(faceAt(mid, cues).shut.L).toBeLessThan(faceAt(mid, cues).shut.R);
+  });
+
+  it('is sorry when he sings that Daddy is not the same, and nobody at all once the man has come', () => {
+    const sorry = faceAt(cues.leave + 1.8, cues);
+    expect(sorry.worry).toBeCloseTo(1);
+    expect(sorry.lid).toBeLessThan(0.7);
+    expect(faceAt(cues.good + 0.5, cues).low).toBeGreaterThan(0.6); // (a smile that gets to his eyes)
+    expect(faceAt(cues.soon + COME + 0.2, cues)).toMatchObject({ lid: 1, low: 0, up: 0, worry: 0 });
   });
 
   it('knows which part of the song it is in', () => {
@@ -205,7 +232,8 @@ describe('the puppets', () => {
     expect(part.redsky.visible).toBe(false);
     for (const k of CHILDREN) expect(part[`${k}Star`].visible).toBe(false);
     // Rods to every hand; none to his.
-    expect(Object.keys(rods)).toEqual(['capR', 'capL', 'girlR', 'girlL', 'boyR', 'boyL', 'dad']);
+    expect(Object.keys(rods)).toEqual(['girlR', 'girlL', 'boyR', 'boyL', 'dad']);
+    expect(film.show.strings.length).toBe(6); // (the Captain's on strings: Dec 27)
     g.userData.dispose();
   });
 });

@@ -12,6 +12,9 @@ import { hatchetGeometry, hatchetPose, HATCHET } from '../src/render/hatchetMode
 import { Weapons } from '../src/player/Weapons.js';
 import data from '../src/data/hatchets.json';
 import campsite from '../src/data/campsite.json';
+import outpost from '../src/data/outpost.json';
+import shelter from '../src/data/stormShelter.json';
+import { FARM } from '../src/render/pruittFarmModel.js';
 
 const H = config.hatchets;
 const zombie = (x, z, more = {}) => ({
@@ -370,8 +373,8 @@ describe('carrying, losing and getting them back', () => {
 });
 
 describe('where they are, and how they look', () => {
-  it('one at Earl\'s store, one at the campground, one in the garage (Aaron\'s three)', () => {
-    expect(data.spots.map((s) => s.at).sort()).toEqual(['campsite', 'garage', 'gasStation']);
+  it('one at Earl\'s store, one at the campground, one in the garage (Aaron\'s three); Dec 27: three more, in the Pruitts\' house, the storm shelter and the outpost\'s supplies', () => {
+    expect(data.spots.map((s) => s.at).sort()).toEqual(['campsite', 'farm', 'garage', 'gasStation', 'outpost', 'shelter']);
     expect(new Set(data.spots.map((s) => s.id)).size).toBe(data.spots.length);
   });
 
@@ -380,6 +383,23 @@ describe('where they are, and how they look', () => {
     const stump = campsite.props.dressing.stump;
     expect([s.x, s.z]).toEqual([stump.x, stump.z]);
     expect(s.y).toBeCloseTo(0.45);
+  });
+
+  it('the outpost\'s is in the lid of its crate; the shelter\'s is on its nails, on the wall by the ladder; the house\'s is indoors', () => {
+    const at = (k) => data.spots.find((h) => h.at === k);
+    const crate = outpost.compound.supplies;
+    expect(Math.hypot(at('outpost').x - crate.x, at('outpost').z - crate.z)).toBeLessThan(0.3);
+    const nails = config.stormShelter.look.room.hatchetNails;
+    const room = shelter.room;
+    expect(at('shelter').x).toBe(nails.x);
+    expect(at('shelter').y + HATCHET.hang).toBeCloseTo(nails.y, 1);
+    expect(at('shelter').z).toBeGreaterThan(-room.hz);
+    expect(at('shelter').z).toBeLessThan(-room.hz + 0.1);
+    const h = FARM.house;
+    expect(at('farm').x).toBeGreaterThan(h.part); // the big room
+    expect(at('farm').x).toBeLessThan(h.x1);
+    expect(at('farm').z).toBeGreaterThan(h.z0);
+    expect(at('farm').z).toBeLessThan(h.z1);
   });
 
   it('stuck: its edge is just in, its handle up and out of it; hung: the handle down', () => {

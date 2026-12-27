@@ -20,7 +20,7 @@
     {"id": "news2Told", "about": "Dec 21: after report 2, Ellen has told Tom alone, over the radio, what she thinks (news2.ellen.radio)."},
     {"id": "gasStationVisited", "about": "Tom has been to the gas station (M9.3: encounters/GasStation.js sets it on arrival; the visit trigger stays as a back-up).", "standIn": false, "trigger": {"on": "visit", "clearing": "gasStation"}},
     {"id": "gasMutantKilled", "about": "The gas station's authored first mutant is down (M9.3, GasStation)."},
-    {"id": "earlNoteRead", "about": "Earl's note on the gas station's office desk has been read: the Pruitts went to the shelter, the rifle's in the safe, the combination's on his keys (M9.3, GasStation)."},
+    {"id": "earlNoteRead", "about": "Earl's note on the gas station's office desk has been read: Earl's gone up to the shelter, and it's where Marcy and the kids are to come (M9.3, GasStation)."},
     {"id": "scannerHeard", "about": "Earl's scanner at the gas station: the military broadcast about a quarantine line (M9.3, GasStation)."},
     {"id": "gasWitchSeen", "about": "The witch seen at the gas station's treeline (M9.3, GasStation)."},
     {"id": "shelterCall", "about": "The family send Tom out to the Pruitts' storm shelter: the gas station's witch and Earl's note both done (Session 15b, GasStation sets it; Aaron: Pruitt land stays shut until then). Opens the shelter's spur. Back-up: the first dawn after the gas station.", "standIn": false, "trigger": {"on": "dawn", "after": ["gasStationVisited"]}},

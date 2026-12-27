@@ -3,7 +3,7 @@
 // steel hatch on a low mound, a small, shabby room under it. Night 1's
 // sigil went in beside the hatch, and its dead caught the family in the
 // open.
-//  1. The horde (Aaron: 12 citizens) holds the hatch through the day,
+//  1. The horde (Aaron: 12 citizens; Dec 27: worm people) holds the hatch through the day,
 //     lingering round it; Earl stands among them (the zombie variant
 //     'earl', Aaron, Session 13). They're put there as Tom comes near and
 //     aren't thinned at dawn (authored).
@@ -331,11 +331,18 @@ export class StormShelter {
         // Dec 22 (stealth): a good half of them stand crowded round the hatch, facing it (data: 'post'), their backs to the wood.
         const facing = post ? Math.atan2(this.hatchAt.x - w.x, this.hatchAt.z - w.z) : undefined;
         this.enemies.spawnPlanned({ type: 'single', count: 1 }, w.x, w.z, { ringMin: 0, ringMax: 0.8, mix: { citizen: 1 }, mode: 'linger', linger: { ...(post ? { ...w, r: 0.5, facing } : linger), unaware: this.cfg.stealth.unaware }, rise: false, faceX: post ? this.hatchAt.x : undefined, faceZ: this.hatchAt.z, out });
+        this.asWorms(out);
         for (const z0 of out) z0.authored = 'stormShelter';
         this.horde.push(...out);
       }
     }
     if (!this.earlDown) this.placeEarl();
+  }
+
+  // Dec 27 (Aaron: "replace those zombies with worm people and make sure what comes up out of the ground at that sigil is also
+  // worm people"): all of them but Earl, as what her other sigils raise (ZombieDirector.wormify).
+  asWorms(list) {
+    if (this.sc.horde.worms) for (const z of list) if (z.kind === 'zombie') this.enemies.becomeWorm(z);
   }
 
   placeEarl() {
@@ -401,6 +408,7 @@ export class StormShelter {
     const roused = this.horde.some((z) => z.mode === 'chase');
     const out = [];
     this.enemies.spawnPlanned({ type: 'single', count: 1 }, s.x, s.z, { ringMin: 0.6, ringMax: 2, mix: { citizen: 1 }, mode: 'linger', linger: { ...this.hatchAt, r: this.data.lingerRadius }, rise: true, out });
+    this.asWorms(out);
     for (const z of out) {
       z.authored = 'stormShelter';
       if (roused) this.enemies.brain.chase(z, p.x, p.z, this.sc.horde.memory);
@@ -449,6 +457,7 @@ export class StormShelter {
     if (!s) return;
     const out = [];
     this.enemies.spawnPlanned({ type: 'single', count: 1 }, s.x, s.z, { ringMin: 0.2, ringMax: 0.5, mix: { citizen: 1 }, mode: 'linger', linger: { ...this.hatchAt, r: this.data.lingerRadius }, rise: true, out });
+    this.asWorms(out);
     for (const z of out) z.authored = 'stormShelter';
     this.horde.push(...out);
     this.bus.emit('stormShelter:risen');

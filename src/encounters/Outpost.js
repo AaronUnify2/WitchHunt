@@ -335,6 +335,8 @@ export class Outpost {
     this.block(grid, a.x, a.z, 0.6, 1.95, this.gy(a.x, a.z) - 1, this.gy(a.x, a.z) + 1.9, true);
     const ch = this.data.compound.charge;
     if (ch) this.circle(grid, ch.x, ch.z, 0.36, 0.5);
+    const su = this.data.compound.supplies;
+    if (su) this.block(grid, su.x + 0.15, su.z, 1.9, 0.66, this.gy(su.x, su.z) - 1, this.gy(su.x, su.z) + 0.6, true, su.yaw);
     // The containers on their trailers (the torn one too: its bent side sticks out).
     for (const ct of this.data.compound.containers) {
       const y = OutpostProps.containerY(this.frame, this.ground, ct); // Session 19: level on its highest ground (C-7's on a slope)

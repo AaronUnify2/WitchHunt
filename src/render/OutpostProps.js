@@ -1232,6 +1232,7 @@ export class OutpostProps {
       this.chargeLight.position.set(w.x, y + 0.67, w.z);
       own.add(this.chargeLight);
     }
+    this.supplies();
     // The ammunition stacked round the gun pit: olive boxes with rounds in the open one; the machine gun takes them with it.
     for (const [x, z, yaw, up = 0] of this.data.staging.ammo ?? []) {
       const y = this.groundAt(x, z) + up;
@@ -1245,6 +1246,39 @@ export class OutpostProps {
     const m = this.data.compound.manifest;
     this.box(0.2, 0.01, 0.27, m.x, m.z, this.groundAt(m.x, m.z) + 0.765, k.paper, 30);
     this.ownGroup('manifest');
+  }
+
+  // Dec 27 (Aaron: a hatchet "at the military outpost in their supplies"): what came up on the last truck, by the comms hut:
+  // a timber crate somebody was opening (the hatchet's in its lid: data/hatchets.json), ration cartons and two cans by it.
+  supplies() {
+    const s = this.data.compound.supplies;
+    if (!s) return;
+    const k = this.cfg.colors;
+    const y = this.groundAt(s.x, s.z) - 0.02;
+    const box = (w, h, d, ox, oz, up, color, turn = 0, tilt = 0) => {
+      const a = (s.yaw * Math.PI) / 180;
+      const x = s.x + ox * Math.cos(a) + oz * Math.sin(a);
+      const z = s.z - ox * Math.sin(a) + oz * Math.cos(a);
+      this.box(w, h, d, x, z, y + up, color, s.yaw + turn, tilt ? { rotZ: tilt } : {});
+    };
+    // The crate: boards with gaps between them, battens at its corners, its lid's first board prised up.
+    box(1.0, 0.56, 0.6, 0, 0, 0, k.void);
+    for (let i = 0; i < 3; i++) for (const z of [-0.31, 0.31]) box(1.04, 0.165, 0.025, 0, z, 0.02 + i * 0.185, k.crate);
+    for (let i = 0; i < 3; i++) for (const x of [-0.51, 0.51]) box(0.025, 0.165, 0.62, x, 0, 0.02 + i * 0.185, k.crate);
+    for (const x of [-0.5, 0.5]) for (const z of [-0.33, 0.33]) box(0.07, 0.6, 0.02, x, z, 0, k.crateBand);
+    for (let i = 0; i < 4; i++) {
+      const lifted = i === 0;
+      box(1.05, 0.026, 0.145, 0, -0.235 + i * 0.157, lifted ? 0.64 : 0.596, k.crate, lifted ? 5 : 0, lifted ? 0.09 : 0);
+    }
+    // The cartons, one on two, and the cans.
+    box(0.46, 0.3, 0.34, 0.86, -0.1, 0, k.paper, 8);
+    box(0.46, 0.3, 0.34, 0.9, 0.29, 0, k.paper, -4);
+    box(0.46, 0.3, 0.34, 0.87, 0.08, 0.3, k.paper, 14);
+    for (const [ox, oz, turn] of [[-0.72, 0.1, 6], [-0.78, 0.3, -9]]) {
+      box(0.17, 0.44, 0.34, ox, oz, 0, k.olive, 90 + turn);
+      box(0.03, 0.04, 0.18, ox, oz, 0.44, k.oliveDark, 90 + turn);
+    }
+    this.ownGroup('supplies');
   }
 
   // Each crate whole, or broken open (its slats split outward).

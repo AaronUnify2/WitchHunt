@@ -590,15 +590,15 @@ export class GasStation {
       this.bus.emit('gasStation:mutant');
       return;
     }
-    // Session 15b (Aaron): it's down the west aisle; the moment comes as Tom reaches the aisle's
-    // mouth in the centre aisle (it's in plain view down it then), or gets close any other way.
+    // Dec 27 (Aaron: "just standing in front of the Bigfoot statue, not being in the aisle"): it's down the west aisle, and
+    // wakes as Tom, going up the middle of the shop to the statue, comes level with it (wake.z on, to the back wall) and can be
+    // seen down there; or he gets within wake.near of it any other way. (Session 25 had him go down its aisle.)
     const w = this.data.wake;
     const m = this.data.mutant;
-    // Session 25 (Aaron): it wakes closer: about 2 m (wake.near), or, down
-    // its aisle, within wake.aisle of it (no longer at the aisle's mouth).
-    const inAisle = this.inside(l) && l.z < w.z && l.z > this.data.building.partitionZ && l.x > w.x0 && l.x < w.x1 && Math.hypot(l.x - m.x, l.z - m.z) < (w.aisle ?? Infinity);
+    const inShop = this.inside(l) && l.z > this.data.building.partitionZ;
+    const inAisle = inShop && l.z < w.z && l.x > w.x0 && l.x < w.x1;
     // (Inside only: it woke through the wall from the forecourt; Aaron.)
-    const near = this.inside(l) && l.z > this.data.building.partitionZ && Math.hypot(l.x - m.x, l.z - m.z) < w.near;
+    const near = inShop && Math.hypot(l.x - m.x, l.z - m.z) < w.near;
     if (!(inAisle || near) || this.cutscenes?.active) return;
     const anchor = { x: z.x, z: z.z, yaw: 0, dy: this.gc.mutant.lookHeight };
     // Nov 16 (Aaron: "I want the gas station mutant to stand, hit Tom back a few steps, then charge forward and
@@ -668,13 +668,13 @@ export class GasStation {
   scriptJabUp() {
     const z = this.mutant;
     if (!z?.alive || this.mutantState !== 'scripted') return;
-    // A step in on him, the club coming up.
+    // Down the aisle at him, the club coming up.
     const p = this.local();
     const m = this.local(z);
     const d = Math.hypot(p.x - m.x, p.z - m.z) || 1;
     const stop = Math.max(0, d - 1.8);
-    this.slide(m.x + ((p.x - m.x) / d) * stop, m.z + ((p.z - m.z) / d) * stop, 0.28);
-    this.pose('slam', 'windup', 0.3);
+    this.slide(m.x + ((p.x - m.x) / d) * stop, m.z + ((p.z - m.z) / d) * stop, 0.48, true);
+    this.pose('slam', 'windup', 0.5);
   }
 
   scriptJab() {

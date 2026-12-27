@@ -276,7 +276,7 @@
 | # | Decision | Why | Where |
 |---|---|---|---|
 | 1194 | **Everything ordinary her sigils raise is worms,** marches too. | It makes a sigil its own thing, which was your point. | `config.wormPeople.share` (0.5: half and half) |
-| 1195 | **Night 1's own sigil still raises the dead.** | What Ellen and Tom say there is about the dead. | `ZombieDirector.raise` |
+| 1195 | **Night 1's own sigil still raises the dead.** (Dec 27: no longer; Aaron wants worm people there too.) | What Ellen and Tom say there is about the dead. | `ZombieDirector.raise` |
 | 1196 | **Mutants from a sigil are still mutants.** | A different fight. | `ZombieDirector.wormify` |
 | 1197 | **They fight exactly as a zombie does,** and none has a helmet or armour. | You imagined a similar attack; and a helmet you can't see is unfair. | `EnemyManager.becomeWorm` |
 | 1198 | **Three lots of clothes:** trench coat and hat, suit, checked shirt and cap. | The coat's from the Unlit Room. | `tools/people/worms.py` |
@@ -284,6 +284,21 @@
 | 1200 | **Dale's in his fifties, greying; Linda has an auburn bob, a red blazer and a cream blouse.** | As they were, only sculpted. | `tools/people/news.py` |
 | 1201 | **Their chairs are higher,** so their hands are on the desk; the shots and timings are as they were. | Their hands used to float in front of it. | `config.people` `seat` |
 | 1202 | **The pale smears of the witch on the campers' tape are dimmer.** | Her new body made them nearly white, and she's a shadow. | `cutscenes.json`, `clip.camcorder` |
+
+## Aaron's Part One notes of Dec 27: what I picked
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1203 | **The Captain hangs on strings from above;** everyone else still has rods from under the rail. | "On his puppet strings"; and it sets him apart. | `STRINGS`, `porchlightFilm.js` |
+| 1204 | **He blinks six times,** first in his close-up, one eye a hair behind the other; the last is after the man's come and everyone else has stopped. | Seldom enough to doubt it. | `BLINKS` |
+| 1205 | **His face feels the song:** proud, urgent, gentle with the girl, sorry at "He's not the same". When the man comes it goes blank. | A puppet's can't; and he knows who that is. | `FEELING` |
+| 1206 | **The man in the suit stands to one side** at the end, not in the middle. | He hid the last blink. | `soon`, `porchlightFilm.js` |
+| 1207 | **Earl himself stays Earl** among the worm people. | Ellen and Wyatt know him by his cap, and he has the keys. | `StormShelter.placeEarl` |
+| 1208 | **Ellen's line there still says they're raising the dead** ("Those things are raising the dead. Every one we dig up is fewer of them."). It doesn't quite fit now. | Your words to change. | `shelter.dug.ellen` |
+| 1209 | **A worm person takes 1.7 seconds to go down,** and can't hurt you once it starts. | Slow enough to see the shape go. | `config.wormPeople.dropSeconds` |
+| 1210 | **Ellen:** a finer jaw and chin, bigger eyes, lifted brows, a smaller nose, fuller lips, less of a frown. Same hair and clothes. | "Not much". | `softer`, `tools/people/ellen.py` |
+| 1211 | **The hatchets:** in a log by Earl's stove, on two nails by the shelter's ladder, in the lid of a crate at the outpost. | Where each would be. | `hatchets.json` |
+| 1212 | **The rifle's combination is only on Earl's keys now.** | He wouldn't write it in a note. | `papers.json` |
 
 ## The mothership as a tower climb (Nov 26)
 

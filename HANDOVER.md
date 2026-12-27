@@ -3,6 +3,18 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Aaron's notes of Dec 27 (Part One, by voice)
+
+On the branch, not on main yet. PLAYTEST round 164, OPEN_QUESTIONS #1203-1212.
+
+- **Captain Porchlight's secret** (docs/MEDIA_PLAN.md, "What he is"): he's a creature from another dimension posing as a puppet, working for the government. The reveal isn't written. `faceAt` in `render/porchlightFilm.js` works his face from `FACES`, `FEELING` (what he feels, by cue) and `BLINKS`; his eyes, lids and brows are pieces of their own (`capEye/Lid/Low/Brow` + R/L, `tools/rooms/porchlight.py`; the lids are made shut, so what's baked on them is right when they show). His strings are `STRINGS`. Nobody else has any of this: keep it so.
+- **Worm people at the shelter:** `StormShelter.asWorms` (`config.stormShelter.horde.worms`), never Earl. The director's exemption for Night 1's own sigil is gone.
+- **The collapse:** `config.wormPeople.dropSeconds`; `becomeWorm` makes `deathSeconds` the same, or it'd be a corpse before it's down. `sagging()` in `wormBody.js` is the shape of it, for the clothes and for the worms slipping out. `pileLift` keeps the pile above a road's surface (they'd been under it).
+- **Ellen:** `softer` and `Soft` in `tools/people/ellen.py`. The agents' tool imports her head: they weren't rebuilt.
+- **Earl's cap:** `WornCap` in `tools/people/campers.py` measures the head it's on. Dan's (the Hanged) is still the old `cap_on`; give him `worn=True` if he's rebuilt.
+- **`config.family.soft`** holds down any light close to one of them (`render/torchSoft.js`), in scenes and out.
+- **Hatchets** at Earl's house, the shelter and the outpost: `data/hatchets.json`; `initHatchets` runs after those places exist.
+
 ## The night of Dec 26: the witch, worm people, the newsreaders, Bigfoot
 
 All on main (he said yes to all four, Dec 26, before he slept). PLAYTEST rounds 160-163, OPEN_QUESTIONS #1194-1202.

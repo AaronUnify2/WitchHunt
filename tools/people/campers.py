@@ -103,6 +103,52 @@ def cap_on(H, colour, deep=0.106):
         return np.where(mark[:, None], srgb(0x39463a), c * (1 - 0.35 * (N[:, 1] < -0.5))[:, None])
     return sdf, paint
 
+class WornCap:
+    """Earl's cap (Dec 27, Aaron: "Earl's hat isn't sitting quite right"): made to the head it's on, so it can't float: pulled
+    down over the top of his ears and the back of his hair, a soft crown that stands up at the front, its opening arched over
+    his brow with the peak sewn along that arch, a band inside, a strap and its gap at the back, sweat and years on it."""
+    def __init__(self, H, hair, colour):
+        self.H, self.colour = H, np.asarray(colour); e = H.eye; f = lambda q: np.minimum(H.sdf(q), hair.sdf(q)); ys = np.linspace(e + 0.004, e + 0.10, 9)
+        def far(y, d):
+            t = np.linspace(0.03, 0.15, 241); q = np.array([0, y, -0.005]) + t[:, None] * np.asarray(d, float); i = np.where(f(q) < 0)[0]; return t[i[-1]] if len(i) else 0.03
+        w, a, b = (max(far(y, d) for y in np.linspace(e + 0.03, e + 0.05, 5)) for d in ([1, 0, 0], [0, 0, 1], [0, 0, -1])); self.w, self.a, self.b = w + 0.0045, a + 0.0035, b + 0.0045; self.top = e + 0.121
+    def rim(self, P):
+        """The height of its edge, by where round the head: arched at the brow, just over the ears, lowest behind."""
+        x, z = P[:, 0], P[:, 2] + 0.005; g = np.abs(np.degrees(np.arctan2(x, z))); side = Curve((0, 0.0355), (20, 0.0320), (45, 0.0195), (62, 0.0120), (85, 0.0125), (110, 0.012), (140, 0.003), (180, -0.003))
+        return self.H.eye + side(g)
+    def shell(self, P):
+        """Metres from the crown's outside."""
+        e, H = self.H.eye, self.H; x, y, z = P[:, 0], P[:, 1], P[:, 2] + 0.005; f = np.where(z > 0, 1.0, 0.0); h = np.clip((y - e - 0.030) / (self.top - e - 0.030), 0, 1.6)
+        lean = 1 - 0.035 * step(e + 0.02, e - 0.01, y)  # (drawn in at the hem)
+        front = self.a * lean; back = self.b * lean; wide = self.w * lean; c = np.where(z > 0, front, back)
+        k = (np.abs(x / wide) ** 2.15 + np.abs(z / c) ** 2.15) ** (1 / 2.15); up = 1.98 + 0.55 * step(-0.05, 0.06, z); r = (k ** up + h ** up) ** (1 / up)
+        g = np.sqrt((x / wide ** 2) ** 2 + (z / c ** 2) ** 2 + (h / (self.top - e - 0.030)) ** 2) / np.maximum(r, 1e-4); d = (r - 1) / np.maximum(g, 4.0)
+        a = np.arctan2(x, z); high = step(self.top - 0.004, self.top - 0.03, y); seam = 0.0010 * np.exp(-(((a / (np.pi / 3) + 0.5) % 1 - 0.5) / 0.03) ** 2) * high
+        soft = 0.0016 * fbm(P * [1, 1.5, 1] + 3, 24) * step(e + 0.03, e + 0.07, y) + 0.0022 * np.exp(-((y - e - 0.092 - 0.012 * np.sin(a * 2 + 1)) / 0.009) ** 2) * step(0.02, -0.03, z)  # (years of being sat on: a crease behind)
+        return d + seam + soft
+    def peak(self, P):
+        e = self.H.eye; x, y, z = P[:, 0], P[:, 1], P[:, 2]; half = 0.074; root = self.a * 0.93 - 0.005; long = 0.068
+        s = np.clip(np.abs(x) / half, 0, 1.4); edge = root + long * (1 - s ** 2.6 * 0.62) - 0.022 * s ** 6; plan = smax(np.abs(x) - half, z - edge, 0.012); plan = np.maximum(plan, 0.036 - z)
+        out = np.maximum(0, z - root); mid = e + 0.0360 - 4.1 * x * x - 1.6 * out * x * x * 14 - 0.20 * out - 0.9 * out * out
+        slope = np.sqrt(1 + (7.8 * x + 45 * out * x) ** 2 + 0.06); return smax(plan * 0.9, np.abs(y - mid) / slope - 0.0021, 0.0025)
+    def sdf(self, P):
+        d = self.shell(P); up = P[:, 1] - self.rim(P); e = self.H.eye; z = P[:, 2] + 0.005; y = P[:, 1]
+        gap = np.hypot(P[:, 0] / 0.030, np.minimum(0, y - e - 0.012) * 0 + np.maximum(0, y - e - 0.010) / 0.026) - 1; gap = np.where(z < 0, gap * 0.022, 0.05)  # (the half-moon at the back)
+        body = smax(smax(d, -up, 0.0018), -gap, 0.002); strap = np.maximum(np.maximum(np.abs(d + 0.0015) - 0.0014, np.abs(y - e - 0.0055) - 0.0062), np.where(z < 0, np.abs(P[:, 0]) - 0.040, 0.05))
+        body = np.minimum(body, strap); body = smin(body, ell(P, [0, self.top + 0.0012, -0.005], [0.0075, 0.0042, 0.0075]), 0.0015); return smin(body, self.peak(P), 0.0022)
+    def paint(self, P, N):
+        e = self.H.eye; x, y, z = P[:, 0], P[:, 1], P[:, 2] + 0.005; a = np.arctan2(x, z); d = self.shell(P); up = y - self.rim(P); pk = self.peak(P); peak = (pk < 0.0012) & (d > 0.0012); high = step(self.top - 0.002, self.top - 0.02, y)
+        dist = ((a / (np.pi / 3) + 0.5) % 1 - 0.5) * (np.pi / 3) * 0.09; seam = np.exp(-(dist / 0.0011) ** 2) * high * (up > 0.002) * ~peak; stitch = (np.exp(-((np.abs(dist) - 0.0042) / 0.0006) ** 2) * high * (up > 0.006) * ~peak) * (0.6 + 0.4 * np.sign(np.sin(y * 1800)))
+        rows = np.zeros(len(P)); root = self.a * 0.93 - 0.005; s = np.clip(np.abs(x) / 0.074, 0, 1.4); edge = root + 0.068 * (1 - s ** 2.6 * 0.62) - 0.022 * s ** 6; run = edge - P[:, 2]; rows = np.where(peak, np.exp(-(((run / 0.0085) % 1 - 0.5) / 0.055) ** 2), 0)
+        c = self.colour * (1 + 0.16 * fbm(P, 20) + 0.08 * noise(P * [1, 3, 1], 300) + 0.05 * noise(P * [3, 1, 3], 300))[:, None]
+        sun = step(0.2, 0.95, N[:, 1])[:, None] * 0.24; c = c * (1 - sun) + (c * 0.55 + srgb(0xb4705c) * 0.55) * sun  # (faded on top)
+        c = c * (1 - 0.42 * seam - 0.16 * stitch - 0.20 * rows)[:, None]; sweat = (np.exp(-((up - 0.006 - 0.005 * noise(P, 60)) / 0.007) ** 2) * ~peak * 0.42 + peak * 0.30 * step(0.006, 0.0, np.abs(run)))[:, None]; c = c * (1 - sweat) + srgb(0x3a1a14) * sweat
+        q = np.column_stack([x, y - e - 0.069]); w, h = 0.0265, 0.0175; r = np.maximum(np.abs(q[:, 0]) - w, np.abs(q[:, 1]) - h); on = (z > 0.03) & ~peak & (r < 0); cloth = srgb(0xb8ad8c) * (0.93 + 0.08 * noise(P, 260) + 0.06 * noise(P, 90))[:, None]
+        far = np.abs(np.abs(q[:, 0] + 0.004) * 1.15 + q[:, 1] - 0.0085); near = np.abs(np.abs(q[:, 0] - 0.011) * 1.15 + q[:, 1] - 0.001); line = (np.minimum(far, np.where(np.abs(q[:, 0] - 0.011) < 0.013, near, 1)) < 0.0024) & (q[:, 1] > -0.0125); border = r > -0.0022
+        cloth = np.where((line | border)[:, None], srgb(0x2f4236) * (0.9 + 0.2 * noise(P, 400))[:, None], cloth); c = np.where(on[:, None], cloth, c)
+        inside = (d < -0.0022) & ~peak; c = np.where(inside[:, None], srgb(0x4a2a20), c); strap = (z < 0) & (np.abs(x) < 0.040) & (np.abs(y - e - 0.0055) < 0.0066) & (np.hypot(x / 0.030, np.maximum(0, y - e - 0.010) / 0.026) < 1.02); c = np.where(strap[:, None], srgb(0x5a1d17), c)
+        return np.clip(c * np.where(peak & (N[:, 1] < -0.3), 0.5, 1)[:, None], 0, 1)
+
 # ---- their clothes ---------------------------------------------------------------------------------------------------------
 def jag(a, seed=0.0, rough=2.2):
     """0..1 round a torn edge."""
@@ -289,7 +335,9 @@ def make(w, dead):
         out.append(Piece('arms', arms(sk), [-0.72, 0.8, -0.09], [0.72, 1.42, 0.1], 0.0036, 620, skin, lambda P: arms_weights(Weights(sk, len(P)).all('chest'), P, sk), 1.0))
         out.append(Piece('shins', lambda P: np.minimum(*(chain(P, [sk['knee' + s], sk['knee' + s] + (sk['ankle' + s] - sk['knee' + s]) * 0.35, sk['ankle' + s] + [0, 0.02, 0]], [0.046, 0.047, 0.03], 0.02) for s in 'LR')), [-0.17, 0.09, -0.09], [0.17, 0.56, 0.1], 0.0045, 300, lambda P, N: np.broadcast_to(flesh * 0.8, P.shape) * (1 + 0.2 * fbm(P, 20))[:, None], lambda P: leg_weights(P, sk), 0.6))
     if hasattr(w, 'cap'):
-        f, p = cap_on(H, w.cap, getattr(w, 'crown', 0.106)); out.append(Piece('cap', at.sdf(f), *at.box([-0.12, 1.55, -0.14], [0.12, 1.78, 0.19]), 0.0026, T(1300), aged(at.paint(p), fade=0.2), skull, 1.5, ao=0.4))
+        if getattr(w, 'worn', False):
+            worn = WornCap(H, cut, w.cap); out.append(Piece('cap', at.sdf(worn.sdf), *at.box([-0.112, H.eye - 0.02, -0.135], [0.112, H.eye + 0.135, 0.19]), 0.0017, T(2300), at.paint(worn.paint), skull, 2.4, ao=0.35))
+        else: f, p = cap_on(H, w.cap, getattr(w, 'crown', 0.106)); out.append(Piece('cap', at.sdf(f), *at.box([-0.12, 1.55, -0.14], [0.12, 1.78, 0.19]), 0.0026, T(1300), aged(at.paint(p), fade=0.2), skull, 1.5, ao=0.4))
     for s in 'LR':
         hd = Hook(sk, s, 0.2 if not lady else 0.186) if dead else Hand(sk, s, 0.187 if not lady else 0.172, curl=1.7)
         out.append(Piece('hand' + s, hd.sdf, hd.lo, hd.hi, 0.0018, T(850), skin if dead else hand_colour(hd, w.skin), hand_weights(hd, sk, s), 1.4))

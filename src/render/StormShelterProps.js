@@ -576,6 +576,9 @@ export class StormShelterProps {
     this.box(0.16, 0.55, 0.1, this.rx(ct.x), this.rz(ct.z), f + 1.0, k.coat, ct.yaw, { ox: -0.27, rotZ: 0.12 });
     this.box(0.16, 0.55, 0.1, this.rx(ct.x), this.rz(ct.z), f + 1.0, k.coat, ct.yaw, { ox: 0.27, rotZ: -0.12 });
     this.box(0.24, 0.12, 0.13, this.rx(ct.x), this.rz(ct.z), f + 1.55, k.coat, ct.yaw); // the collar
+    // Two nails for Earl's hatchet, the ladder's other side (Dec 27, Aaron; the hatchet's data/hatchets.json's).
+    const nails = rc.hatchetNails;
+    for (const s of [-1, 1]) this.box(0.012, 0.012, 0.075, this.rx(nails.x + s * 0.032), this.rz(-r.hz + 0.0375), f + nails.y, k.metal);
     // A calendar on the far wall, its month long gone.
     const cl = rc.calendar;
     this.box(0.3, 0.42, 0.01, this.rx(cl.x), this.rz(cl.z), f + 1.25, k.calendar);

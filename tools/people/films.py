@@ -55,7 +55,7 @@ def suited(name, like, H, cut, suit, shirt, tie, curls, tache=None, pants=None, 
 
 def earl():
     f = faces()
-    w = campers.Who(alive='earl', dead='', cap=srgb(0x9c3228), crown=0.1125, smile=0.6, mix=[(f['e'], 0.42), (f['w'], 0.58)], face=dict(jaw=0.10, long=1.02, chin=0.002, nose=1.2, bridge=0.001, thin=0.86, brow=0.002, jowl=0.003, wide=1.03), line=hairline(0.070, 0.008, 0.004), skin=srgb(0xc08f76), hair=srgb(0x3e2c1e),
+    w = campers.Who(alive='earl', dead='', cap=srgb(0x9c3228), worn=True, smile=0.6, mix=[(f['e'], 0.42), (f['w'], 0.58)], face=dict(jaw=0.10, long=1.02, chin=0.002, nose=1.2, bridge=0.001, thin=0.86, brow=0.002, jowl=0.003, wide=1.03), line=hairline(0.070, 0.008, 0.004), skin=srgb(0xc08f76), hair=srgb(0x3e2c1e),
         beard=0.8, age=2.0, brow=1.15, neck=0.057, cut=dict(part=0.03, lift=0.006, side=0.0075, grey=0.25), big=1.05, kind='flannel', top=srgb(0xb29a6e), trim=srgb(0xa68d62), legs=srgb(0x34455f), fade=srgb(0x6a7f98), shoes=0x4a3524, side=1, drop=0.0, hem=0.80, lips=(0.56, 0.35, 0.31))
     sk_, out, info, M = campers.make(w, False); H = w.H; b = Beard(H, srgb(0x4a3422)); at = Placed(1.045, 1.484)
     out.append(Piece('beard', at.sdf(b.sdf), *at.box([-0.092, H.chin - 0.026, -0.03], [0.092, H.eye + 0.002, 0.14]), 0.0016, 1700, at.paint(b.paint), at.weights(sk_), 2.0, ao=0.35)); return sk_, out, info, M

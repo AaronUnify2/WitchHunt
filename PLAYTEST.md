@@ -1588,3 +1588,15 @@ The news after the first night, and the one after the tunnel. Or the debug menu:
 Your recordings are in (Dec 27), and it's been cut again to them word by word. The farmhouse TV at dusk on Day 3, or the debug menu: Cutscenes.
 - [ ] **The pictures and the words:** does anything come early or late?
 - [ ] **Did the joins between the pieces of your takes work?** Any breath or music cut off?
+
+## Round 164: your notes from the road (Dec 27)
+
+- [ ] **Wyatt in the opening:** does he look asleep on the top bunk now?
+- [ ] **Ellen:** soft enough, too much, or about right? Can you see her face by the desk lamp?
+- [ ] **Hatchets:** did you find the one by Earl's stove, the one by the shelter's ladder, and the one on a crate at the outpost?
+- [ ] **Gas station:** walk up to the Bigfoot statue. Does the mutant's scene play well from there?
+- [ ] **Earl's note:** does it sound like him, in a hurry, to his wife?
+- [ ] **Captain Porchlight** (Day 2, dusk, or the debug menu): did you catch him blinking? Is it too much, or too little?
+- [ ] **The storm shelter:** worm people round the hatch, and out of the sigil. Does Earl still stand out?
+- [ ] **Worm people dying:** is the collapse slow enough?
+- [ ] **Earl's cap** in the documentary (Day 3 dusk, or the debug menu)?

@@ -45,6 +45,7 @@
     ],
     "crates": [],
     "charge": {"x": 7.0, "z": 11.3, "yaw": 25},
+    "supplies": {"x": 6.55, "z": 8.15, "yaw": -12},
     "manifest": { "x": -16.2, "z": 13.6 }
   },
   "searches": [
