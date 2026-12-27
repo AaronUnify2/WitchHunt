@@ -1600,3 +1600,16 @@ Your recordings are in (Dec 27), and it's been cut again to them word by word. T
 - [ ] **The storm shelter:** worm people round the hatch, and out of the sigil. Does Earl still stand out?
 - [ ] **Worm people dying:** is the collapse slow enough?
 - [ ] **Earl's cap** in the documentary (Day 3 dusk, or the debug menu)?
+
+## Round 165: for a first-time player, and the ending (Dec 27, evening)
+
+Three agents who'd never seen the game played Days 1 to 3. These are the changes that came out of it.
+- [ ] **Day 1:** do the new prompts (RB to swap, the flashlight, sitting with Junie) come at the right moment, or are they in your way?
+- [ ] **Day 2, Ellen's "An hour of light left":** useful, or nagging?
+- [ ] **Earl's shelter:** the TV's on down there now. Can you see enough?
+- [ ] **The farm's moths (Day 3):** turn off the generator, then your flashlight. Is it clear why they go?
+- [ ] **The outpost:** did you see the QUIET sign? Did the witch stay away till you'd cleared it?
+- [ ] **The watchtower:** RB brings out the hunting rifle, whatever you were holding.
+- [ ] **The checkpoint:** you raise the gate yourself now (or pull up to it on the quad).
+- [ ] **The end of Part One:** "END OF PART ONE", then "Part Two coming soon". Does it land?
+- [ ] **Captain Porchlight:** did you notice his string go slack while his arm stays up?

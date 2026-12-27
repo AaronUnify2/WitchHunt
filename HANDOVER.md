@@ -3,9 +3,22 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## Can a first-time player follow it? (Dec 27, evening)
+
+On main (he said yes, Dec 27). PLAYTEST round 165, OPEN_QUESTIONS #1213-1226. Tests: `tests/newPlayer.test.js`.
+
+- **What was done:** three agents who knew nothing about the game played Days 1, 2 and 3 through the controller, seeing only the screen and its words. Their small stops are fixed; the bigger ones are picks for Aaron (#1222-1226).
+- **One goal at a time** (`story/Objectives.js`): a goal waits for the clip that shows why; nothing's asked during a film.
+- **Prompts said once, at the moment** (`FirstDay.updatePrompts`): RB (`weapons.swapped` says he's done it), the flashlight.
+- **`weapons.nextUp`:** a weapon the moment needs; the next RB or LB brings it out. Only the watchtower uses it (`Outpost.updateDogfight`).
+- **`witch.leaves()`:** true while he's clearing the outpost: she doesn't see, hear or fight him (set in `Game.js`).
+- **The farm's moths** (`PruittFarm.updateMoths`): the generator off and the flashlight off, and they all go, flying or not; the last two give up. `moths.roof()`: he's indoors, so they stay over the roof.
+- **The checkpoint's gate** (`world/Gates.js`): `outpostCleared` lets him raise it (hold X, or ride up on the quad), and `checkpointRaised` keeps it up.
+- **The end of Part One** is a card, and the run stops there; Part Two is still in the debug menu's story starts. **The Western's new script** is docs/WESTERN_PLAN.md: waiting on `public/audio/sfx/western2.mp3` and its line times.
+
 ## Aaron's notes of Dec 27 (Part One, by voice)
 
-On the branch, not on main yet. PLAYTEST round 164, OPEN_QUESTIONS #1203-1212.
+On main (he said yes, Dec 27). PLAYTEST round 164, OPEN_QUESTIONS #1203-1212.
 
 - **Captain Porchlight's secret** (docs/MEDIA_PLAN.md, "What he is"): he's a creature from another dimension posing as a puppet, working for the government. The reveal isn't written. `faceAt` in `render/porchlightFilm.js` works his face from `FACES`, `FEELING` (what he feels, by cue) and `BLINKS`; his eyes, lids and brows are pieces of their own (`capEye/Lid/Low/Brow` + R/L, `tools/rooms/porchlight.py`; the lids are made shut, so what's baked on them is right when they show). His strings are `STRINGS`. Nobody else has any of this: keep it so.
 - **Worm people at the shelter:** `StormShelter.asWorms` (`config.stormShelter.horde.worms`), never Earl. The director's exemption for Night 1's own sigil is gone.

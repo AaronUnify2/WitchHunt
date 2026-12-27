@@ -186,6 +186,8 @@ the scratchpad's `news/build3.py` (it writes the lines' holds too).
 
 ## The aliens' Western: "The Ranger Falls Down" (built Dec 21 to Aaron's script and take)
 
+**Dec 27: superseded by docs/WESTERN_PLAN.md** (a new, serious script; Aaron's re-recording it as `western2.mp3`). The film below plays till then.
+
 **Aaron's idea and picks:** the greys, obsessed with Westerns, broadcast one they made themselves, to round out Part
 One. It's the **final scene** (after `plane.blackout`, before the END OF PART ONE card: nobody misses it), a **combo** of the
 dogfight, the duel with Tom, and a badly understood Western, told by an **alien narrator** (one Suno take).

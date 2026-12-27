@@ -228,6 +228,6 @@ describe('Day 3', () => {
     const o = JSON.parse(src('data/outpost.json'));
     const q = o.staging.quiet;
     for (const [x, z] of o.garrison.posts) expect(Math.hypot(x - q.x, z - q.z)).toBeGreaterThan(3);
-    expect(src('render/OutpostProps.js')).toContain("'QUIET', 'LIVE CARGO AT BAY C-9'");
+    expect(src('render/OutpostProps.js')).toContain("'QUIET', 'NO GUNFIRE', 'NOISE WAKES THEM'");
   });
 });

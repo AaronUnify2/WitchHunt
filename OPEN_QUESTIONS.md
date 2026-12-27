@@ -300,6 +300,25 @@
 | 1211 | **The hatchets:** in a log by Earl's stove, on two nails by the shelter's ladder, in the lid of a crate at the outpost. | Where each would be. | `hatchets.json` |
 | 1212 | **The rifle's combination is only on Earl's keys now.** | He wouldn't write it in a note. | `papers.json` |
 
+## For a first-time player (Dec 27, evening): what I picked
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| 1213 | **"Sit with Junie till dark"** is the goal's words, with a star on her spot. | The player stood about not knowing the day was waiting on it. | `Objectives.js`, `FamilyTalk.promptFor` |
+| 1214 | **New line, Ellen, Day 2:** "An hour of light left, Tom. Get what you need and come home." | Night came with the player still far from home. | `day2.light.ellen`, `night2.lightWarn` |
+| 1215 | **The shelter's hatch waits for Earl's keys.** | It could be tried first, and nothing said why it didn't open. | `StormShelter.js` |
+| 1216 | **The moths go when it's dark,** his flashlight included; the last two give up. New line, Junie: "It's your flashlight they want, Dad." | One player spent six minutes on them. | `PruittFarm.updateMoths` |
+| 1217 | **The witch leaves him alone till the outpost's cleared.** | Ellen said run, the goal said clear it, and she kept raising more. | `witch.leaves`, `Game.js` |
+| 1218 | **The sign says QUIET, NO GUNFIRE, NOISE WAKES THEM.** | It could be done quietly, but the only warning was in papers past the fight. | `outpost.json` `staging.quiet` |
+| 1219 | **He raises the checkpoint's gate by hand.** | It was shut, then simply open. | `Gates.js` |
+| 1220 | **Shorter and longer waits:** the outpost call 15 quiet seconds after the Mothman (was 20); the farm call holds 7 minutes for the news (was 2.5). | A dead spell; and the news goal vanished on the walk home. | `outpost.callAfterGlimpse`, `news.farmWaits` |
+| 1221 | **"Service rifle rounds"** and "hunting rifle rounds". | Two rifles, and one box just said "rifle". | `loot.json` |
+| 1222 | **OPEN: the Grey's shield.** Nothing says what breaks it. | Needs a tell of its own. | `CrashedPlane.js` |
+| 1223 | **OPEN: the Pruitt children.** Nobody speaks of them after Marcy's journal. | A line from Ellen? | `dialogue.json` |
+| 1224 | **OPEN: the ledger, scrap and barricades** are never brought up; a new player may miss them altogether. | Wyatt could show him one, once. | `Station.js` |
+| 1225 | **OPEN: "Those were its young":** whose? | The player couldn't tell it meant the Mothman. | `dialogue.json` |
+| 1226 | **OPEN: Camera seven on Day 2** sounded like an order to go there. | It's only meant to frighten. | `dialogue.json` |
+
 ## The mothership as a tower climb (Nov 26)
 
 Your four pictures (`docs/concept-art/mothership-*.jpg`) and your answers. Try it from PLAYTEST round 103.

@@ -549,7 +549,7 @@ export class OutpostProps {
     for (const d of [-0.8, 0.8]) this.box(0.1, 2.2, 0.1, h.x, h.z, y, k.timberDark, h.yaw, { ox: d });
     // Dec 27: and the one by the way in from the tear (buildSigns).
     const q = s.quiet;
-    if (q) for (const d of [-0.8, 0.8]) this.box(0.1, 2.2, 0.1, q.x, q.z, this.groundAt(q.x, q.z), k.timberDark, q.yaw, { ox: d });
+    if (q) for (const d of [-0.96, 0.96]) this.box(0.1, 2.2, 0.1, q.x, q.z, this.groundAt(q.x, q.z), k.timberDark, q.yaw, { ox: d });
   }
 
   gear(x, z, kind, yaw) {
@@ -1335,7 +1335,7 @@ export class OutpostProps {
     };
     board(s, halt);
     // Dec 27 (a new player never knew it could be done quietly: the warning was only in papers past the fight).
-    if (this.data.staging.quiet) board(this.data.staging.quiet, signTexture(['QUIET', 'LIVE CARGO AT BAY C-9', 'NO GUNFIRE PAST THIS POINT', 'NOISE WAKES THEM'], '#6a5210'));
+    if (this.data.staging.quiet) board(this.data.staging.quiet, signTexture(['QUIET', 'NO GUNFIRE', 'NOISE WAKES THEM'], '#5e480e', { ink: '#b5a987', sizes: [66, 43], step: 86 }));
     // The containers' codes, on both long sides (C-7 is the Mothman's: CONTAINMENT C-7 on the feed): one atlas, one mesh.
     const codes = { empty: 'C-3', resin: 'C-4', mothman: 'C-7', brood: 'C-9' };
     const kinds = Object.keys(codes);
@@ -1485,7 +1485,8 @@ function puffCanvasTexture() {
 }
 
 // A painted board: a big first line, smaller lines under it. Dark (the torch-glare rule).
-function signTexture(lines, colour) {
+// ink, sizes, step: bigger, brighter words, to be read from a way off (the QUIET board).
+function signTexture(lines, colour, { ink = null, sizes = [38, 25], step = 52 } = {}) {
   const { canvas, ctx } = makeCanvas(512, 320);
   ctx.fillStyle = '#3e3a30';
   ctx.fillRect(0, 0, 512, 320);
@@ -1496,14 +1497,14 @@ function signTexture(lines, colour) {
     ctx.fillRect((i * 97) % 512, (i * 53) % 320, 4 + ((i * 13) % 40), 2 + ((i * 11) % 24));
   }
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#a8a08a';
-  ctx.font = 'bold 84px sans-serif';
+  ctx.fillStyle = ink ?? '#a8a08a';
+  ctx.font = `bold ${ink ? 100 : 84}px sans-serif`;
   ctx.fillText(lines[0], 256, 86);
-  ctx.fillStyle = '#9a9078';
+  ctx.fillStyle = ink ?? '#9a9078';
   ctx.font = 'bold 34px sans-serif';
   lines.slice(1).forEach((l, i) => {
-    ctx.font = i === 0 ? 'bold 38px sans-serif' : 'bold 25px sans-serif';
-    ctx.fillText(l, 256, 160 + i * 52);
+    ctx.font = `bold ${i === 0 ? sizes[0] : sizes[1]}px sans-serif`;
+    ctx.fillText(l, 256, (ink ? 190 : 160) + i * step);
   });
   // Bullet holes.
   ctx.fillStyle = '#0c0a08';

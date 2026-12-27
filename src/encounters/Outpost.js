@@ -318,6 +318,8 @@ export class Outpost {
     for (let a = 0; a < 300; a += 30) this.circle(grid, g.x + Math.sin((a * Math.PI) / 180) * g.r, g.z + Math.cos((a * Math.PI) / 180) * g.r, 0.35, 0.9);
     const h = this.data.staging.halt;
     this.circle(grid, h.x, h.z, 0.9, 2.2);
+    const quiet = this.data.staging.quiet; // Dec 27
+    if (quiet) this.circle(grid, quiet.x, quiet.z, 0.9, 2.2);
     // The tents (canvas: shots go through), the comms hut, the lockers.
     for (const tn of this.data.compound.tents) {
       const y = this.gy(tn.x, tn.z);

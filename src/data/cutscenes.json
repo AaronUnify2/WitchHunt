@@ -6790,7 +6790,7 @@
         }
       ],
       "tracks": [
-        {"at": 0.05, "do": "emit", "event": "sweep:torch"},
+        {"at": 0.05, "do": "emit", "event": "sweep:torch", "payload": {"bright": 3}},
         {
           "at": 2.6,
           "do": "sfx",

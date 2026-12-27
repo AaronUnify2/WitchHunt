@@ -126,6 +126,8 @@ His ten shots, as written, in the places themselves: Earl's store, the sign on t
 
 ## 5. The aliens' Western, deadpan
 
+**Dec 27: superseded by docs/WESTERN_PLAN.md** (a new, serious script; Aaron's re-recording it as `western2.mp3`). The film below plays till then.
+
 - **His cuts:** the BANG flag, BANK (MONEY) and signs like it, "(he was not available)".
 - **More of the same kind (mine; pick 3):** the brackets on "The End (of the Ranger)"; the pull-back to the crewman winding the scenery; the hand that comes in and sets the saucer straight; the bank falling over; the Ranger looking off camera for help. He stands quite still instead, and lies down the second time he's told.
 - **Kept:** the milk in the hat, "We measured" and the tape measure, the donkey that never moves, the strings, the saucer's hat, "starring The Hero as the Hero".
