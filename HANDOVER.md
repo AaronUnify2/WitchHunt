@@ -5,7 +5,7 @@ explained through an affordance, consider revising the mechanic before adding ex
 
 ## The ute, just to play with (Jan 2, 2027)
 
-On the branch; waiting on his yes for main. PLAYTEST round 171, OPEN_QUESTIONS #1255-1256. Tests: `tests/outpostUte.test.js`.
+On main (he said yes, Jan 2). PLAYTEST round 171, OPEN_QUESTIONS #1255-1256. Tests: `tests/outpostUte.test.js`.
 
 - The outpost's ute starts first time and is his (`OutpostUte.js`; flag `outpostUte` is set as it starts). No wave, and he's never put on the gun.
 - **`DyingEngines`**: closer to the plane, and not for good. A vehicle says `backing` (the stick held back); dead, it catches after `dyingEngines.back` seconds and runs till he's `nearer` metres closer again.
