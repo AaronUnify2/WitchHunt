@@ -1655,3 +1655,11 @@ Debug menu, story starts: "Day 3: the army's dozer and the cave" and "The outpos
 - [ ] **Tom's arms:** thick enough? (On the quad and with every weapon.)
 - [ ] **Till dark on Day 1:** Junie's on the couch in the lounge, Wyatt's in the armchair. At night they're back in the comms room.
 - [ ] **The Pile's charge:** it comes up on either side now, higher or lower, never the same side three times running. It's an army satchel with a red light on it. Easy enough to spot on both sides?
+
+## Round 170: the opening's voices (Jan 2)
+
+- [ ] **Ground Zero:** can you make out every line over the loudspeakers? Is he loud enough over the portal at the end?
+- [ ] **Cut off:** "Get them away from" stops dead as the picture goes.
+- [ ] **The radio:** the man sounds far away and worn out. The Caller sounds like the same man, but too slow and too close. Does it?
+- [ ] **What it says:** it copies "Please. Is anyone there?" and "Who is this?", then answers him with "This is Site GZ. Is any..." as Ellen switches it off. Too much, or right?
+- [ ] **The close-up:** we creep in on the radio's dial past Ellen while it talks.

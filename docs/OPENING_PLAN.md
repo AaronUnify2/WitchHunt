@@ -1,4 +1,4 @@
-# The opening, upgrade pass (Dec 21; script locked by Aaron; built with subtitles; waiting on his take)
+# The opening, upgrade pass (Dec 21; script locked by Aaron; built Dec 22; his two voice takes in, Jan 2)
 
 **Aaron's picks:** both scenes (`opening.coldOpen`, `opening.wake`); the last camera shows just the trees; something answers on
 the radio; **dread, no jokes** ("the game itself plays it straight").
@@ -81,6 +81,18 @@ PA's crackle, and the other voice's lines as text a beat too slow. The scene's b
   stays on the monitors till the tower's view (`keep`). The torch dims on the family's faces up close (`Station.familyGlare`).
 - **Placeholder sounds** still synthesised: `breaker`, `lampOut`, `treesLean`, `bandStatic`, `bandSqueal`, `radioClick` (docs/AUDIO_CUES.md).
 
-**Putting his voice in:** cut `opening1.mp3` at its silences into one file a line (PA treatment for `gz.*`, radio for `opening.gz.*`; the
-other's two made from his own words, slowed and lowered); an `sfx` event with `offset: 0` at each line's time; `silent: true` on
-the three speakers; holds set to each line's length. Every line has room to spare; the shots needn't move unless he's slow.
+## His voices in (Jan 2, 2027)
+
+- **The takes** are kept whole in `tools/cutscenes/takes/` (not in `public/`, so nobody downloads them). `tools/cutscenes/opening_voice.py`
+  cuts them line by line, treats each for where it's heard, and writes one file, `public/audio/sfx/gzVoice.mp3` (395 kB), every line in a
+  place of its own; it prints each line's offset for the scenes' `sfx` events. A new take: find the words' times again, edit `LINES`, run it.
+- **Ground Zero** (now 24.2 s): a loudspeaker on a pole, with the blast walls' slap and the trees' tail. Suno's long gaps in the first line are
+  closed; the first camera's shot is 0.55 s longer for it. "Get them away from" is cut dead as the first camera dies (19.5).
+- **The radio:** the man narrow, worn and fading (he comes in clearer as she listens), a squelch at either end. The Caller has no hiss, no
+  carrier and all of its voice: too near. Its take was higher than the man's (about 115-160 Hz to his 92), so each line is brought down
+  to about his, its mouth's shape kept, and slowed to 0.9; a second of it runs a hair behind and a hair flat.
+- **The exchange** (`opening.wake`, now 34.5 s): "This is Site GZ. Is anyone there?" / "Please. Is anyone there?" / *"Please. Is anyone there?"* /
+  "Who is this?" / *"Who is this?"* / "Who is this?" / *"This is Site GZ. Is any..."*: asked who it is, it answers as him, and she switches
+  it off mid-word. From its second line we creep in past her shoulder on the set's dial.
+- Blips off for the three speakers (`silent`). The file is fetched with the training film's (`OPENING_VOICES`) and waited for on a slow line
+  (`cutscenes.longSound`).

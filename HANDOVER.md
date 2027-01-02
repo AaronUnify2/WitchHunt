@@ -3,6 +3,14 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The opening's voices (Jan 2, 2027)
+
+On main (he said yes, Jan 2). PLAYTEST round 170, OPEN_QUESTIONS #1252-1254. Tests: `tests/openingWake.test.js`. docs/OPENING_PLAN.md, "His voices in".
+
+- Aaron's two Suno takes (the technician; the Caller saying the same lines) are in `tools/cutscenes/takes/`; `tools/cutscenes/opening_voice.py` makes `public/audio/sfx/gzVoice.mp3` from them, one file for both scenes, played a piece at a time (`sfx` events' `offset`/`until`).
+- The Caller now gives back "Please. Is anyone there?" and "Who is this?", then answers his second "Who is this?" with "This is Site GZ. Is any...". `opening.wake` is 3.8 s longer.
+- Nobody but Aaron can judge the sound: checked here only by measuring (levels against the training film, the hum and the surge; how clear the words stay; pitch). Waiting on his ear.
+
 ## Aaron's playtest notes (Dec 27, last)
 
 On main (he said yes, Dec 27). PLAYTEST round 169, OPEN_QUESTIONS #1248-1251. Tests: `tests/playtestDec27.test.js`, `pile.test.js`.
@@ -226,7 +234,7 @@ Wyatt, Junie and the agents the same way. **All of them are in the game** (on ma
 ## His Part One notes, built (Dec 22)
 
 PLAYTEST round 139, OPEN_QUESTIONS #1065-1076. **Waiting on him:** a new spot for camera six's clip (the witch burying; out of Night 1 for now), the radio spots' take
-(docs/RADIO_SPOTS.md, `public/audio/music/spots_full.mp3`, to cut into spot1-4), the opening's take (`opening1.mp3`).
+(docs/RADIO_SPOTS.md, `public/audio/music/spots_full.mp3`, to cut into spot1-4). (The opening's takes came Jan 2.)
 - The bunks are in the comms room (`stationInterior.js` `BUNKS`); the opening's kids lie in them (`FamilyRenderer` 'bunk', 'propped').
 - The Hanged: `ai/Hanged.js`, the tree in `familyCemeteryModel.js`; shoot the rope to drop one.
 
@@ -341,7 +349,7 @@ the rumble, the one-handed options' speeds, and **the frame rate on his tablet**
 ## Before that: the opening's upgrade, built with subtitles (Dec 22)
 
 `opening.coldOpen` (27.5 s) and `opening.wake` (30.7 s) to Aaron's locked script: docs/OPENING_PLAN.md ("As built", and how his voice goes
-in). **Waiting on:** his one Suno take, `opening1.mp3` (no music; no timestamps needed). DESIGN has a "Tone" section: the game
+in). His voices went in on Jan 2 (top of this file). DESIGN has a "Tone" section: the game
 plays it straight. PLAYTEST round 127; OPEN_QUESTIONS #968-971.
 
 ## Before that: the aliens' Western, Part One's last scene (Dec 21)

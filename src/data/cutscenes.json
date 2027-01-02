@@ -70,7 +70,7 @@
       "id": "opening.coldOpen",
       "name": "Opening: the cold open at Ground Zero (government CCTV)",
       "soundsEnd": true,
-      "_note": "Dec 21, 2026 (Aaron: \"both scenes, just the trees... dread with no jokes\"; script locked by him; docs/OPENING_PLAN.md). Test forty-one at Site GZ, over four of its cameras: the ring lights blue; a thread of green that isn't theirs; the breaker's thrown and the floodlights die, and it's still open; the surge takes a man, the cameras go one by one; the treeline, silent, then every tree leans toward the light. The technician is subtitles and blips until Aaron's take (opening1.mp3). The surge's hit (6.52 s into its file) lands on the last camera's death. Its set: render/siteGZ.js ('site' events). Was one camera for 6 s (Nov 22). Dec 25, 2026: the training film comes before it now (opening.training) and cuts straight to this: no fade up, and its first two shots are 4 s shorter.",
+      "_note": "Dec 21, 2026 (Aaron: \"both scenes, just the trees... dread with no jokes\"; script locked by him; docs/OPENING_PLAN.md). Test forty-one at Site GZ, over four of its cameras: the ring lights blue; a thread of green that isn't theirs; the breaker's thrown and the floodlights die, and it's still open; the surge takes a man, the cameras go one by one; the treeline, silent, then every tree leans toward the light. The technician's voice is Aaron's take (Jan 2: gzVoice.mp3, made by tools/cutscenes/opening_voice.py); the first camera's shot is 0.55 s longer for it, and his last line's cut off as the first camera dies. The surge's hit (6.52 s into its file) lands on the last camera's death. Its set: render/siteGZ.js ('site' events). Was one camera for 6 s (Nov 22). Dec 25, 2026: the training film comes before it now (opening.training) and cuts straight to this: no fade up, and its first two shots are 4 s shorter.",
       "style": "cctv",
       "look": "groundZero",
       "light": 0.03,
@@ -101,7 +101,7 @@
           "cut": true
         },
         {
-          "at": 3.35,
+          "at": 3.9,
           "anchor": "clearing:groundZero",
           "pos": [
             -8.9,
@@ -116,7 +116,7 @@
           "fov": 47
         },
         {
-          "at": 3.4,
+          "at": 3.95,
           "anchor": "clearing:groundZero",
           "pos": [
             2.35,
@@ -132,7 +132,7 @@
           "cut": true
         },
         {
-          "at": 6.45,
+          "at": 7.0,
           "anchor": "clearing:groundZero",
           "pos": [
             2.25,
@@ -147,7 +147,7 @@
           "fov": 44
         },
         {
-          "at": 6.6,
+          "at": 7.15,
           "anchor": "clearing:groundZero",
           "pos": [
             -8.6,
@@ -163,7 +163,7 @@
           "cut": true
         },
         {
-          "at": 9.05,
+          "at": 9.6,
           "anchor": "clearing:groundZero",
           "pos": [
             -8.4,
@@ -178,7 +178,7 @@
           "fov": 45
         },
         {
-          "at": 9.1,
+          "at": 9.65,
           "anchor": "clearing:groundZero",
           "pos": [
             11.0,
@@ -194,7 +194,7 @@
           "cut": true
         },
         {
-          "at": 12.95,
+          "at": 13.5,
           "anchor": "clearing:groundZero",
           "pos": [
             11.15,
@@ -209,7 +209,7 @@
           "fov": 41
         },
         {
-          "at": 13,
+          "at": 13.55,
           "anchor": "clearing:groundZero",
           "pos": [
             -8.0,
@@ -225,7 +225,7 @@
           "cut": true
         },
         {
-          "at": 16.1,
+          "at": 16.65,
           "anchor": "clearing:groundZero",
           "pos": [
             -7.5,
@@ -240,7 +240,7 @@
           "fov": 44
         },
         {
-          "at": 16.2,
+          "at": 16.75,
           "anchor": "clearing:groundZero",
           "pos": [
             2.45,
@@ -256,7 +256,7 @@
           "cut": true
         },
         {
-          "at": 19.1,
+          "at": 19.65,
           "anchor": "clearing:groundZero",
           "pos": [
             2.3,
@@ -271,7 +271,7 @@
           "fov": 44
         },
         {
-          "at": 19.22,
+          "at": 19.77,
           "anchor": "clearing:groundZero",
           "pos": [
             -8.0,
@@ -287,7 +287,7 @@
           "cut": true
         },
         {
-          "at": 19.78,
+          "at": 20.33,
           "anchor": "clearing:groundZero",
           "pos": [
             11.15,
@@ -303,7 +303,7 @@
           "cut": true
         },
         {
-          "at": 20.3,
+          "at": 20.85,
           "anchor": "clearing:groundZero",
           "pos": [
             -1,
@@ -319,7 +319,7 @@
           "cut": true
         },
         {
-          "at": 23.7,
+          "at": 24.25,
           "anchor": "clearing:groundZero",
           "pos": [
             -1,
@@ -503,7 +503,15 @@
           "radio": false
         },
         {
-          "at": 3.4,
+          "at": 0.25,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 0.0,
+          "until": 4.85,
+          "fade": 0.02
+        },
+        {
+          "at": 3.95,
           "do": "osd",
           "osd": {
             "name": "SITE GZ  CAM 01",
@@ -514,13 +522,21 @@
           }
         },
         {
-          "at": 3.55,
+          "at": 4.1,
           "do": "line",
           "line": "gz.02",
           "radio": false
         },
         {
-          "at": 4.3,
+          "at": 4.1,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 4.75,
+          "until": 6.02,
+          "fade": 0.02
+        },
+        {
+          "at": 4.85,
           "do": "portal",
           "actor": "portal",
           "green": 0.3,
@@ -528,20 +544,28 @@
           "seconds": 2.2
         },
         {
-          "at": 4.6,
+          "at": 5.15,
           "do": "pose",
           "actor": "m1",
           "pose": "peer",
           "rate": 2.5
         },
         {
-          "at": 5,
+          "at": 5.55,
           "do": "line",
           "line": "gz.03",
           "radio": false
         },
         {
-          "at": 6.6,
+          "at": 5.55,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 6.8,
+          "until": 8.01,
+          "fade": 0.02
+        },
+        {
+          "at": 7.15,
           "do": "osd",
           "osd": {
             "name": "SITE GZ  CAM 02",
@@ -552,7 +576,7 @@
           }
         },
         {
-          "at": 6.6,
+          "at": 7.15,
           "do": "portal",
           "actor": "portal",
           "green": 0.72,
@@ -561,19 +585,27 @@
           "seconds": 2.0
         },
         {
-          "at": 6.6,
+          "at": 7.15,
           "do": "pose",
           "actor": "m1",
           "pose": "stand"
         },
         {
-          "at": 6.8,
+          "at": 7.35,
           "do": "line",
           "line": "gz.04",
           "radio": false
         },
         {
-          "at": 7.15,
+          "at": 7.35,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 9.4,
+          "until": 10.58,
+          "fade": 0.02
+        },
+        {
+          "at": 7.7,
           "do": "move",
           "actor": "m1",
           "to": [
@@ -585,7 +617,7 @@
           "back": true
         },
         {
-          "at": 7.3,
+          "at": 7.85,
           "do": "move",
           "actor": "m2",
           "to": [
@@ -597,7 +629,7 @@
           "back": true
         },
         {
-          "at": 7.45,
+          "at": 8.0,
           "do": "move",
           "actor": "m3",
           "to": [
@@ -609,7 +641,7 @@
           "back": true
         },
         {
-          "at": 7.6,
+          "at": 8.15,
           "do": "move",
           "actor": "m4",
           "to": [
@@ -621,21 +653,21 @@
           "back": true
         },
         {
-          "at": 7.7,
+          "at": 8.25,
           "do": "glitch",
           "amount": 0.25,
           "seconds": 0.2,
           "sound": false
         },
         {
-          "at": 9,
+          "at": 9.55,
           "do": "pose",
           "actor": "gen",
           "pose": "breaker",
           "rate": 9
         },
         {
-          "at": 9.1,
+          "at": 9.65,
           "do": "osd",
           "osd": {
             "name": "SITE GZ  CAM 03",
@@ -646,19 +678,19 @@
           }
         },
         {
-          "at": 9.6,
+          "at": 10.15,
           "do": "site",
           "actor": "site",
           "lever": 1,
           "seconds": 0.16
         },
         {
-          "at": 9.72,
+          "at": 10.27,
           "do": "sfx",
           "sfx": "breaker"
         },
         {
-          "at": 9.95,
+          "at": 10.5,
           "do": "site",
           "actor": "site",
           "flood": [
@@ -670,12 +702,12 @@
           "seconds": 0.09
         },
         {
-          "at": 9.95,
+          "at": 10.5,
           "do": "sfx",
           "sfx": "lampOut"
         },
         {
-          "at": 10.25,
+          "at": 10.8,
           "do": "site",
           "actor": "site",
           "flood": [
@@ -687,12 +719,12 @@
           "seconds": 0.09
         },
         {
-          "at": 10.25,
+          "at": 10.8,
           "do": "sfx",
           "sfx": "lampOut"
         },
         {
-          "at": 10.55,
+          "at": 11.1,
           "do": "site",
           "actor": "site",
           "flood": [
@@ -704,19 +736,19 @@
           "seconds": 0.09
         },
         {
-          "at": 10.55,
+          "at": 11.1,
           "do": "sfx",
           "sfx": "lampOut"
         },
         {
-          "at": 10.8,
+          "at": 11.35,
           "do": "portal",
           "actor": "portal",
           "green": 1,
           "seconds": 0.8
         },
         {
-          "at": 10.85,
+          "at": 11.4,
           "do": "site",
           "actor": "site",
           "flood": [
@@ -728,32 +760,40 @@
           "seconds": 0.09
         },
         {
-          "at": 10.85,
+          "at": 11.4,
           "do": "sfx",
           "sfx": "lampOut"
         },
         {
-          "at": 11,
+          "at": 11.55,
           "do": "sfx",
           "level": "portalHum",
           "to": 0.3,
           "seconds": 0.8
         },
         {
-          "at": 11.1,
+          "at": 11.65,
           "do": "pose",
           "actor": "gen",
           "pose": "stand",
           "rate": 3
         },
         {
-          "at": 11.1,
+          "at": 11.65,
           "do": "line",
           "line": "gz.05",
           "radio": false
         },
         {
-          "at": 11.3,
+          "at": 11.65,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 12.75,
+          "until": 13.72,
+          "fade": 0.02
+        },
+        {
+          "at": 11.85,
           "do": "face",
           "actor": "gen",
           "to": [
@@ -764,7 +804,7 @@
           "seconds": 0.9
         },
         {
-          "at": 13,
+          "at": 13.55,
           "do": "osd",
           "osd": {
             "name": "SITE GZ  CAM 02",
@@ -775,14 +815,14 @@
           }
         },
         {
-          "at": 13,
+          "at": 13.55,
           "do": "sfx",
           "level": "portalHum",
           "to": 0.1,
           "seconds": 0.5
         },
         {
-          "at": 13,
+          "at": 13.55,
           "do": "portal",
           "actor": "portal",
           "power": 0.85,
@@ -790,13 +830,21 @@
           "seconds": 0.8
         },
         {
-          "at": 14.2,
+          "at": 14.75,
           "do": "line",
           "line": "gz.06",
           "radio": false
         },
         {
-          "at": 16.2,
+          "at": 14.75,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 14.95,
+          "until": 16.62,
+          "fade": 0.02
+        },
+        {
+          "at": 16.75,
           "do": "osd",
           "osd": {
             "name": "SITE GZ  CAM 01",
@@ -807,16 +855,16 @@
           }
         },
         {
-          "at": 16.45,
+          "at": 17.0,
           "do": "sfx",
           "sfx": "portalSurge",
           "offset": 3.12,
           "fadeIn": 0.08,
-          "until": 20.25,
+          "until": 20.8,
           "fade": 0.12
         },
         {
-          "at": 16.45,
+          "at": 17.0,
           "do": "portal",
           "actor": "portal",
           "power": 1.25,
@@ -824,75 +872,83 @@
           "seconds": 0.8
         },
         {
-          "at": 16.45,
+          "at": 17.0,
           "do": "shake",
           "amount": 0.7,
           "seconds": 1.6
         },
         {
-          "at": 16.5,
-          "do": "line",
-          "line": "gz.07",
-          "radio": false
-        },
-        {
-          "at": 16.55,
+          "at": 17.1,
           "do": "sfx",
           "level": "portalHum",
           "to": 1,
           "seconds": 0.6
         },
         {
-          "at": 16.6,
+          "at": 17.15,
           "do": "pose",
           "actor": "m2",
           "pose": "cower",
           "rate": 5
         },
         {
-          "at": 16.6,
+          "at": 17.15,
           "do": "pose",
           "actor": "m3",
           "pose": "cower",
           "rate": 5
         },
         {
-          "at": 16.6,
+          "at": 17.15,
           "do": "pose",
           "actor": "m4",
           "pose": "cower",
           "rate": 5
         },
         {
-          "at": 17,
+          "at": 17.27,
+          "do": "line",
+          "line": "gz.07",
+          "radio": false
+        },
+        {
+          "at": 17.27,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 16.95,
+          "until": 19.5,
+          "fade": 0.02
+        },
+        {
+          "at": 17.55,
           "do": "sfx",
           "sfx": "titleShriek",
-          "until": 20.25,
+          "until": 20.8,
           "fade": 0.12
         },
         {
-          "at": 17.3,
+          "at": 17.85,
           "do": "pose",
           "actor": "m1",
           "pose": "cower",
           "rate": 8
         },
         {
-          "at": 17.8,
+          "at": 18.35,
           "do": "glitch",
           "amount": 0.5,
           "seconds": 0.3,
           "sound": false
         },
         {
-          "at": 17.85,
+          "at": 18.4,
           "do": "pose",
           "actor": "m1",
           "pose": "taken",
           "rate": 14
         },
         {
-          "at": 17.95,
+          "at": 18.5,
           "do": "move",
           "actor": "m1",
           "to": [
@@ -905,13 +961,13 @@
           "lift": true
         },
         {
-          "at": 18,
+          "at": 18.55,
           "do": "shake",
           "amount": 1.4,
           "seconds": 2.2
         },
         {
-          "at": 18.3,
+          "at": 18.85,
           "do": "portal",
           "actor": "portal",
           "power": 1.6,
@@ -919,111 +975,15 @@
           "seconds": 0.9
         },
         {
-          "at": 18.7,
+          "at": 19.25,
           "do": "hide",
           "actor": "m1"
-        },
-        {
-          "at": 18.85,
-          "do": "portal",
-          "actor": "portal",
-          "power": 2.0,
-          "seconds": 0.2
-        },
-        {
-          "at": 18.97,
-          "do": "glitch",
-          "amount": 1,
-          "seconds": 0.45,
-          "sound": false
-        },
-        {
-          "at": 18.99,
-          "do": "flash",
-          "color": "#dfffd0",
-          "seconds": 0.3,
-          "opacity": 1
-        },
-        {
-          "at": 19.2,
-          "do": "pose",
-          "actor": "m2",
-          "pose": "down",
-          "rate": 9
-        },
-        {
-          "at": 19.2,
-          "do": "move",
-          "actor": "m2",
-          "to": [
-            -9,
-            0,
-            -2.5
-          ],
-          "seconds": 0.5,
-          "slide": true
-        },
-        {
-          "at": 19.2,
-          "do": "pose",
-          "actor": "m3",
-          "pose": "down",
-          "rate": 9
-        },
-        {
-          "at": 19.2,
-          "do": "move",
-          "actor": "m3",
-          "to": [
-            8.5,
-            0,
-            -3.5
-          ],
-          "seconds": 0.5,
-          "slide": true
-        },
-        {
-          "at": 19.2,
-          "do": "pose",
-          "actor": "m4",
-          "pose": "down",
-          "rate": 9
-        },
-        {
-          "at": 19.2,
-          "do": "move",
-          "actor": "m4",
-          "to": [
-            -4.5,
-            0,
-            -7
-          ],
-          "seconds": 0.5,
-          "slide": true
-        },
-        {
-          "at": 19.22,
-          "do": "portal",
-          "actor": "portal",
-          "power": 1.5,
-          "seconds": 0.01
-        },
-        {
-          "at": 19.22,
-          "do": "osd",
-          "osd": {
-            "name": "SITE GZ  CAM 02",
-            "time": "clock",
-            "rec": true,
-            "mark": "CLASSIFIED",
-            "markCorner": true
-          }
         },
         {
           "at": 19.4,
           "do": "portal",
           "actor": "portal",
-          "power": 2.2,
+          "power": 2.0,
           "seconds": 0.2
         },
         {
@@ -1041,17 +1001,74 @@
           "opacity": 1
         },
         {
-          "at": 19.76,
+          "at": 19.75,
           "do": "pose",
-          "actor": "gen",
-          "pose": "cower",
-          "rate": 20
+          "actor": "m2",
+          "pose": "down",
+          "rate": 9
         },
         {
-          "at": 19.78,
+          "at": 19.75,
+          "do": "move",
+          "actor": "m2",
+          "to": [
+            -9,
+            0,
+            -2.5
+          ],
+          "seconds": 0.5,
+          "slide": true
+        },
+        {
+          "at": 19.75,
+          "do": "pose",
+          "actor": "m3",
+          "pose": "down",
+          "rate": 9
+        },
+        {
+          "at": 19.75,
+          "do": "move",
+          "actor": "m3",
+          "to": [
+            8.5,
+            0,
+            -3.5
+          ],
+          "seconds": 0.5,
+          "slide": true
+        },
+        {
+          "at": 19.75,
+          "do": "pose",
+          "actor": "m4",
+          "pose": "down",
+          "rate": 9
+        },
+        {
+          "at": 19.75,
+          "do": "move",
+          "actor": "m4",
+          "to": [
+            -4.5,
+            0,
+            -7
+          ],
+          "seconds": 0.5,
+          "slide": true
+        },
+        {
+          "at": 19.77,
+          "do": "portal",
+          "actor": "portal",
+          "power": 1.5,
+          "seconds": 0.01
+        },
+        {
+          "at": 19.77,
           "do": "osd",
           "osd": {
-            "name": "SITE GZ  CAM 03",
+            "name": "SITE GZ  CAM 02",
             "time": "clock",
             "rec": true,
             "mark": "CLASSIFIED",
@@ -1080,7 +1097,46 @@
           "opacity": 1
         },
         {
-          "at": 20.3,
+          "at": 20.31,
+          "do": "pose",
+          "actor": "gen",
+          "pose": "cower",
+          "rate": 20
+        },
+        {
+          "at": 20.33,
+          "do": "osd",
+          "osd": {
+            "name": "SITE GZ  CAM 03",
+            "time": "clock",
+            "rec": true,
+            "mark": "CLASSIFIED",
+            "markCorner": true
+          }
+        },
+        {
+          "at": 20.5,
+          "do": "portal",
+          "actor": "portal",
+          "power": 2.2,
+          "seconds": 0.2
+        },
+        {
+          "at": 20.62,
+          "do": "glitch",
+          "amount": 1,
+          "seconds": 0.45,
+          "sound": false
+        },
+        {
+          "at": 20.64,
+          "do": "flash",
+          "color": "#dfffd0",
+          "seconds": 0.3,
+          "opacity": 1
+        },
+        {
+          "at": 20.85,
           "do": "osd",
           "osd": {
             "name": "SITE GZ  CAM 04",
@@ -1091,42 +1147,42 @@
           }
         },
         {
-          "at": 20.3,
+          "at": 20.85,
           "do": "sfx",
           "stop": "portalHum",
           "seconds": 0.04
         },
         {
-          "at": 22.05,
+          "at": 22.6,
           "do": "sfx",
           "sfx": "treesLean"
         },
         {
-          "at": 22.1,
+          "at": 22.65,
           "do": "site",
           "actor": "site",
           "lean": 1,
           "seconds": 1.15
         },
         {
-          "at": 23.25,
+          "at": 23.8,
           "do": "glitch",
           "amount": 1,
           "seconds": 0.5
         },
         {
-          "at": 23.45,
+          "at": 24.0,
           "do": "fade",
           "to": 1,
           "seconds": 0.05
         }
       ],
-      "duration": 23.6
+      "duration": 24.15
     },
     {
       "id": "opening.wake",
       "name": "Opening: Tom wakes in the comms room (first person)",
-      "_note": "Dec 21, 2026 (Aaron's picks and locked script, docs/OPENING_PLAN.md). Tom wakes in a chair in the comms room (FirstDay places him). The technician from Ground Zero is on the emergency band; Ellen lifts the microphone to answer, and something else does, in his own voice. She doesn't press it; she switches it off, the squeal wakes the kids, and she turns to Tom and never says what she heard. Her line (day1.01, whole if this is skipped) is split over the shots as day1.01a-d. No fade at the end: Tom stands, and the station's own family are put exactly where the scene's stood (FirstDay.placeOpeningFamily; until he's out of the cabin), then line 2. Its people are its own actors (anchors ellenChair and commsRoom); the station's are hidden while it plays (story/openingWake.js). Voices are subtitles and blips until Aaron's take.",
+      "_note": "Dec 21, 2026 (Aaron's picks and locked script, docs/OPENING_PLAN.md). Tom wakes in a chair in the comms room (FirstDay places him). The technician from Ground Zero is on the emergency band; Ellen lifts the microphone to answer, and something else does, in his own voice. She doesn't press it; she switches it off, the squeal wakes the kids, and she turns to Tom and never says what she heard. Her line (day1.01, whole if this is skipped) is split over the shots as day1.01a-d. No fade at the end: Tom stands, and the station's own family are put exactly where the scene's stood (FirstDay.placeOpeningFamily; until he's out of the cabin), then line 2. Its people are its own actors (anchors ellenChair and commsRoom); the station's are hidden while it plays (story/openingWake.js). Jan 2 (Aaron: \"the caller saying the exact same lines... stitch them together\"): his two takes are in (gzVoice.mp3, tools/cutscenes/opening_voice.py): it gives him back his last words, then his question, and when he asks again it answers as him. We creep in on the set while it talks.",
       "style": "firstPerson",
       "startBlack": true,
       "light": 0,
@@ -1252,6 +1308,14 @@
           "radio": true
         },
         {
+          "at": 0.9,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 19.35,
+          "until": 2.86,
+          "fade": 0.02
+        },
+        {
           "at": 2.2,
           "do": "fade",
           "to": 0.55,
@@ -1310,6 +1374,14 @@
           "radio": true
         },
         {
+          "at": 6.8,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 21.45,
+          "until": 8.42,
+          "fade": 0.02
+        },
+        {
           "at": 8.5,
           "do": "lookAt",
           "seconds": 1.0,
@@ -1358,44 +1430,124 @@
           "radio": true
         },
         {
-          "at": 13.9,
+          "at": 10.8,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 23.2,
+          "until": 13.28,
+          "fade": 0.02
+        },
+        {
+          "at": 14.2,
           "do": "line",
           "line": "opening.gz.4",
           "radio": true
         },
         {
-          "at": 15.7,
+          "at": 14.4,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 25.85,
+          "until": 15.34,
+          "fade": 0.02
+        },
+        {
+          "at": 15.9,
           "do": "line",
           "line": "opening.gz.5",
           "radio": true
         },
         {
-          "at": 17.6,
+          "at": 15.9,
+          "do": "lookAt",
+          "seconds": 5.3,
+          "anchor": "ellenChair",
+          "pos": [
+            -0.14,
+            1.02,
+            0.5
+          ]
+        },
+        {
+          "at": 15.9,
+          "do": "fov",
+          "to": 14,
+          "seconds": 5.3
+        },
+        {
+          "at": 16.1,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 26.95,
+          "until": 17.03,
+          "fade": 0.02
+        },
+        {
+          "at": 17.55,
+          "do": "line",
+          "line": "opening.gz.6",
+          "radio": true
+        },
+        {
+          "at": 17.75,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 28.05,
+          "until": 18.65,
+          "fade": 0.02
+        },
+        {
+          "at": 19.0,
+          "do": "line",
+          "line": "opening.gz.7",
+          "radio": true
+        },
+        {
+          "at": 19.2,
+          "do": "sfx",
+          "sfx": "gzVoice",
+          "offset": 29.1,
+          "until": 22.1,
+          "fade": 0.02
+        },
+        {
+          "at": 21.4,
           "do": "pose",
           "actor": "ellen",
           "pose": "switchoff",
           "rate": 7
         },
         {
-          "at": 17.6,
+          "at": 21.4,
           "do": "fov",
           "to": 38,
           "seconds": 0.6
         },
         {
-          "at": 17.7,
+          "at": 21.4,
+          "do": "lookAt",
+          "seconds": 0.5,
+          "anchor": "ellenChair",
+          "pos": [
+            0.2,
+            1.13,
+            0.16
+          ]
+        },
+        {
+          "at": 21.5,
           "do": "sfx",
           "sfx": "bandSqueal"
         },
         {
-          "at": 17.95,
+          "at": 21.75,
           "do": "pose",
           "actor": "junie",
           "pose": "startled",
           "rate": 9
         },
         {
-          "at": 17.95,
+          "at": 21.75,
           "do": "move",
           "actor": "junie",
           "to": [
@@ -1408,44 +1560,44 @@
           "slide": true
         },
         {
-          "at": 17.95,
+          "at": 21.75,
           "do": "face",
           "actor": "junie",
           "toward": "ellen",
           "seconds": 0.2
         },
         {
-          "at": 18.2,
+          "at": 22.0,
           "do": "gaze",
           "actor": "junie",
           "toward": "ellen",
           "y": 1.2
         },
         {
-          "at": 18.3,
+          "at": 22.1,
           "do": "sfx",
           "sfx": "radioClick"
         },
         {
-          "at": 18.3,
+          "at": 22.1,
           "do": "sfx",
           "stop": "bandStatic",
           "seconds": 0.05
         },
         {
-          "at": 18.5,
+          "at": 22.3,
           "do": "hide",
           "actor": "mic"
         },
         {
-          "at": 18.5,
+          "at": 22.3,
           "do": "pose",
           "actor": "wyatt",
           "pose": "propped",
           "rate": 4
         },
         {
-          "at": 18.5,
+          "at": 22.3,
           "do": "lookAt",
           "seconds": 0.9,
           "anchor": "commsRoom",
@@ -1456,58 +1608,58 @@
           ]
         },
         {
-          "at": 18.5,
+          "at": 22.3,
           "do": "fov",
           "to": 58,
           "seconds": 0.9
         },
         {
-          "at": 20.0,
+          "at": 23.8,
           "do": "pose",
           "actor": "ellen",
           "pose": "chair",
           "rate": 3
         },
         {
-          "at": 20.0,
+          "at": 23.8,
           "do": "face",
           "actor": "ellen",
           "toward": "player",
           "seconds": 1.1
         },
         {
-          "at": 20.3,
+          "at": 24.1,
           "do": "gaze",
           "actor": "ellen",
           "target": "player"
         },
         {
-          "at": 20.4,
+          "at": 24.2,
           "do": "lookAt",
           "seconds": 1.0,
           "actor": "ellen",
           "y": 1.02
         },
         {
-          "at": 20.4,
+          "at": 24.2,
           "do": "fov",
           "to": 38,
           "seconds": 1.0
         },
         {
-          "at": 21.2,
+          "at": 25.0,
           "do": "line",
           "line": "day1.01a",
           "radio": false
         },
         {
-          "at": 22.8,
+          "at": 26.6,
           "do": "line",
           "line": "day1.01b",
           "radio": false
         },
         {
-          "at": 25.0,
+          "at": 28.8,
           "do": "lookAt",
           "seconds": 0.9,
           "anchor": "commsRoom",
@@ -1518,13 +1670,13 @@
           ]
         },
         {
-          "at": 25.0,
+          "at": 28.8,
           "do": "fov",
           "to": 30,
           "seconds": 0.9
         },
         {
-          "at": 25.0,
+          "at": 28.8,
           "do": "gaze",
           "actor": "ellen",
           "anchor": "commsRoom",
@@ -1535,37 +1687,37 @@
           ]
         },
         {
-          "at": 25.1,
+          "at": 28.9,
           "do": "line",
           "line": "day1.01c",
           "radio": false
         },
         {
-          "at": 25.2,
+          "at": 29.0,
           "do": "gaze",
           "actor": "wyatt"
         },
         {
-          "at": 25.2,
+          "at": 29.0,
           "do": "pose",
           "actor": "wyatt",
           "pose": "stand",
           "rate": 4
         },
         {
-          "at": 25.2,
+          "at": 29.0,
           "do": "gaze",
           "actor": "junie"
         },
         {
-          "at": 25.2,
+          "at": 29.0,
           "do": "pose",
           "actor": "junie",
           "pose": "stand",
           "rate": 4
         },
         {
-          "at": 25.7,
+          "at": 29.5,
           "do": "move",
           "actor": "wyatt",
           "to": [
@@ -1577,7 +1729,7 @@
           "slide": true
         },
         {
-          "at": 25.7,
+          "at": 29.5,
           "do": "move",
           "actor": "junie",
           "to": [
@@ -1589,74 +1741,74 @@
           "slide": true
         },
         {
-          "at": 26.7,
+          "at": 30.5,
           "do": "face",
           "actor": "wyatt",
           "toward": "player"
         },
         {
-          "at": 26.7,
+          "at": 30.5,
           "do": "gaze",
           "actor": "wyatt",
           "target": "player"
         },
         {
-          "at": 26.7,
+          "at": 30.5,
           "do": "face",
           "actor": "junie",
           "toward": "player"
         },
         {
-          "at": 26.7,
+          "at": 30.5,
           "do": "gaze",
           "actor": "junie",
           "target": "player"
         },
         {
-          "at": 27.2,
+          "at": 31.0,
           "do": "gaze",
           "actor": "ellen",
           "target": "player"
         },
         {
-          "at": 27.3,
+          "at": 31.1,
           "do": "lookAt",
           "seconds": 0.9,
           "actor": "ellen",
           "y": 1.05
         },
         {
-          "at": 27.3,
+          "at": 31.1,
           "do": "fov",
           "to": 42,
           "seconds": 0.9
         },
         {
-          "at": 27.6,
+          "at": 31.4,
           "do": "line",
           "line": "day1.01d",
           "radio": false
         },
         {
-          "at": 28.9,
+          "at": 32.7,
           "do": "eye",
           "height": 1.7,
           "seconds": 1.6
         },
         {
-          "at": 28.9,
+          "at": 32.7,
           "do": "lookAt",
           "actor": "ellen",
           "y": 1.12,
           "seconds": 1.6
         },
         {
-          "at": 29.0,
+          "at": 32.8,
           "do": "fov",
           "seconds": 1.5
         }
       ],
-      "duration": 30.7
+      "duration": 34.5
     },
     {
       "id": "news.report1",

@@ -1,6 +1,7 @@
 // The opening (Dec 18; its upgrade Dec 21, docs/OPENING_PLAN.md): opening.wake's data (the technician on the band and
 // what answers him, Ellen at the radio, the kids woken), opening.coldOpen's (Site GZ), the station's family hidden and
 // restored exactly (skipped or not), its anchors, the lines as it ends, the crawl's pure parts and the new poses.
+import { statSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { holdFamily, restoreFamily, wakeAnchors, linesAtEnd, openingSpots } from '../src/story/openingWake.js';
@@ -12,6 +13,7 @@ import { FamilyRenderer } from '../src/render/FamilyRenderer.js';
 import cutsceneData from '../src/data/cutscenes.json';
 import dialogueData from '../src/data/dialogue.json';
 import { makeMap, makeGround, config } from './mapFixture.js';
+import { soundRank } from '../src/core/gameFiles.js';
 
 const wake = cutsceneData.cutscenes.find((c) => c.id === 'opening.wake');
 const lines = Object.fromEntries(dialogueData.lines.map((l) => [l.id, l]));
@@ -25,27 +27,48 @@ describe('opening.wake (Dec 21: Aaron\'s locked script)', () => {
     expect(validateCutscenes([wake], { looks: config.postFX.looks, lineIds: new Set(Object.keys(lines)) })).toEqual([]);
     expect(wake.startBlack).toBe(true);
     expect(cutsceneLength(wake)).toBeGreaterThanOrEqual(26);
-    expect(cutsceneLength(wake)).toBeLessThanOrEqual(33);
+    expect(cutsceneLength(wake)).toBeLessThanOrEqual(35); // (Jan 2: the Caller's got more to say)
     const fades = at((e) => e.do === 'fade');
     expect(fades[fades.length - 1].to).toBe(0);
     expect(at((e) => e.do === 'eye').pop().height).toBe(1.7);
     expect(at((e) => e.do === 'fov').pop().to).toBeUndefined(); // back to his own
   });
 
-  it('has the technician call, and something answer in his own voice: slower, lower, under the same name', () => {
-    const call = ['opening.gz.1', 'opening.gz.2', 'opening.gz.4'].map((id) => lines[id]);
-    const other = ['opening.gz.3', 'opening.gz.5'].map((id) => lines[id]);
-    for (const l of call) expect(l.speaker).toBe('gzRadio');
-    for (const l of other) {
-      expect(l.speaker).toBe('gzOther');
+  // Jan 2 (Aaron: "the caller saying the exact same lines"): it gives him back his words, then his question, then answers as him.
+  it('has the technician call, and something answer in his own voice: only ever his own words, under the same name', () => {
+    const said = at((e) => e.do === 'line' && e.line.startsWith('opening.gz.')).map((e) => lines[e.line]);
+    expect(said.map((l) => l.speaker)).toEqual(['gzRadio', 'gzRadio', 'gzOther', 'gzRadio', 'gzOther', 'gzRadio', 'gzOther']);
+    const call = said.filter((l) => l.speaker === 'gzRadio');
+    for (const l of said.filter((x) => x.speaker === 'gzOther')) {
       expect(l.caller).toBe(true);
       expect(l.rate).toBeLessThan(config.subtitles.lettersPerSecond / 4);
-      expect(call.some((c) => c.text.endsWith(l.text))).toBe(true); // only ever his own words back
+      expect(call.some((c) => c.text.startsWith(l.text.replace(/\.\.\.$/, '')))).toBe(true);
     }
     const { gzRadio, gzOther } = config.story.speakers;
     expect(gzOther.name).toBe(gzRadio.name);
     expect(gzOther.color).toBe(gzRadio.color);
-    expect(gzOther.blipFreq).toBeLessThan(gzRadio.blipFreq);
+  });
+
+  it('plays every line of his and its from the one file, each with its subtitle, and cuts the last as the set goes off', () => {
+    const cold = cutsceneData.cutscenes.find((c) => c.id === 'opening.coldOpen');
+    const off = at((e) => e.stop === 'bandStatic')[0].at;
+    for (const cs of [cold, wake]) {
+      const talk = cs.tracks.filter((e) => e.do === 'line' && /gz\./.test(e.line));
+      const voice = cs.tracks.filter((e) => e.sfx === 'gzVoice');
+      expect(voice).toHaveLength(talk.length);
+      for (let i = 0; i < talk.length; i++) {
+        expect(config.story.speakers[lines[talk[i].line].speaker].silent).toBe(true); // no blips over him
+        expect(voice[i].at - talk[i].at).toBeGreaterThanOrEqual(0);
+        expect(voice[i].at - talk[i].at).toBeLessThan(0.3);
+        if (i) expect(voice[i].offset).toBeGreaterThan(voice[i - 1].offset + voice[i - 1].until - voice[i - 1].at); // its own place in the file
+      }
+    }
+    expect(at((e) => e.sfx === 'gzVoice').pop().until).toBeCloseTo(off);
+    const dies = cold.tracks.find((e) => e.do === 'glitch' && e.amount === 1).at;
+    expect(Math.abs(cold.tracks.filter((e) => e.sfx === 'gzVoice').pop().until - dies)).toBeLessThan(0.05);
+    const file = statSync('public/audio/sfx/gzVoice.mp3').size;
+    expect(file).toBeGreaterThan(config.cutscenes.longSound); // waited for, on a slow line
+    expect(soundRank('sfx/gzVoice.mp3')).toBe(soundRank('sfx/training.mp3')); // and fetched with the film before it
   });
 
   it("has Ellen lift the microphone, never answer, and switch it off before she turns to him", () => {
@@ -55,7 +78,7 @@ describe('opening.wake (Dec 21: Aaron\'s locked script)', () => {
     expect(mic.at).toBeLessThan(line('opening.gz.3').at);
     const stop = at((e) => e.stop === 'bandStatic')[0];
     const turn = at((e) => e.do === 'face' && e.actor === 'ellen')[0];
-    expect(ends('opening.gz.5')).toBeLessThanOrEqual(stop.at);
+    expect(ends('opening.gz.7')).toBeLessThanOrEqual(stop.at + 0.01);
     expect(stop.at).toBeLessThanOrEqual(turn.at);
     expect(turn.toward).toBe('player');
     expect(turn.at + turn.seconds).toBeLessThanOrEqual(line('day1.01a').at + 0.5);

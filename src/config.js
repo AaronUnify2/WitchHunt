@@ -3699,11 +3699,11 @@ export const config = {
       radio: { name: 'Radio', color: '#a8b0a0', blipFreq: 440 },
       radioHost: { name: '98.3 FM', color: '#d8c890', blipFreq: 200, silent: true }, // Dec 24: the county station's one announcer (Aaron's takes: spot1.mp3 ...)
 // Dec 21 (the opening's upgrade, docs/OPENING_PLAN.md): the technician at Ground Zero, then the same man on the
-      // emergency band; and what answers him in his own voice (same name and colour on purpose; lower, slower). Blips
-      // until Aaron's take (opening1.mp3) is in.
-      tech: { name: 'Site GZ control', color: '#c8d4dc', blipFreq: 260 },
-      gzRadio: { name: 'Site GZ', color: '#e08a6a', blipFreq: 260 },
-      gzOther: { name: 'Site GZ', color: '#e08a6a', blipFreq: 172 },
+      // emergency band; and what answers him in his own voice (same name and colour on purpose). Jan 2: Aaron's two
+      // takes are in (gzVoice.mp3, tools/cutscenes/opening_voice.py), so no blips.
+      tech: { name: 'Site GZ control', color: '#c8d4dc', blipFreq: 260, silent: true },
+      gzRadio: { name: 'Site GZ', color: '#e08a6a', blipFreq: 260, silent: true },
+      gzOther: { name: 'Site GZ', color: '#e08a6a', blipFreq: 172, silent: true },
       // Dec 21 (the news, news.report1; Aaron's picks): the TV's anchor. His voice is Aaron's Suno take (news1.mp3: all
       // seven lines and the intro music in one), so no blips.
       dale: { name: 'Dale Whitcomb, Tri-State 6', color: '#b8d4ff', blipFreq: 210, silent: true }, // Dec 21: his voice is in (news1.mp3)
@@ -5071,7 +5071,7 @@ export const config = {
     fov: 60, // a cutscene camera's field of view unless a key sets one
     skipAfter: 0.5, // seconds before A / Enter can skip (so a held button doesn't)
     leaderAfter: 0.4, // Dec 25: seconds a film's files may keep it on black before the countdown comes up (ui/FilmLeader.js)
-    longSound: 500000, // bytes: a sound this long (the news, the Captain's song) is waited for too
+    longSound: 380000, // bytes: a sound this long (the news, the Captain's song; Jan 2: the opening's voices, the shortest) is waited for too
     skipShows: 3, // seconds the words for it stay up (and again when a button's touched)
     lineGrace: 6, // seconds a cutscene waits past its end for its lines to finish
     dateText: 'OCT 2003', // the date on the camera feeds (#151: 2003)

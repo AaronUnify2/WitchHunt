@@ -180,8 +180,8 @@ its death), `mutantGroan`, `breach` (heaving, blasts), `ropeSnap` (tendrils), `b
 (a wet many-throated roar, tendrils lashing, the charge's beep, the mass squelching) could join a later batch: Aaron's
 call (OPEN_QUESTIONS #864). Calls are `Pile.sound(name)` in `src/ai/Pile.js`; a new name needs a recipe in `Sfx.js`.
 
-**The opening's upgrade (Dec 22): Aaron's one voice take to come** (`opening1.mp3`: script, tone and backups in docs/OPENING_PLAN.md),
-and three new synthesised placeholders: `breaker.mp3` (a big industrial breaker hauled down: a heavy clunk, a spit of sparks;
+**The opening's voices (Jan 2): in.** `gzVoice.mp3`, made from Aaron's two takes by `tools/cutscenes/opening_voice.py` (docs/OPENING_PLAN.md). Still
+wanted (Dec 22): three new synthesised placeholders: `breaker.mp3` (a big industrial breaker hauled down: a heavy clunk, a spit of sparks;
 under half a second), `lampOut.mp3` (a bank of floodlights cutting out: a deep relay thump and a falling hum; half a second) and
 `treesLean.mp3` (hundreds of trees leaning at once with no wind: wood creaking and groaning, needles rushing; about 1.5 s, swelling,
 cut dead). `alertTone` and `bandTune` aren't used any more.

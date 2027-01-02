@@ -343,6 +343,9 @@
 | 1249 | What does the charge look like? | Changed from a plain green box to an army satchel charge: canvas, buckled, a yellow band, a firing box and its red light. | `PileRenderer.js` `satchelGeometry`, `config.pile.look.charge` |
 | 1250 | When are Junie and Wyatt in the lounge? | Day 1 only, from when he has the campers' battery till dark. They change places while he's out of the cabin. Wyatt goes there after the barricade. | `FamilyStations.inLounge`, `config.station.layout.cabin.lounge` |
 | 1251 | Which shovels changed? | All of them: his, the garage's, the quad's, Earl's (older, rustier) and the sawmill's. | `src/render/shovelModel.js` |
+| 1252 | How much does the Caller copy in the opening? | Three lines, all his: "Please. Is anyone there?", "Who is this?", then "This is Site GZ. Is any..." as its answer when he asks who it is. Two drawn-out takes ("Is anyone... there?", "Who... is this?") are left out. | `opening.wake`, `dialogue.json` `opening.gz.*` |
+| 1253 | The Caller's take was higher than the man's | Brought down to about his pitch and slowed to 0.9. Aaron to judge by ear. | `tools/cutscenes/opening_voice.py` `LINES`, `SLOW` |
+| 1254 | Is the opening's voice waited for on a slow line? | Yes, like the films (the countdown shows). | `config.cutscenes.longSound` |
 
 ## The mothership as a tower climb (Nov 26)
 
