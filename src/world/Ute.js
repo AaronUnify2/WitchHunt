@@ -322,7 +322,7 @@ export class Ute extends Quad {
       if (this.seat === 'cab' && !this.climb && input.wasPressed('reload')) this.honk();
       if (!this.lampOn && this.daylight < this.qc.headlamp.autoBelow) this.setLamp(true); // (it's got dark since he got in: his own torch is put away)
       if (this.lampOn) this.updateLampGlare(dt);
-      if (input.wasPressed('other') && !this.climb && !this.engineOff) this.swapSeat();
+      if (input.wasPressed('other') && !this.climb) this.swapSeat();
       const slow = Math.abs(this.speed) < this.qc.dismountSpeed;
       if (slow && !this.climb) {
         const text = this.wheelSnare ? `Snare round a wheel! Hold ${X}: get out` : this.seat === 'gun' ? `Hold ${X}: jump down` : `Hold ${X}: get out of the ute`;
@@ -334,7 +334,7 @@ export class Ute extends Quad {
       if (this.wheelSnare) freeing = d < this.qc.snare.range - 1;
       else if (d < this.qc.mountRange - 1.2 && !this.locked) {
         const { lz } = this.toLocal(p.x, p.z);
-        const toGun = lz > UTE.tray.front - 0.1 && !this.engineOff; // (it's got to be started first)
+        const toGun = lz > UTE.tray.front - 0.1;
         offer = toGun
           ? { key: 'ute-gun', prompt: `Hold ${X}: climb up to the gun`, seconds: this.qc.mountSeconds, act: () => this.mount('gun') }
           : { key: 'ute-on', prompt: `Hold ${X}: get in the ute`, seconds: this.qc.mountSeconds, act: () => this.mount('cab') };
@@ -530,6 +530,7 @@ export class Ute extends Quad {
     const stuck = player.rooted || this.wheelSnare || this.climb;
     const driving = this.seat === 'cab' && !stuck;
     const move = driving ? input.getMove() : ZERO;
+    this.backing = move.y < -0.3; // (world/DyingEngines.js)
     const throttle = this.engineDead && !(move.y < 0 && this.speed > 0.5) ? 0 : move.y; // (the brakes still work)
     const steerIn = move.x;
     this.handbrakeOn = this.seat === 'gun' || (driving && input.isDown('jump')) || Boolean(this.climb);
@@ -596,7 +597,7 @@ export class Ute extends Quad {
         acc = vf > want ? Math.max(-q.acceleration * 0.6 * -throttle, (want - vf) / dt) : 0;
       }
     } else {
-      const drag = this.engineDead ? q.deadDrag : q.coast + (this.gear <= 1 ? q.engineBrake : 0);
+      const drag = this.stalled ? q.stalledDrag : this.engineDead ? q.deadDrag : q.coast + (this.gear <= 1 ? q.engineBrake : 0);
       acc = -Math.sign(vf) * Math.min(Math.abs(vf) / dt, drag);
     }
     // The brush drags; over the brush's top speed it slows hard.

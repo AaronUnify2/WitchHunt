@@ -331,9 +331,9 @@
 | 1237 | Should the camp's furniture stop the dead? | No, only Tom: one chasing him doesn't step round things, and the horde comes through here. | `Campsite.js` `buildColliders` |
 | 1238 | Where does the dozer come from? | The army left it running at the rubble, after the Pile's dead. No key, no message. | `LaurelDozer.js` |
 | 1239 | What stops him at the end of the cave? | The torch goes out, two red eyes open, and the words come up. He can't go on past that; he can walk back out, and it doesn't happen again. | `BigfootCave.js` |
-| 1240 | What if he dies in the ute's last wave? | It's back in the compound, not started. The wave starts over when he does. | `OutpostUte.js` `reset()` |
-| 1241 | What if he drives off through the last wave? | That counts: 95 m away and the ute's his. | `config.outpostUte.leaves` |
-| 1242 | How big is the last wave? | 40, in four lots (8, 8, 10, 14), the next one sooner if he's quick. With perfect aim it's 37 seconds. | `config.outpostUte.rushes` |
+| 1240 | What if he dies in the ute's last wave? | **Gone (Jan 2): there is no last wave.** It's back in the compound, not started. The wave starts over when he does. | `OutpostUte.js` `reset()` |
+| 1241 | What if he drives off through the last wave? | **Gone (Jan 2): there is no last wave.** That counts: 95 m away and the ute's his. | `config.outpostUte.leaves` |
+| 1242 | How big is the last wave? | **Gone (Jan 2): there is no last wave.** 40, in four lots (8, 8, 10, 14), the next one sooner if he's quick. With perfect aim it's 37 seconds. | `config.outpostUte.rushes` |
 | 1243 | Can he use the ute on the outpost's soldiers? | No, there's no prompt till the outpost's clear. The gun has no end of rounds. | `OutpostUte.js` |
 | 1244 | How far from the plane do engines die? | They start missing at 104 m and die at 74 m, well before the first look at the plane (46 m). | `config.dyingEngines` |
 | 1245 | Does the ute's radio die too? | Yes, and the clock on the dash. | `VehicleRadio.js`, `Ute.js` |
@@ -344,8 +344,10 @@
 | 1250 | When are Junie and Wyatt in the lounge? | Day 1 only, from when he has the campers' battery till dark. They change places while he's out of the cabin. Wyatt goes there after the barricade. | `FamilyStations.inLounge`, `config.station.layout.cabin.lounge` |
 | 1251 | Which shovels changed? | All of them: his, the garage's, the quad's, Earl's (older, rustier) and the sawmill's. | `src/render/shovelModel.js` |
 | 1252 | How much does the Caller copy in the opening? | Three lines, all his: "Please. Is anyone there?", "Who is this?", then "This is Site GZ. Is any..." as its answer when he asks who it is. Two drawn-out takes ("Is anyone... there?", "Who... is this?") are left out. | `opening.wake`, `dialogue.json` `opening.gz.*` |
-| 1253 | The Caller's take was higher than the man's | Brought down to about his pitch and slowed to 0.9. Aaron to judge by ear. | `tools/cutscenes/opening_voice.py` `LINES`, `SLOW` |
+| 1253 | The Caller's take was higher than the man's | Brought down to about his pitch and slowed to 0.9. Aaron, Jan 2: "It sounds freaky in a good way": leave the voices as they are. | `tools/cutscenes/opening_voice.py` `LINES`, `SLOW` |
 | 1254 | Is the opening's voice waited for on a slow line? | Yes, like the films (the countdown shows). | `config.cutscenes.longSound` |
+| 1255 | What happens when he first gets in the outpost's ute? | One turn of the key and it's his (Aaron, Jan 2: "let's just let the player play with the Ute"). No failed starts, no last wave, no being put on the gun: Y, or climbing on the tray, when he likes. | `encounters/OutpostUte.js`, `config.outpostUte.crank` |
+| 1256 | How near the plane can the ute (or the dozer) get? | It misses from 92 m of the wreck and dies at 68 (it was 104 and 74: eight seconds' drive from where the ute stands), stopping about 48 m off. Holding the stick back starts it again, to get out; it dies again if he tries for the plane. | `config.dyingEngines` |
 
 ## The mothership as a tower climb (Nov 26)
 

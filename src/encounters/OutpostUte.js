@@ -3,16 +3,16 @@
 // the compound where the soldiers were working on it (data/outpost.json `ute`; what's round it: tools/rooms/utework.py).
 //
 //  1. It's there from the start, seen from the tower. It can't be got into till the outpost's clear (outpostCleared).
-//  2. He gets in: it turns over and dies, turns over, catches, dies; turns over, and goes. Every one of the dead for
-//     half a mile hears that: they're heard, all round. He's up at the gun (he can get down again; it's his choice).
-//  3. One last wave, out of the trees on three sides and by the road (config.outpostUte.rushes).
-//  4. They're down: it's his (flag outpostUte) till Part Two, left where he leaves it. Near the plane its engine dies
-//     (world/DyingEngines.js).
+//  2. He gets in, behind the wheel: it turns over and goes, and it's his (flag outpostUte) till Part Two, left where he
+//     leaves it. By the plane its engine dies (world/DyingEngines.js).
 //
-// Nothing's written or said: the starter, the dead, the gun. A death before 4 puts it back, unstarted. `lent`: from
-// planeDone it's the Car Armory's (encounters/UteChase.js).
+// Jan 2 (Aaron: "let's just let the player play with the Ute"): it used to fail to start twice, then put him on the gun
+// for one last wave. He takes the gun when he likes (Y, or climb up on the tray), before it's started too.
 //
-// Off in Demo mode. Events: 'outpostUte:started', 'outpostUte:done'.
+// Nothing's written or said. A death before it's started puts it back. `lent`: from planeDone it's the Car Armory's
+// (encounters/UteChase.js).
+//
+// Off in Demo mode. Events: 'outpostUte:started'.
 
 import outpostData from '../data/outpost.json';
 import { frameToWorld, frameYaw } from '../world/clearingFrame.js';
@@ -28,11 +28,10 @@ export class OutpostUte {
     this.oc = cfg.outpostUte;
     this.bus = bus;
     this.data = data.ute;
-    this.state = 'away'; // 'away' (not started) | 'starting' | 'wave' | 'done'
-    this.sent = [];
+    this.state = 'away'; // 'away' (not started) | 'starting' | 'done'
   }
 
-  // ctx: { frame (the outpost's clearing), ute, player, enemies, progress, demo, sfx, scene, ground, colliders }.
+  // ctx: { frame (the outpost's clearing), ute, player, progress, demo, sfx, scene, ground, colliders }.
   init(ctx) {
     Object.assign(this, ctx);
     if (this.frame) {
@@ -40,7 +39,8 @@ export class OutpostUte {
       this.stand = { x: at.x, z: at.z, heading: frameYaw(this.frame, this.data.yaw) + Math.PI };
       this.setOut();
     }
-    this.bus.on('ute:mounted', () => this.onMounted());
+    this.bus.on('ute:mounted', (e) => this.onSeat(e));
+    this.bus.on('ute:seat', (e) => this.onSeat(e));
     this.bus.on('player:respawned', () => this.reset());
     this.reset();
   }
@@ -71,14 +71,8 @@ export class OutpostUte {
     return Boolean(this.stand && this.ute) && !this.has('planeDone');
   }
 
-  // It's under way: the outpost's own beats wait.
-  get busy() {
-    return this.state === 'starting' || this.state === 'wave';
-  }
-
   // As the flags say (a new run, a load, a respawn).
   reset() {
-    this.sent.length = 0;
     this.t = 0;
     this.state = this.has('outpostUte') ? 'done' : 'away';
     const u = this.ute;
@@ -115,100 +109,31 @@ export class OutpostUte {
       u.locked = !this.has('outpostCleared');
       return;
     }
-    if (!playing) return;
-    if (this.state === 'starting') this.start(dt);
-    else this.wave(dt);
+    if (playing) this.start(dt);
   }
 
-  onMounted() {
-    if (!this.lent || this.state !== 'away' || this.demo?.active) return;
+  // Behind the wheel for the first time: he turns the key.
+  onSeat({ seat } = {}) {
+    if (seat !== 'cab' || !this.lent || this.state !== 'away' || this.demo?.active) return;
     this.state = 'starting';
     this.t = 0;
-    this.step = 0;
+    this.sfx?.play('uteCrank', this.ute, { seconds: this.oc.crank });
   }
 
-  // The starter: what happens when (config.outpostUte.start: [seconds, what, how long]).
   start(dt) {
     const u = this.ute;
     if (!u.riding) {
-      // (He's got out again before it went.)
-      this.state = 'away';
-      u.engineOff = true;
+      this.state = 'away'; // (he's got out again before it went)
       return;
     }
     this.t += dt;
-    const steps = this.oc.start;
-    while (this.step < steps.length && this.t >= steps[this.step][0]) {
-      const [, what, seconds] = steps[this.step++];
-      if (what === 'miss') this.sfx?.play('engineMiss', u);
-      else if (what === 'crank') {
-        this.sfx?.play('uteCrank', u, { seconds });
-        this.player.shake?.(0.12);
-      } else if (what === 'cough') this.run(false);
-      else if (what === 'catch') this.run(true);
-      else if (what === 'heard') this.heard();
-      else if (what === 'gun') this.toGun();
-    }
-  }
-
-  run(on) {
-    const u = this.ute;
-    u.engineOff = !on;
-    this.player.shake?.(on ? 0.35 : 0.25);
-    this.sfx?.play(on ? 'dozerStart' : 'engineDies', u);
-  }
-
-  // All round him, near and a long way off.
-  heard() {
-    const { count, near, far, over } = this.oc.heard;
-    for (let i = 0; i < count; i++) {
-      const a = (i * 2.4) % (Math.PI * 2);
-      const d = near + ((far - near) * ((i * 3) % count)) / count;
-      setTimeout(() => this.busy && this.sfx?.play('groan', { x: this.ute.x + Math.sin(a) * d, z: this.ute.z + Math.cos(a) * d, range: far * 1.6 }), (i / count) * over * 1000);
-    }
-    this.enemies?.alert?.(this.ute.x, this.ute.z, this.oc.alert);
-  }
-
-  toGun() {
-    const u = this.ute;
-    if (u.seat === 'cab' && !u.climb) u.swapSeat();
-    this.state = 'wave';
-    this.t = 0;
-    this.step = 0;
-    this.bus.emit('outpostUte:started');
-  }
-
-  wave(dt) {
-    this.t += dt;
-    const { rushes, speed, mix, spread, leaves, gaveUp } = this.oc;
-    const u = this.ute;
-    const off = Math.hypot(u.x - this.stand.x, u.z - this.stand.z) > leaves; // (he's driven off through them)
-    this.sent = this.sent.filter((z) => z.alive);
-    while (!off && this.step < rushes.length) {
-      const r = rushes[this.step];
-      // The next lot comes when it's due, or once there are few enough of the last.
-      if (this.t < r.at && !(this.step > 0 && this.sent.length <= r.left && this.t > rushes[this.step - 1].at + 2)) break;
-      this.t = Math.max(this.t, r.at);
-      this.step++;
-      for (let i = 0; i < r.count; i++) {
-        const [x, z] = r.from[i % r.from.length];
-        const a = i * 2.4;
-        const w = frameToWorld(this.frame, x + Math.sin(a) * spread * (i / r.count), z + Math.cos(a) * spread * (i / r.count));
-        const zb = this.enemies.spawnZombie(w.x, w.z, { mode: 'chase', variant: mix[(i * 7 + this.step) % mix.length], speedRange: speed, facing: Math.atan2(u.x - w.x, u.z - w.z) });
-        if (!zb) break;
-        this.enemies.brain?.chase?.(zb, u.x, u.z, 60);
-        this.sent.push(zb);
-      }
-    }
-    const allSent = this.step >= rushes.length;
-    if ((allSent && !this.sent.length) || off || (allSent && this.t > rushes.at(-1).at + gaveUp)) this.finish();
-  }
-
-  finish() {
+    if (this.t < this.oc.crank) return;
+    u.engineOff = false;
+    this.player.shake?.(0.15);
+    this.sfx?.play('dozerStart', u);
     this.state = 'done';
-    this.sent = [];
     this.progress?.setFlag('outpostUte');
-    this.bus.emit('outpostUte:done');
+    this.bus.emit('outpostUte:started');
   }
 
   addDebugItems(menu) {

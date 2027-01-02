@@ -3,6 +3,13 @@
 **Two standing rules (Aaron, Dec 22; docs/DESIGN.md):** every piece of on-screen text must fight for its existence; and if a mechanic can't be
 explained through an affordance, consider revising the mechanic before adding explanatory text.
 
+## The ute, just to play with (Jan 2, 2027)
+
+On the branch; waiting on his yes for main. PLAYTEST round 171, OPEN_QUESTIONS #1255-1256. Tests: `tests/outpostUte.test.js`.
+
+- The outpost's ute starts first time and is his (`OutpostUte.js`; flag `outpostUte` is set as it starts). No wave, and he's never put on the gun.
+- **`DyingEngines`**: closer to the plane, and not for good. A vehicle says `backing` (the stick held back); dead, it catches after `dyingEngines.back` seconds and runs till he's `nearer` metres closer again.
+
 ## The opening's voices (Jan 2, 2027)
 
 On main (he said yes, Jan 2). PLAYTEST round 170, OPEN_QUESTIONS #1252-1254. Tests: `tests/openingWake.test.js`. docs/OPENING_PLAN.md, "His voices in".
@@ -26,7 +33,7 @@ On main (he said yes, Dec 27). The plan and what was built: docs/PART_ONE_MACHIN
 
 - **Part One borrows the Part Two dozer and the Part Four ute** (one of each in the game). `lent()` / `lent` is "till `planeDone`"; after that `CordonDozer` and `UteChase` have them as before. Flags `laurelDozer` and `outpostUte`: his, stood where he leaves it.
 - **`encounters/LaurelDozer.js`**, the rubble (`data/laurelRubble.json`, `RoadNorth.js`), and the cave behind it (`BigfootCave.js`: in Part One it ends in two eyes and COMING IN PART TWO).
-- **`encounters/OutpostUte.js`**: the bad starter is `config.outpostUte.start` (a list of what happens when), the last wave `rushes`. While it's on, `Outpost.uteBusy` holds back the outpost's own lines and the dogfight.
+- **`encounters/OutpostUte.js`**: where it stands, and its one turn of the key. (The bad starter and the last wave went on Jan 2: see the top.)
 - **`world/DyingEngines.js`**: near the crashed plane the ute's and the dozer's engines miss, then die (`stalled`). Not the quad: he rides that to the ship.
 - **`world/VehicleLamp.js`: one real headlamp between all the vehicles**, lent to the one he's on, else to one left lit. Don't give a vehicle a light of its own: each one costs on every surface, lit or not.
 - **A ute stood still with him in it is solid now** (`Ute.standOrGo`, `config.ute.standing`): the dead used to walk into it, under the gun, where he couldn't shoot them. That helps the ute chase too.

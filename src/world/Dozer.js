@@ -382,6 +382,7 @@ export class Dozer extends Quad {
     }
     const stuck = player.rooted || this.wheelSnare || this.engineDead;
     const move = stuck ? ZERO : input.getMove();
+    this.backing = input.getMove().y < -0.3; // (world/DyingEngines.js)
     this.step(dt, move.y, move.x);
     player.yaw = this.heading + this.lookYaw;
     this.pose();

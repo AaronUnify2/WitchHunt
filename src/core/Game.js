@@ -870,8 +870,7 @@ export class Game {
     this.laurelDozer.init({ layout: this.world.map.roadNorth, dozer: this.dozer, player: this.player, progress: this.progress, demo: this.demo, sfx: this.combat.sfx });
     // Dec 27: and the ute, at the outpost (encounters/OutpostUte.js); near the crashed plane both their engines die.
     this.outpostUte = new OutpostUte(this.cfg, this.bus);
-    this.outpostUte.init({ frame: this.outpost.frame, ute: this.ute, player: this.player, enemies: this.combat.enemies, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, scene: this.scene, ground: this.world.ground, colliders: this.colliders });
-    this.outpost.uteBusy = () => this.outpostUte.busy;
+    this.outpostUte.init({ frame: this.outpost.frame, ute: this.ute, player: this.player, progress: this.progress, demo: this.demo, sfx: this.combat.sfx, scene: this.scene, ground: this.world.ground, colliders: this.colliders });
     this.dyingEngines = new DyingEngines(this.cfg);
     this.dyingEngines.init({ site: this.world.map.clearings.find((c) => c.key === 'crashedPlane') ?? null, vehicles: [this.ute, this.dozer], progress: this.progress, sfx: this.combat.sfx });
     for (const v of this.experimental) {
@@ -1495,7 +1494,7 @@ export class Game {
     };
     start.addItem('Day 3: the Pile at the tunnel (boss fight)', go('pile')); // Nov 25 (Aaron)
     start.addItem("Day 3: the army's dozer and the cave (the Pile dead)", go('laurel')); // Dec 27
-    start.addItem("The outpost's ute (the outpost cleared; get in, and the last wave comes)", go('outpostUte')); // Dec 27
+    start.addItem("The outpost's ute (the outpost cleared; get in and drive)", go('outpostUte')); // Dec 27
     start.addItem('Outpost cleared: the compound still to explore', go('outpost'));
     start.addItem('Outpost cleared and explored: the checkpoint next', go('outpostExplored'));
     // Session 33: later points (the plane, Junie), each on top of the outpost explored.

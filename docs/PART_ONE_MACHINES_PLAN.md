@@ -43,6 +43,10 @@
 
 He picked A for all three (Dec 27).
 
+## Changed (Jan 2)
+
+Aaron, after playing it: "It doesn't seem to be driving correctly, and when you jump in the Ute, after a moment it puts you on the turret... I think honestly we can skip that. Let's just let the player play with the Ute." **So** the bad starter, the last wave and being put on the gun are gone: it starts, and it's his. The engine dies nearer the plane than it did, and holding the stick back gets it going again to back out.
+
 ## As built (Dec 27)
 
 - **The dozer:** as planned. The rubble is sixteen loose rocks and boughs that roll aside and stay where they end up (`data/laurelRubble.json`). An ammo crate by the dozer was moved: its prompt took the button.

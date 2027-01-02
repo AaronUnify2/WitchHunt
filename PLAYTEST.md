@@ -1643,7 +1643,7 @@ Debug menu, story starts: "Day 3: the army's dozer and the cave" and "The outpos
 - [ ] **The cave:** what do you think happened to the people in there? Do the eyes and "Coming in Part Two" land?
 - [ ] **The ute (the outpost, once it's clear):** did you notice it before you could use it?
 - [ ] **Starting it:** did you guess what the noise would bring?
-- [ ] **The last wave:** 40 of the dead, from in front, then round to the right. Too easy, too hard? Did you ever not know where they were?
+- [x] **The last wave:** taken out (Jan 2).
 - [ ] **Driving it to the plane:** when the engine died, what did you think was going on?
 - [ ] **The dozer to the plane** (if you're patient): the same.
 
@@ -1663,3 +1663,12 @@ Debug menu, story starts: "Day 3: the army's dozer and the cave" and "The outpos
 - [ ] **The radio:** the man sounds far away and worn out. The Caller sounds like the same man, but too slow and too close. Does it?
 - [ ] **What it says:** it copies "Please. Is anyone there?" and "Who is this?", then answers him with "This is Site GZ. Is any..." as Ellen switches it off. Too much, or right?
 - [ ] **The close-up:** we creep in on the radio's dial past Ellen while it talks.
+
+## Round 171: the ute, just to play with (Jan 2)
+
+Debug menu, story starts: "The outpost's ute".
+
+- [ ] **Getting in:** it starts first time and stays yours. Nobody puts you on the gun.
+- [ ] **Driving it:** out of the gate, back through the compound, down the road to home. Does it feel right now?
+- [ ] **The gun:** Y, whenever you like, or climb up on the tray.
+- [ ] **Near the plane:** the engine still dies, later than before. Hold the stick back and it starts again, so you can back out. Did you find that?

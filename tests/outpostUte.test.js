@@ -24,7 +24,7 @@ function rig(flags = ['outpostCleared']) {
     place(x, z, heading) { Object.assign(this, { x, z, heading, stored: false }); },
     reset() { Object.assign(this, { stored: true, riding: false, seat: null }); },
     swapSeat() { this.seat = this.seat === 'cab' ? 'gun' : 'cab'; },
-    mount() { if (this.locked) return; this.riding = true; this.seat = 'cab'; bus.emit('ute:mounted', { seat: 'cab' }); },
+    mount(seat = 'cab') { if (this.locked) return; this.riding = true; this.seat = seat; bus.emit('ute:mounted', { seat }); },
     leave() { this.riding = false; this.seat = null; },
   };
   const sounds = [];
@@ -42,7 +42,6 @@ function rig(flags = ['outpostCleared']) {
   };
   return { bus, set, ute, o, sounds, zombies, run };
 }
-const secs = config.outpostUte.start.at(-1)[0] + 0.2;
 
 describe('the ute at the outpost', () => {
   it('stands in the compound from the start, and is no use till the outpost is clear', () => {
@@ -65,59 +64,41 @@ describe('the ute at the outpost', () => {
     for (const c of outpostData.compound.containers) expect(Math.hypot(c.x - x, c.z - z)).toBeGreaterThan(8);
   });
 
-  it('turns over, catches and dies before it goes; then he is on the gun and the last wave comes', () => {
+  // Jan 2 (Aaron: "let's just let the player play with the Ute"): no bad starter, no gun he didn't ask for, no last wave.
+  it('goes the first time he gets behind the wheel, leaves him there, and is his', () => {
     const r = rig();
     r.ute.mount();
-    expect(r.o.busy).toBe(true);
     const ran = [];
-    r.run(secs, () => ran.push(!r.ute.engineOff));
-    expect(r.sounds.filter((n) => n === 'uteCrank').length).toBe(3);
-    expect(ran.filter((on, i) => on !== ran[i - 1] && i).length).toBe(3); // on, off, on
-    expect(r.ute.engineOff).toBe(false);
-    expect(r.ute.seat).toBe('gun');
-    expect(r.zombies.length).toBe(config.outpostUte.rushes[0].count);
-    expect(r.set.has('outpostUte')).toBe(false);
-  });
-
-  it('is his once they are all down, and stays where he leaves it', () => {
-    const r = rig();
-    r.ute.mount();
-    r.run(60, () => r.zombies.forEach((z) => (z.alive = false)));
-    expect(r.zombies.length).toBe(config.outpostUte.rushes.reduce((n, w) => n + w.count, 0));
+    r.run(20, () => ran.push(!r.ute.engineOff));
+    expect(ran.indexOf(true) * 0.05).toBeLessThan(1);
+    expect(ran.filter((on, i) => i && on !== ran[i - 1]).length).toBe(1); // on, and it stays on
+    expect(r.ute.seat).toBe('cab');
+    expect(r.zombies.length).toBe(0);
     expect(r.set.has('outpostUte')).toBe(true);
-    expect(r.o.busy).toBe(false);
     r.ute.place(70, 80, 1);
     r.run(0.1);
     r.bus.emit('player:respawned');
     expect([r.ute.x, r.ute.z, r.ute.heading, r.ute.locked, r.ute.engineOff]).toEqual([70, 80, 1, false, false]);
   });
 
-  it('goes back, not started, if he dies or gets out before it runs', () => {
+  it('has its gun before it has been started, and starts when he drops behind the wheel', () => {
     const r = rig();
-    r.ute.mount();
-    r.run(secs + 2);
-    r.bus.emit('player:respawned');
-    expect(r.o.state).toBe('away');
-    expect([r.ute.x, r.ute.engineOff]).toEqual([r.o.stand.x, true]);
-    r.ute.mount();
+    r.ute.mount('gun');
     r.run(3);
-    r.ute.leave();
-    r.run(0.1);
-    expect(r.o.state).toBe('away');
-    expect(r.ute.engineOff).toBe(true);
+    expect([r.ute.seat, r.ute.engineOff, r.o.state]).toEqual(['gun', true, 'away']);
+    r.ute.swapSeat();
+    r.bus.emit('ute:seat', { seat: 'cab' });
+    r.run(2);
+    expect([r.ute.seat, r.ute.engineOff]).toEqual(['cab', false]);
   });
 
-  it('is over with if he drives off through them, or if one is stuck somewhere', () => {
+  it('is not started if he gets straight out again', () => {
     const r = rig();
     r.ute.mount();
-    r.run(secs + 1);
-    r.ute.x += config.outpostUte.leaves + 5;
-    r.run(0.1);
-    expect(r.set.has('outpostUte')).toBe(true);
-    const q = rig();
-    q.ute.mount();
-    q.run(secs + config.outpostUte.rushes.at(-1).at + config.outpostUte.gaveUp + 2);
-    expect(q.set.has('outpostUte')).toBe(true);
+    r.run(0.2);
+    r.ute.leave();
+    r.run(1);
+    expect([r.o.state, r.ute.engineOff, r.set.has('outpostUte')]).toEqual(['away', true, false]);
   });
 
   it("is left alone from Part Two on, and its engine's its own", () => {
@@ -142,7 +123,7 @@ describe('the engines near the crashed plane', () => {
   };
   const { falters, dies } = config.dyingEngines;
 
-  it('miss as he comes near, the lamps with them, then die for good', () => {
+  it('miss as he comes near, the lamps with them, then die', () => {
     const v = car(falters + 5);
     const r = make(v);
     r.run(3);
@@ -166,6 +147,32 @@ describe('the engines near the crashed plane', () => {
     const at = (k) => map.clearings.find((c) => c.key === k);
     const gate = { x: at('outpost').x, z: at('outpost').z + at('outpost').radius };
     expect(Math.hypot(at('crashedPlane').x - gate.x, at('crashedPlane').z - gate.z)).toBeGreaterThan(falters + 15);
+  });
+
+  it('catch again if he pulls back, to get out; and die again if he tries for the plane', () => {
+    const v = car(dies - 1);
+    const r = make(v);
+    r.run(1);
+    v.x = dies - 15; // (rolled to a stop)
+    r.run(3);
+    expect(v.stalled).toBe(true);
+    v.backing = true;
+    r.run(config.dyingEngines.back + 0.2);
+    expect([v.stalled, v.lampOn]).toEqual([false, true]);
+    v.backing = false;
+    v.x = dies - 12; // turning round
+    r.run(2);
+    expect([v.stalled, v.missing]).toEqual([false, false]);
+    v.x = falters - 2; // out, then back at it
+    r.run(0.1);
+    v.x = dies - 1;
+    r.run(0.1);
+    expect(v.stalled).toBe(true);
+    v.backing = true;
+    r.run(2);
+    v.x = falters + 5;
+    r.run(0.1);
+    expect([v.stalled, v.backedTo]).toEqual([false, null]);
   });
 
   it('run anywhere from Part Two on', () => {

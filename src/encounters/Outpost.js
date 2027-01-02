@@ -635,7 +635,7 @@ export class Outpost {
 
   // Quiet enough for the next beat that comes by itself.
   quiet() {
-    return !this.uteBusy?.() && this.beatGap <= 0 && !this.cutscenes?.active && !this.talking() && !this.witchOn && !this.witchPassing();
+    return this.beatGap <= 0 && !this.cutscenes?.active && !this.talking() && !this.witchOn && !this.witchPassing();
   }
 
   // Plan #18: the cleared outpost is how she gets into the cluster. Once a night, with Tom in the clearing
