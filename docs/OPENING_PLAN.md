@@ -53,6 +53,14 @@ anyone there? [Pause] Please. Is anyone there? [Pause] Who is this?
 
 (He says "from it!" whole; the surge cuts him off in the edit.)
 
+**Jan 2: two takes (Aaron's idea): the man, and the Caller saying the exact same lines**, to stitch together. Song mode, Weirdness low,
+Style Influence high. Both asked for clean and dry: the radio's put on here. Lines in order with silence between, so no timestamps.
+- `opening1.mp3`, the technician: the script above, "Who is this?" twice (wary, then scared).
+- `opening2.mp3`, the Caller, made from a Persona of the first so it's the same man: "This is Site GZ. Is anyone there? / Please. Is anyone
+  there? / Is anyone... there? / Who is this? / Who... is this?" Too slow, too calm, too close.
+- If the two voices don't match, the Caller's made from the man's own lines, as first planned. The scene as it stands uses two of the
+  Caller's lines (`opening.gz.3`, `.5`); with all of them recorded it could copy more of him (ask him once it's in).
+
 **If Suno can't do it:** (1) music under him: ask again with the music off, or use it for Ground Zero only (the hum covers it) and
 get the radio lines clean another way; (2) the wrong mood in the last lines: a second script of only those three; (3) Aaron, or anyone,
 records the ten lines on a phone: the PA and radio treatment hides the room and the microphone; (4) no voice: subtitles with the
